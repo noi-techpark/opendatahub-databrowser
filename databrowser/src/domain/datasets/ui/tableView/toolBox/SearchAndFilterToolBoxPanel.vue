@@ -106,7 +106,7 @@ import IconAdd from '../../../../../components/svg/IconAdd.vue';
 import IconFilter from '../../../../../components/svg/IconFilter.vue';
 import { Pagination } from '@/domain/datasets/pagination/types';
 import ToolBoxSectionLabel from '@/domain/datasets/ui/toolBox/ToolBoxSectionLabel.vue';
-import { useMetaDataForRoute } from '@/domain/metaDataConfig/tourism/useMetaData';
+import { useCatalogContextStore } from '@/domain/catalog/catalogContextStore';
 
 const { t } = useI18n();
 
@@ -114,16 +114,17 @@ const props = defineProps<{
   pagination: Pagination;
 }>();
 
-const { datasetDomain, datasetPath, datasetQuery } = storeToRefs(
-  useDatasetBaseInfoStore()
+const { datasetDomain } = storeToRefs(useDatasetBaseInfoStore());
+const { distribution } = storeToRefs(useCatalogContextStore());
+
+// The catalog's record count covers the whole distribution, the pagination
+// total only what matches the filters
+const metaDataTotalCount = computed(() =>
+  Math.max(
+    props.pagination.totalItems,
+    distribution.value?.enhancement?.recordCount ?? 0
+  )
 );
-
-const { currentMetaData } = useMetaDataForRoute(datasetPath, datasetQuery);
-
-const metaDataTotalCount = computed(() => {
-  const rc = currentMetaData.value?.recordCount;
-  return Math.max(props.pagination.totalItems, rc?.Total ?? 0);
-});
 const filterTypeSelectOptions = computed(() => {
   if (datasetDomain.value === 'tourism') {
     return tourismFilterTypeSelectOptions;

@@ -1,0 +1,94 @@
+// SPDX-FileCopyrightText: NOI Techpark <digital@noi.bz.it>
+//
+// SPDX-License-Identifier: AGPL-3.0-or-later
+
+// The parts of the OpenDataHub catalog API (contracts/catalog.openapi.yaml of
+// the catalog repository) that the databrowser reads.
+
+export type Localized<T> = Partial<Record<string, T>>;
+
+export type CatalogNature = 'static' | 'realtime' | 'archive' | 'derived';
+
+export type CatalogLifecycle = 'beta' | 'supported' | 'deprecated' | 'retired';
+
+export interface CatalogStandard {
+  name: string;
+  version?: string;
+  entity?: string;
+}
+
+export interface CatalogProvider {
+  name: string;
+  technicalProvider?: string;
+  license?: string;
+  closed: boolean;
+  accessRequest?: string;
+}
+
+export interface CatalogDetail {
+  title?: string;
+  description?: string;
+}
+
+export interface DistributionSummary {
+  id: string;
+  datasetId: string;
+  title: Localized<string>;
+  standard: CatalogStandard;
+  mediaType: string;
+  nature: CatalogNature;
+  lifecycle: CatalogLifecycle;
+  closed: boolean;
+  accessURL: string;
+  health: string;
+}
+
+export interface Distribution {
+  id: string;
+  datasetId: string;
+  detail: Localized<CatalogDetail>;
+  hasLanguage: string[];
+  providers: CatalogProvider[];
+  standard: CatalogStandard;
+  mediaType: string;
+  nature: CatalogNature;
+  lifecycle: CatalogLifecycle;
+  accessURL: string;
+  accessService?: string;
+  enhancement?: { recordCount?: number };
+}
+
+export interface Dataset {
+  id: string;
+  detail: Localized<CatalogDetail>;
+  hasLanguage: string[];
+  aliases?: string[];
+  tags: string[];
+}
+
+export interface DatasetSummary {
+  id: string;
+  detail: Localized<CatalogDetail>;
+  hasLanguage: string[];
+  tags: string[];
+  standards: string[];
+}
+
+export interface DataService {
+  id: string;
+  endpointURL: string;
+  endpointDescription?: string;
+}
+
+export interface CatalogTool {
+  id: string;
+  detail: Localized<CatalogDetail>;
+  urlTemplate: string;
+  recordUrlTemplate?: string;
+  appliesTo: { standards: string[]; natures: CatalogNature[] };
+}
+
+export interface CatalogPage<T> {
+  items: T[];
+  nextCursor?: string;
+}

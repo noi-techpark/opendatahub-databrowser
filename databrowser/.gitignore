@@ -70,6 +70,7 @@ typings/
 
 # Nuxt generate
 dist
+dist-webcomponent
 
 # vuepress build output
 .vuepress/dist

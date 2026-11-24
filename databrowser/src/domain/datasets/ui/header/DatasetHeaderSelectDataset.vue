@@ -5,196 +5,69 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 -->
 
 <template>
-  <div
-    class="flex items-center justify-between"
-    :class="[{ 'w-full md:w-64': hasConfig }]"
-  >
-    <div v-if="hasConfig" class="w-full font-bold text-black">
-      <SelectCustom
-        extra-button-classes="h-11 border-lightgray rounded-sm"
-        :model-value="currentDatasetName"
-        :grouped-options="selectOptions"
-        :show-search-when-at-least-count-options="1"
-        :size="SelectSize.sm"
-        :show-value-as-label-fallback="true"
-        @update:model-value="handleDatasetChange"
-      />
-    </div>
-
-    <span v-else class="text-base">
-      {{ t('datasets.header.noViewConfig') }}
-    </span>
-  </div>
+  <PopoverCustom>
+    <template #trigger>
+      <PopoverCustomButton
+        class="flex h-11 w-full items-center justify-between gap-2 rounded-sm border border-lightgray px-3 text-left md:w-64"
+        data-test="dataset-selector"
+      >
+        <span class="flex min-w-0 flex-col leading-tight">
+          <span class="truncate text-xs font-normal text-dialog">
+            {{ datasetTitle ?? t('catalog.picker.button') }}
+          </span>
+          <span class="truncate font-bold text-black">
+            {{ distributionTitle ?? t('catalog.picker.title') }}
+          </span>
+        </span>
+        <IconArrowDown class="size-3 shrink-0" />
+      </PopoverCustomButton>
+    </template>
+    <template #container>
+      <PopoverCustomPanel :has-close-button="false" v-slot="{ close }">
+        <PopoverContent class="w-[min(32rem,90vw)]">
+          <DatasetPicker
+            :current-dataset-id="distribution?.datasetId"
+            :current-distribution-id="distribution?.id"
+            @opened="close()"
+          />
+        </PopoverContent>
+      </PopoverCustomPanel>
+    </template>
+  </PopoverCustom>
 </template>
 
 <script setup lang="ts">
 import { storeToRefs } from 'pinia';
 import { computed } from 'vue';
 import { useI18n } from 'vue-i18n';
-import { useRouter } from 'vue-router';
-import SelectCustom from '@/components/select/SelectCustom.vue';
-import {
-  GroupSelectOption,
-  SelectSize,
-  SelectValue,
-} from '@/components/select/types';
-import { useMetaDataForAllDatasets } from '@/pages/datasets/overview/useDatasets';
-import { useMetaDataStore } from '../../../metaDataConfig/tourism/metaDataStore';
-import { TourismMetaData } from '../../../metaDataConfig/tourism/types';
-import { getApiDomainFromMetaData } from '../../../metaDataConfig/utils';
-import { computeTableLocation } from '../../location/datasetViewLocation';
+import PopoverContent from '@/components/popover/PopoverContent.vue';
+import PopoverCustom from '@/components/popover/PopoverCustom.vue';
+import PopoverCustomButton from '@/components/popover/PopoverCustomButton.vue';
+import PopoverCustomPanel from '@/components/popover/PopoverCustomPanel.vue';
+import IconArrowDown from '@/components/svg/IconArrowDown.vue';
+import { useCatalogContextStore } from '@/domain/catalog/catalogContextStore';
+import { pickLocalized } from '@/domain/catalog/localized';
+import DatasetPicker from '@/domain/catalog/ui/DatasetPicker.vue';
+import { useUserSettings } from '@/domain/user/userSettings';
+import { useDatasetBaseInfoStore } from '../../config/store/datasetBaseInfoStore';
 
 const { t } = useI18n();
 
-defineProps<{ hasConfig: boolean }>();
+const { distribution, dataset } = storeToRefs(useCatalogContextStore());
+const { description } = storeToRefs(useDatasetBaseInfoStore());
 
-const router = useRouter();
+const language = useUserSettings().getUserSettingRef(
+  'preferredDatasetLanguage'
+);
 
-const { metaData } = useMetaDataForAllDatasets();
-const { currentMetaData } = storeToRefs(useMetaDataStore());
+const datasetTitle = computed(
+  () => pickLocalized(dataset.value?.detail, language.value)?.title
+);
 
-const datasetsByParentId = computed(() => {
-  const parentDatasets = metaData.value.filter((d) => d.parent == null);
-  const childDatasets = metaData.value.filter((d) => d.parent != null);
-
-  const datasetsByParent = parentDatasets.reduce<
-    Record<string, TourismMetaData & { children: TourismMetaData[] }>
-  >((prev, curr) => {
-    prev[curr.id] = {
-      ...curr,
-      children: childDatasets
-        .filter((childDataset) => childDataset.parent?.id === curr.id)
-        .sort((a, b) => a.shortname.localeCompare(b.shortname)),
-    };
-    return prev;
-  }, {});
-
-  return Object.values(datasetsByParent).sort((a, b) =>
-    a.shortname.localeCompare(b.shortname)
-  );
-});
-
-const allDatasetsOptions = computed<GroupSelectOption>(() => {
-  return {
-    name: 'All datasets',
-    options: metaData.value.map((item) => ({
-      label: item.shortname,
-      value: getDatasetSelectValue(item),
-    })),
-  };
-});
-
-// Compute related datasets:
-// - if there is a parent for the current dataset, return the parent and all
-//   its children (current dataset and siblings)
-// - if there is no parent, return all children of the current dataset (possibly empty)
-const relatedDatasetsValues = computed(() => {
-  if (currentMetaData.value == null) {
-    return [];
-  }
-
-  // Parent ID is the parent of the current dataset, or the current dataset itself
-  const parentId = currentMetaData.value.parent?.id ?? currentMetaData.value.id;
-
-  // Find the parent dataset
-  const parent = datasetsByParentId.value.find((d) => d.id === parentId);
-
-  // The parent dataset should never be null, but we handle the case just in case
-  if (parent == null) {
-    return [];
-  }
-
-  const parentSelectValues = getDatasetSelectValue(parent);
-  const childrenSelectValues = parent.children.map((child) =>
-    getDatasetSelectValue(child)
-  );
-
-  return [parentSelectValues, ...childrenSelectValues];
-});
-
-const relatedDatasetsOptions = computed<GroupSelectOption | undefined>(() => {
-  if (relatedDatasetsValues.value.length === 0) {
-    return undefined;
-  }
-
-  const options = allDatasetsOptions.value.options.filter(
-    (item) =>
-      item.value && relatedDatasetsValues.value.includes(item.value.toString())
-  );
-
-  if (options.length === 0) {
-    return undefined;
-  }
-
-  return {
-    name: 'Related datasets',
-    options,
-  };
-});
-
-const selectOptions = computed<GroupSelectOption[]>(() => {
-  return relatedDatasetsOptions.value != null
-    ? [relatedDatasetsOptions.value, allDatasetsOptions.value]
-    : [allDatasetsOptions.value];
-});
-
-const handleDatasetChange = (value: SelectValue | undefined) => {
-  const [path, query] = String(value).split('?');
-
-  if (path == null) {
-    return;
-  }
-
-  const pathParts = path.split('/');
-
-  if (pathParts.length < 3) {
-    return;
-  }
-
-  const domain = pathParts[1];
-  const pathSegments = pathParts.slice(2);
-  const apiFilter = Object.fromEntries(
-    (query ?? '').split('&').map((part) => {
-      const [key, value] = part.split('=');
-      return [key, value];
-    })
-  );
-
-  router.push(computeTableLocation(domain, pathSegments, apiFilter));
-};
-
-const currentDatasetName = computed<string | undefined>(() => {
-  // If the current dataset is known return its select value
-  // such that the select shows the correct value
-  if (currentMetaData.value != null) {
-    return getDatasetSelectValue(currentMetaData.value);
-  }
-
-  // If the current dataset is not known, we try to generate
-  // the select value from the current route
-  const route = router.currentRoute.value;
-  if (Array.isArray(route.params.pathSegments)) {
-    return `/${route.params.pathSegments.join('/')}`;
-  }
-
-  return route.params.pathSegments;
-});
-
-const getDatasetSelectValue = (dataset: TourismMetaData) => {
-  const domain = getApiDomainFromMetaData(dataset);
-  const { pathSegments, apiFilter } = dataset;
-
-  const query = Object.entries(apiFilter).map(
-    ([key, value]) => `${key}=${value}`
-  );
-
-  const language = router.currentRoute.value.query.language;
-  if (language != null) {
-    query.push(`language=${language}`);
-  }
-
-  return `/${domain}/${pathSegments.join('/')}${
-    query.length ? '?' + query.join('&') : ''
-  }`;
-};
+// A legacy route without a catalog distribution falls back to the config's title
+const distributionTitle = computed(
+  () =>
+    pickLocalized(distribution.value?.detail, language.value)?.title ??
+    description.value?.title
+);
 </script>

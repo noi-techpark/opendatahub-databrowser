@@ -3,89 +3,71 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
 import * as R from 'ramda';
-import { computed, MaybeRef, toRef, toValue } from 'vue';
-import { useMetaDataIdForRoute } from '../../../metaDataConfig/tourism/useMetaData';
-import { DatasetConfig, DatasetPath, DatasetQuery, ViewKey } from '../types';
-import { DatasetUserSettings } from './types';
+import { MaybeRef, computed, toValue } from 'vue';
+import { TableViewColumnConfig } from '../../../user/types';
+import {
+  BaseFingerprint,
+  hashTableElements,
+  isBaseChanged,
+} from '../../../user/viewSettings';
+import { DatasetConfig, ViewKey } from '../types';
 
+/**
+ * Layer the active custom column set of the user over the resolved view. It
+ * replaces the elements of the table view and nothing else, detail, edit and
+ * create views stay as they are.
+ */
 export const useDatasetConfigWithUserSettings = (
   datasetConfig: MaybeRef<DatasetConfig | undefined>,
   viewKey: MaybeRef<ViewKey | undefined>,
-  datasetPath: MaybeRef<DatasetPath | undefined>,
-  datasetQuery: MaybeRef<DatasetQuery | undefined>,
-  datasetUserSettings: DatasetUserSettings
+  customConfig: MaybeRef<TableViewColumnConfig | undefined>,
+  baseKey: MaybeRef<string | undefined>
 ) => {
-  const currentDatasetId = useMetaDataIdForRoute(
-    toRef(datasetPath),
-    toRef(datasetQuery)
-  );
+  // Fingerprint of the table the custom column set sits on
+  const baseFingerprint = computed<BaseFingerprint | undefined>(() => {
+    const key = toValue(baseKey);
+    const elements = toValue(datasetConfig)?.views?.table?.elements;
+    return key == null || elements == null
+      ? undefined
+      : { baseKey: key, baseHash: hashTableElements(elements) };
+  });
+
+  const userViewBaseChanged = computed(() => {
+    const custom = toValue(customConfig);
+    return (
+      custom != null &&
+      baseFingerprint.value != null &&
+      isBaseChanged(custom, baseFingerprint.value)
+    );
+  });
 
   const datasetConfigWithUserSettings = computed<DatasetConfig | undefined>(
     () => {
-      const userSettingsValue = toValue(datasetUserSettings);
       const datasetConfigValue = toValue(datasetConfig);
-      const viewKeyValue = toValue(viewKey);
+      const customValue = toValue(customConfig);
 
       if (
-        userSettingsValue.preferredDatasetSource.value !== 'user' ||
+        customValue == null ||
         datasetConfigValue == null ||
-        viewKeyValue == null
+        toValue(viewKey) !== 'table' ||
+        datasetConfigValue.views?.table == null
       ) {
-        return toValue(datasetConfig);
+        return datasetConfigValue;
       }
 
-      const view = datasetConfigValue?.views?.[viewKeyValue];
-
-      if (view == null) {
-        return toValue(datasetConfig);
-      }
-
-      if (viewKeyValue === 'table') {
-        return handleTableViewCols(
-          datasetConfigValue,
-          currentDatasetId.value,
-          userSettingsValue
-        );
-      }
-
-      return datasetConfigValue;
+      const enhanced = R.assocPath(
+        ['views', 'table', 'elements'],
+        customValue.elements,
+        datasetConfigValue
+      );
+      enhanced.source = 'user';
+      return enhanced;
     }
   );
 
-  return datasetConfigWithUserSettings;
-};
-
-const handleTableViewCols = (
-  datasetConfig: DatasetConfig,
-  datasetId: string,
-  userSettings: DatasetUserSettings
-) => {
-  // Get the table view configuration for the current dataset from user settings
-  const tableViewForDatasetId = userSettings.views.value.tableView[datasetId];
-
-  // If no user setting exists for this dataset, return the original dataset config
-  if (tableViewForDatasetId == null) {
-    return datasetConfig;
-  }
-
-  // Get the current active configuration based on the activeConfigId
-  const currentTableViewConfigId = tableViewForDatasetId.activeConfigId;
-  const currentTableViewConfig = tableViewForDatasetId.configs.find(
-    (cfg) => cfg.id === currentTableViewConfigId
-  );
-
-  // If no active configuration is found, return the original dataset config
-  if (currentTableViewConfig == null) {
-    return datasetConfig;
-  }
-
-  // Enhance the dataset config with user-specific table view settings
-  const enhancedDatasetConfig = R.assocPath(
-    ['views', 'table', 'elements'],
-    currentTableViewConfig.elements,
-    datasetConfig
-  );
-  enhancedDatasetConfig.source = 'user';
-
-  return enhancedDatasetConfig;
+  return {
+    datasetConfigWithUserSettings,
+    baseFingerprint,
+    userViewBaseChanged,
+  };
 };

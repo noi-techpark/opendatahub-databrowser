@@ -1,0 +1,15 @@
+{
+  "version": 8,
+  "name": "fixture-light",
+  "sources": {},
+  "layers": [
+    {
+      "id": "background",
+      "type": "background",
+      "paint": {
+        "background-color": "#e9eef0"
+      }
+    }
+  ],
+  "glyphs": "http://basemap.test/glyphs/{fontstack}/{range}.pbf"
+}

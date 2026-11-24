@@ -91,7 +91,8 @@ const emit = defineEmits<{
 const envBadge = import.meta.env.VITE_APP_ENV_BADGE;
 
 const isFullWidthNav = computed(() => {
-  return currentRoute.value.path.startsWith('/dataset/');
+  const { path } = currentRoute.value;
+  return path.startsWith('/dataset/') || path.startsWith('/catalog/');
 });
 
 function toggleMenu() {

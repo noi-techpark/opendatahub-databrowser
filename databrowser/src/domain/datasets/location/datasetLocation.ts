@@ -37,6 +37,7 @@ interface ComputeDatasetLocationParams {
   routePath: RoutePath;
   routeId: RouteId;
   routeQuery: RouteQuery;
+  routeFixedQuery?: DatasetQuery['fixed'];
   preferredLanguage?: string;
 }
 
@@ -47,6 +48,7 @@ export const computeDatasetLocation = ({
   routePath,
   routeId,
   routeQuery,
+  routeFixedQuery,
   preferredLanguage,
 }: ComputeDatasetLocationParams): ComputeDatasetLocation => {
   if (datasetConfig == null || viewKey == null) {
@@ -68,7 +70,8 @@ export const computeDatasetLocation = ({
   const datasetQuery = computeDatasetQuery(
     routeQuery,
     datasetConfig.views?.[viewKey]?.defaultQueryParams,
-    preferredValues
+    preferredValues,
+    routeFixedQuery
   );
 
   const fullPath = computeApiFullUrl(
@@ -99,6 +102,7 @@ export const useComputeDatasetLocation = (
     const routePath = toValue(params.routePath);
     const routeId = toValue(params.routeId);
     const routeQuery = toValue(params.routeQuery);
+    const routeFixedQuery = toValue(params.routeFixedQuery);
     const preferredLanguage = toValue(params.preferredLanguage);
 
     return computeDatasetLocation({
@@ -108,6 +112,7 @@ export const useComputeDatasetLocation = (
       routePath,
       routeId,
       routeQuery,
+      routeFixedQuery,
       preferredLanguage,
     });
   });
@@ -129,7 +134,8 @@ const computeDatasetDomain = (
 const computeDatasetQuery = (
   routeQuery: RouteQuery,
   defaultValues: Record<string, string> | undefined,
-  preferredValues?: Record<string, string> | undefined
+  preferredValues?: Record<string, string> | undefined,
+  fixedValues?: DatasetQuery['fixed']
 ): DatasetQuery => {
   const def = defaultValues ?? {};
   const raw = { ...def, ...preferredValues, ...routeQuery };
@@ -142,5 +148,6 @@ const computeDatasetQuery = (
     stringified,
     default: def,
     preferred: preferredValues,
+    fixed: fixedValues,
   };
 };

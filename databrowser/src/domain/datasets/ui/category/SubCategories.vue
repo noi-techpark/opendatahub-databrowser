@@ -52,10 +52,12 @@ import { Category, SubCategory } from './types';
 import { PropertyConfigWithValue } from './types';
 import { usePropertyComputation } from './usePropertyComputation';
 import { ReferenceInfo } from '../../config/types';
-import { useRoute } from 'vue-router';
+import { storeToRefs } from 'pinia';
+import { useDatasetBaseInfoStore } from '../../config/store/datasetBaseInfoStore';
 import { useToolBoxStore } from '../toolBox/toolBoxStore';
 
-const route = useRoute();
+// The route of a catalog distribution holds neither domain nor path
+const { datasetDomain, datasetPath } = storeToRefs(useDatasetBaseInfoStore());
 
 const toolboxStore = useToolBoxStore();
 
@@ -94,7 +96,7 @@ const getReferenceInfo = (
 ) => {
   if (!referenceInfo) return;
 
-  const basePath = `${window.location.origin}/dataset/detail/${route.params.domain}/${route.params.pathSegments[0]}/${referenceInfo.origin}`;
+  const basePath = `${window.location.origin}/dataset/detail/${datasetDomain.value}/${datasetPath.value?.[0]}/${referenceInfo.origin}`;
 
   if (property.arrayMapping && Object.keys(property.arrayMapping).length > 0) {
     const propertyData =

@@ -2,12 +2,7 @@
 //
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
-import { computeTableLocation } from '../../domain/datasets/location/datasetViewLocation';
-import { TourismMetaData } from '../metaDataConfig/tourism/types';
-import {
-  apiDomainToApiType,
-  getApiDomainFromMetaData,
-} from '../metaDataConfig/utils';
+import { apiDomainToApiType } from '../metaDataConfig/utils';
 import { RecordId } from './types';
 
 export const computeRecordId = (
@@ -44,15 +39,3 @@ export const computeRecordId = (
 };
 
 const idToString = (id: unknown) => (id == null ? undefined : id.toString());
-
-export const getTableLocationFromDataset = (dataset: TourismMetaData) => {
-  const domain = getApiDomainFromMetaData(dataset);
-
-  if (domain === 'unknown') {
-    return;
-  }
-
-  const { pathSegments, apiFilter } = dataset;
-
-  return computeTableLocation(domain, pathSegments, apiFilter);
-};

@@ -44,6 +44,46 @@ Install the dependencies (if not already installed):
 npm install
 ```
 
+### Catalog API
+
+The databrowser reads which datasets and distributions exist from the public, read-only
+OpenDataHub catalog API. The base URL is set with `VITE_APP_CATALOG_API_URL` and defaults to
+`https://catalog.opendatahub.com/v1`. To use a locally running catalog, set it in your `.env`:
+
+```bash
+VITE_APP_CATALOG_API_URL=http://localhost:8000/v1
+```
+
+A distribution is opened by its id at `/catalog/distributions/<distributionId>`, optionally
+with an area `?bbox=west,south,east,north` (decimal degrees) and for a single record at
+`/catalog/distributions/<distributionId>/records/<recordId>`. The view of a distribution is
+picked from the registry in `src/domain/datasets/config/registry/viewRegistry.ts`:
+`distribution:<id>`, then `name/version/entity[/nature]`, then an explicit wildcard, otherwise the
+page says that no view is configured.
+
+The catalog route renders the table and the record itself, the URL stays on it while paging,
+filtering, sorting and switching language. Its query string holds only what the user added, in the
+upstream API's own format (`pagenumber`, `rawfilter`, `where`, ...). The fixed query of the
+distribution (the query of its `accessURL`) is never in the URL: it is applied to every request and
+shown as a locked chip. A user filter in the same parameter is combined with it where the API
+allows (`rawfilter`, `where`), otherwise the fixed value wins and a notice is shown.
+
+The old `/dataset/table/...` and `/dataset/detail/...` routes keep working. Before they render they
+look up their distribution (exact `accessURL` path and fixed query) and, when exactly one matches,
+are redirected to the catalog route, the fixed query being dropped from the URL. Unknown or
+ambiguous ones, and URLs that changed a fixed parameter, stay legacy routes and are labelled so.
+
+The registry is checked against the catalog by `npm run test`, which reads the committed snapshot
+`src/domain/datasets/config/registry/__fixtures__/catalog-distributions.json`. To refresh the
+snapshot from a catalog, or to run the check against the live catalog:
+
+```bash
+CATALOG_API_URL=http://localhost:8000/v1 npm run catalog:snapshot
+CATALOG_API_URL=http://localhost:8000/v1 npm run catalog:check
+```
+
+A distribution that has no view yet is listed with a reason in `acknowledgedGaps` of the registry.
+
 ### Start development
 
 To start the development server, run:

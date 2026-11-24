@@ -45,10 +45,9 @@ import { useI18n } from 'vue-i18n';
 import Paginator from '@/components/paginator/Paginator.vue';
 import SelectCustom from '@/components/select/SelectCustom.vue';
 import { SelectSize } from '@/components/select/types';
-import { useDatasetBaseInfoStore } from '../../config/store/datasetBaseInfoStore';
 import { useNavigationStore } from '../../navigation/useNavigationStore';
 import { Pagination } from '../../pagination/types';
-import { useMetaDataForRoute } from '@/domain/metaDataConfig/tourism/useMetaData';
+import { useCatalogContextStore } from '@/domain/catalog/catalogContextStore';
 import { pageSizeOptions } from './defaultValues';
 
 const { t } = useI18n();
@@ -59,13 +58,16 @@ const { pagination } = toRefs(props);
 
 const { navigation } = storeToRefs(useNavigationStore());
 
-const { datasetPath, datasetQuery } = storeToRefs(useDatasetBaseInfoStore());
-const { currentMetaData } = useMetaDataForRoute(datasetPath, datasetQuery);
+const { distribution } = storeToRefs(useCatalogContextStore());
 
-const metaDataTotalCount = computed(() => {
-  const rc = currentMetaData.value?.recordCount;
-  return Math.max(props.pagination.totalItems, rc?.Total ?? 0);
-});
+// The catalog's record count covers the whole distribution, the pagination
+// total only what matches the filters
+const metaDataTotalCount = computed(() =>
+  Math.max(
+    props.pagination.totalItems,
+    distribution.value?.enhancement?.recordCount ?? 0
+  )
+);
 
 const firstRecord = computed(() => {
   const { currentPage, pageSize } = pagination.value;

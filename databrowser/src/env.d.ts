@@ -17,6 +17,8 @@ interface ImportMetaEnv extends Readonly<
   readonly VITE_APP_ENV_BADGE: string;
   readonly VITE_APP_MAP_STYLE_URL: string;
   readonly VITE_APP_CANONICAL_ORIGIN?: string;
+  readonly VITE_APP_CATALOG_API_URL?: string;
+  readonly VITE_APP_CATALOG_TOOL_ID?: string;
 }
 
 interface ImportMeta {

@@ -8,7 +8,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
   <header class="flex flex-wrap items-center gap-2 py-1">
     <div class="flex w-full items-center justify-between gap-2 md:w-auto">
       <!-- Dataset title -->
-      <DatasetHeaderSelectDataset :has-config="hasConfig" />
+      <DatasetHeaderSelectDataset />
 
       <!-- More info -->
       <DatasetHeaderMoreInfoPopup />
@@ -58,8 +58,9 @@ SPDX-License-Identifier: AGPL-3.0-or-later
         <!-- view button -->
         <ViewPicker
           v-if="showViewPicker"
-          :picked="source"
-          @picked-change="changeSource($event)"
+          :picked="viewChoice"
+          :options="viewOptions"
+          @picked-change="changeChoice($event)"
         />
 
         <!-- attributes button -->
@@ -70,9 +71,17 @@ SPDX-License-Identifier: AGPL-3.0-or-later
           :active="isToolBoxActive(ToolBoxSectionKey.ATTRIBUTES)"
         />
 
-        <!-- Show information if current view is auto generated -->
         <TagCustom
-          v-if="source === 'generated'"
+          v-if="isLegacyRoute"
+          :text="t('catalog.view.legacyTag')"
+          :title="t('catalog.view.legacy')"
+          size="xs"
+          type="yellow"
+          data-test="legacy-route-tag"
+        />
+
+        <TagCustom
+          v-if="viewChoice === 'generated'"
           :text="t('datasets.header.viewGeneratedConfig')"
           size="xs"
           type="yellow"
@@ -114,20 +123,42 @@ SPDX-License-Identifier: AGPL-3.0-or-later
         />
       </div>
     </div>
+
+    <div
+      v-if="userViewBaseChanged"
+      class="flex w-full flex-wrap items-center gap-3 rounded-sm bg-hint-warning-secondary px-3 py-2 text-sm"
+      data-test="base-changed"
+    >
+      <span>{{ t('catalog.view.baseChanged') }}</span>
+      <button
+        type="button"
+        class="underline"
+        @click="openToolBoxHandler(ToolBoxSectionKey.ATTRIBUTES)"
+      >
+        {{ t('catalog.view.review') }}
+      </button>
+      <button type="button" class="underline" @click="changeChoice('authored')">
+        {{ t('catalog.view.reset') }}
+      </button>
+    </div>
   </header>
 </template>
 
 <script setup lang="ts">
 import { storeToRefs } from 'pinia';
-import { computed, ref, watch } from 'vue';
+import { computed, ref } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { useRouter } from 'vue-router';
 import InputSearch from '../../../../components/input/InputSearch.vue';
 import LanguagePicker from '../../../../components/language/LanguagePicker.vue';
 import TagCustom from '../../../../components/tag/TagCustom.vue';
 import { useUserSettings } from '../../../user/userSettings';
+import { useCatalogContextStore } from '../../../catalog/catalogContextStore';
 import { useDatasetBaseInfoStore } from '../../config/store/datasetBaseInfoStore';
-import { DatasetConfigSource } from '../../config/types';
+import { SelectOption } from '@/components/select/types';
+import { ViewChoice } from '@/domain/user/types';
+import { customChoice } from '@/domain/user/viewSettings';
+import { useViewSettings } from '../../config/store/useViewSettings';
 import { useDatasetQueryStore } from '../../location/store/datasetQueryStore';
 import { useDatasetPermissionStore } from '../../permission/store/datasetPermissionStore';
 import { useDatasetViewStore } from '../../view/store/datasetViewStore';
@@ -172,8 +203,8 @@ const { isTableView, isDetailView, isEditView, hasEditView, isNewView } =
 const { t } = useI18n();
 
 const datasetBaseInfoStore = useDatasetBaseInfoStore();
-const { datasetDomain, hasConfig, fullPath } =
-  storeToRefs(datasetBaseInfoStore);
+const { isLegacyRoute } = storeToRefs(useCatalogContextStore());
+const { datasetDomain, fullPath } = storeToRefs(datasetBaseInfoStore);
 
 const inputSearchOpen = ref<boolean>();
 
@@ -195,25 +226,26 @@ const currentLanguage = useDatasetQueryStore().handle('language');
 const showLanguagePicker = computed(() => datasetDomain.value === 'tourism');
 const showViewPicker = computed(() => true);
 
-const { getUserSetting, updateUserSetting } = useUserSettings();
+const { updateUserSetting } = useUserSettings();
 
-const source = ref(getUserSetting('preferredDatasetSource'));
-watch(
-  () => getUserSetting('preferredDatasetSource'),
-  (newValue) => (source.value = newValue)
+const { viewChoice, userViewBaseChanged } = storeToRefs(datasetBaseInfoStore);
+
+const { customConfigs, setChoice } = useViewSettings(
+  computed(() => datasetBaseInfoStore.viewSettingsKey)
 );
 
-const changeSource = async (value: DatasetConfigSource) => {
-  const oldSourceValue = getUserSetting('preferredDatasetSource');
-  // Try to update user setting, but it may fail due to guards
-  const isUpdateSuccessful = await updateUserSetting(
-    'preferredDatasetSource',
-    value
-  );
-  // If it failed, revert the local value
-  if (!isUpdateSuccessful) {
-    source.value = oldSourceValue;
-  }
+const viewOptions = computed<SelectOption[]>(() => [
+  { label: t('catalog.view.authored'), value: 'authored' },
+  ...customConfigs.value.map((config) => ({
+    label: t('catalog.view.custom', { name: config.name }),
+    value: customChoice(config.id),
+  })),
+  { label: t('catalog.view.generated'), value: 'generated' },
+]);
+
+const changeChoice = async (value: string) => {
+  // A guard may refuse the change, the picker then follows the stored choice
+  await setChoice(value as ViewChoice);
 };
 
 const onRefresh = () => {

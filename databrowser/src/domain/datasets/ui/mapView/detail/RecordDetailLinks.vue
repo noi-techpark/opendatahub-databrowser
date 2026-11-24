@@ -56,14 +56,13 @@ SPDX-License-Identifier: AGPL-3.0-or-later
       </span>
       <div class="flex items-center gap-3">
         <div v-if="links" class="flex flex-col">
-          <InternalLink
-            :to="{
-              name: 'OverviewDetailPage',
-              params: { id: datasetId },
-            }"
+          <a
+            v-if="datasetId"
+            :href="catalogDatasetUrl(datasetId)"
+            class="underline"
           >
             {{ t('datasets.mapView.recordDetail.toDatasetDetail') }}
-          </InternalLink>
+          </a>
           <InternalLink v-if="links.tableLocation" :to="links.tableLocation">
             {{ t('datasets.mapView.recordDetail.toTableView') }}
           </InternalLink>
@@ -75,6 +74,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 
 <script setup lang="ts">
 import { useI18n } from 'vue-i18n';
+import { catalogDatasetUrl } from '../../../../catalog/catalogApi';
 import ButtonLink from '../../../../../components/button/ButtonLink.vue';
 import InternalLink from '../../../../../components/link/InternalLink.vue';
 import IconCode from '../../../../../components/svg/IconCode.vue';

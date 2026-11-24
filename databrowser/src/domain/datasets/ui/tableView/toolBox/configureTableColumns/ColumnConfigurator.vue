@@ -75,7 +75,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 
       <ButtonCustom
         class="flex items-center gap-2 px-3 py-1"
-        :disabled="userPreferredDatasetSource != 'user'"
+        :disabled="!isCustomViewActive"
         :size="Size.xs"
         :variant="Variant.ghost"
         @click="showDeleteConfirmationDialog = true"
@@ -155,7 +155,9 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 
 <script setup lang="ts">
 import { watchDebounced } from '@vueuse/core';
-import { ref } from 'vue';
+import { storeToRefs } from 'pinia';
+import { computed, ref } from 'vue';
+import { useDatasetBaseInfoStore } from '@/domain/datasets/config/store/datasetBaseInfoStore';
 import { useI18n } from 'vue-i18n';
 import { onBeforeRouteLeave, onBeforeRouteUpdate } from 'vue-router';
 import ButtonCustom from '@/components/button/ButtonCustom.vue';
@@ -207,7 +209,10 @@ const {
 
 // Access user settings
 const { getUserSettingRef, updateUserSetting } = useUserSettings();
-const userPreferredDatasetSource = getUserSettingRef('preferredDatasetSource');
+const { viewChoice } = storeToRefs(useDatasetBaseInfoStore());
+const isCustomViewActive = computed(() =>
+  viewChoice.value.startsWith('custom:')
+);
 const userShowSaveColumnConfigurationDialog = getUserSettingRef(
   'showSaveColumnConfigurationDialog'
 );

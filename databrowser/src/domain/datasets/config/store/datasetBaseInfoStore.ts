@@ -3,11 +3,10 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
 import { acceptHMRUpdate, defineStore } from 'pinia';
-import { ref, watch } from 'vue';
 import { useRouter } from 'vue-router';
+import { useCatalogContextStore } from '../../../catalog/catalogContextStore';
 import { useComputeRouteLocation } from '../../location/routeLocation';
 import { useDatasetBaseInfo } from './datasetBaseInfo';
-import { useDatasetUserSettings } from './datasetUserSettings';
 import { useQueryParamsCleanUp } from './utils';
 
 export const useDatasetBaseInfoStore = defineStore(
@@ -15,12 +14,14 @@ export const useDatasetBaseInfoStore = defineStore(
   () => {
     const router = useRouter();
     const { currentRoute } = router;
-    const routeLocation = useComputeRouteLocation(currentRoute);
-
-    const userSettings = useDatasetUserSettings();
+    const catalog = useCatalogContextStore();
+    const routeLocation = useComputeRouteLocation(
+      currentRoute,
+      () => catalog.target
+    );
 
     // Compute reactive dataset base info
-    const baseInfo = useDatasetBaseInfo(routeLocation, userSettings);
+    const baseInfo = useDatasetBaseInfo(routeLocation);
 
     // Watch datasetQuery changes and update route if:
     // - search or filters changed => jump to first page
@@ -31,25 +32,7 @@ export const useDatasetBaseInfoStore = defineStore(
       baseInfo.datasetQuery
     );
 
-    // Current source
-    const source = ref(userSettings.preferredDatasetSource.value);
-
-    // Update Source Active
-    watch(
-      baseInfo.source,
-      (newSource) => {
-        source.value = newSource ?? 'embedded';
-      },
-      { immediate: true }
-    );
-
-    return {
-      ...baseInfo,
-      // TODO: change code to use the source from userSettings below
-      // such that "source" can be removed from the return statement
-      // source: userSettings.preferredSource,
-      source,
-    };
+    return baseInfo;
   }
 );
 

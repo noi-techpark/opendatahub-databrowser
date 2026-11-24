@@ -216,6 +216,9 @@ export interface DatasetQuery {
   stringified: Record<string, string>;
   default: Record<string, string>;
   preferred?: Record<string, string>;
+  // The fixed query of a catalog distribution, applied to table requests
+  // and not part of the route query
+  fixed?: Record<string, string | string[]>;
 }
 
 export interface DatasetLocation {
@@ -244,6 +247,7 @@ export interface RouteLocation {
   routeQuery: RouteQuery;
   routeId: RouteId;
   routeName: RouteName;
+  routeFixedQuery?: Record<string, string | string[]>;
 }
 
 export type ToMaybeRefs<T = unknown> = {

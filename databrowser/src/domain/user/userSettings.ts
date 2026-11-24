@@ -8,7 +8,7 @@ import { UserSettings, UserSettingsKeys } from './types';
 import { getUserSettingsGuards } from './userSettingsGuard';
 
 const initialSettings: UserSettings = {
-  preferredDatasetSource: 'embedded',
+  viewsVersion: 1,
   preferredDatasetLanguage: 'en',
   showEditHint: true,
   showHero: true,
@@ -17,6 +17,8 @@ const initialSettings: UserSettings = {
   showSaveColumnConfigurationDialog: true,
   views: {
     tableView: {},
+    active: {},
+    unassigned: {},
   },
 };
 
@@ -29,6 +31,7 @@ const userSettings = useLocalStorage<UserSettings>(
 userSettings.value = {
   ...initialSettings,
   ...userSettings.value,
+  views: { ...initialSettings.views, ...userSettings.value?.views },
 };
 
 export const useUserSettings = () => {

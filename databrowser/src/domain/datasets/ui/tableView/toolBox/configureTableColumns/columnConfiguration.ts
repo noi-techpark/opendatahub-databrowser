@@ -11,12 +11,15 @@ import { storeToRefs } from 'pinia';
 import * as R from 'ramda';
 import { computed, inject, InjectionKey, provide, ref } from 'vue';
 import { randomId } from '../../../../../../components/utils/random';
-import { useMetaDataStore } from '../../../../../metaDataConfig/tourism/metaDataStore';
-import {
-  UserSettings,
-  UserSettingTableViewConfig,
-} from '../../../../../user/types';
+import { useCatalogContextStore } from '../../../../../catalog/catalogContextStore';
+import { pickLocalized } from '../../../../../catalog/localized';
 import { useUserSettings } from '../../../../../user/userSettings';
+import {
+  customChoice,
+  customConfigId,
+  findCustomConfig,
+  withChoice,
+} from '../../../../../user/viewSettings';
 import { useDatasetBaseInfoStore } from '../../../../config/store/datasetBaseInfoStore';
 import { PropertyConfig } from '../../../../config/types';
 import { useToolBoxStore } from '../../../toolBox/toolBoxStore';
@@ -38,14 +41,21 @@ export const useColumnConfiguration = () => {
   );
   const debouncedCommit = useDebounceFn(() => commit(), 500);
 
-  // Get dataset metadata for current dataset
-  const datasetId = computed(() => useMetaDataStore().currentMetaData?.id);
-  const datasetName = computed(
-    () => useMetaDataStore().currentMetaData?.shortname
-  );
+  // The view settings are saved per distribution, or per path for a legacy
+  // route without one
+  const {
+    source,
+    baseViews,
+    viewSettingsKey: datasetId,
+    viewChoice,
+    baseFingerprint,
+  } = storeToRefs(useDatasetBaseInfoStore());
 
-  // Get source and base views from dataset store
-  const { source, baseViews } = storeToRefs(useDatasetBaseInfoStore());
+  const { distribution } = storeToRefs(useCatalogContextStore());
+  const datasetName = computed(
+    () =>
+      pickLocalized(distribution.value?.detail, 'en')?.title ?? datasetId.value
+  );
 
   // Watch for changes in datasetId, source, or deprecated setting to update columns
   watchDebounced(
@@ -92,101 +102,57 @@ export const useColumnConfiguration = () => {
   const { getUserSetting, updateUserSetting } = useUserSettings();
 
   /**
-   * Saves the current column configuration for the active dataset to user settings.
+   * Saves the current column configuration for the active dataset to user
+   * settings and makes it the active view.
    *
-   * This function performs the following operations:
-   * 1. Validates that a datasetId is available
-   * 2. Sets the preferred dataset source to 'user' to indicate custom configuration
-   * 3. Updates or creates a column configuration for the current dataset
-   * 4. Saves the configuration to the user's tableView settings
-   * 5. Clears the undo/redo history and updates the initial columns state
-   *
-   * The function handles both cases:
-   * - Updating an existing configuration if one exists for the active config ID
-   * - Creating a new configuration with a generated ID if none exists
-   *
-   * @remarks
-   * - All user setting updates are performed with `skipGuards: true` to bypass validation
-   * - The save operation sets `isSaveSuccess.value` to true upon completion
-   * - If no datasetId is available, the function logs an error and returns early
-   *
-   * @returns A promise that resolves when the configuration has been saved
+   * The column set that is active is updated, otherwise a new one is created.
+   * Either way it records the base view it was made from, so that a change of
+   * the authored view can be flagged later. The save bypasses the settings
+   * guards, the unsaved changes are the ones being saved.
    */
   const saveChanges = async () => {
-    if (datasetId.value == null) {
-      console.error('No datasetId available, cannot save column config');
+    const key = datasetId.value;
+    if (key == null) {
+      console.error('No dataset key available, cannot save column config');
       return;
     }
 
-    // Set preferred dataset source to 'user' to indicate custom configuration.
-    // Skip guards to allow saving in any case.
-    await updateUserSetting('preferredDatasetSource', 'user', {
-      skipGuards: true,
-    });
-
-    // Update the tableView user setting with the new column configuration
     const views = getUserSetting('views');
+    const present = views.tableView[key];
 
-    // Check if there's an existing configuration for the current dataset
-    const activeConfigId =
-      views.tableView[datasetId.value]?.activeConfigId ?? randomId();
+    const activeId = customConfigId(viewChoice.value);
+    const existing =
+      activeId == null ? undefined : findCustomConfig(views, key, activeId);
+    const configId = existing?.id ?? randomId();
 
-    // Find existing configuration by activeConfigId
-    const config = views.tableView[datasetId.value]?.configs.find(
-      (cfg) => cfg.id === activeConfigId
+    const config = {
+      id: configId,
+      name: existing?.name ?? `${datasetName.value} (custom)`,
+      elements: columns.value,
+      baseKey: baseFingerprint.value?.baseKey,
+      baseHash: baseFingerprint.value?.baseHash,
+    };
+
+    const configs =
+      existing == null
+        ? [...(present?.configs ?? []), config]
+        : present.configs.map((cfg) => (cfg.id === configId ? config : cfg));
+
+    await updateUserSetting(
+      'views',
+      withChoice(
+        {
+          ...views,
+          tableView: {
+            ...views.tableView,
+            [key]: { activeConfigId: configId, configs },
+          },
+        },
+        key,
+        customChoice(configId)
+      ),
+      { skipGuards: true }
     );
-
-    // If config exists, update it; otherwise, create a new one
-    if (config != null) {
-      // Update existing configuration
-      const updatedConfig = {
-        ...config,
-        elements: columns.value,
-      };
-
-      const tableView = R.assocPath<
-        UserSettingTableViewConfig,
-        UserSettings['views']['tableView']
-      >(
-        [datasetId.value],
-        {
-          activeConfigId,
-          configs:
-            views.tableView[datasetId.value]?.configs.map((cfg) =>
-              cfg.id === activeConfigId ? updatedConfig : cfg
-            ) ?? [],
-        },
-        views.tableView ?? {}
-      );
-
-      // Save the updated tableView back to user settings, skipping guards
-      await updateUserSetting('views', { tableView }, { skipGuards: true });
-    } else {
-      // Create a new configuration
-      const newConfig = {
-        id: activeConfigId,
-        name: `${datasetName.value} (custom)`,
-        elements: columns.value,
-      };
-
-      const tableView = R.assocPath<
-        UserSettingTableViewConfig,
-        UserSettings['views']['tableView']
-      >(
-        [datasetId.value],
-        {
-          activeConfigId,
-          configs: [
-            ...(views.tableView[datasetId.value]?.configs ?? []),
-            newConfig,
-          ],
-        },
-        views.tableView ?? {}
-      );
-
-      // Save the updated tableView back to user settings, skipping guards
-      await updateUserSetting('views', { tableView }, { skipGuards: true });
-    }
 
     // Clear undo / redo history after saving
     clear();
@@ -198,23 +164,10 @@ export const useColumnConfiguration = () => {
 
   /**
    * Discards any changes made to the table column configuration and reverts to the initial state.
-   *
-   * This function performs the following actions:
-   * - Validates that a datasetId is available
-   * - Restores columns to their initial configuration
-   * - Updates the baseViews with the initial column elements
-   * - Commits the changes
-   * - Clears any temporary state
-   * - Sets the save success flag to true
-   *
-   * @remarks
-   * If no datasetId is available, the function logs an error and returns early without making changes.
-   *
-   * @returns {void}
    */
   const discardChanges = () => {
     if (datasetId.value == null) {
-      console.error('No datasetId available, cannot discard column config');
+      console.error('No dataset key available, cannot discard column config');
       return;
     }
 
@@ -234,98 +187,34 @@ export const useColumnConfiguration = () => {
   };
 
   /**
-   * Deletes the currently active column configuration for the dataset.
-   *
-   * This function removes the active configuration from the user's table view settings.
-   * If no configurations remain after deletion, it cleans up the dataset entry entirely
-   * and resets the preferred dataset source to 'embedded'.
-   *
-   * @remarks
-   * - Requires a valid `datasetId` to be present
-   * - Automatically selects the first remaining configuration as active after deletion
-   * - Skips user setting guards when updating settings
-   * - Resets `preferredDatasetSource` to 'embedded' when no configurations remain
-   *
-   * @returns {void}
+   * Deletes the active custom column set and goes back to the authored view.
+   * The entry of the dataset is removed when no column set remains.
    */
   const deleteActiveConfiguration = async () => {
-    if (datasetId.value == null) {
-      console.error(
-        'No datasetId available, cannot delete column configuration'
-      );
+    const key = datasetId.value;
+    if (key == null) {
+      console.error('No dataset key available, cannot delete column config');
       return;
     }
 
     const views = getUserSetting('views');
-
-    // Check if there's an existing configuration for the current dataset
-    const activeConfigId: string | undefined =
-      views.tableView[datasetId.value]?.activeConfigId;
-
-    if (activeConfigId == null) {
-      console.warn('No active configuration to delete for this dataset');
-      // Reset preferred dataset source to 'embedded', because no user configs remain
-      await updateUserSetting('preferredDatasetSource', 'embedded', {
-        skipGuards: true,
-      });
-      return;
-    }
-
-    // Find existing configuration by activeConfigId
-    const config = views.tableView[datasetId.value]?.configs.find(
-      (cfg) => cfg.id === activeConfigId
+    const activeId = customConfigId(viewChoice.value);
+    const remaining = (views.tableView[key]?.configs ?? []).filter(
+      (cfg) => cfg.id !== activeId
     );
 
-    // If no config found, nothing to delete
-    if (config == null) {
-      console.warn('No configuration found to delete for this dataset');
-      // Reset preferred dataset source to 'embedded', because no user configs remain
-      await updateUserSetting('preferredDatasetSource', 'embedded', {
-        skipGuards: true,
-      });
-      return;
-    }
-
-    // Filter out the active configuration to delete it
-    const updatedConfigs =
-      views.tableView[datasetId.value]?.configs.filter(
-        (cfg) => cfg.id !== activeConfigId
-      ) ?? [];
-
-    // Determine new activeConfigId after deletion
-    const newActiveConfigId =
-      updatedConfigs.length > 0 ? updatedConfigs[0].id : undefined;
-
-    if (newActiveConfigId == null) {
-      // If no configurations remain, remove the entire entry for this dataset
-      const tableView = R.dissocPath<UserSettings['views']['tableView']>(
-        [datasetId.value],
-        views.tableView ?? {}
-      );
-
-      // Save the updated tableView back to user settings, skipping guards
-      await updateUserSetting('views', { tableView }, { skipGuards: true });
-      // Also reset preferred dataset source to 'embedded', because no user configs remain
-      await updateUserSetting('preferredDatasetSource', 'embedded', {
-        skipGuards: true,
-      });
+    const tableView = { ...views.tableView };
+    if (remaining.length === 0) {
+      delete tableView[key];
     } else {
-      // Otherwise, update the entry with remaining configurations
-      const tableView = R.assocPath<
-        UserSettingTableViewConfig,
-        UserSettings['views']['tableView']
-      >(
-        [datasetId.value],
-        {
-          activeConfigId: newActiveConfigId,
-          configs: updatedConfigs,
-        },
-        views.tableView ?? {}
-      );
-
-      // Save the updated tableView back to user settings, skipping guards
-      await updateUserSetting('views', { tableView }, { skipGuards: true });
+      tableView[key] = { activeConfigId: remaining[0].id, configs: remaining };
     }
+
+    await updateUserSetting(
+      'views',
+      withChoice({ ...views, tableView }, key, 'authored'),
+      { skipGuards: true }
+    );
   };
 
   const defaultConfigName = 'no name';
@@ -335,15 +224,13 @@ export const useColumnConfiguration = () => {
     }
 
     const views = getUserSetting('views');
-
-    const activeConfigId =
-      views.tableView[datasetId.value]?.activeConfigId ?? null;
-
-    const config = views.tableView[datasetId.value]?.configs.find(
-      (cfg) => cfg.id === activeConfigId
+    const activeId = customConfigId(viewChoice.value);
+    return (
+      (activeId == null
+        ? undefined
+        : findCustomConfig(views, datasetId.value, activeId)?.name) ??
+      defaultConfigName
     );
-
-    return config?.name ?? defaultConfigName;
   });
 
   const undoLastChange = () => {

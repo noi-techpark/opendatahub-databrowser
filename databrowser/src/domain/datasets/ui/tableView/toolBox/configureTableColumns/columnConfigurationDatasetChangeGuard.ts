@@ -8,35 +8,18 @@ import {
   RouteLocationNormalized,
   RouteLocationNormalizedLoaded,
 } from 'vue-router';
-import { useMetaDataForAllDatasets } from '../../../../../../pages/datasets/overview/useDatasets';
-import { findMetaDataForPathAndQuery } from '../../../../../metaDataConfig/tourism/useMetaData';
-import { computeRoutePath } from '../../../../location/routePath';
-import { stringifyRouteQuery } from '../../../../location/stringifyQuery';
+import { computeRouteViewSettingsKey } from '../../../../location/routeViewKey';
 
 export const useColumnConfigurationDatasetChangeGuard = (
   mode: Ref<'tableColumns' | 'columnSettings'>
 ) => {
-  const { metaData } = useMetaDataForAllDatasets();
-
   const datasetChangeGuard: NavigationGuard = async (
     to: RouteLocationNormalized,
     from: RouteLocationNormalizedLoaded
   ) => {
-    // Find metadata for from and to route
-    const toMetaData = findMetaDataForPathAndQuery(
-      metaData.value,
-      computeRoutePath(to),
-      stringifyRouteQuery(to.query)
-    );
-    const fromMetaData = findMetaDataForPathAndQuery(
-      metaData.value,
-      computeRoutePath(from),
-      stringifyRouteQuery(from.query)
-    );
-
     // If we stay in the same dataset's table view, just navigate
     // Otherwise, switch back to tableColumns mode, showing the list of columns
-    if (toMetaData?.id !== fromMetaData?.id) {
+    if (computeRouteViewSettingsKey(to) !== computeRouteViewSettingsKey(from)) {
       mode.value = 'tableColumns';
     }
   };

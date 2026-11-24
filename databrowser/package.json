@@ -6,6 +6,8 @@
     "dev": "vite",
     "build": "run-p type-check \"build-only {@}\" --",
     "preview": "vite preview",
+    "dev:webcomponent": "vite --config vite.webcomponent.config.ts",
+    "build:webcomponent": "vite build --config vite.webcomponent.config.ts && vite build --config vite.webcomponent.config.ts --mode module",
     "build-only": "vite build",
     "type-check": "vue-tsc --build",
     "test": "run-p build && vitest run",
@@ -13,6 +15,8 @@
     "test:ui": "vitest --ui",
     "test:coverage": "vitest run --coverage",
     "lint": "eslint --cache --max-warnings 0 src",
+    "catalog:snapshot": "node scripts/catalog-snapshot.mjs",
+    "catalog:check": "node scripts/catalog-check.mjs",
     "lint:fix": "eslint --cache --max-warnings 0 --fix src",
     "prepare": "cd .. && husky"
   },

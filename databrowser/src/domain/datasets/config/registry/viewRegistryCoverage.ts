@@ -1,0 +1,123 @@
+// SPDX-FileCopyrightText: NOI Techpark <digital@noi.bz.it>
+//
+// SPDX-License-Identifier: AGPL-3.0-or-later
+
+import { resolveView } from './resolveView';
+import { ViewDistribution, ViewRegistry } from './types';
+
+export interface CoverageDistribution extends ViewDistribution {
+  lifecycle: string;
+}
+
+export interface CoverageProblems {
+  // Distributions of a claimed standard that resolve to no view and are not
+  // acknowledged as a gap
+  uncovered: string[];
+  // Acknowledged gaps that are covered now or match no distribution
+  staleGaps: string[];
+  // Overrides naming a distribution that is not in the catalog
+  deadOverrides: string[];
+  // Violations of the registry shape
+  invariants: string[];
+  // Entries that match no catalog distribution, reported as warnings
+  deadKeys: string[];
+}
+
+const natures = ['static', 'realtime', 'archive', 'derived'];
+
+const withoutNature = (key: string): string | undefined => {
+  const nature = natures.find((n) => key.endsWith(`/${n}`));
+  return nature == null ? undefined : key.slice(0, -(nature.length + 1));
+};
+
+const wildcardShape = /^[^/*]+\/[^/*]+\/\*(\/[^/*]+)?$/;
+
+export const checkRegistryShape = (registry: ViewRegistry): string[] => {
+  const problems: string[] = [];
+
+  const claimed = new Set(registry.standards);
+  const checkStandard = (key: string) => {
+    if (!claimed.has(key.split('/')[0])) {
+      problems.push(`${key}: names a standard that is not claimed`);
+    }
+  };
+
+  for (const entries of [registry.keys, registry.wildcards]) {
+    for (const key of Object.keys(entries)) {
+      checkStandard(key);
+      const base = withoutNature(key);
+      if (base != null && entries[base] != null) {
+        problems.push(`${key}: also exists without nature as ${base}`);
+      }
+    }
+  }
+
+  for (const key of Object.keys(registry.keys)) {
+    if (key.includes('*')) {
+      problems.push(`${key}: wildcard in an exact key, use wildcards`);
+    }
+  }
+
+  for (const key of Object.keys(registry.wildcards)) {
+    if (!wildcardShape.test(key)) {
+      problems.push(`${key}: a wildcard replaces the entity and nothing else`);
+    }
+  }
+
+  return problems;
+};
+
+export const checkRegistryCoverage = (
+  registry: ViewRegistry,
+  acknowledgedGaps: Record<string, string>,
+  catalog: CoverageDistribution[]
+): CoverageProblems => {
+  const claimed = new Set(registry.standards);
+  const claimedDistributions = catalog.filter(
+    ({ standard, lifecycle }) =>
+      claimed.has(standard.name) && lifecycle !== 'retired'
+  );
+
+  const resolutions = claimedDistributions.map((distribution) => ({
+    distribution,
+    resolution: resolveView(registry, distribution),
+  }));
+
+  const gapKeys = new Set(
+    resolutions
+      .filter(({ resolution }) => resolution.level === 'none')
+      .map(({ resolution }) => resolution.key)
+  );
+
+  const uncovered = resolutions
+    .filter(
+      ({ resolution }) =>
+        resolution.level === 'none' && acknowledgedGaps[resolution.key] == null
+    )
+    .map(
+      ({ distribution, resolution }) => `${distribution.id}: ${resolution.key}`
+    );
+
+  const staleGaps = Object.keys(acknowledgedGaps).filter(
+    (key) => !gapKeys.has(key)
+  );
+
+  const catalogIds = new Set(catalog.map(({ id }) => id));
+  const deadOverrides = Object.keys(registry.distributions).filter(
+    (id) => !catalogIds.has(id)
+  );
+
+  const usedKeys = new Set(resolutions.map(({ resolution }) => resolution.key));
+  const deadKeys = [
+    ...Object.keys(registry.keys),
+    ...Object.keys(registry.wildcards),
+  ].filter((key) => !usedKeys.has(key));
+
+  return {
+    uncovered,
+    staleGaps,
+    deadOverrides,
+    invariants: checkRegistryShape(registry),
+    deadKeys,
+  };
+};

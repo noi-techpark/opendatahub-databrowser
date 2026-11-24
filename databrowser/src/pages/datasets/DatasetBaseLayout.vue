@@ -6,7 +6,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 
 <template>
   <AppLayout :show-app-footer="false">
-    <div v-if="isError">
+    <div v-if="isError && noViewKey == null">
       <AlertError :title="'Error!'">{{ error?.message }}</AlertError>
     </div>
 
@@ -17,7 +17,8 @@ SPDX-License-Identifier: AGPL-3.0-or-later
         <ContentAlignmentX>
           <DatasetHeader />
         </ContentAlignmentX>
-        <template v-if="hasConfig">
+        <NoViewConfigured v-if="noViewKey != null" :registry-key="noViewKey" />
+        <template v-else-if="hasConfig">
           <slot></slot>
         </template>
       </div>
@@ -27,18 +28,34 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 
 <script setup lang="ts">
 import { storeToRefs } from 'pinia';
-import { onErrorCaptured } from 'vue';
+import { computed, onErrorCaptured, ref } from 'vue';
 import AlertError from '../../components/alert/AlertError.vue';
 import ContentAlignmentX from '../../components/content/ContentAlignmentX.vue';
 import ContentDivider from '../../components/content/ContentDivider.vue';
 import { useDatasetBaseInfoStore } from '../../domain/datasets/config/store/datasetBaseInfoStore';
+import { NoViewConfiguredError } from '../../domain/datasets/config/load/datasetConfigResolver';
+import NoViewConfigured from '../../domain/datasets/ui/common/NoViewConfigured.vue';
 import DatasetHeader from '../../domain/datasets/ui/header/DatasetHeader.vue';
 import AppLayout from '../../layouts/AppLayout.vue';
 
-const { hasConfig, isError, error } = storeToRefs(useDatasetBaseInfoStore());
+const {
+  hasConfig,
+  isError,
+  error: resolveError,
+} = storeToRefs(useDatasetBaseInfoStore());
+
+const capturedError = ref<Error>();
+const error = computed(() => capturedError.value ?? resolveError.value);
+
+// The registry has no view for the distribution, an explicit state
+const noViewKey = computed(() =>
+  resolveError.value instanceof NoViewConfiguredError
+    ? resolveError.value.key
+    : undefined
+);
 
 onErrorCaptured((hook) => {
   console.error('--------ERROR CAPTURED', hook);
-  error.value = hook;
+  capturedError.value = hook;
 });
 </script>

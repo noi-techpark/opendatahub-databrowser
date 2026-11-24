@@ -1,0 +1,114 @@
+// SPDX-FileCopyrightText: NOI Techpark <digital@noi.bz.it>
+//
+// SPDX-License-Identifier: AGPL-3.0-or-later
+
+import axios from 'axios';
+import { catalogApiUrl } from '../../config/utils';
+import { toError } from '../utils/convertError';
+import {
+  CatalogPage,
+  CatalogTool,
+  DataService,
+  Dataset,
+  DatasetSummary,
+  Distribution,
+  DistributionSummary,
+} from './types';
+
+// The catalog is public, reads are anonymous and carry no credentials
+const catalogClient = axios.create({ baseURL: catalogApiUrl });
+
+export const supportedStandards = [
+  'opendatahub-content',
+  'opendatahub-timeseries',
+];
+
+export const listedLifecycles = ['beta', 'supported', 'deprecated'];
+
+const PAGE_SIZE = 200;
+
+type QueryParams = Record<string, string | number | string[] | undefined>;
+
+const toSearchParams = (params: QueryParams): URLSearchParams => {
+  const search = new URLSearchParams();
+  for (const [key, value] of Object.entries(params)) {
+    if (value == null) {
+      continue;
+    }
+    for (const entry of Array.isArray(value) ? value : [value]) {
+      search.append(key, String(entry));
+    }
+  }
+  return search;
+};
+
+const get = async <T>(path: string, params: QueryParams = {}): Promise<T> => {
+  try {
+    const response = await catalogClient.get<T>(path, {
+      params: toSearchParams(params),
+    });
+    return response.data;
+  } catch (err) {
+    throw toError(err);
+  }
+};
+
+const getAllPages = async <T>(
+  path: string,
+  params: QueryParams
+): Promise<T[]> => {
+  const items: T[] = [];
+  let cursor: string | undefined;
+  do {
+    const page: CatalogPage<T> = await get<CatalogPage<T>>(path, {
+      ...params,
+      limit: PAGE_SIZE,
+      cursor,
+    });
+    items.push(...page.items);
+    cursor = page.nextCursor;
+  } while (cursor != null);
+  return items;
+};
+
+export const fetchDistribution = (id: string) =>
+  get<Distribution>(`/distributions/${encodeURIComponent(id)}`);
+
+export const fetchDataService = (id: string) =>
+  get<DataService>(`/data-services/${encodeURIComponent(id)}`);
+
+export const fetchTools = async () =>
+  (await get<{ items: CatalogTool[] }>('/tools')).items;
+
+export const fetchDistributionSummaries = (params: QueryParams = {}) =>
+  getAllPages<DistributionSummary>('/distributions', {
+    standard: supportedStandards,
+    lifecycle: listedLifecycles,
+    ...params,
+  });
+
+export const fetchDatasetSummaries = () =>
+  getAllPages<DatasetSummary>('/datasets', { standard: supportedStandards });
+
+export const fetchDataset = (id: string) =>
+  get<Dataset>(`/datasets/${encodeURIComponent(id)}`);
+
+let distributionSummaries: Promise<DistributionSummary[]> | undefined;
+
+// One shared request for the whole list: the selector, the legacy route
+// lookup and the view migration all read it
+export const loadDistributionSummaries = () => {
+  distributionSummaries ??= fetchDistributionSummaries().catch((err) => {
+    distributionSummaries = undefined;
+    throw err;
+  });
+  return distributionSummaries;
+};
+
+const catalogOrigin = () => catalogApiUrl.replace(/\/v\d+$/, '');
+
+export const catalogDatasetUrl = (datasetId: string): string =>
+  `${catalogOrigin()}/datasets/${encodeURIComponent(datasetId)}`;
+
+export const catalogDistributionUrl = (distributionId: string): string =>
+  `${catalogOrigin()}/distributions/${encodeURIComponent(distributionId)}`;
