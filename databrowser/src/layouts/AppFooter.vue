@@ -68,7 +68,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
               {{ t('footer.columns.relevantLinks.title') }}
             </li>
             <li>
-              <router-link to="/dataset-overview" class="hover-underline">
+              <router-link to="/" class="hover-underline">
                 {{ t('header.menu.datasets') }}
               </router-link>
             </li>

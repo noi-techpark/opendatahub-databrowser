@@ -1,0 +1,114 @@
+{
+  "title": "OpenDataHub Map",
+  "description": "Two custom elements on OpenDataHub vector tiles: <opendatahub-map>, the map alone with pins, clusters and an optional detail panel, and <opendatahub-databrowser-map>, the databrowser's map view with dataset rail, header and detail panels built on it.",
+  "descriptionAbstract": "OpenDataHub catalog map",
+  "license": "AGPL-3.0-or-later",
+  "repositoryUrl": "https://github.com/noi-techpark/it.bz.opendatahub.databrowser.git",
+  "shortName": "opendatahub-map",
+  "copyrightHolders": [
+    {
+      "name": "NOI Techpark",
+      "email": "digital@noi.bz.it",
+      "organization": "NOI Techpark",
+      "organizationUrl": "https://noi.bz.it"
+    }
+  ],
+  "authors": [
+    {
+      "name": "NOI Techpark",
+      "email": "digital@noi.bz.it",
+      "organization": "NOI Techpark",
+      "organizationUrl": "https://noi.bz.it"
+    }
+  ],
+  "searchTags": ["map", "opendatahub", "catalog", "datasets"],
+  "dist": {
+    "basePath": "dist",
+    "files": ["opendatahub-map.js"],
+    "scripts": [
+      {
+        "file": "opendatahub-map.js",
+        "parameter": ""
+      }
+    ]
+  },
+  "configuration": {
+    "tagName": "opendatahub-map",
+    "options": [
+      {
+        "key": "catalog-url",
+        "type": "text",
+        "label": "Catalog API base URL",
+        "required": true
+      },
+      {
+        "key": "dataset",
+        "type": "text",
+        "label": "Dataset id to show (merged preview of all its distributions)",
+        "required": false
+      },
+      {
+        "key": "distribution",
+        "type": "text",
+        "label": "Distribution id to show",
+        "required": false
+      },
+      {
+        "key": "selected",
+        "type": "text",
+        "label": "Distribution ids selected initially, comma-separated",
+        "required": false
+      },
+      {
+        "key": "catalog-site",
+        "type": "text",
+        "label": "Catalog frontend base URL for the Open in the catalog action",
+        "required": false
+      },
+      {
+        "key": "tools",
+        "type": "text",
+        "label": "Tool ids allowed for the Open in actions, comma-separated",
+        "required": false
+      },
+      {
+        "key": "language",
+        "type": "select",
+        "label": "Language",
+        "required": false,
+        "options": {
+          "values": ["en", "de", "it"],
+          "default": "en"
+        }
+      },
+      {
+        "key": "detail",
+        "type": "select",
+        "label": "Detail panel on click (none: only events)",
+        "required": false,
+        "options": {
+          "values": ["panel", "none"],
+          "default": "panel"
+        }
+      },
+      {
+        "key": "center",
+        "type": "text",
+        "label": "Initial centre as lng,lat",
+        "required": false,
+        "options": {
+          "default": "11.3551,46.4997"
+        }
+      },
+      {
+        "key": "zoom",
+        "type": "text",
+        "label": "Initial zoom",
+        "required": false,
+        "options": {
+          "default": "6"
+        }
+      }
+    ]
+  }
+}

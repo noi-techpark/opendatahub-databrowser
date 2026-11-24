@@ -1,0 +1,212 @@
+<!--
+SPDX-FileCopyrightText: NOI Techpark <digital@noi.bz.it>
+
+SPDX-License-Identifier: AGPL-3.0-or-later
+-->
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>OpenDataHub map components</title>
+    <style>
+      @font-face {
+        font-family: 'SourceSansPro';
+        font-weight: 400;
+        src: url('/fonts/SourceSansPro-Regular.ttf') format('truetype');
+      }
+      @font-face {
+        font-family: 'SourceSansPro';
+        font-weight: 600;
+        src: url('/fonts/SourceSansPro-SemiBold.ttf') format('truetype');
+      }
+      @font-face {
+        font-family: 'SourceSansPro';
+        font-weight: 700;
+        src: url('/fonts/SourceSansPro-Bold.ttf') format('truetype');
+      }
+      body {
+        margin: 0;
+        font-family: 'SourceSansPro', system-ui, sans-serif;
+      }
+      header {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 0.75rem;
+        padding: 0.5rem 1rem;
+        border-bottom: 1px solid #8884;
+      }
+      header h1 {
+        margin: 0;
+        font-size: 1rem;
+      }
+      header nav {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.5rem;
+      }
+      main.raw opendatahub-map {
+        display: block;
+        height: calc(100vh - 11rem);
+      }
+      main.gallery {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(32rem, 1fr));
+        gap: 1rem;
+        padding: 1rem;
+      }
+      main.gallery section h2 {
+        margin: 0 0 0.25rem;
+        font-size: 0.9rem;
+      }
+      main.gallery opendatahub-map,
+      main.gallery opendatahub-databrowser-map {
+        height: 32rem;
+      }
+      pre#log {
+        height: 6rem;
+        margin: 0;
+        padding: 0.5rem 1rem;
+        overflow: auto;
+        border-top: 1px solid #8884;
+        font-size: 0.75rem;
+      }
+    </style>
+  </head>
+  <body>
+    <header id="bar" hidden>
+      <h1>opendatahub-map</h1>
+      <nav id="nav"></nav>
+    </header>
+    <main id="main"></main>
+    <pre id="log" aria-label="Events" hidden></pre>
+    <script type="module">
+      import './main.ts';
+
+      // ?component=raw|composite (default composite)
+      //   &catalog=http://localhost:8000/v1 &dataset=<id> | &distribution=<id> | &selected=a,b
+      // Optional: language, site, tools, record, center, zoom, detail, tiles, layers, minzoom, maxzoom,
+      // style-light, cluster-radius, cluster-max-zoom
+      const query = new URLSearchParams(location.search);
+      const catalog = query.get('catalog') || `${location.origin}/v1`;
+      const passthrough = [
+        'dataset',
+        'distribution',
+        'selected',
+        'language',
+        'tools',
+        'record',
+        'center',
+        'zoom',
+        'detail',
+        'tiles',
+        'layers',
+        'minzoom',
+        'maxzoom',
+        'style-light',
+        'cluster-radius',
+        'cluster-max-zoom',
+      ];
+
+      function create(tag, attributes) {
+        const element = document.createElement(tag);
+        element.setAttribute('catalog-url', catalog);
+        element.setAttribute('catalog-site', query.get('site') || '');
+        for (const [name, value] of Object.entries(attributes))
+          if (value !== undefined && value !== '')
+            element.setAttribute(name, value);
+        return element;
+      }
+
+      const log = document.getElementById('log');
+      for (const name of ['feature', 'cluster', 'navigate', 'error']) {
+        document.addEventListener(`opendatahub-map:${name}`, (event) => {
+          log.textContent =
+            `${name} ${JSON.stringify(event.detail)}\n` + log.textContent;
+        });
+      }
+      document.addEventListener('opendatahub-map:close', () => {
+        if (history.length > 1) history.back();
+        else window.close();
+      });
+
+      const attributesFromQuery = () => {
+        const attributes = {};
+        for (const name of passthrough)
+          if (query.has(name)) attributes[name] = query.get(name);
+        return attributes;
+      };
+
+      const main = document.getElementById('main');
+      const single = [...query.keys()].length > 0;
+      if (single && query.get('component') === 'raw') {
+        main.className = 'raw';
+        document.getElementById('bar').hidden = false;
+        log.hidden = false;
+        main.append(create('opendatahub-map', attributesFromQuery()));
+        const nav = document.getElementById('nav');
+        for (const [label, href] of [
+          ['composite', '?component=composite'],
+          ['parking-stations', '?component=raw&dataset=parking-stations'],
+          ['museums', '?component=raw&dataset=museums'],
+          [
+            'parking-stations.inventory',
+            '?component=raw&distribution=parking-stations.inventory',
+          ],
+        ]) {
+          const link = document.createElement('a');
+          link.textContent = label;
+          const target = new URLSearchParams(href.slice(1));
+          for (const name of ['catalog', 'language', 'site'])
+            if (query.has(name)) target.set(name, query.get(name));
+          link.href = `?${target.toString()}`;
+          nav.append(link);
+        }
+      } else if (single) {
+        main.className = 'composite';
+        main.append(
+          create('opendatahub-databrowser-map', {
+            overlay: 'true',
+            closable: query.get('closable') ?? 'true',
+            ...attributesFromQuery(),
+          })
+        );
+      } else {
+        main.className = 'gallery';
+        document.getElementById('bar').hidden = true;
+        const showcase = [
+          ['Composite, nothing selected', 'opendatahub-databrowser-map', {}],
+          [
+            'Composite, parking-stations selected',
+            'opendatahub-databrowser-map',
+            { dataset: 'parking-stations' },
+          ],
+          [
+            'Raw, parking-stations',
+            'opendatahub-map',
+            { dataset: 'parking-stations' },
+          ],
+          [
+            'Raw, museums in German, no panel',
+            'opendatahub-map',
+            { dataset: 'museums', language: 'de', detail: 'none' },
+          ],
+          [
+            'Raw, parking-stations.inventory',
+            'opendatahub-map',
+            { distribution: 'parking-stations.inventory' },
+          ],
+        ];
+        for (const [title, tag, attributes] of showcase) {
+          const section = document.createElement('section');
+          const heading = document.createElement('h2');
+          heading.textContent = title;
+          section.append(heading, create(tag, attributes));
+          main.append(section);
+        }
+      }
+    </script>
+  </body>
+</html>

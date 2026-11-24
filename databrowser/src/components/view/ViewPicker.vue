@@ -9,12 +9,12 @@ SPDX-License-Identifier: AGPL-3.0-or-later
     <SelectCustom
       id="mobile-view-picker"
       extra-button-classes="h-11"
-      :options="views"
+      :options="options"
       v-model="internalPicked"
       :size="SelectSize.xs"
       :show-search-when-at-least-count-options="Infinity"
       :z-index="10"
-      label="View"
+      :label="t('catalog.view.label')"
       :iconComponent="OdhView"
       extra-height
     />
@@ -23,36 +23,20 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 
 <script setup lang="ts">
 import { ref, toRefs, watch } from 'vue';
-import { SelectSize } from '../select/types';
+import { useI18n } from 'vue-i18n';
+import { SelectOption, SelectSize } from '../select/types';
 import OdhView from '@/components/svg/odh/OdhView.vue';
 import SelectCustom from '@/components/select/SelectCustom.vue';
-import { useI18n } from 'vue-i18n';
-import { DatasetConfigSource } from '@/domain/datasets/config/types';
 
 const { t } = useI18n();
 
-const props = defineProps<{ picked: DatasetConfigSource }>();
+const props = defineProps<{ picked: string; options: SelectOption[] }>();
 
 const { picked } = toRefs(props);
 
 const emit = defineEmits<{
-  (event: 'pickedChange', source: DatasetConfigSource): void;
+  (event: 'pickedChange', choice: string): void;
 }>();
-
-const views = [
-  {
-    label: t('datasets.header.viewUserShortLabel'),
-    value: 'user',
-  },
-  {
-    label: t('datasets.header.viewEmbeddedShortLabel'),
-    value: 'embedded',
-  },
-  {
-    label: t('datasets.header.viewGeneratedShortLabel'),
-    value: 'generated',
-  },
-];
 
 const internalPicked = ref(picked.value);
 

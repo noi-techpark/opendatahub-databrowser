@@ -6,33 +6,11 @@ import { storeToRefs } from 'pinia';
 import { computed, MaybeRef, toValue } from 'vue';
 import { RouteLocationNamedRaw, useRouter } from 'vue-router';
 import { DatasetPage } from '../../../../routes';
-import { useMetaDataStore } from '../../../metaDataConfig/tourism/metaDataStore';
-import { PathSegments } from '../../config/types';
+import { computeAccessLocation } from '../../../catalog/accessLocation';
+import { useCatalogContextStore } from '../../../catalog/catalogContextStore';
+import { distributionIdQueryKey } from '../../../catalog/routeKeys';
+import { useDatasetBaseInfoStore } from '../../config/store/datasetBaseInfoStore';
 import { useDatasetQueryStore } from '../../location/store/datasetQueryStore';
-
-// TODO: make this file a store?
-
-export const usePaths = () => {
-  const datasetOverviewForId = (id: MaybeRef<string>) =>
-    computed<RouteLocationNamedRaw>(() => ({
-      name: 'OverviewDetailPage',
-      params: { id: toValue(id) },
-    }));
-
-  const tableViewPathForId = (pathSegments: MaybeRef<PathSegments>) =>
-    computed<RouteLocationNamedRaw>(() => ({
-      name: DatasetPage.TABLE,
-      params: {
-        domain: 'tourism',
-        pathSegments: toValue(pathSegments),
-      },
-    }));
-
-  return {
-    datasetOverviewForId,
-    tableViewPathForId,
-  };
-};
 
 export const usePathsForCurrentRoute = () => {
   const { buildPath, buildPathForId } = initPathBuilder();
@@ -89,7 +67,8 @@ export const usePathsForCurrentRoute = () => {
 };
 
 const initPathBuilder = () => {
-  const { currentMetaData } = storeToRefs(useMetaDataStore());
+  const { distribution } = storeToRefs(useCatalogContextStore());
+  const { datasetDomain, datasetPath } = storeToRefs(useDatasetBaseInfoStore());
   const currentLanguage = useDatasetQueryStore().handle('language');
   const router = useRouter();
 
@@ -98,8 +77,18 @@ const initPathBuilder = () => {
     preserveHash: boolean = true
   ): RouteLocationNamedRaw => ({
     name: name,
+    // A catalog route holds no path parameters, the path routes need them
+    params: {
+      domain: datasetDomain.value ?? '',
+      pathSegments: datasetPath.value ?? [],
+    },
     query: {
-      ...currentMetaData.value?.apiFilter,
+      ...(distribution.value == null
+        ? {}
+        : computeAccessLocation(distribution.value.accessURL).query),
+      ...(distribution.value == null
+        ? {}
+        : { [distributionIdQueryKey]: distribution.value.id }),
       language: currentLanguage.value,
     },
     hash: preserveHash ? router.currentRoute.value.hash : undefined,
@@ -109,10 +98,10 @@ const initPathBuilder = () => {
     name: string,
     id: string,
     preserveHash: boolean = true
-  ) => ({
-    ...buildPath(name, preserveHash),
-    params: { id },
-  });
+  ) => {
+    const path = buildPath(name, preserveHash);
+    return { ...path, params: { ...path.params, id } };
+  };
 
   return { buildPath, buildPathForId };
 };

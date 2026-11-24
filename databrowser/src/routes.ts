@@ -3,6 +3,9 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
 import { createRouter, createWebHistory } from 'vue-router';
+import { catalogDatasetUrl } from './domain/catalog/catalogApi';
+import { createLegacyRouteGuard } from './domain/catalog/legacyRouteGuard';
+import { CatalogPage } from './domain/catalog/routeNames';
 import { ViewKey } from './domain/datasets/config/types';
 
 export const DatasetPage: Record<Uppercase<ViewKey>, string> = {
@@ -50,15 +53,29 @@ export const router = createRouter({
       component: () => import('./pages/DatasetLinkPage.vue'),
     },
     {
-      path: '/',
-      component: () => import('./pages/datasets/overview/OverviewListPage.vue'),
-      name: 'OverviewListPage',
+      path: '/catalog/distributions/:distributionId',
+      component: () => import('./pages/CatalogDistributionPage.vue'),
+      name: CatalogPage.TABLE,
     },
     {
+      path: '/catalog/distributions/:distributionId/records/:recordId',
+      component: () => import('./pages/CatalogRecordPage.vue'),
+      name: CatalogPage.RECORD,
+    },
+    {
+      path: '/',
+      component: () => import('./pages/StartPage.vue'),
+      name: 'StartPage',
+    },
+    {
+      // Old catalogue links carry a MetaData id, which is an alias of a
+      // catalog dataset
       path: '/dataset-overview/:id',
-      component: () =>
-        import('./pages/datasets/overview/OverviewDetailPage.vue'),
-      name: 'OverviewDetailPage',
+      beforeEnter: (to) => {
+        window.location.assign(catalogDatasetUrl(String(to.params.id)));
+        return false;
+      },
+      component: () => import('./pages/StartPage.vue'),
     },
     {
       path: '/:pathMatch(.*)*',
@@ -66,3 +83,11 @@ export const router = createRouter({
     },
   ],
 });
+
+router.beforeEach(
+  createLegacyRouteGuard({
+    table: DatasetPage.TABLE,
+    detail: DatasetPage.DETAIL,
+    others: new Set([DatasetPage.EDIT, DatasetPage.NEW, DatasetPage.RAW]),
+  })
+);

@@ -1,0 +1,115 @@
+/*
+ * SPDX-FileCopyrightText: NOI Techpark <digital@noi.bz.it>
+ *
+ * SPDX-License-Identifier: AGPL-3.0-or-later
+ */
+
+@import 'tailwindcss' source(none);
+
+@source './components';
+@source './lib';
+
+@plugin '@tailwindcss/forms';
+
+/* The databrowser's design tokens (src/index.css). */
+@theme {
+  --text-2xs: 0.625rem;
+  --text-3xs: 0.5rem;
+
+  --color-hint-info: #50742f;
+  --color-dialog: #687182;
+  --color-lightgray: #eaebed;
+
+  --color-green-400: #50742f;
+  --color-green-500: #476929;
+  --color-green-700: #234009;
+
+  --color-gray-50: #f4f8f9;
+  --color-gray-100: #f1f3f4;
+  --color-gray-200: #efefef;
+  --color-gray-250: #e3e4e7;
+  --color-gray-300: #dcdde1;
+  --color-gray-400: #e0e1e5;
+  --color-gray-600: #707c7e;
+  --color-gray-700: #494d50;
+  --color-gray-900: #3c4043;
+}
+
+/*
+ * Tailwind declares its custom property defaults with @property, which a shadow root ignores.
+ * The ones the used utilities read are given here.
+ */
+@layer base {
+  :host,
+  *,
+  ::before,
+  ::after {
+    --tw-border-style: solid;
+    --tw-divide-y-reverse: 0;
+    --tw-font-weight: initial;
+    --tw-shadow: 0 0 #0000;
+    --tw-shadow-color: initial;
+    --tw-inset-shadow: 0 0 #0000;
+    --tw-ring-shadow: 0 0 #0000;
+    --tw-inset-ring-shadow: 0 0 #0000;
+    --tw-ring-offset-shadow: 0 0 #0000;
+    --tw-ring-offset-width: 0px;
+    --tw-ring-offset-color: #fff;
+    --tw-ring-color: initial;
+    --tw-outline-style: solid;
+    --tw-leading: initial;
+  }
+
+  :host {
+    display: block;
+    height: 32rem;
+    color: var(--color-gray-900);
+    font-family:
+      'SourceSansPro',
+      ui-sans-serif,
+      system-ui,
+      -apple-system;
+    line-height: 1.5;
+    -webkit-text-size-adjust: 100%;
+  }
+
+  *,
+  ::after,
+  ::before {
+    border-color: var(--color-gray-200, currentcolor);
+  }
+
+  button:not(:disabled),
+  [role='button']:not(:disabled) {
+    cursor: pointer;
+  }
+
+  a {
+    text-decoration-line: underline;
+  }
+
+  a:focus-visible:not([button-link]) {
+    outline: 1px solid var(--color-green-500);
+    outline-offset: 2px;
+  }
+
+  button:focus-visible,
+  input:focus-visible,
+  ul:focus-visible {
+    outline: 1px solid var(--color-green-500);
+  }
+
+  input:focus-visible {
+    outline-width: 0;
+  }
+
+  [type='checkbox']:focus {
+    outline-color: var(--color-green-500);
+  }
+
+  [type='text']:focus,
+  [type='search']:focus {
+    box-shadow: none;
+    border-color: transparent;
+  }
+}

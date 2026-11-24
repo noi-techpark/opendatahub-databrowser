@@ -639,107 +639,71 @@
       "close": "Close"
     }
   },
-  "overview": {
-    "cardAccess": {
-      "accessData": "Access data",
-      "dataAccess": "Data access",
-      "viewInDataBrowser": "View in Data Browser"
+  "catalog": {
+    "picker": {
+      "title": "Choose a dataset",
+      "intro": "Datasets of the OpenDataHub catalog that the databrowser can show as a table.",
+      "button": "Datasets",
+      "search": "Search datasets",
+      "datasets": "Datasets",
+      "noResults": "No dataset matches the search",
+      "loading": "Loading datasets",
+      "error": "The dataset list could not be loaded from the catalog",
+      "distributionsOf": "Distributions of {dataset}",
+      "back": "All datasets",
+      "deprecated": "deprecated",
+      "noView": "No databrowser view",
+      "openIn": "Open in {tool}",
+      "openInCatalog": "Open in the catalog"
     },
-    "cardDescription": {
-      "description": "Description"
+    "view": {
+      "label": "View",
+      "authored": "Authored",
+      "custom": "Custom: {name}",
+      "generated": "Generated from the API schema",
+      "legacy": "Legacy path route, no catalog distribution",
+      "legacyTag": "Legacy route",
+      "customBase": "based on {base}",
+      "baseChanged": "The authored view changed since you saved this custom view.",
+      "review": "Review",
+      "reset": "Reset to authored"
     },
-    "cardItem": {
-      "accessTableView": "Access to table view",
-      "accessTableInfo": "More info on dataset",
-      "showDatasetApi": "Show dataset API"
+    "noView": {
+      "title": "No view configured for {key}",
+      "description": "The databrowser has no authored view for this kind of distribution yet. The catalog describes it, but the databrowser does not guess a view.",
+      "generate": "Show the view generated from the API schema",
+      "openApi": "Open the API response",
+      "openInCatalog": "Open in the catalog",
+      "reason": "Known gap: {reason}"
     },
-    "cardSuggestion": {
-      "otherDatasets": "Datasets you may also like"
+    "page": {
+      "loading": "Loading distribution",
+      "notFound": "The catalog has no distribution {id}",
+      "error": "The catalog could not be reached",
+      "unsupported": "The databrowser does not show {standard} distributions",
+      "unsupportedHint": "The catalog describes this distribution, and may list other tools that open it.",
+      "backToDatasets": "Choose another dataset"
     },
-    "cardTabs": {
-      "apiVersion": "API version",
-      "contact": "Contact and support",
-      "moreInfo": "More information",
-      "openData": "Open Data",
-      "output": "Output",
-      "sources": "Sources",
-      "swaggerUrl": "Swagger URL"
-    },
-    "dataLicence": {
-      "info": "All publicly (without a login) available data is either under license CC0 or CC-BY."
-    },
-    "dataset": {
-      "titleJoiner": "from"
-    },
-    "detailPage": {
-      "toOverview": "Back to overview"
-    },
-    "hero": {
-      "details": "Details"
-    },
-    "info": {
-      "dataAvailability": {
-        "accessLimited": "Limited access",
-        "accessFull": "Full access",
-        "availability": "Availability of data"
-      },
-      "dataSpace": {
-        "unknown": "Unknown"
-      },
-      "recordCount": {
-        "availableRecords": "Available records",
-        "closed": "closed",
-        "open": "open",
-        "reduced": "reduced"
-      },
-      "sources": {
-        "sources": "Sources"
-      }
-    },
-    "listPage": {
-      "heroCloseText": "If you close it, this information text will no longer be displayed.",
-      "heroTitle": "This is the Data Browser of the Open Data Hub.",
-      "heroSubtitle": "Explore and navigate through Open Data you need to build your next service.",
-      "heroMoreInfo": "More info",
-      "accessOfData": "Access of data",
-      "listOfAllDatasets": "List of all datasets",
-      "loadOtherDatasets": "Loading all other datasets...",
-      "otherDatasets": "All other datasets",
-      "showAllEndpoints": "Show all available Endpoints",
-      "datasetFound": "Dataset found",
-      "datasetsFound": "Datasets found",
-      "filter": "Filter",
-      "filtered": "(filtered)",
-      "resetFilters": "Reset Filters",
-      "noMetadataAvailable": "No metadata available",
-      "deprecated": {
-        "name": "Deprecated",
-        "infoPopup": {
-          "header": "Attribute is deprecated",
-          "body": "A deprecated attribute is one that is phasing out and will not be available anymore in the future. It is not recommended to use it.",
-          "linkHref": "https://github.com/noi-techpark/odh-docs/wiki/What-does-%22deprecated%22-mean%3F",
-          "linkText": "More info"
-        }
-      },
-      "searchDataset": "Search Dataset",
-      "dataSpace": "Dataspace",
-      "showFilters": "Show filters",
-      "applyFilters": "Apply filters",
-      "categories": "Categories",
-      "tags": "Tags",
-      "datasetConfigurations": "Dataset configurations",
-      "withConfiguration": "With configuration",
-      "withoutConfiguration": "Without configuration",
-      "accessType": "Access type",
-      "dataProvider": "Data provider",
-      "source": "Source",
+    "header": {
       "dataset": "Dataset",
-      "aggregated": "Aggregated",
-      "single": "Single",
-      "noDatasetFoundWithSelectedFilters": "No dataset were found with the selected filters.",
-      "aggregatedDatasetDesc": "All records with the same data structure combined in one dataset. Consider: in many cases this also leads to a contentwise uniformity within the dataset.",
-      "singleDatasetDesc": "Datasets that have been extracted from aggregated ones, e.g. because they are individual from a content-perspective.",
-      "showOnMap": "Show on map"
+      "distribution": "Distribution",
+      "details": "Catalog details",
+      "records": "Records",
+      "providers": "Providers",
+      "closed": "closed",
+      "requestAccess": "Request access",
+      "deprecated": "This distribution is deprecated.",
+      "otherDistributions": "Other distributions of this dataset"
+    },
+    "fixedQuery": {
+      "label": "Set by the distribution",
+      "hint": "This filter selects the records of the distribution and cannot be changed",
+      "conflict": "The filter {key}={user} was ignored, the distribution sets {key}={fixed}."
+    },
+    "area": {
+      "label": "Area",
+      "remove": "Remove the area filter",
+      "hint": "Only records inside this area are shown"
     }
   }
 }

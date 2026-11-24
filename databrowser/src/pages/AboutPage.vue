@@ -36,7 +36,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
         <CardActions>
           <ButtonLink
             :size="Size.md"
-            :to="{ name: 'OverviewListPage' }"
+            :to="{ name: 'StartPage' }"
             class="flex w-full items-center justify-center py-6 text-3xl md:w-fit"
             data-test="show-all-datasets"
           >

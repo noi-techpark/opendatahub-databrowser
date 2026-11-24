@@ -4,23 +4,24 @@
 
 import { storeToRefs } from 'pinia';
 import { ref } from 'vue';
-import { useMetaDataStore } from '../../metaDataConfig/tourism/metaDataStore';
-import { apiTypeToApiDomain } from '../../metaDataConfig/utils';
+import { useDatasetBaseInfoStore } from '../../datasets/config/store/datasetBaseInfoStore';
 import { useOpenApi } from '../store/openApi';
 import { AutocompleteGenerator } from './openApiAutocompleteGenerator';
 
 export const useOpenApiPathSuggestion = () => {
-  const { currentMetaData } = storeToRefs(useMetaDataStore());
+  const { datasetDomain, datasetPath } = storeToRefs(useDatasetBaseInfoStore());
 
-  const apiType = currentMetaData.value?.apiType;
-  const apiDomain = apiTypeToApiDomain(apiType!);
+  const apiDomain =
+    datasetDomain.value === 'tourism' || datasetDomain.value === 'mobility'
+      ? datasetDomain.value
+      : undefined;
 
-  const joinedPathSegments = `/${currentMetaData.value?.pathSegments.join('/')}`;
+  const joinedPathSegments = `/${datasetPath.value?.join('/')}`;
   const path =
     apiDomain === 'tourism' ? `${joinedPathSegments}/{id}` : joinedPathSegments;
 
   let generator: AutocompleteGenerator | null = null;
-  if (apiDomain !== 'unknown') {
+  if (apiDomain != null) {
     useOpenApi()
       .loadDocument(apiDomain)
       .then((openApiSpec) => {

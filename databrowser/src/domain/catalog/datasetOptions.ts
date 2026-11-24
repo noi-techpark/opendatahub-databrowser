@@ -1,0 +1,112 @@
+// SPDX-FileCopyrightText: NOI Techpark <digital@noi.bz.it>
+//
+// SPDX-License-Identifier: AGPL-3.0-or-later
+
+import { viewRegistry } from '../datasets/config/registry/viewRegistry';
+import { resolveView } from '../datasets/config/registry/resolveView';
+import { ViewRegistry } from '../datasets/config/registry/types';
+import { adapterForStandard } from './adapters';
+import { pickLocalized } from './localized';
+import { toolsForDistribution } from './toolLinks';
+import { CatalogTool, DatasetSummary, DistributionSummary } from './types';
+
+export interface DistributionOption {
+  id: string;
+  title: string;
+  entity?: string;
+  nature: string;
+  deprecated: boolean;
+  // Why the databrowser cannot open the distribution, absent when it can
+  unavailable?: 'unsupported' | 'no-view';
+  viewKey?: string;
+  tools: CatalogTool[];
+  summary: DistributionSummary;
+}
+
+export interface DatasetOption {
+  id: string;
+  title: string;
+  distributions: DistributionOption[];
+  openable: DistributionOption[];
+}
+
+const compareText = (a: string, b: string) => a.localeCompare(b);
+
+const toDistributionOption = (
+  summary: DistributionSummary,
+  registry: ViewRegistry,
+  tools: CatalogTool[],
+  language: string,
+  databrowserToolId: string | undefined
+): DistributionOption => {
+  const supported = adapterForStandard(summary.standard.name) != null;
+  const resolution = supported ? resolveView(registry, summary) : undefined;
+  const openable = resolution != null && resolution.level !== 'none';
+
+  return {
+    id: summary.id,
+    title: pickLocalized(summary.title, language) ?? summary.id,
+    entity: summary.standard.entity,
+    nature: summary.nature,
+    deprecated: summary.lifecycle === 'deprecated',
+    unavailable: openable ? undefined : supported ? 'no-view' : 'unsupported',
+    viewKey: resolution?.key,
+    tools: openable
+      ? []
+      : toolsForDistribution(tools, summary, databrowserToolId),
+    summary,
+  };
+};
+
+/**
+ * The two levels of the dataset selector. A dataset is listed when it has at
+ * least one distribution the databrowser can open, and "can open" is decided
+ * by the same view resolution the table page uses.
+ */
+export const buildDatasetOptions = (
+  datasets: DatasetSummary[],
+  distributions: DistributionSummary[],
+  tools: CatalogTool[],
+  language: string,
+  databrowserToolId?: string,
+  registry: ViewRegistry = viewRegistry
+): DatasetOption[] => {
+  const titles = new Map(
+    datasets.map((dataset) => [
+      dataset.id,
+      pickLocalized(dataset.detail, language)?.title ?? dataset.id,
+    ])
+  );
+
+  const byDataset = Map.groupBy(
+    distributions.filter(({ lifecycle }) => lifecycle !== 'retired'),
+    ({ datasetId }) => datasetId
+  );
+
+  return [...byDataset]
+    .map(([id, members]) => {
+      const options = members
+        .map((member) =>
+          toDistributionOption(
+            member,
+            registry,
+            tools,
+            language,
+            databrowserToolId
+          )
+        )
+        .sort(
+          (a, b) =>
+            Number(a.unavailable != null) - Number(b.unavailable != null) ||
+            compareText(a.title, b.title)
+        );
+      return {
+        id,
+        title: titles.get(id) ?? id,
+        distributions: options,
+        openable: options.filter(({ unavailable }) => unavailable == null),
+      };
+    })
+    .filter(({ openable }) => openable.length > 0)
+    .sort((a, b) => compareText(a.title, b.title));
+};

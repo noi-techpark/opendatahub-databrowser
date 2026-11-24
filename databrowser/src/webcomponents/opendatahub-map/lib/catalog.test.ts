@@ -1,0 +1,63 @@
+// SPDX-FileCopyrightText: NOI Techpark <digital@noi.bz.it>
+//
+// SPDX-License-Identifier: AGPL-3.0-or-later
+
+import { describe, expect, it, vi } from 'vitest';
+import { CatalogClient, CatalogError } from './catalog';
+
+function json(body: unknown, status = 200) {
+  return new Response(JSON.stringify(body), { status });
+}
+
+describe('CatalogClient', () => {
+  it('appends /v1 once and follows the dataset cursor', async () => {
+    const urls: string[] = [];
+    const fetcher = vi.fn(async (url: string) => {
+      urls.push(url);
+      return url.includes('cursor=next')
+        ? json({ items: [{ id: 'b' }] })
+        : json({ items: [{ id: 'a' }], nextCursor: 'next' });
+    });
+    const client = new CatalogClient('http://catalog.test/', fetcher);
+    const items = await client.datasets();
+    expect(items.map((item) => item.id)).toEqual(['a', 'b']);
+    expect(urls[0]).toBe('http://catalog.test/v1/datasets?limit=200');
+    expect(urls[1]).toContain('cursor=next');
+    expect(new CatalogClient('http://catalog.test/v1', fetcher)['base']).toBe(
+      'http://catalog.test/v1'
+    );
+  });
+
+  it('caches successful reads and retries failed ones', async () => {
+    let calls = 0;
+    const fetcher = async () => {
+      calls += 1;
+      return calls === 1 ? json({}, 503) : json({ id: 'museums' });
+    };
+    const client = new CatalogClient('http://c.test', fetcher);
+    await expect(client.dataset('museums')).rejects.toBeInstanceOf(
+      CatalogError
+    );
+    await client.dataset('museums');
+    await client.dataset('museums');
+    expect(calls).toBe(2);
+  });
+
+  it('encodes ids and reads tools', async () => {
+    const urls: string[] = [];
+    const client = new CatalogClient('http://c.test', async (url) => {
+      urls.push(url);
+      return json({ items: [{ id: 'databrowser' }] });
+    });
+    await client.distribution('a.b/c');
+    expect(urls[0]).toContain('/distributions/a.b%2Fc');
+    expect(await client.tools()).toEqual([{ id: 'databrowser' }]);
+  });
+
+  it('reports network errors as CatalogError', async () => {
+    const client = new CatalogClient('http://c.test', async () => {
+      throw new Error('offline');
+    });
+    await expect(client.tools()).rejects.toMatchObject({ message: 'offline' });
+  });
+});

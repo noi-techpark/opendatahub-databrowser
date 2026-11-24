@@ -17,26 +17,59 @@ SPDX-License-Identifier: AGPL-3.0-or-later
     <template #container>
       <PopoverCustomPanel>
         <PopoverContent class="max-w-lg">
-          <div v-if="currentMetaData != null">
+          <div v-if="distribution != null" data-test="catalog-info">
             <div
               class="mr-1 mb-2 text-sm font-bold text-black md:w-auto md:text-base"
             >
-              <DatasetHeaderTitle />
+              {{ title }}
             </div>
-            <div class="mb-4">
-              {{ currentMetaData.description }}
-            </div>
-            <div class="mb-5 flex justify-between gap-5">
-              <OverviewInfoDataAvailability :dataset="currentMetaData" />
-              <OverviewInfoRecordCount :dataset="currentMetaData" />
-            </div>
-            <ButtonLink
-              :to="datasetOverviewForId(currentMetaData.id).value"
+            <div v-if="description" class="mb-4">{{ description }}</div>
+            <p
+              v-if="distribution.lifecycle === 'deprecated'"
+              class="mb-4 rounded-sm border-l-4 border-[#ffc107] bg-[#fff3cd] px-3 py-2.5 text-sm text-[#664d03]"
+            >
+              {{ t('catalog.header.deprecated') }}
+            </p>
+            <dl class="mb-5 flex flex-col gap-2 text-sm">
+              <div v-if="recordCount != null">
+                <dt class="font-semibold">{{ t('catalog.header.records') }}</dt>
+                <dd>{{ recordCount }}</dd>
+              </div>
+              <div>
+                <dt class="font-semibold">
+                  {{ t('catalog.header.providers') }}
+                </dt>
+                <dd>
+                  <ul>
+                    <li
+                      v-for="provider in distribution.providers"
+                      :key="provider.name"
+                    >
+                      {{ provider.name }}
+                      <template v-if="provider.closed">
+                        ({{ t('catalog.header.closed')
+                        }}<a
+                          v-if="provider.accessRequest"
+                          class="underline"
+                          :href="provider.accessRequest"
+                          >, {{ t('catalog.header.requestAccess') }}</a
+                        >)
+                      </template>
+                    </li>
+                  </ul>
+                </dd>
+              </div>
+            </dl>
+            <ButtonExternalLink
+              :href="catalogDistributionUrl(distribution.id)"
               :variant="Variant.ghost"
               class="w-full justify-center border-hint-info"
             >
-              {{ t('datasets.header.datasetDetails') }}
-            </ButtonLink>
+              {{ t('catalog.header.details') }}
+            </ButtonExternalLink>
+          </div>
+          <div v-else class="text-sm">
+            {{ t('catalog.view.legacy') }}
           </div>
         </PopoverContent>
       </PopoverCustomPanel>
@@ -46,8 +79,9 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 
 <script setup lang="ts">
 import { storeToRefs } from 'pinia';
+import { computed } from 'vue';
 import { useI18n } from 'vue-i18n';
-import ButtonLink from '@/components/button/ButtonLink.vue';
+import ButtonExternalLink from '@/components/button/ButtonExternalLink.vue';
 import { computeButtonClasses } from '@/components/button/styles';
 import { Size, Variant } from '@/components/button/types';
 import PopoverContent from '@/components/popover/PopoverContent.vue';
@@ -55,11 +89,10 @@ import PopoverCustom from '@/components/popover/PopoverCustom.vue';
 import PopoverCustomButton from '@/components/popover/PopoverCustomButton.vue';
 import PopoverCustomPanel from '@/components/popover/PopoverCustomPanel.vue';
 import IconInfo from '@/components/svg/IconInfo.vue';
-import OverviewInfoDataAvailability from '@/pages/datasets/overview/OverviewInfoDataAvailability.vue';
-import OverviewInfoRecordCount from '@/pages/datasets/overview/OverviewInfoRecordCount.vue';
-import { useMetaDataStore } from '../../../metaDataConfig/tourism/metaDataStore';
-import DatasetHeaderTitle from './DatasetHeaderTitle.vue';
-import { usePaths } from './usePaths';
+import { catalogDistributionUrl } from '@/domain/catalog/catalogApi';
+import { useCatalogContextStore } from '@/domain/catalog/catalogContextStore';
+import { pickLocalized } from '@/domain/catalog/localized';
+import { useUserSettings } from '@/domain/user/userSettings';
 
 const { t } = useI18n();
 
@@ -68,7 +101,18 @@ const buttonClasses = computeButtonClasses({
   variant: Variant.ghost,
 });
 
-const { currentMetaData } = storeToRefs(useMetaDataStore());
+const { distribution } = storeToRefs(useCatalogContextStore());
 
-const { datasetOverviewForId } = usePaths();
+const language = useUserSettings().getUserSettingRef(
+  'preferredDatasetLanguage'
+);
+
+const detail = computed(() =>
+  pickLocalized(distribution.value?.detail, language.value)
+);
+const title = computed(() => detail.value?.title);
+const description = computed(() => detail.value?.description);
+const recordCount = computed(
+  () => distribution.value?.enhancement?.recordCount
+);
 </script>

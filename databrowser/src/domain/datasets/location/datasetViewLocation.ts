@@ -5,6 +5,12 @@
 import { reactiveComputed } from '@vueuse/core';
 import { MaybeRef, computed, toRefs, toValue } from 'vue';
 import { DatasetPage } from '../../../routes';
+import {
+  computeCatalogRecordLocation,
+  computeCatalogTableLocation,
+} from '../../catalog/catalogLocation';
+import { bboxQueryKey, distributionIdQueryKey } from '../../catalog/routeKeys';
+import { computeRecordPathSegments } from './recordPath';
 import { RecordId } from '../types';
 import { DatasetDomain, DatasetPath, DatasetQuery } from '../config/types';
 import { defaultLanguage } from '../language';
@@ -19,7 +25,29 @@ export const computeTableLocation = (
   if (domain == null || pathSegments == null) {
     return {};
   }
+  const distributionId = routeDistributionId(query);
+  if (distributionId != null) {
+    return computeCatalogTableLocation(
+      distributionId,
+      withoutDistributionId(query)
+    );
+  }
   return { params: { domain, pathSegments }, query, name: DatasetPage.TABLE };
+};
+
+// The distribution a location belongs to travels in the query
+const routeDistributionId = (
+  query: DatasetQuery['raw']
+): string | undefined => {
+  const value = query[distributionIdQueryKey];
+  const first = Array.isArray(value) ? value[0] : value;
+  return first == null || first === '' ? undefined : first;
+};
+
+const withoutDistributionId = (query: DatasetQuery['raw']) => {
+  const rest = { ...query };
+  delete rest[distributionIdQueryKey];
+  return rest;
 };
 
 export const computeSingleRecordLocations = (
@@ -33,9 +61,14 @@ export const computeSingleRecordLocations = (
     return {};
   }
 
-  const params = { domain, pathSegments, id: recordId };
+  const params = {
+    domain,
+    pathSegments: computeRecordPathSegments(domain, pathSegments),
+    id: recordId,
+  };
 
   const singleRecordQuery = { ...query };
+  delete singleRecordQuery[bboxQueryKey];
 
   if (domain === 'tourism') {
     delete singleRecordQuery['rawsort'];
@@ -49,9 +82,6 @@ export const computeSingleRecordLocations = (
     delete singleRecordQuery['where'];
     delete singleRecordQuery['offset'];
     delete singleRecordQuery['limit'];
-    if (pathSegments.length > 3) {
-      params.pathSegments = pathSegments.slice(0, 3);
-    }
   }
 
   const singleRecordLocation = {
@@ -59,8 +89,20 @@ export const computeSingleRecordLocations = (
     query: singleRecordQuery,
   };
 
+  // A distribution's record is read on the catalog route. Editing and the raw
+  // view stay path routes that carry the distribution in their query
+  const distributionId = routeDistributionId(query);
+  const detailLocation =
+    distributionId != null
+      ? computeCatalogRecordLocation(
+          distributionId,
+          recordId,
+          withoutDistributionId(singleRecordQuery)
+        )
+      : { ...singleRecordLocation, name: DatasetPage.DETAIL };
+
   return {
-    detailLocation: { ...singleRecordLocation, name: DatasetPage.DETAIL },
+    detailLocation,
     editLocation: { ...singleRecordLocation, name: DatasetPage.EDIT },
     newLocation: { ...params, name: DatasetPage.NEW },
     rawLocation: { ...singleRecordLocation, name: DatasetPage.RAW },

@@ -1,0 +1,32 @@
+name: Catalog view coverage
+
+# Every distribution of a claimed standard in the live catalog needs an
+# authored view in the databrowser. Pull requests check the committed
+# snapshot, this check reads the live catalog so that a catalog change fails
+# here and not in an unrelated pull request.
+on:
+  schedule:
+    - cron: '0 5 * * *'
+  workflow_dispatch:
+
+jobs:
+  coverage:
+    runs-on: ubuntu-22.04
+    defaults:
+      run:
+        working-directory: databrowser
+    steps:
+      - name: Checkout source code
+        uses: actions/checkout@v4
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 26.x
+          cache: npm
+          cache-dependency-path: databrowser/package-lock.json
+      - name: Install dependencies
+        run: npm ci
+      - name: Check the live catalog
+        run: npm run catalog:check
+        env:
+          CATALOG_API_URL: ${{ vars.CATALOG_API_URL || 'https://catalog.opendatahub.com/v1' }}

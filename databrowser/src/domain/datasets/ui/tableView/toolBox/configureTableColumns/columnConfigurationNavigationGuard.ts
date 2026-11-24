@@ -9,14 +9,13 @@ import {
   RouteLocationNormalized,
   RouteLocationNormalizedLoaded,
 } from 'vue-router';
-import { useMetaDataForAllDatasets } from '../../../../../../pages/datasets/overview/useDatasets';
+import { CatalogPage } from '../../../../../catalog/routeNames';
 import { DatasetPage } from '../../../../../../routes';
-import { findMetaDataForPathAndQuery } from '../../../../../metaDataConfig/tourism/useMetaData';
 import { UserSettingsGuard } from '../../../../../user/types';
-import { computeRoutePath } from '../../../../location/routePath';
-import { stringifyRouteQuery } from '../../../../location/stringifyQuery';
+import { computeRouteViewSettingsKey } from '../../../../location/routeViewKey';
 
 export const useColumnConfigurationNavigationGuard = (
+  viewSettingsKey: Ref<string | undefined>,
   isSaveSuccess: Ref<boolean>,
   hasUnsavedChanges: Ref<boolean>,
   emit: (event: 'saveChanges' | 'discardChanges') => void
@@ -59,25 +58,21 @@ export const useColumnConfigurationNavigationGuard = (
     );
   };
 
-  // Guard for user settings change
-  const preferredDatasetSourceGuard: UserSettingsGuard = async (
-    next,
-    previous
-  ) => {
+  // Guard for a change of the view choice of the current dataset
+  const viewChoiceGuard: UserSettingsGuard = async (next, previous) => {
     // If there are no changes, just navigate
     if (!hasUnsavedChanges.value) {
       return true;
     }
 
-    // If the preferred dataset source is not changing, just navigate
-    if (next.preferredDatasetSource === previous.preferredDatasetSource) {
+    // If the view choice is not changing, just navigate
+    const key = viewSettingsKey.value;
+    if (key == null || next.views.active[key] === previous.views.active[key]) {
       return true;
     }
 
     return handleDialog();
   };
-
-  const { metaData } = useMetaDataForAllDatasets();
 
   // Guard for route changes
   const routeGuard: NavigationGuard = async (
@@ -90,22 +85,14 @@ export const useColumnConfigurationNavigationGuard = (
     }
 
     // Check if we are navigating to the table view of a dataset
-    const isToTableView = to.name === DatasetPage.TABLE;
-
-    // Find metadata for from and to route
-    const toMetaData = findMetaDataForPathAndQuery(
-      metaData.value,
-      computeRoutePath(to),
-      stringifyRouteQuery(to.query)
-    );
-    const fromMetaData = findMetaDataForPathAndQuery(
-      metaData.value,
-      computeRoutePath(from),
-      stringifyRouteQuery(from.query)
-    );
+    const isToTableView =
+      to.name === DatasetPage.TABLE || to.name === CatalogPage.TABLE;
 
     // If we stay in the same dataset's table view, just navigate
-    if (isToTableView && toMetaData?.id === fromMetaData?.id) {
+    if (
+      isToTableView &&
+      computeRouteViewSettingsKey(to) === computeRouteViewSettingsKey(from)
+    ) {
       return true;
     }
 
@@ -115,7 +102,7 @@ export const useColumnConfigurationNavigationGuard = (
   return {
     leaveSectionDialogResult,
     leaveSectionDialogVisible,
-    preferredDatasetSourceGuard,
+    viewChoiceGuard,
     routeGuard,
   };
 };

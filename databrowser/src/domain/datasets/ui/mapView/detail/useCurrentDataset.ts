@@ -3,7 +3,7 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
 import { computed, Ref } from 'vue';
-import { useMetaDataForAllDatasets } from '../../../../../pages/datasets/overview/useDatasets';
+import { useMetaDataForAllDatasets } from '../../../../metaDataConfig/tourism/useMetaDataForAllDatasets';
 import { TourismMetaData } from '../../../../metaDataConfig/tourism/types';
 
 export const useCurrentDataset = (

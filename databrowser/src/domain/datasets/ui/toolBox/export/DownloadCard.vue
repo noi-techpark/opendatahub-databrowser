@@ -86,7 +86,8 @@ import { Size } from '@/components/button/types';
 import IconDownload from '@/components/svg/IconDownload.vue';
 import ToggleCustom from '@/components/toggle/ToggleCustom.vue';
 import { useDownloadStore } from '../../../../download/downloadStore';
-import { useMetaDataForRoute } from '../../../../metaDataConfig/tourism/useMetaData';
+import { useCatalogContextStore } from '../../../../catalog/catalogContextStore';
+import { pickLocalized } from '../../../../catalog/localized';
 import { useDatasetBaseInfoStore } from '../../../config/store/datasetBaseInfoStore';
 import ToolBoxCard from '../ToolBoxCard.vue';
 import ToolBoxCardBody from '../ToolBoxCardBody.vue';
@@ -117,10 +118,8 @@ const isDownloadButtonDisabled = computed(() => {
   return (!canDownloadCsv && !canDownloadJson) || isDownloadInProgress.value;
 });
 
-const { datasetDomain, datasetPath, datasetQuery, datasetId } = storeToRefs(
-  useDatasetBaseInfoStore()
-);
-const { currentMetaData } = useMetaDataForRoute(datasetPath, datasetQuery);
+const { datasetDomain, datasetId } = storeToRefs(useDatasetBaseInfoStore());
+const { distribution } = storeToRefs(useCatalogContextStore());
 
 const { startDownload } = useDownloadStore();
 
@@ -153,7 +152,8 @@ const download = () => {
       return;
   }
 
-  const filename = currentMetaData.value?.shortname || 'download';
+  const filename =
+    pickLocalized(distribution.value?.detail, 'en')?.title || 'download';
 
   // Start download based on selected formats
   // It is possible to download both formats at the same time

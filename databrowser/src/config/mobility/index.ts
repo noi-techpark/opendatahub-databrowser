@@ -9,12 +9,7 @@ import { representationConfig } from './representation/representation.config';
 import { stationTypesConfig } from './stationTypes/stationTypes.config';
 import { stationTypesLatestConfig } from './stationTypesLatest/stationTypesLatest.config';
 
-export const mobilityEmbeddedDatasetConfigs = [
-  eventOriginsConfig,
-  representationConfig,
-  stationTypesConfig,
-  stationTypesLatestConfig,
-].map<DatasetConfig>((config) => ({
+const withMobilityDefaults = (config: DatasetConfig): DatasetConfig => ({
   ...config,
   views: {
     ...config.views,
@@ -26,4 +21,13 @@ export const mobilityEmbeddedDatasetConfigs = [
             defaultQueryParams: defaultMobilityTableQueryParameters,
           },
   },
-}));
+});
+
+export const mobilityConfigs = {
+  eventOrigins: withMobilityDefaults(eventOriginsConfig),
+  representation: withMobilityDefaults(representationConfig),
+  stationTypes: withMobilityDefaults(stationTypesConfig),
+  stationTypesLatest: withMobilityDefaults(stationTypesLatestConfig),
+};
+
+export const mobilityEmbeddedDatasetConfigs = Object.values(mobilityConfigs);

@@ -9,6 +9,10 @@ import {
   DatasetPath,
   DatasetQuery,
 } from '../config/types';
+import { stringifyRouteQuery } from './stringifyQuery';
+import { adapterForDomain, parseBbox } from '../../catalog/adapters';
+import { FixedQueryConflict, mergeFixedQuery } from '../../catalog/fixedQuery';
+import { bboxQueryKey, distributionIdQueryKey } from '../../catalog/routeKeys';
 import {
   domainIsKnownToHaveOpenApiDocument,
   domainWithOpenApiDocument,
@@ -22,6 +26,55 @@ export const computeApiBaseUrl = (domain: DatasetDomain) => {
 };
 
 export const computeApiPath = (path: DatasetPath) => path.join('/');
+
+type ApiQuery = DatasetQuery['raw'];
+
+/**
+ * The query sent to the API: the route query without the parameters that only
+ * belong to the databrowser, plus the fixed query of the distribution. The
+ * area of a table request is turned into the area filter of the API family.
+ */
+export const computeApiQuery = (
+  domain: DatasetDomain,
+  query: DatasetQuery | undefined,
+  id: DatasetId | undefined
+): ApiQuery => {
+  const raw = query?.raw ?? {};
+  const ownQuery = Object.fromEntries(
+    Object.entries(raw).filter(
+      ([key]) => key !== distributionIdQueryKey && key !== bboxQueryKey
+    )
+  );
+  const adapter = adapterForDomain(domain);
+  // A single record is read by id, the filter that selects the distribution's
+  // records does not apply
+  const apiQuery =
+    id == null
+      ? mergeFixedQuery(ownQuery, query?.fixed, adapter?.combinableParameters)
+          .query
+      : ownQuery;
+
+  const bbox = parseBbox(raw[bboxQueryKey]);
+  if (id != null || bbox == null || adapter == null) {
+    return apiQuery;
+  }
+
+  return adapter.applyArea(stringifyRouteQuery(apiQuery), bbox);
+};
+
+/**
+ * The user's parameters that the distribution's fixed query overrides because
+ * the API cannot combine them.
+ */
+export const computeFixedQueryConflicts = (
+  domain: DatasetDomain,
+  query: DatasetQuery | undefined
+): FixedQueryConflict[] =>
+  mergeFixedQuery(
+    query?.raw ?? {},
+    query?.fixed,
+    adapterForDomain(domain)?.combinableParameters
+  ).conflicts;
 
 export const computeApiFullUrl = (
   domain: DatasetDomain,
@@ -65,7 +118,10 @@ const computeApiFullUrlForTourismDomain = (
   const baseUrl = computeApiBaseUrl(domain);
   const pathString = computeApiPath(path);
   const idString = id == null ? '' : `/${id}`;
-  const queryString = query == null ? '' : `?${stringifyQuery(query.raw)}`;
+  const queryString =
+    query == null
+      ? ''
+      : `?${stringifyQuery(computeApiQuery(domain, query, id))}`;
   return `${baseUrl}/${pathString}${idString}${queryString}`;
 };
 
@@ -102,7 +158,7 @@ const computeApiFullUrlForMobilityDomain = (
       ? computeApiPath(path.slice(0, -1))
       : computeApiPath(path);
 
-  const enhancedQuery = query == null ? {} : { ...query.raw };
+  const enhancedQuery = computeApiQuery(domain, query, id);
 
   if (id != null && idProperty != null) {
     // Add the id to the query

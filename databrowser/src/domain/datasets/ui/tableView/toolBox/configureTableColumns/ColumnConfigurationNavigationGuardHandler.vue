@@ -15,8 +15,10 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 
 <script setup lang="ts">
 import { useEventListener } from '@vueuse/core';
+import { storeToRefs } from 'pinia';
 import { toRefs } from 'vue';
 import { onBeforeRouteLeave, onBeforeRouteUpdate } from 'vue-router';
+import { useDatasetBaseInfoStore } from '../../../../config/store/datasetBaseInfoStore';
 import { registerUserSettingsGuard } from '../../../../../user/userSettingsGuard';
 import { useColumnConfigurationNavigationGuard } from './columnConfigurationNavigationGuard';
 import ColumnConfigurationSaveGuardDialog from './ColumnConfigurationNavigationGuardDialog.vue';
@@ -29,22 +31,22 @@ const props = defineProps<{
 }>();
 const { hasUnsavedChanges, isSaveSuccess } = toRefs(props);
 
+const { viewSettingsKey } = storeToRefs(useDatasetBaseInfoStore());
+
 const {
   leaveSectionDialogResult,
   leaveSectionDialogVisible,
-  preferredDatasetSourceGuard,
+  viewChoiceGuard,
   routeGuard,
 } = useColumnConfigurationNavigationGuard(
+  viewSettingsKey,
   isSaveSuccess,
   hasUnsavedChanges,
   emit
 );
 
-// Register guard for when "preferredDatasetSource" user setting changes
-registerUserSettingsGuard(
-  'preferredDatasetSource',
-  preferredDatasetSourceGuard
-);
+// Register guard for when the view settings change
+registerUserSettingsGuard('views', viewChoiceGuard);
 
 // Register guard for route changes
 onBeforeRouteLeave(routeGuard);
