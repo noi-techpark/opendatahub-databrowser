@@ -11,6 +11,9 @@ export default mergeConfig(
   defineConfig({
     test: {
       environment: 'happy-dom',
+      // A cached module keeps the import.meta.glob of the run that cached it,
+      // so a new viewer folder went unseen
+      fsModuleCache: false,
       // Tests must not depend on a local .env file
       env: {
         VITE_APP_ODH_LOOKUP_BASE_URL: 'https://tourism.api.opendatahub.com',

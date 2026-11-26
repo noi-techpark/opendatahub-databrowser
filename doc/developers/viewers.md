@@ -56,7 +56,7 @@ Only `registry.ts` imports the folders' `index.ts`. Folders never import each ot
 ```ts
 // src/domain/viewers/types.ts
 import type { Component, Ref } from 'vue';
-import type { CatalogNature } from '../catalog/types';
+import type { CatalogNature, Distribution } from '../catalog/types';
 import type { DistributionAdapter } from '../catalog/adapters';
 
 type Lazy = () => Promise<Component>;
@@ -68,6 +68,7 @@ export interface Capabilities {
   search: boolean;    // header search box
   filters: boolean;   // Filters toolbox section and filter chips
   columns: boolean;   // View (authored/generated) and Attributes
+  charts: boolean;    // its records are series the charts page draws and inspects
 }
 
 export interface Viewer {
@@ -75,6 +76,10 @@ export interface Viewer {
   family?: DistributionAdapter['id']; // set for the configured bodies (TableView, DetailView)
   match: { standard: string; natures?: readonly CatalogNature[] }; // omitted natures: every nature
   body: { list: Lazy; record?: Lazy };
+  // The record body brings its own record sub-bar for this record: the shell renders no
+  // DatasetNavigation and the header loads no configured record. Decided from the route alone,
+  // before the body mounts
+  ownsRecordNavigation?: (recordId: string, distribution: Pick<Distribution, 'standard'>) => boolean;
   capabilities: Capabilities;
 }
 
@@ -119,7 +124,9 @@ registered cell and an `objectMapping`, and rows come from `tableRows.ts`. What 
 migration step 4.
 
 **URL state.** A body documents its keys in its folder's `urlState.ts` (`decode`, `encode`, round-trip
-tests). Keys a legacy URL can carry are kept verbatim.
+tests). Keys a legacy URL can carry are kept verbatim. A key of a configured page that the API must not see
+(the series table's `sel` and `ex` in a station detail) is listed in its family's `pageParameters` in
+`adapters.ts`.
 
 **i18n.** Plain files `src/domain/viewers/<folder>/en.json`, merged under `viewers.<folder>` by one
 `import.meta.glob` in `src/i18n.ts`.
@@ -153,8 +160,10 @@ has used saved views yet.
 
 **SeriesPage** *(new)* is the chart plus the JSON leaf table (`t`, `tab`, `lv`). The 5-day range limit
 applies to everyone, and errors are shown by their `reason` code (`timeseriesErrors.ts`). A record id
-that `parseSeriesKey` rejects renders the station detail, so old `.latest/records/<scode>` links keep
-working.
+is a series only when `parseSeriesKey` reads it and its station type is the distribution's
+`standard.entity` (`seriesOfRecord`); any other id renders the station detail, so old
+`.latest/records/<scode>` links keep working. The series viewer's `ownsRecordNavigation` is the same
+test: the series page renders its own Chart/JSON sub-bar.
 
 ## 3. The station table and its detail (timeseries/)
 
@@ -175,19 +184,25 @@ The station type to data type map lives in `params`, with defaults set in that c
 (`tableCols.ts:42`) would make the cell a second, filterable `stype` column.
 
 The cell loads only when visible (`useIntersectionObserver`, @vueuse/core already a dependency), through
-vue-query with a 5 min stale time. It sends one request, built by `sparklineUrl(stype, scode, tname, range)`
-*(new)* in `domain/timeseries/timeseriesApi.ts`: last 24 h, `select=mvalidtime,mvalue,mperiod`,
-`limit=-1`. The cell keeps the smallest period client-side. It draws a tiny inline SVG polyline, decimated
+vue-query with a 5 min stale time. Cells that come on screen within 150 ms of each other share
+requests (`sparklineBatch.ts`): 10 stations each for a data type not seen yet or with a period under
+5 minutes, 50 otherwise; a request is aborted once every cell waiting for it is gone. Each is built by `sparklineUrl(stype, scodes, tname, range)`
+in `domain/timeseries/timeseriesApi.ts`: last 24 h, `where=scode.in.(…)`,
+`select=scode,mvalidtime,mvalue,mperiod`, `limit=-1`, split per station client-side. The cell keeps the smallest period client-side. It draws a tiny inline SVG polyline, decimated
 with `decimateMinMax` to 60 points. That is simpler than the phase 2 chart primitive, whose axes a 24 h
 cell does not need. A station type missing from `params`, no values, a non-number series or a failed
 request all show "–".
 
 **B. Row actions** *(new)*. `ListViewConfig.rowActions?: string[]` names actions registered like cells, in
-`ui/tableView/rowActions/registerRowActions.ts`. Each action is
-`{ labelKey: string; run(row: unknown, ctx: { recordLocation(id: string): RouteLocationRaw }): Promise<RouteLocationRaw> }`.
+`ui/tableView/rowActions/registerRowActions.ts` (`registeredRowActions`, a fixed name → action map, and
+`rowActionsOf(names)`, which skips unknown names; a test checks every name a config uses). Each action is
+`{ labelKey: string; run(row: unknown, ctx: { recordLocation?(id: string): RouteLocationRaw }): Promise<RouteLocationRaw> }`.
+`recordLocation` is optional: a table whose rows open no record (the series table of an `.inventory`
+station, which must not link into `.latest`) still runs its actions and shows no detail link.
 `DetailsLinksDropdown` renders them after its fixed items. `viewers/timeseries/rowActions.ts` defines two:
 - `timeseries.showInCharts` reads the station's series with `fetchStationLatest` (`limit=-1`). It plots every
-  number and text series, the first 16 (`MAX_SERIES`), and opens `/charts` through `encodeChartsState`.
+  number and text series, the first 16 (`MAX_SERIES`), and opens `/charts` through `chartsLocation`, which
+  adds `of=<count>` when more were sent so the page says "the first 16 of N".
 - `timeseries.goToTimeseries` opens `recordLocation(scode)` with `#measurements`.
 
 **C. Timeseries category.** One category, `config/mobility/timeseriesCategory.ts` *(new)*, replaces

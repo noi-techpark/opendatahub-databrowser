@@ -24,6 +24,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
           :show-duplicate="addRecordSupported"
           :show-push="isAuthenticated"
           :can-force-sync="canForceSyncRow"
+          :row-actions="rowActions"
           @edit="edit"
           @delete="remove"
           @refresh="refetch"
@@ -104,6 +105,9 @@ import { useDatasetPermissionStore } from '../../permission/store/datasetPermiss
 import { useNavigationStore } from '../../navigation/useNavigationStore';
 import { useRecordActions } from './useRecordActions';
 import { RecordActionsData } from './types';
+import { rowActionsOf } from './rowActions/registerRowActions';
+import { useDatasetViewStore } from '../../view/store/datasetViewStore';
+import { isTableViewConfig } from '../../view/types';
 
 const { t } = useI18n();
 
@@ -134,6 +138,11 @@ const { navigation } = storeToRefs(useNavigationStore());
 
 const { recordLocation, edit, remove, duplicate, push, canForceSync, sync } =
   useRecordActions();
+
+const { view } = storeToRefs(useDatasetViewStore());
+const rowActions = computed(() =>
+  rowActionsOf(isTableViewConfig(view.value) ? view.value.rowActions : [])
+);
 
 // Reload table data when requested, e.g. by the refresh action in the header
 useEventRefreshTable.on(() => refetch());

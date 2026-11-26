@@ -2,9 +2,11 @@
 //
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import {
   checkRange,
+  clampRange,
+  currentMinute,
   parseSelectionToken,
   presetsFor,
   resolvePreset,
@@ -156,5 +158,35 @@ describe('checkRange', () => {
     ]) {
       expect(checkRange(range)).toEqual({ ok: false, reason: 'invalid' });
     }
+  });
+});
+
+describe('clampRange', () => {
+  const to = Date.UTC(2026, 10, 26, 12);
+
+  it('keeps a range within the limit', () => {
+    const range = { from: to - 72 * 3_600_000, to };
+    expect(clampRange(range)).toEqual({ range, clamped: false });
+  });
+
+  it('cuts the start of a longer range to 5 days before its end', () => {
+    expect(clampRange({ from: to - 30 * 86_400_000, to })).toEqual({
+      range: { from: to - 5 * 86_400_000, to },
+      clamped: true,
+    });
+  });
+
+  it('leaves an invalid range to be refused', () => {
+    const range = { from: to, to: to - 1 };
+    expect(clampRange(range)).toEqual({ range, clamped: false });
+  });
+});
+
+describe('currentMinute', () => {
+  it('is now, on the minute', () => {
+    vi.useFakeTimers({ toFake: ['Date'] });
+    vi.setSystemTime(Date.UTC(2026, 10, 26, 12, 34, 56, 789));
+    expect(currentMinute()).toBe(Date.UTC(2026, 10, 26, 12, 34));
+    vi.useRealTimers();
   });
 });

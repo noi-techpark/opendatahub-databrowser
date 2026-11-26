@@ -19,6 +19,7 @@ const untilKnown: Capabilities = {
   search: true,
   filters: true,
   columns: true,
+  charts: false,
 };
 
 /**

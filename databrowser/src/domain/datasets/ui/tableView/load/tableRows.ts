@@ -8,20 +8,18 @@ import {
   buildTargetFromObjectMapping,
 } from '../../../config/mapping/utils';
 import { DatasetDomain, ListElements } from '../../../config/types';
+import { RecordId } from '../../../types';
 import { computeRecordId } from '../../../utils';
 import { RecordValues } from './types';
 
-export const computeTableRows = (
-  datasetDomain: DatasetDomain | undefined,
+// The cells of each row, the row known by the id the body gives it
+export const computeRecordRows = <T>(
   cols: ListElements[],
-  data: unknown[]
-) => {
-  if (datasetDomain == null) {
-    return [];
-  }
-
-  return data.map<RecordValues>((row) => ({
-    recordId: computeRecordId(datasetDomain, row),
+  data: readonly T[],
+  recordIdOf: (row: T) => RecordId
+) =>
+  data.map<RecordValues>((row) => ({
+    recordId: recordIdOf(row),
     data: row,
     values: cols.map<Record<string, unknown>>((col) =>
       col.objectMapping != null
@@ -29,7 +27,17 @@ export const computeTableRows = (
         : buildTargetFromArrayMapping(row, col.arrayMapping, col.params)
     ),
   }));
-};
+
+export const computeTableRows = (
+  datasetDomain: DatasetDomain | undefined,
+  cols: ListElements[],
+  data: unknown[]
+) =>
+  datasetDomain == null
+    ? []
+    : computeRecordRows(cols, data, (row) =>
+        computeRecordId(datasetDomain, row)
+      );
 
 export const useTableRows = (
   datasetDomain: MaybeRef<DatasetDomain | undefined>,

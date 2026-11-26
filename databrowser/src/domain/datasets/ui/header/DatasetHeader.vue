@@ -197,10 +197,12 @@ import { useEventDelete } from '../tableView/useTableDelete';
 import { RecordActionsData } from '../tableView/types';
 import { useBodyHeader } from '@/domain/viewers/shell/bodyHeader';
 import { useViewerCapabilities } from '@/domain/viewers/shell/viewerCapabilities';
+import { useOwnRecordNavigation } from '@/domain/viewers/shell/recordNavigation';
 
 const toolBoxStore = useToolBoxStore();
 
 const capabilities = useViewerCapabilities();
+const ownRecordNavigation = useOwnRecordNavigation();
 const bodyHeader = useBodyHeader();
 const search = computed(() => bodyHeader.value.search);
 const activeFilters = computed(() => bodyHeader.value.activeFilters);
@@ -276,9 +278,12 @@ const auth = useAuth();
 const isAuthenticated = computed(() => auth.isAuthenticated);
 
 // The record data is only needed for the record actions in the detail and
-// edit view. In all other views (e.g. table view) it must not be loaded,
-// otherwise the table data would be requested a second time
-const skipRecordLoad = computed(() => isNewView.value || !isRecordView.value);
+// edit view of a configured record. In all other views (e.g. table view, or
+// a body with its own record sub-bar) it must not be loaded, otherwise the
+// API would be asked a second time
+const skipRecordLoad = computed(
+  () => isNewView.value || !isRecordView.value || ownRecordNavigation.value
+);
 
 const { data: rawRecordData, refetch: refetchRecord } = useSingleRecordLoadData(
   datasetDomain,

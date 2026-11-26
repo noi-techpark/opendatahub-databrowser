@@ -30,11 +30,16 @@ vi.mock('axios', async (importOriginal) => {
 });
 
 import {
+  andWhere,
+  fetchDataTypes,
   fetchHistory,
+  fetchHistoryPage,
   fetchLatest,
+  fetchSparklines,
   fetchStationLatest,
   historyUrl,
   latestUrl,
+  sparklineUrl,
   stationLatestUrl,
   whereClause,
 } from './timeseriesApi';
@@ -113,6 +118,24 @@ describe('latestUrl', () => {
     );
   });
 
+  it('ands a filter of the API language with the filters', () => {
+    expect(
+      decodeURIComponent(
+        latestUrl({
+          stype: 'ParkingSensor',
+          filters: { active: true },
+          where: 'mvalue.gt.10',
+          offset: 200,
+          limit: 50,
+        })
+      )
+    ).toBe(
+      `${BASE}/ParkingSensor/*/latest?where=and(sactive.eq.true,mvalue.gt.10)&limit=50&offset=200`
+    );
+    expect(andWhere(undefined, 'a.eq.1', '')).toBe('a.eq.1');
+    expect(andWhere()).toBeUndefined();
+  });
+
   it('encodes names with special characters', () => {
     expect(
       latestUrl({ stype: 'A B', filters: { types: ['x/y z'] }, limit: -1 })
@@ -124,6 +147,21 @@ describe('latestUrl', () => {
       `${BASE}/ParkingStation/*/latest?where=${encodeURIComponent(
         'scode.in.("113")'
       )}&limit=-1`
+    );
+  });
+});
+
+describe('sparklineUrl', () => {
+  it('asks for every period of one data type of several stations', () => {
+    expect(
+      decodeURIComponent(
+        sparklineUrl('ParkingStation', ['105', '106'], 'occupied', {
+          from: Date.UTC(2026, 10, 25, 12),
+          to: Date.UTC(2026, 10, 26, 12),
+        })
+      )
+    ).toBe(
+      `${BASE}/ParkingStation/occupied/2026-11-25T12:00:00.000Z/2026-11-26T12:00:00.000Z?where=scode.in.("105","106")&select=scode,mvalidtime,mvalue,mperiod&limit=-1`
     );
   });
 });
@@ -271,6 +309,77 @@ describe('requests', () => {
       controller.signal,
       controller.signal,
       controller.signal,
+    ]);
+  });
+
+  it('hands back the history response as the API sends it', async () => {
+    const page = {
+      offset: 0,
+      limit: -1,
+      data: [{ mvalidtime: '2026-11-25 00:00:00.000+0000', mvalue: 363 }],
+    };
+    respondWith({ data: page });
+    expect(await fetchHistoryPage(ref, { from: NOW - DAY, to: NOW })).toEqual(
+      page
+    );
+  });
+
+  it('keeps the numbers of the smallest period of each station', async () => {
+    const at = (h: number, m = 0) =>
+      `2026-11-26 ${String(h).padStart(2, '0')}:${String(m).padStart(2, '0')}:00.000+0000`;
+    respondWith({
+      data: {
+        offset: 0,
+        limit: -1,
+        data: [
+          { scode: '105', mvalidtime: at(10), mvalue: 5, mperiod: 600 },
+          { scode: '105', mvalidtime: at(10, 5), mvalue: 7, mperiod: 300 },
+          { scode: '105', mvalidtime: at(10), mvalue: 6, mperiod: 300 },
+          { scode: '106', mvalidtime: at(10), mvalue: 'LOW', mperiod: 300 },
+        ],
+      },
+    });
+    const lines = await fetchSparklines(
+      'ParkingStation',
+      'occupied',
+      { from: NOW - DAY, to: NOW },
+      ['105', '106', '107']
+    );
+    expect([...lines]).toEqual([
+      [
+        '105',
+        {
+          period: 300,
+          points: [
+            { t: Date.UTC(2026, 10, 26, 10), value: 6 },
+            { t: Date.UTC(2026, 10, 26, 10, 5), value: 7 },
+          ],
+        },
+      ],
+      ['106', null],
+      ['107', null],
+    ]);
+    expect(transport.urls).toHaveLength(1);
+  });
+
+  it('lists the data types of a station type once each', async () => {
+    respondWith({
+      data: {
+        offset: 0,
+        limit: -1,
+        data: [
+          { tname: 'occupied', tdescription: 'Occupied spaces' },
+          { tname: 'free', tdescription: '' },
+          { tname: 'occupied', tdescription: 'Occupied spaces' },
+        ],
+      },
+    });
+    expect(await fetchDataTypes('ParkingStation')).toEqual([
+      { tname: 'free', description: undefined },
+      { tname: 'occupied', description: 'Occupied spaces' },
+    ]);
+    expect(transport.urls).toEqual([
+      `${BASE}/ParkingStation/*/latest?select=${encodeURIComponent('tname,tdescription')}&limit=-1`,
     ]);
   });
 

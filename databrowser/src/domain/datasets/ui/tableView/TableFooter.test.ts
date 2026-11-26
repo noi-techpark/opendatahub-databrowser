@@ -59,6 +59,9 @@ describe('TableFooter', () => {
       recordCount: 927,
     });
     expect(text(wrapper)).not.toContain(en.datasets.listView.outOf);
+    expect(wrapper.find('[data-test="dataset-table-range"]').text()).toBe(
+      '16 - 30'
+    );
     expect(
       wrapper.find('[data-test="dataset-table-paginator-next-page"]').exists()
     ).toBe(false);
@@ -69,6 +72,21 @@ describe('TableFooter', () => {
       .find('[data-test="dataset-table-previous-page"]')
       .trigger('click');
     expect(navigation.goToPage.mock.calls).toEqual([[3], [1]]);
+  });
+
+  it('keeps the page box and hides the total when any page can be asked for', () => {
+    const { wrapper } = render({
+      pagination: { ...unknownTotal, pageCount: Infinity },
+      recordCount: 927,
+    });
+    expect(text(wrapper)).not.toContain(en.datasets.listView.outOf);
+    expect(wrapper.find('[data-test="dataset-table-range"]').text()).toBe(
+      '16 - 30'
+    );
+    expect(
+      wrapper.find('[data-test="dataset-table-paginator-next-page"]').exists()
+    ).toBe(true);
+    expect(text(wrapper)).toContain(en.datasets.listView.ofUnknown);
   });
 
   it('cannot go past the last page without a total', () => {

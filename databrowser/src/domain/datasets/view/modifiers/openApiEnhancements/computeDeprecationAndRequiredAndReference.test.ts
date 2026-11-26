@@ -8,7 +8,7 @@ import { resolve } from 'path';
 import { load } from 'js-yaml';
 import { OpenAPIV3 } from 'openapi-types';
 import { computeViewWithOpenApiEnhancements } from './computeDeprecationAndRequiredAndReference';
-import { DetailViewConfigWithType } from '../../types';
+import { DetailViewConfigWithType, ListViewConfigWithType } from '../../types';
 
 // Load mock OpenAPI schema from YAML
 // The YAML contains both schema properties and components section
@@ -250,6 +250,34 @@ describe('computeDeprecationAndRequiredAndReference', () => {
       expect(property.referenceInfo).toBeDefined();
       expect(property.referenceInfo?.origin).toBe('Source');
       expect(property.referenceInfo?.url).toContain('Source');
+    });
+  });
+
+  describe('Table views', () => {
+    it('keeps the fields of the view besides its elements', () => {
+      const doc = createMockDocument();
+      doc.paths['/v1/testdata'] = doc.paths['/v1/testdata/{id}'];
+      const view: ListViewConfigWithType = {
+        type: 'table',
+        elements: [
+          {
+            title: 'Foo Deprecated',
+            component: 'StringCell',
+            objectMapping: { text: 'FooDeprecated' },
+          },
+        ],
+        rowActions: ['timeseries.showInCharts'],
+      };
+
+      const result = computeViewWithOpenApiEnhancements(
+        doc,
+        'mobility',
+        ['v1', 'testdata'],
+        view
+      ) as ListViewConfigWithType;
+
+      expect(result.elements[0].deprecationInfo?.length).toBeGreaterThan(0);
+      expect(result.rowActions).toEqual(['timeseries.showInCharts']);
     });
   });
 });

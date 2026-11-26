@@ -40,12 +40,15 @@ export const computeApiQuery = (
   id: DatasetId | undefined
 ): ApiQuery => {
   const raw = query?.raw ?? {};
+  const adapter = adapterForDomain(domain);
   const ownQuery = Object.fromEntries(
     Object.entries(raw).filter(
-      ([key]) => key !== distributionIdQueryKey && key !== bboxQueryKey
+      ([key]) =>
+        key !== distributionIdQueryKey &&
+        key !== bboxQueryKey &&
+        !adapter?.pageParameters.includes(key)
     )
   );
-  const adapter = adapterForDomain(domain);
   // A single record is read by id, the filter that selects the distribution's
   // records does not apply
   const apiQuery =

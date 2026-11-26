@@ -27,6 +27,8 @@ export interface DistributionAdapter {
    * (`and(fixed,user)`), every other parameter keeps the fixed value.
    */
   combinableParameters: readonly string[];
+  // Query parameters of the family's pages that are never sent to the API
+  pageParameters: readonly string[];
   // Query parameters that make a table request answer every record
   allRows: Readonly<Record<string, string>>;
   // Whether the export offers CSV next to JSON
@@ -66,6 +68,7 @@ export const adapters: readonly DistributionAdapter[] = [
     standard: 'opendatahub-content',
     domain: 'tourism',
     combinableParameters: ['rawfilter'],
+    pageParameters: [],
     allRows: { pagesize: '1000000' },
     csvExport: true,
     auth: true,
@@ -76,6 +79,8 @@ export const adapters: readonly DistributionAdapter[] = [
     standard: 'opendatahub-timeseries',
     domain: 'mobility',
     combinableParameters: ['where'],
+    // The selected and expanded series of a station's series table
+    pageParameters: ['sel', 'ex'],
     allRows: { limit: '1000000' },
     csvExport: false,
     auth: false,

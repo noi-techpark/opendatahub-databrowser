@@ -64,7 +64,7 @@ const computeTableView = (
         ],
       };
     },
-    { elements: [], type: 'table' }
+    { ...view, elements: [] }
   );
 };
 

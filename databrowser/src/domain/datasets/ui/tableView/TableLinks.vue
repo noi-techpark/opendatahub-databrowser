@@ -5,8 +5,15 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 -->
 
 <template>
-  <div class="grid grid-cols-2 gap-2 text-green-400">
+  <div
+    :class="
+      compact
+        ? 'grid grid-cols-1 gap-2 text-green-400 md:grid-cols-2'
+        : 'grid grid-cols-2 gap-2 text-green-400'
+    "
+  >
     <DetailsLink
+      v-if="detailLocation != null"
       :to="detailLocation"
       :title="t('datasets.listView.viewLinks.detail.title')"
       data-test="dataset-detail-link"
@@ -58,6 +65,7 @@ defineProps<{
   showForceSync: boolean;
   showPush: boolean;
   rowActions: RowAction[];
+  compact?: boolean;
 }>();
 
 const emit = defineEmits<{

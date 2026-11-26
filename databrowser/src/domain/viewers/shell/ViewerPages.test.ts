@@ -30,6 +30,14 @@ vi.mock('../../datasets/ui/detailView/DetailView.vue', () => ({
   default: { template: '<div data-test="detail-view" />' },
 }));
 
+vi.mock('../timeseries/series/SeriesList.vue', () => ({
+  default: { template: '<div data-test="series-list" />' },
+}));
+
+vi.mock('../timeseries/series/SeriesRecord.vue', () => ({
+  default: { template: '<div data-test="series-record" />' },
+}));
+
 const viewerOf = (standard: string, nature: CatalogNature) => {
   const resolution = resolveViewer({ standard: { name: standard }, nature });
   if (resolution.kind !== 'viewer') {
@@ -45,10 +53,31 @@ const render = async (page: typeof ViewerListPage) => {
 };
 
 describe.each([
-  ['content', 'opendatahub-content', 'static'],
-  ['timeseries-stations', 'opendatahub-timeseries', 'static'],
-  ['timeseries-series', 'opendatahub-timeseries', 'realtime'],
-] as const)('the %s viewer', (id, standard, nature) => {
+  ['content', 'opendatahub-content', 'static', 'table-view', 'detail-view'],
+  [
+    'timeseries-stations',
+    'opendatahub-timeseries',
+    'static',
+    'table-view',
+    'detail-view',
+  ],
+  [
+    'timeseries-series',
+    'opendatahub-timeseries',
+    'realtime',
+    'series-list',
+    'series-record',
+  ],
+] as const)('the %s viewer', (id, standard, nature, list, record) => {
+  const bodies = [
+    'table-view',
+    'detail-view',
+    'series-list',
+    'series-record',
+  ] as const;
+  const shown = (wrapper: Awaited<ReturnType<typeof render>>) =>
+    bodies.filter((body) => wrapper.find(`[data-test="${body}"]`).exists());
+
   beforeEach(() => {
     state.viewer = viewerOf(standard, nature);
   });
@@ -57,16 +86,12 @@ describe.each([
     expect(state.viewer?.id).toBe(id);
   });
 
-  it('renders the table view on the list page', async () => {
-    const wrapper = await render(ViewerListPage);
-    expect(wrapper.find('[data-test="table-view"]').exists()).toBe(true);
-    expect(wrapper.find('[data-test="detail-view"]').exists()).toBe(false);
+  it(`renders the ${list} on the list page`, async () => {
+    expect(shown(await render(ViewerListPage))).toEqual([list]);
   });
 
-  it('renders the detail view on the record page', async () => {
-    const wrapper = await render(ViewerRecordPage);
-    expect(wrapper.find('[data-test="detail-view"]').exists()).toBe(true);
-    expect(wrapper.find('[data-test="table-view"]').exists()).toBe(false);
+  it(`renders the ${record} on the record page`, async () => {
+    expect(shown(await render(ViewerRecordPage))).toEqual([record]);
   });
 });
 

@@ -66,9 +66,11 @@ SPDX-License-Identifier: AGPL-3.0-or-later
         </template>
       </PopoverCustom>
 
-      <div v-if="!canSort && !canFilter">
-        <IconStrokedArrowDown class="size-5 stroke-current" />
-      </div>
+      <template v-if="!canSort && !canFilter">
+        <div v-if="sortable || filterable">
+          <IconStrokedArrowDown class="size-5 stroke-current" />
+        </div>
+      </template>
 
       <PopoverCustom v-else>
         <template #trigger>

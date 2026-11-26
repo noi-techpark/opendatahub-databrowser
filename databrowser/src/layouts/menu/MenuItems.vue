@@ -11,6 +11,9 @@ SPDX-License-Identifier: AGPL-3.0-or-later
     <div
       class="flex h-full flex-col items-start gap-x-8 gap-y-4 text-lg text-gray-900 md:h-9 md:flex-row md:items-center"
     >
+      <HeaderLink to="/charts" data-test="menu-charts">
+        {{ t('header.menu.charts') }}
+      </HeaderLink>
       <HeaderLink to="/about">
         {{ t('header.menu.about') }}
       </HeaderLink>

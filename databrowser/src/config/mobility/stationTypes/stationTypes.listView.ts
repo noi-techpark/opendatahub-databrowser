@@ -20,6 +20,19 @@ export const stationTypesListView: ListViewConfig = {
       objectMapping: { data: 'scode' },
     },
     {
+      title: 'Last 24 h',
+      component: CellComponent.TimeseriesSparklineCell,
+      class: 'w-40',
+      sortable: false,
+      filterable: false,
+      objectMapping: { stationType: 'stype', stationCode: 'scode' },
+      // The data type drawn per station type
+      params: {
+        ParkingStation: 'occupied',
+        EChargingStation: 'number-available',
+      },
+    },
+    {
       title: 'Station coordinate',
       component: CellComponent.GeoDataCell,
       class: 'w-42.5',
@@ -59,4 +72,5 @@ export const stationTypesListView: ListViewConfig = {
       objectMapping: { data: 'pname' },
     },
   ],
+  rowActions: ['timeseries.showInCharts', 'timeseries.goToTimeseries'],
 };

@@ -5,7 +5,7 @@
 import { mount } from '@vue/test-utils';
 import { defineComponent, h, ref } from 'vue';
 import { createI18n } from 'vue-i18n';
-import { describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import en from '@/locales/en.json';
 import { seriesStyle } from './seriesStyle';
 import TimeseriesChart from './TimeseriesChart.vue';
@@ -14,10 +14,13 @@ import { provideChartCursor } from './useChartCursor';
 
 // happy-dom lays nothing out: the chart is given its width, as a page would
 const WIDTH = 960;
+// Whether the screen is at least md wide; a phone unless a test says so
+const media = vi.hoisted(() => ({ desktop: false }));
 vi.mock('@vueuse/core', async (importOriginal) => {
   const { shallowRef } = await import('vue');
   return {
     ...(await importOriginal<typeof import('@vueuse/core')>()),
+    useMediaQuery: () => shallowRef(media.desktop),
     useElementSize: () => ({
       width: shallowRef(WIDTH),
       height: shallowRef(300),
@@ -431,6 +434,132 @@ describe('TimeseriesChart shared cursor', () => {
     await plot(first).trigger('keydown', { key: 'End' });
     expect(plot(second).attributes('aria-valuetext')).toBe(
       en.components.chart.hint
+    );
+  });
+});
+
+describe('TimeseriesChart legend and tooltip', () => {
+  const pointer = (pointerType: string, clientX: number) => ({
+    pointerType,
+    pointerId: 1,
+    clientX,
+    clientY: 50,
+  });
+
+  const withStations = (): ChartSeries[] => [
+    { ...line('occ', '%'), label: 'Occupied', detail: 'Parcheggio Via Dante' },
+    { ...band, label: 'Occupancy level', detail: 'Rüthi SG' },
+  ];
+
+  const tooltip = (wrapper: Wrapper) =>
+    wrapper.find('[data-test="chart-tooltip"]');
+
+  beforeEach(() => {
+    media.desktop = true;
+  });
+
+  afterEach(() => {
+    media.desktop = false;
+  });
+
+  it('names the station of each series apart from its data type', () => {
+    const wrapper = mountChart({ series: withStations() });
+    const items = wrapper.findAll('[data-test="chart-legend-item"]');
+    expect(items.map((i) => i.get('b').text())).toEqual([
+      'Occupied',
+      'Occupancy level',
+    ]);
+    expect(
+      items.map((i) => i.get('[data-test="chart-legend-detail"]').text())
+    ).toEqual(['· Parcheggio Via Dante', '· Rüthi SG']);
+    // Only the data type gives way when the line is short
+    expect(items[0].get('b').classes()).toContain('truncate');
+    expect(
+      items[0].get('[data-test="chart-legend-detail"]').classes()
+    ).toContain('shrink-0');
+  });
+
+  it('lists every series with its station and value beside a hovering mouse', async () => {
+    const wrapper = mountChart({ series: withStations() });
+    expect(tooltip(wrapper).exists()).toBe(false);
+    await plot(wrapper).trigger('pointerenter', pointer('mouse', 200));
+    await plot(wrapper).trigger('pointermove', pointer('mouse', 200));
+    expect(
+      tooltip(wrapper)
+        .findAll('[data-test="chart-tooltip-reading"]')
+        .map((r) => r.text())
+    ).toEqual([
+      expect.stringMatching(/^Occupied · Parcheggio Via Dante: \d+ %$/),
+      'Occupancy level · Rüthi SG: MEDIUM',
+    ]);
+    expect(tooltip(wrapper).attributes('aria-hidden')).toBe('true');
+    await plot(wrapper).trigger('pointerleave', pointer('mouse', 200));
+    expect(tooltip(wrapper).exists()).toBe(false);
+  });
+
+  it('sits on the side of the cursor with more room', async () => {
+    const wrapper = mountChart({ series: withStations() });
+    await plot(wrapper).trigger('pointerenter', pointer('mouse', 100));
+    await plot(wrapper).trigger('pointermove', pointer('mouse', 100));
+    expect(tooltip(wrapper).attributes('data-side')).toBe('right');
+    expect(tooltip(wrapper).attributes('style')).toContain('left:');
+    await plot(wrapper).trigger('pointermove', pointer('mouse', 900));
+    expect(tooltip(wrapper).attributes('data-side')).toBe('left');
+    expect(tooltip(wrapper).attributes('style')).toContain('right:');
+  });
+
+  it('shows none for a finger, and keeps the line under the legend', async () => {
+    const wrapper = mountChart({ series: withStations() });
+    await plot(wrapper).trigger('pointerenter', pointer('touch', 300));
+    await plot(wrapper).trigger('pointerdown', pointer('touch', 300));
+    await plot(wrapper).trigger('pointerup', pointer('touch', 301));
+    expect(tooltip(wrapper).exists()).toBe(false);
+    expect(wrapper.find('[data-test="chart-readout"]').exists()).toBe(true);
+  });
+
+  it('shows none on a narrow screen, where the line under the legend reads', async () => {
+    media.desktop = false;
+    const wrapper = mountChart({ series: withStations() });
+    await plot(wrapper).trigger('pointerenter', pointer('mouse', 200));
+    await plot(wrapper).trigger('pointermove', pointer('mouse', 200));
+    expect(tooltip(wrapper).exists()).toBe(false);
+    expect(wrapper.findAll('[data-test="chart-readout-value"]')).toHaveLength(
+      2
+    );
+  });
+
+  it('keeps the line under the legend beside the tooltip when asked to', async () => {
+    const wrapper = mount(TimeseriesChart, {
+      props: { range, series: withStations(), valueRow: true },
+      global: { plugins: [i18n()] },
+      attachTo: document.body,
+    });
+    await plot(wrapper).trigger('pointerenter', pointer('mouse', 200));
+    await plot(wrapper).trigger('pointermove', pointer('mouse', 200));
+    expect(tooltip(wrapper).exists()).toBe(true);
+    expect(wrapper.find('[data-test="chart-readout"]').exists()).toBe(true);
+  });
+
+  it('replaces the line under the legend on a desktop, and Escape dismisses it', async () => {
+    const wrapper = mountChart({ series: withStations() });
+    expect(wrapper.find('[data-test="chart-readout"]').exists()).toBe(false);
+    await plot(wrapper).trigger('pointerenter', pointer('mouse', 200));
+    await plot(wrapper).trigger('pointermove', pointer('mouse', 200));
+    expect(tooltip(wrapper).exists()).toBe(true);
+    document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' }));
+    await wrapper.vm.$nextTick();
+    expect(tooltip(wrapper).exists()).toBe(false);
+  });
+
+  it('shows on keyboard focus and keeps the live region', async () => {
+    const wrapper = mountChart({
+      series: [...withStations(), line('b', '%'), line('c', '%')],
+    });
+    await plot(wrapper).trigger('focus');
+    await plot(wrapper).trigger('keydown', { key: 'Home' });
+    expect(tooltip(wrapper).exists()).toBe(true);
+    expect(wrapper.get('[data-test="timeseries-chart-live"]').text()).toContain(
+      'Occupancy level · Rüthi SG: MEDIUM'
     );
   });
 });

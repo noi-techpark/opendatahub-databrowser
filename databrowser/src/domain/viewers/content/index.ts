@@ -25,5 +25,6 @@ export const contentViewer: Viewer = {
     search: true,
     filters: true,
     columns: true,
+    charts: false,
   },
 };

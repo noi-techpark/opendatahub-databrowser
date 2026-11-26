@@ -50,8 +50,8 @@ describe('legendText', () => {
       label: 'Occupancy',
       detail: 'Parking Via Industriale',
       unit: '%',
-      name: 'Occupancy, Parking Via Industriale',
-      title: 'Occupancy, Parking Via Industriale, in %',
+      name: 'Occupancy · Parking Via Industriale',
+      title: 'Occupancy · Parking Via Industriale, in %',
     });
   });
 

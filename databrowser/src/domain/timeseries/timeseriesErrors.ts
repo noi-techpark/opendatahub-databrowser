@@ -107,3 +107,9 @@ export const toTimeseriesError = (err: unknown): Error => {
     ? err
     : new TimeseriesRequestError('unknown', { cause: err });
 };
+
+// What the UI words an error by; anything else is unknown
+export const errorReason = (err: unknown): QuotaReason | RequestReason =>
+  err instanceof TimeseriesQuotaError || err instanceof TimeseriesRequestError
+    ? err.reason
+    : 'unknown';

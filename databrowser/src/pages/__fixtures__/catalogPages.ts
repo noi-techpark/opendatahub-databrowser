@@ -19,6 +19,16 @@ import { http } from './recordedHttp';
 // Mounts a route of the app the way main.ts does, on the recorded responses
 // of recordedHttp.ts. The test file mocks axios, keycloak and swagger-client.
 
+// The strings of the viewer folders, as i18n.ts merges them
+const viewerMessages = Object.fromEntries(
+  Object.entries(
+    import.meta.glob<Record<string, unknown>>(
+      '../../domain/viewers/*/en.json',
+      { eager: true, import: 'default' }
+    )
+  ).map(([path, messages]) => [path.split('/').at(-2)!, messages])
+);
+
 let wrapper: VueWrapper | undefined;
 
 // A token of a person with the given roles, the shape keycloak hands out
@@ -35,7 +45,11 @@ export const openPage = async (
   await router.push(path);
   await router.isReady();
   const pinia = createPinia();
-  const i18n = createI18n({ legacy: false, locale: 'en', messages: { en } });
+  const i18n = createI18n({
+    legacy: false,
+    locale: 'en',
+    messages: { en: { ...en, viewers: viewerMessages } },
+  });
   const queryClient = new QueryClient({
     defaultOptions: { queries: { retry: false } },
   });
@@ -79,9 +93,14 @@ export const settle = async (ready: (w: VueWrapper) => boolean) => {
   await flushPromises();
 };
 
+// A sparkline cell pulses until it is on screen, which a test page never is
 export const tableReady = (w: VueWrapper) =>
   w.find('#dataset-table tbody tr').exists() &&
-  !w.find('#dataset-table tbody .animate-pulse').exists();
+  w
+    .findAll('#dataset-table tbody .animate-pulse')
+    .every((pulse) =>
+      pulse.element.closest('[data-test="timeseries-sparkline"]')
+    );
 
 export const text = (w: VueWrapper, selector: string) =>
   w.findAll(selector).map((node) => node.text().replace(/\s+/g, ' ').trim());

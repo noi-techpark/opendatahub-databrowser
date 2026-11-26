@@ -219,6 +219,7 @@ describe('the static timeseries table', () => {
     expect(text(w, '#dataset-table thead th')).toEqual([
       'Station name',
       'Station code',
+      'Last 24 h',
       'Station coordinate',
       'Station metadata',
       'Station type',
@@ -230,11 +231,12 @@ describe('the static timeseries table', () => {
     ]);
     expect(
       text(w, '#dataset-table tbody tr:first-child td').filter(
-        (_, i) => i !== 2 && i !== 3
+        (_, i) => i !== 3 && i !== 4
       )
     ).toEqual([
       'P05 - Laurin',
       '105',
+      '',
       'ParkingStation',
       'skidata',
       'true',
@@ -270,42 +272,10 @@ describe('the station detail', () => {
       'Source and provenance',
       'Metadata',
     ]);
-    expect(w.text()).toContain('Main dataGPS DataMeasurementsParent station');
+    expect(w.text()).toContain('Main dataGPS DataTimeseriesParent station');
     expect(w.text()).toContain(
       'sname P05 - Laurinscode 105stype ParkingStation'
     );
     await expectDom(w, 'timeseries-detail');
-  });
-});
-
-describe('the realtime timeseries table', () => {
-  it('renders the header and the latest measurements of parking stations', async () => {
-    const w = await open('/catalog/distributions/parking-stations.latest');
-    await settle(tableReady);
-
-    expect(headerControls(w)).toEqual({ ...tableHeader, language: false });
-    expect(dataRequests()).toEqual([
-      '/v2/flat/ParkingStation/*/latest?limit=15&offset=0&language=en',
-    ]);
-    expect(text(w, '#dataset-table thead th').slice(0, 6)).toEqual([
-      'Station Name',
-      'Value',
-      'Unit',
-      'Measurement',
-      'Valid Time',
-      'Timestamp',
-    ]);
-    expect(
-      text(w, '#dataset-table tbody tr:first-child td').slice(0, 6)
-    ).toEqual([
-      'P13 – Direzional Park',
-      '0',
-      '',
-      'occupied',
-      '23.10.2017 01:00',
-      '23.10.2017 01:00',
-    ]);
-    expect(w.findAll('#dataset-table tbody tr')).toHaveLength(3);
-    await expectDom(w, 'timeseries-latest-table');
   });
 });

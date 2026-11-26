@@ -1,0 +1,28 @@
+// SPDX-FileCopyrightText: NOI Techpark <digital@noi.bz.it>
+//
+// SPDX-License-Identifier: AGPL-3.0-or-later
+
+import { CellComponent } from '../../domain/cellComponents/types';
+import { DetailElements } from '../../domain/datasets/config/types';
+
+// The series of a station. The slug is the one of the former Measurements
+// category, so `#measurements` links still land here
+export const timeseriesCategory: DetailElements = {
+  name: 'Timeseries',
+  slug: 'measurements',
+  subcategories: [
+    {
+      name: 'Latest values',
+      properties: [
+        {
+          title: '',
+          component: CellComponent.SeriesTableCell,
+          objectMapping: {
+            stationType: 'data.0.stype',
+            stationCode: 'data.0.scode',
+          },
+        },
+      ],
+    },
+  ],
+};
