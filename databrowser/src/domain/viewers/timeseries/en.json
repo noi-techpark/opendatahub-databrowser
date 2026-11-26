@@ -1,0 +1,77 @@
+{
+  "columns": {
+    "dataType": "Data type",
+    "station": "Station",
+    "value": "Value",
+    "unit": "Unit",
+    "validTime": "Valid time",
+    "period": "Period",
+    "path": "JSON path",
+    "kind": "Kind",
+    "latest": "Latest value"
+  },
+  "kinds": {
+    "number": "Number",
+    "string": "Text",
+    "json": "JSON"
+  },
+  "series": {
+    "loading": "Loading series …",
+    "forecast": "Forecast",
+    "active": "Active",
+    "inactive": "Inactive",
+    "leaves": "{count} leaf | {count} leaves",
+    "select": "Select {series}, {station}, for the charts",
+    "selected": "{count} selected",
+    "clear": "Clear",
+    "addToChart": "Add to chart",
+    "firstOf": "The charts take the first {max} of {count}."
+  },
+  "filters": {
+    "title": "Filters",
+    "q": "Station name",
+    "type": "Data type",
+    "allTypes": "All data types",
+    "stations": "Station codes",
+    "stationsHint": "103, 104",
+    "period": "Period in seconds",
+    "periodHint": "300, 600",
+    "active": "Station state",
+    "any": "Any",
+    "forecast": "Forecasts",
+    "forecastOnly": "Forecasts only",
+    "forecastNone": "Without forecasts",
+    "remove": "Remove the filter {filter}",
+    "chip": {
+      "q": "Station: {value}",
+      "type": "Data type: {value}",
+      "stations": "Station codes: {value}",
+      "period": "Period: {value} s",
+      "active": "Station: {value}",
+      "forecast": "{value}",
+      "where": "API filter: {value}"
+    }
+  },
+  "page": {
+    "back": "Series list",
+    "chart": "Chart",
+    "json": "JSON",
+    "dataType": "Data type",
+    "kind": "Value kind",
+    "latest": "Latest value",
+    "pickLeaves": "A JSON value is drawn by its leaves: tick them in the list below.",
+    "leaves": "Leaves",
+    "leavesHint": "Found in the latest value. Tick leaves to draw them together above, or send them to the charts.",
+    "request": "API request",
+    "copy": "Copy",
+    "copied": "Copied",
+    "open": "Open",
+    "response": "Response",
+    "rows": "{count} row | {count} rows"
+  },
+  "rowActions": {
+    "showInCharts": "Show in charts",
+    "goToTimeseries": "Go to timeseries",
+    "showSeriesInCharts": "Show in charts"
+  }
+}

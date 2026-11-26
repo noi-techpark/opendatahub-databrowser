@@ -32,6 +32,28 @@ describe('computeApiFullUrl with catalog parameters', () => {
     expect(afterHost(url)).toBe('/v1/ODHActivityPoi?tagfilter=museums');
   });
 
+  it('never sends the selection of a station detail series table', () => {
+    const url = computeApiFullUrl(
+      'mobility',
+      ['v2', 'flat', 'ParkingStation'],
+      '105',
+      query({ language: 'en', sel: 'a~b~c~1', ex: 'a~b~d~1' })
+    );
+    expect(decodeURIComponent(url!)).toBe(
+      'https://mobility.api.opendatahub.com/v2/flat/ParkingStation/*/latest?language=en&where=and(scode.eq."105")'
+    );
+  });
+
+  it('sends the same keys to the content API', () => {
+    const url = computeApiFullUrl(
+      'tourism',
+      ['v1', 'ODHActivityPoi'],
+      undefined,
+      query({ sel: 'a', ex: 'b' })
+    );
+    expect(afterHost(url)).toBe('/v1/ODHActivityPoi?sel=a&ex=b');
+  });
+
   it('turns the area of a content table into a polygon filter', () => {
     const url = computeApiFullUrl(
       'tourism',

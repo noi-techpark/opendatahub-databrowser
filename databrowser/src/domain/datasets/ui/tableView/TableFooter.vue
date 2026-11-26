@@ -7,9 +7,13 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 <template>
   <div class="flex items-center justify-end bg-gray-50 py-2 text-xs">
     <span
-      v-if="pagination.totalItems != null"
+      v-if="pagination.totalItems == null"
       class="mx-3 block font-semibold text-gray-950"
+      data-test="dataset-table-range"
     >
+      {{ firstRecord }} - {{ lastRecord }}
+    </span>
+    <span v-else class="mx-3 block font-semibold text-gray-950">
       {{ firstRecord }} - {{ lastRecord }}
       <span class="text-gray-500">
         {{ t('datasets.listView.outOf') }}&nbsp;</span
@@ -32,7 +36,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
       t('datasets.listView.perPage')
     }}</span>
     <span class="mr-3 block md:hidden">{{ t('datasets.listView.pp') }}</span>
-    <template v-if="pagination.totalItems == null">
+    <template v-if="!jumpable">
       <ButtonCustom
         size="xs"
         variant="ghost"
@@ -82,6 +86,15 @@ const props = defineProps<{
   // Records of the whole distribution, as the catalog counts them
   recordCount?: number;
 }>();
+
+// Any page can be asked for when the pages are counted, or when the source
+// pages by number without a count (an infinite page count); otherwise the
+// list only steps back and forth
+const jumpable = computed(
+  () =>
+    props.pagination.totalItems != null ||
+    props.pagination.pageCount === Infinity
+);
 
 // The catalog's record count covers the whole distribution, the total only
 // what matches the filters

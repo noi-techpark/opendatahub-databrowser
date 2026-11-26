@@ -8,8 +8,8 @@ import { Pagination, WithMobilityPagination } from './types';
 export const mobilityPagination = (
   data: WithMobilityPagination
 ): Pagination => {
-  // If the number of records is < minPageSize, then show all records
-  if (data.data.length < minPageSize) {
+  // A first page with fewer than minPageSize records holds them all
+  if (data.offset === 0 && data.data.length < minPageSize) {
     return {
       totalItems: data.data.length,
       pageCount: 1,
@@ -21,19 +21,18 @@ export const mobilityPagination = (
     };
   }
 
-  // Set totalItems to an Infinity, because there is
-  // no way to know the total number of items in mobility API
-  const totalItems = Infinity;
+  // The API counts nothing: after a full page the total is unknown, though
+  // any page can be asked for. A short page with rows, or the first page,
+  // ends the list and gives the total; an empty page past the end does not
   const pageSize = data.limit;
   const currentPage = Math.floor(data.offset / pageSize) + 1;
-
-  const pageCount = Infinity;
   const hasPrevious = data.offset > 0;
   const hasNext = data.data.length === pageSize;
+  const last = !hasNext && (data.data.length > 0 || data.offset === 0);
 
   return {
-    totalItems,
-    pageCount,
+    totalItems: last ? data.offset + data.data.length : undefined,
+    pageCount: last ? currentPage : Infinity,
     pageSize,
     currentPage,
     hasPrevious,

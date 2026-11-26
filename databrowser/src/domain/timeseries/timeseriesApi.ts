@@ -4,6 +4,7 @@
 
 import axios from 'axios';
 import { domainWithOpenApiDocument } from '../openApi/domain';
+import { NumberPoint } from './decimate';
 import { checkRange, TimeRange } from './ranges';
 import {
   ApiPage,
@@ -44,6 +45,9 @@ export interface LatestFilters {
 export interface LatestQuery {
   stype: string;
   filters?: LatestFilters;
+  // A filter of the API's own language, read as it is and and-ed with the
+  // filters
+  where?: string;
   // Zero based; the API counts nothing, so there is no total
   offset?: number;
   // -1 reads every row
@@ -56,6 +60,15 @@ const quote = (value: string) =>
 // sname.ire is a regular expression, the search text is not
 const escapeRegExp = (text: string) =>
   text.replace(/[\\^$.|?*+()[\]{}]/g, '\\$&');
+
+// and() of the clauses that are set, a single one bare
+export const andWhere = (
+  ...clauses: (string | undefined)[]
+): string | undefined => {
+  const set = clauses.filter((c): c is string => c != null && c !== '');
+  if (set.length === 0) return undefined;
+  return set.length === 1 ? set[0] : `and(${set.join(',')})`;
+};
 
 export const whereClause = (
   filters: LatestFilters = {}
@@ -81,8 +94,7 @@ export const whereClause = (
         : `or(ttype.eq.null,ttype.neq.${quote('Forecast')})`
     );
   }
-  if (clauses.length === 0) return undefined;
-  return clauses.length === 1 ? clauses[0] : `and(${clauses.join(',')})`;
+  return andWhere(...clauses);
 };
 
 const queryString = (params: Record<string, string | number | undefined>) => {
@@ -95,6 +107,7 @@ const queryString = (params: Record<string, string | number | undefined>) => {
 export const latestUrl = ({
   stype,
   filters = {},
+  where,
   offset = 0,
   limit = DEFAULT_PAGE_SIZE,
 }: LatestQuery): string => {
@@ -102,7 +115,7 @@ export const latestUrl = ({
     ? filters.types.map(encodeURIComponent).join(',')
     : '*';
   return `${flatUrl}/${encodeURIComponent(stype)}/${types}/latest${queryString({
-    where: whereClause(filters),
+    where: andWhere(whereClause(filters), where),
     limit,
     offset: offset > 0 ? offset : undefined,
   })}`;
@@ -124,6 +137,22 @@ export const historyUrl = (ref: SeriesRef, range: TimeRange): string => {
     ref.tname
   )}/${from}/${to}${queryString({ where, select, limit: -1 })}`;
 };
+
+// The values of one data type of several stations over a range, every
+// period of it: the caller keeps the period it draws
+export const sparklineUrl = (
+  stype: string,
+  scodes: readonly string[],
+  tname: string,
+  range: TimeRange
+): string =>
+  `${flatUrl}/${encodeURIComponent(stype)}/${encodeURIComponent(tname)}/${new Date(
+    range.from
+  ).toISOString()}/${new Date(range.to).toISOString()}${queryString({
+    where: `scode.in.(${scodes.map(quote).join(',')})`,
+    select: 'scode,mvalidtime,mvalue,mperiod',
+    limit: -1,
+  })}`;
 
 const get = async <T>(url: string, signal?: AbortSignal): Promise<T> => {
   try {
@@ -167,19 +196,103 @@ export const fetchStationLatest = async (
     (await get<ApiPage<LatestRow>>(stationLatestUrl(stype, scode), signal)).data
   );
 
-// A range over 5 days is refused here, as the API would answer 429 anyway; the
-// cap also bounds limit=-1 to the rows of 5 days of one series
-export const fetchHistory = async (
-  ref: SeriesRef,
-  range: TimeRange,
-  signal?: AbortSignal
-): Promise<HistoryPoint[]> => {
+const refuseRange = (range: TimeRange) => {
   const check = checkRange(range);
   if (!check.ok) {
     throw check.reason === 'too-long'
       ? new TimeseriesQuotaError('range-too-long')
       : new TimeseriesRequestError('invalid-range');
   }
-  const page = await get<ApiPage<HistoryRow>>(historyUrl(ref, range), signal);
-  return parseHistoryRows(page.data, ref.leaf);
+};
+
+// The response as the API sends it. A range over 5 days is refused here, as
+// the API would answer 429 anyway; the cap also bounds limit=-1 to the rows
+// of 5 days of one series
+export const fetchHistoryPage = async (
+  ref: SeriesRef,
+  range: TimeRange,
+  signal?: AbortSignal
+): Promise<ApiPage<HistoryRow>> => {
+  refuseRange(range);
+  return get<ApiPage<HistoryRow>>(historyUrl(ref, range), signal);
+};
+
+export const fetchHistory = async (
+  ref: SeriesRef,
+  range: TimeRange,
+  signal?: AbortSignal
+): Promise<HistoryPoint[]> =>
+  parseHistoryRows((await fetchHistoryPage(ref, range, signal)).data, ref.leaf);
+
+export interface Sparkline {
+  points: NumberPoint[];
+  // Seconds between two values of the drawn period
+  period: number;
+}
+
+type SparklineRow = HistoryRow & { scode?: string; mperiod?: number };
+
+// The numbers of the smallest period; null without numbers
+const toSparkline = (rows: readonly SparklineRow[]): Sparkline | null => {
+  const periods = rows
+    .map((row) => row.mperiod)
+    .filter((p): p is number => typeof p === 'number' && p > 0);
+  if (periods.length === 0) return null;
+  const period = Math.min(...periods);
+  const points = parseHistoryRows(
+    rows.filter((row) => row.mperiod === period)
+  ).filter((p): p is NumberPoint => typeof p.value === 'number');
+  return points.length === 0 ? null : { points, period };
+};
+
+// The sparkline of each station in one request, null for a station without
+// numbers
+export const fetchSparklines = async (
+  stype: string,
+  tname: string,
+  range: TimeRange,
+  scodes: readonly string[],
+  signal?: AbortSignal
+): Promise<Map<string, Sparkline | null>> => {
+  refuseRange(range);
+  const page = await get<ApiPage<SparklineRow>>(
+    sparklineUrl(stype, scodes, tname, range),
+    signal
+  );
+  const rowsOf = new Map<string, SparklineRow[]>(
+    scodes.map((scode) => [scode, []])
+  );
+  for (const row of page.data) {
+    if (row.scode != null) rowsOf.get(row.scode)?.push(row);
+  }
+  return new Map(
+    [...rowsOf].map(([scode, rows]) => [scode, toSparkline(rows)])
+  );
+};
+
+export interface DataTypeOption {
+  tname: string;
+  description?: string;
+}
+
+// Every data type the latest values of a station type carry, once each
+export const fetchDataTypes = async (
+  stype: string,
+  signal?: AbortSignal
+): Promise<DataTypeOption[]> => {
+  const page = await get<ApiPage<{ tname?: string; tdescription?: string }>>(
+    `${flatUrl}/${encodeURIComponent(stype)}/*/latest${queryString({
+      select: 'tname,tdescription',
+      limit: -1,
+    })}`,
+    signal
+  );
+  const types = new Map<string, DataTypeOption>();
+  for (const { tname, tdescription } of page.data) {
+    if (tname == null || types.has(tname)) continue;
+    types.set(tname, { tname, description: tdescription || undefined });
+  }
+  return [...types.values()].sort((a, b) =>
+    (a.description ?? a.tname).localeCompare(b.description ?? b.tname)
+  );
 };

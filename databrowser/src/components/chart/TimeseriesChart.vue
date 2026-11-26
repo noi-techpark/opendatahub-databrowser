@@ -25,7 +25,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
     <template v-else>
       <ChartLegend
         :entries="legendEntries"
-        :readout="state === 'ready'"
+        :readout="state === 'ready' && (valueRow || !hoverable || touched)"
         :readings="readings"
         :time="cursorTime"
       />
@@ -45,7 +45,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
       </p>
 
       <template v-else>
-        <div ref="host" class="w-full">
+        <div ref="host" class="relative w-full">
           <svg
             :width="width"
             :height="height"
@@ -65,6 +65,10 @@ SPDX-License-Identifier: AGPL-3.0-or-later
             @pointermove="onPointerMove"
             @pointerup="onPointerUp"
             @pointercancel="endGesture"
+            @pointerenter="onPointerEnter"
+            @pointerleave="pointing = false"
+            @focus="showTooltip"
+            @blur="pointing = false"
             @keydown="onKeyDown"
           >
             <defs>
@@ -240,6 +244,35 @@ SPDX-License-Identifier: AGPL-3.0-or-later
               </g>
             </g>
           </svg>
+          <div
+            v-if="tooltip != null"
+            class="pointer-events-none absolute z-10 flex max-w-[min(20rem,65%)] flex-col gap-0.5 rounded-sm border border-gray-300 bg-white px-2 py-1.5 text-xs shadow-md"
+            :style="tooltip"
+            :data-side="tooltipSide"
+            aria-hidden="true"
+            data-test="chart-tooltip"
+          >
+            <p class="font-semibold tabular-nums">{{ cursorTime }}</p>
+            <p
+              v-for="entry in legendEntries"
+              :key="entry.key"
+              class="flex min-w-0 items-center gap-1.5"
+              data-test="chart-tooltip-reading"
+            >
+              <ChartSwatch :entry="entry" />
+              <span class="min-w-0 truncate">{{ entry.text.label }}</span>
+              <span class="shrink-0 whitespace-nowrap">{{
+                entry.text.detail
+                  ? t('components.chart.tooltip.withDetail', {
+                      detail: entry.text.detail,
+                      value: readings[entry.key] ?? '–',
+                    })
+                  : t('components.chart.tooltip.value', {
+                      value: readings[entry.key] ?? '–',
+                    })
+              }}</span>
+            </p>
+          </div>
         </div>
 
         <p class="sr-only" aria-live="polite" data-test="timeseries-chart-live">
@@ -262,7 +295,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 </template>
 
 <script setup lang="ts">
-import { useElementSize } from '@vueuse/core';
+import { useElementSize, useEventListener, useMediaQuery } from '@vueuse/core';
 import { computed, ref, useId } from 'vue';
 import { useI18n } from 'vue-i18n';
 import type { TimeRange } from '@/domain/timeseries/ranges';
@@ -270,6 +303,7 @@ import { bandSegments, bandTintIndex, labelFits, segmentAt } from './bands';
 import ChartLegend from './ChartLegend.vue';
 import ChartMarker from './ChartMarker.vue';
 import ChartSummaryTable from './ChartSummaryTable.vue';
+import ChartSwatch from './ChartSwatch.vue';
 import { clampTime, numberAt, stepCursor } from './cursor';
 import type { LegendEntry, SummaryRow } from './entries';
 import {
@@ -316,11 +350,14 @@ const props = withDefaults(
     loading?: boolean;
     // Shown instead of the chart, already worded
     error?: string;
+    // The line of values under the legend also where the tooltip reads them
+    valueRow?: boolean;
   }>(),
   {
     now: undefined,
     loading: false,
     error: undefined,
+    valueRow: false,
   }
 );
 
@@ -704,6 +741,8 @@ let pressed = false;
 
 const onPointerDown = (event: PointerEvent) => {
   if (event.pointerType === 'touch') {
+    pointing.value = false;
+    touched.value = true;
     touch = {
       pointerId: event.pointerId,
       x: event.clientX,
@@ -719,6 +758,7 @@ const onPointerDown = (event: PointerEvent) => {
 
 const onPointerMove = (event: PointerEvent) => {
   if (event.pointerType !== 'touch') {
+    showTooltip();
     if (pressed || event.pointerType === 'mouse') setCursorFrom(event);
     return;
   }
@@ -736,6 +776,43 @@ const onPointerMove = (event: PointerEvent) => {
   }
   setCursorFrom(event);
 };
+
+// A desktop reads the values in a tooltip, shown while a mouse or pen is on
+// the plot or the plot has the keyboard focus, and dismissed with Escape. A
+// finger or a narrow screen reads them in the line under the legend
+const hoverable = useMediaQuery('(min-width: 768px)');
+const pointing = ref(false);
+// A finger on a wide screen reads the line under the legend too
+const touched = ref(false);
+
+const showTooltip = () => {
+  pointing.value = hoverable.value;
+};
+
+const onPointerEnter = (event: PointerEvent) => {
+  if (event.pointerType !== 'touch') showTooltip();
+};
+
+useEventListener(document, 'keydown', (event: KeyboardEvent) => {
+  if (event.key === 'Escape') pointing.value = false;
+});
+
+const TOOLTIP_GAP_PX = 12;
+
+// Beside the cursor, on the side with more room, so it never covers the
+// points it reads
+const tooltipSide = computed(() =>
+  cursorX.value != null && cursorX.value > width.value / 2 ? 'left' : 'right'
+);
+const tooltip = computed(() => {
+  if (!pointing.value || cursorX.value == null || cursorTime.value == null) {
+    return undefined;
+  }
+  const at = `${top.value}px`;
+  return tooltipSide.value === 'right'
+    ? { left: `${cursorX.value + TOOLTIP_GAP_PX}px`, top: at }
+    : { right: `${width.value - cursorX.value + TOOLTIP_GAP_PX}px`, top: at };
+});
 
 const endGesture = () => {
   touch = undefined;

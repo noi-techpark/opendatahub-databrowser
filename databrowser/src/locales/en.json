@@ -18,7 +18,8 @@
       "datasets": "Datasets",
       "about": "About",
       "howTo": "How To",
-      "contact": "Contact"
+      "contact": "Contact",
+      "charts": "Charts"
     },
     "hero": {
       "loading": {
@@ -649,7 +650,7 @@
       "unitless": "value",
       "legend": {
         "forecast": "{label} (forecast)",
-        "detail": "{label}, {detail}",
+        "detail": "{label} · {detail}",
         "unit": "{name}, in {unit}"
       },
       "now": "Now",
@@ -668,7 +669,11 @@
       },
       "sparkline": "{label}: {min} to {max}, latest {latest}",
       "sparklineEmpty": "No values",
-      "sparklineFailed": "The values could not be loaded"
+      "sparklineFailed": "The values could not be loaded",
+      "tooltip": {
+        "withDetail": " · {detail}: {value}",
+        "value": ": {value}"
+      }
     }
   },
   "catalog": {
@@ -733,6 +738,95 @@
       "label": "Area",
       "remove": "Remove the area filter",
       "hint": "Only records inside this area are shown"
+    }
+  },
+  "timeseries": {
+    "range": {
+      "label": "Range",
+      "presets": {
+        "24h": "24 h",
+        "3d": "3 d",
+        "5d": "5 d",
+        "next24h": "Next 24 h",
+        "around24h": "±24 h"
+      },
+      "custom": "Custom",
+      "from": "From",
+      "to": "To",
+      "apply": "Apply",
+      "limit": "One request covers at most 5 days.",
+      "refused": {
+        "too-long": "A range covers at most 5 days.",
+        "invalid": "The range must end after it starts."
+      },
+      "clamped": "The link asks for more than 5 days: the last 5 days of it are shown."
+    },
+    "errors": {
+      "range-too-long": "A range covers at most 5 days.",
+      "quota-exceeded": "The API refused the request: the quota of requests is used up. Try again later.",
+      "invalid-range": "The range must end after it starts.",
+      "request-failed": "The values could not be loaded.",
+      "unknown": "The values could not be loaded."
+    },
+    "charts": {
+      "rail": "Series on the charts",
+      "seriesCount": "Series ({count})",
+      "addSeries": "Add new time series",
+      "addChart": "Add chart",
+      "full": "The charts hold at most {max} series.",
+      "chartN": "Chart {n}",
+      "every": "every {period}",
+      "forecast": "Forecast",
+      "seriesMenu": "Actions for {label}",
+      "moveTo": "Move to chart {n}",
+      "moveToNew": "Move to a new chart",
+      "inspect": "Inspect",
+      "remove": "Remove",
+      "jsonNotDrawn": "A JSON value is drawn by its leaves: add them from the list.",
+      "notDrawn": "Not drawn, JSON values: {series}",
+      "panelUp": "Move the chart up",
+      "panelDown": "Move the chart down",
+      "removeChart": "Remove the chart",
+      "exportCsv": "Export CSV",
+      "csvName": "chart-{n}.csv",
+      "empty": {
+        "title": "No series yet",
+        "hint": "Add a time series from the list, or pick series in a timeseries distribution and send them here."
+      },
+      "picker": {
+        "title": "Add series",
+        "close": "Close",
+        "distribution": "Distribution",
+        "addTo": "Add to",
+        "toUnit": "The chart of its unit",
+        "toNew": "A new chart",
+        "search": "Station name",
+        "searchButton": "Search",
+        "activeOnly": "Active stations only",
+        "loading": "Loading series …",
+        "none": "No series match.",
+        "shown": "In the charts",
+        "selected": "{count} selected",
+        "add": "Add series",
+        "select": "Select {series}, {station}"
+      },
+      "firstOf": "The charts show the first {max} of the {count} series sent here.",
+      "dismiss": "Dismiss",
+      "csv": {
+        "series": "series",
+        "station": "station",
+        "dataType": "data type",
+        "unit": "unit",
+        "time": "time",
+        "value": "value"
+      },
+      "valueRow": "Show values row"
+    },
+    "period": {
+      "d": "{count} d",
+      "h": "{count} h",
+      "min": "{count} min",
+      "s": "{count} s"
     }
   }
 }

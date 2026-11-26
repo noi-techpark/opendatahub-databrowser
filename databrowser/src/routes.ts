@@ -7,6 +7,7 @@ import { catalogDatasetUrl } from './domain/catalog/catalogApi';
 import { createLegacyRouteGuard } from './domain/catalog/legacyRouteGuard';
 import { CatalogPage } from './domain/catalog/routeNames';
 import { ViewKey } from './domain/datasets/config/types';
+import { ChartsPageName } from './domain/timeseries/chartsRoute';
 
 export const DatasetPage: Record<Uppercase<ViewKey>, string> = {
   DETAIL: 'DatasetDetailPage',
@@ -61,6 +62,11 @@ export const router = createRouter({
       path: '/catalog/distributions/:distributionId/records/:recordId',
       component: () => import('./pages/CatalogRecordPage.vue'),
       name: CatalogPage.RECORD,
+    },
+    {
+      path: '/charts',
+      component: () => import('./domain/timeseries/charts/ChartsPage.vue'),
+      name: ChartsPageName,
     },
     {
       path: '/',

@@ -7,10 +7,10 @@ import {
   DetailViewConfig,
   EditViewConfig,
 } from '../../../domain/datasets/config/types';
+import { timeseriesCategory } from '../timeseriesCategory';
 
 export const stationTypesLatestSharedView = ():
-  | DetailViewConfig
-  | EditViewConfig => ({
+  DetailViewConfig | EditViewConfig => ({
   elements: [
     {
       name: 'Main data',
@@ -157,35 +157,7 @@ export const stationTypesLatestSharedView = ():
         },
       ],
     },
-    {
-      name: 'Measurements',
-      slug: 'measurements',
-      subcategories: [
-        {
-          name: 'Measurement',
-          properties: [
-            {
-              title: 'Latest',
-              component: CellComponent.MeasurementsCell,
-              arrayMapping: {
-                pathToParent: 'data',
-                targetPropertyName: 'data',
-                objectMapping: {
-                  tdescription: 'tdescription',
-                  tname: 'tname',
-                  ttype: 'ttype',
-                  tunit: 'tunit',
-                  tmetadata: 'tmetadata',
-                  mvalue: 'mvalue',
-                  mvalidtime: 'mvalidtime',
-                  mperiod: 'mperiod',
-                },
-              },
-            },
-          ],
-        },
-      ],
-    },
+    timeseriesCategory,
     {
       name: 'Parent station',
       slug: 'parent-station',

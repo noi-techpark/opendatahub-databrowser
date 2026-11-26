@@ -91,6 +91,26 @@ describe('TableContent', () => {
     ).toEqual(['/records/105', '/records/106']);
   });
 
+  it('offers no detail link without record locations, and still runs row actions', async () => {
+    const run = vi.fn<RowAction['run']>(async () => '/charts');
+    const { wrapper, router } = await render({
+      rowActions: [{ labelKey: 'datasets.listView.colDetail', run }],
+    });
+    expect(wrapper.find('[data-test="dataset-detail-link"]').exists()).toBe(
+      false
+    );
+    await wrapper
+      .findAll('[data-test="dataset-edit-link"] button')[0]
+      .trigger('click');
+    await flushPromises();
+    await wrapper.find('[data-test="row-action"]').trigger('click');
+    await flushPromises();
+    expect(run).toHaveBeenCalledWith(rows[0].data, {
+      recordLocation: undefined,
+    });
+    expect(router.currentRoute.value.path).toBe('/charts');
+  });
+
   it('opens a record on double click', async () => {
     const { wrapper, router } = await render({
       recordLocation: (id) => `/records/${id}`,
@@ -102,7 +122,7 @@ describe('TableContent', () => {
 
   it('runs a row action and goes where it leads', async () => {
     const run = vi.fn<RowAction['run']>(async (row, { recordLocation }) => ({
-      path: `${recordLocation((row as { scode: string }).scode) as string}`,
+      path: `${recordLocation!((row as { scode: string }).scode) as string}`,
       hash: '#measurements',
     }));
     const { wrapper, router } = await render({

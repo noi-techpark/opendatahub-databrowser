@@ -39,6 +39,12 @@ export const answerRecorded = (url: URL): unknown => {
   if (path in http.answers) {
     return http.answers[path];
   }
+  // A history request, whatever its range
+  const history = /^(\/v2\/flat\/[^/]+\/[^/]+)\/[^/]+\/[^/]+$/.exec(path);
+  const select = `${history?.[1]}?select=${url.searchParams.get('select')}`;
+  if (history != null && select in http.histories) {
+    return http.histories[select];
+  }
   const tail = path.split('/').at(-1)!;
   if (path.startsWith('/v1/distributions/')) {
     return byId(http.distributions, tail);
@@ -74,7 +80,8 @@ export const answerRecorded = (url: URL): unknown => {
     return fixture('parking-station-list.json');
   }
   if (path === '/v2/flat/ParkingStation/*/latest') {
-    return url.searchParams.get('where') === 'and(scode.eq."105")'
+    const where = url.searchParams.get('where');
+    return where === 'and(scode.eq."105")' || where === 'scode.in.("105")'
       ? fixture('parking-station-record.json')
       : fixture('parking-station-latest.json');
   }
@@ -86,10 +93,14 @@ export const http = {
   distributions: catalog.distributions,
   // Responses of a test, by path, in place of the recorded ones
   answers: {} as Record<string, unknown>,
+  // History responses of a test for any range, by the path without the
+  // range and the select: `/v2/flat/<stype>/<tname>?select=<fields>`
+  histories: {} as Record<string, unknown>,
   reset() {
     this.served = [];
     this.distributions = catalog.distributions;
     this.answers = {};
+    this.histories = {};
   },
 };
 

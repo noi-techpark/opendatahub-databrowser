@@ -5,6 +5,7 @@
 import { AxiosError, AxiosHeaders, CanceledError } from 'axios';
 import { describe, expect, it } from 'vitest';
 import {
+  errorReason,
   isQuotaError,
   isRetriable,
   TimeseriesQuotaError,
@@ -98,5 +99,24 @@ describe('isRetriable', () => {
       false
     );
     expect(isRetriable(new CanceledError())).toBe(false);
+  });
+});
+
+describe('errorReason', () => {
+  it('is the reason code of a timeseries error', () => {
+    expect(errorReason(new TimeseriesQuotaError('range-too-long'))).toBe(
+      'range-too-long'
+    );
+    expect(errorReason(new TimeseriesQuotaError('quota-exceeded'))).toBe(
+      'quota-exceeded'
+    );
+    expect(
+      errorReason(new TimeseriesRequestError('request-failed', { status: 500 }))
+    ).toBe('request-failed');
+  });
+
+  it('is unknown for any other error', () => {
+    expect(errorReason(new Error('boom'))).toBe('unknown');
+    expect(errorReason(undefined)).toBe('unknown');
   });
 });

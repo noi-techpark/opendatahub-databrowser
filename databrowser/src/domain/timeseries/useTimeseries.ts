@@ -2,12 +2,15 @@
 //
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
-import { keepPreviousData, useQuery } from '@tanstack/vue-query';
+import { keepPreviousData, useQueries, useQuery } from '@tanstack/vue-query';
 import { MaybeRef, computed, toValue } from 'vue';
 import { TimeRange } from './ranges';
+import { loadSparkline } from './sparklineBatch';
 import { SeriesRef, seriesKey } from './seriesKey';
 import {
+  fetchDataTypes,
   fetchHistory,
+  fetchHistoryPage,
   fetchLatest,
   fetchStationLatest,
   LatestQuery,
@@ -24,6 +27,7 @@ export const latestQueryKey = (query: LatestQuery) => [
   'latest',
   query.stype,
   query.filters ?? {},
+  query.where ?? null,
   query.offset ?? 0,
   query.limit ?? null,
 ];
@@ -51,7 +55,9 @@ export const useLatestRows = (query: MaybeRef<LatestQuery | undefined>) =>
   useQuery({
     queryKey: computed(() => {
       const q = toValue(query);
-      return q == null ? ['timeseries', 'latest'] : latestQueryKey(q);
+      return q == null
+        ? ['timeseries', 'latest', 'no-query']
+        : latestQueryKey(q);
     }),
     queryFn: ({ signal }) => fetchLatest(toValue(query) as LatestQuery, signal),
     enabled: computed(() => toValue(query) != null),
@@ -90,7 +96,7 @@ export const useSeriesHistory = (
       const r = toValue(ref);
       const t = toValue(range);
       return r == null || t == null
-        ? ['timeseries', 'history']
+        ? ['timeseries', 'history', r && seriesKey(r), t?.from, t?.to]
         : historyQueryKey(r, t);
     }),
     queryFn: ({ signal }) =>
@@ -101,5 +107,108 @@ export const useSeriesHistory = (
       ),
     enabled: computed(() => toValue(ref) != null && toValue(range) != null),
     staleTime: historyStaleTime,
+    retry: retryTimeseries,
+  });
+
+// The latest values of several stations, one request per station
+export const useStationsLatest = (
+  stations: MaybeRef<readonly { stype: string; scode: string }[]>
+) =>
+  useQueries({
+    queries: computed(() =>
+      toValue(stations).map(({ stype, scode }) => ({
+        queryKey: stationLatestQueryKey(stype, scode),
+        queryFn: ({ signal }: { signal: AbortSignal }) =>
+          fetchStationLatest(stype, scode, signal),
+        staleTime: latestStaleTime,
+        retry: retryTimeseries,
+      }))
+    ),
+  });
+
+// The history of several series over one range, one request per series
+export const useSeriesHistories = (
+  refs: MaybeRef<readonly SeriesRef[]>,
+  range: MaybeRef<TimeRange | undefined>
+) =>
+  useQueries({
+    queries: computed(() => {
+      const t = toValue(range);
+      return toValue(refs).map((ref) => ({
+        queryKey:
+          t == null
+            ? ['timeseries', 'history', seriesKey(ref), 'no-range']
+            : historyQueryKey(ref, t),
+        queryFn: ({ signal }: { signal: AbortSignal }) =>
+          fetchHistory(ref, t as TimeRange, signal),
+        enabled: t != null,
+        staleTime: historyStaleTime,
+        retry: retryTimeseries,
+      }));
+    }),
+  });
+
+// The response of the history request as the API sends it
+export const useHistoryPage = (
+  ref: MaybeRef<SeriesRef | undefined>,
+  range: MaybeRef<TimeRange | undefined>
+) =>
+  useQuery({
+    queryKey: computed(() => {
+      const r = toValue(ref);
+      const t = toValue(range);
+      return ['timeseries', 'history-page', r && seriesKey(r), t?.from, t?.to];
+    }),
+    queryFn: ({ signal }) =>
+      fetchHistoryPage(
+        toValue(ref) as SeriesRef,
+        toValue(range) as TimeRange,
+        signal
+      ),
+    enabled: computed(() => toValue(ref) != null && toValue(range) != null),
+    staleTime: historyStaleTime,
+    retry: retryTimeseries,
+  });
+
+const sparklineStaleTime = 5 * 60 * 1000;
+
+// Loaded once enabled, which a table cell is when it comes on screen
+export const useSparkline = (
+  query: MaybeRef<{
+    stype: string;
+    scode: string;
+    tname: string;
+    range: TimeRange;
+  }>,
+  enabled: MaybeRef<boolean>
+) =>
+  useQuery({
+    queryKey: computed(() => {
+      const q = toValue(query);
+      return [
+        'timeseries',
+        'sparkline',
+        q.stype,
+        q.scode,
+        q.tname,
+        q.range.from,
+      ];
+    }),
+    queryFn: ({ signal }) => {
+      const q = toValue(query);
+      return loadSparkline(q.stype, q.scode, q.tname, q.range, signal);
+    },
+    enabled: computed(() => toValue(enabled)),
+    staleTime: sparklineStaleTime,
+    retry: retryTimeseries,
+  });
+
+// Data types change with a new station, not with a new value
+export const useDataTypes = (stype: MaybeRef<string | undefined>) =>
+  useQuery({
+    queryKey: computed(() => ['timeseries', 'data-types', toValue(stype)]),
+    queryFn: ({ signal }) => fetchDataTypes(toValue(stype) as string, signal),
+    enabled: computed(() => !!toValue(stype)),
+    staleTime: 60 * 60 * 1000,
     retry: retryTimeseries,
   });

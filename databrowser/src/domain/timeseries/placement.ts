@@ -1,0 +1,133 @@
+// SPDX-FileCopyrightText: NOI Techpark <digital@noi.bz.it>
+//
+// SPDX-License-Identifier: AGPL-3.0-or-later
+
+import {
+  ChartPanel,
+  MAX_PER_PANEL,
+  MAX_SERIES,
+  nextPanelId,
+} from './chartsUrlState';
+
+export interface PlacedSeries {
+  key: string;
+  kind: 'number' | 'string';
+  // An empty unit is a unit of its own, as for a leaf of a JSON series
+  unit: string;
+}
+
+// The unit a key already on a chart is drawn with; undefined for text and
+// for a series whose unit is not known yet
+export type UnitOf = (key: string) => string | undefined;
+
+// Where added series go: by the rules, into one chart, or into a new one
+export type PlacementTarget = 'auto' | 'new' | { panel: string };
+
+const count = (panels: readonly ChartPanel[]) =>
+  panels.reduce((n, p) => n + p.keys.length, 0);
+
+const hasRoom = (panel: ChartPanel) => panel.keys.length < MAX_PER_PANEL;
+
+const autoPanel = (
+  panels: ChartPanel[],
+  series: PlacedSeries,
+  unitOf: UnitOf
+): ChartPanel | undefined => {
+  if (series.kind === 'number') {
+    const sameUnit = panels.find(
+      (p) => hasRoom(p) && p.keys.some((key) => unitOf(key) === series.unit)
+    );
+    if (sameUnit != null) return sameUnit;
+  } else {
+    const last = panels.at(-1);
+    if (last != null && last.keys.length > 0 && hasRoom(last)) return last;
+  }
+  return panels.find((p) => p.keys.length === 0);
+};
+
+/**
+ * Adds series to the charts. A number joins the chart that already shows its
+ * unit, text joins the last chart as a state band, and otherwise a series
+ * fills the first empty chart or opens a new one. A key already shown stays
+ * where it is, and the page holds at most MAX_SERIES.
+ */
+export const placeSeries = (
+  panels: readonly ChartPanel[],
+  added: readonly PlacedSeries[],
+  unitOf: UnitOf,
+  target: PlacementTarget = 'auto'
+): ChartPanel[] => {
+  const next = panels.map((p) => ({ ...p, keys: [...p.keys] }));
+  const shown = new Set(next.flatMap((p) => p.keys));
+  const units = new Map<string, string>();
+  const unitOfAny: UnitOf = (key) => units.get(key) ?? unitOf(key);
+  let opened: ChartPanel | undefined;
+
+  const open = () => {
+    const panel = { id: nextPanelId(next), keys: [] };
+    next.push(panel);
+    return panel;
+  };
+
+  for (const series of added) {
+    if (shown.has(series.key) || count(next) >= MAX_SERIES) continue;
+    let panel: ChartPanel | undefined;
+    if (target === 'new') {
+      panel = opened != null && hasRoom(opened) ? opened : (opened = open());
+    } else if (target !== 'auto') {
+      panel = next.find((p) => p.id === target.panel && hasRoom(p));
+    }
+    panel ??= autoPanel(next, series, unitOfAny) ?? open();
+    panel.keys.push(series.key);
+    shown.add(series.key);
+    if (series.kind === 'number') units.set(series.key, series.unit);
+  }
+  return next;
+};
+
+export const removeSeries = (
+  panels: readonly ChartPanel[],
+  key: string
+): ChartPanel[] =>
+  panels.map((p) => ({ ...p, keys: p.keys.filter((k) => k !== key) }));
+
+// Into another chart, or a new one at the end with 'new'
+export const moveSeries = (
+  panels: readonly ChartPanel[],
+  key: string,
+  to: string | 'new'
+): ChartPanel[] => {
+  const target = panels.find((p) => p.id === to);
+  if (to !== 'new' && (target == null || !hasRoom(target))) {
+    return [...panels];
+  }
+  const next = removeSeries(panels, key);
+  if (to === 'new') {
+    return [...next, { id: nextPanelId(next), keys: [key] }];
+  }
+  return next.map((p) => (p.id === to ? { ...p, keys: [...p.keys, key] } : p));
+};
+
+export const addPanel = (panels: readonly ChartPanel[]): ChartPanel[] => [
+  ...panels,
+  { id: nextPanelId(panels), keys: [] },
+];
+
+export const removePanel = (
+  panels: readonly ChartPanel[],
+  id: string
+): ChartPanel[] => panels.filter((p) => p.id !== id);
+
+// One place up (-1) or down (1); the ends stay
+export const shiftPanel = (
+  panels: readonly ChartPanel[],
+  id: string,
+  by: -1 | 1
+): ChartPanel[] => {
+  const from = panels.findIndex((p) => p.id === id);
+  const to = from + by;
+  if (from < 0 || to < 0 || to >= panels.length) return [...panels];
+  const next = [...panels];
+  [next[from], next[to]] = [next[to], next[from]];
+  return next;
+};

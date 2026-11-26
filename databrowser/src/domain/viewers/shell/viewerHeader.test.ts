@@ -63,6 +63,7 @@ vi.mock('../registry', async (importOriginal) => {
       search: true,
       filters: false,
       columns: false,
+      charts: false,
     },
   };
   return {
@@ -160,17 +161,6 @@ describe.each([
       ],
     ],
   },
-  {
-    viewer: 'timeseries-series',
-    distribution: 'parking-stations.latest',
-    languages: false,
-    exports: [
-      [
-        'json',
-        'https://mobility.api.opendatahub.com/v2/flat/ParkingStation/*/latest?limit=1000000&offset=0&language=en',
-      ],
-    ],
-  },
 ])(
   'the header of the $viewer viewer',
   ({ distribution, languages, exports }) => {
@@ -215,6 +205,44 @@ describe.each([
     });
   }
 );
+
+describe('the header of the timeseries-series viewer', () => {
+  const open = async (query = '') => {
+    const w = await openPage(
+      `/catalog/distributions/parking-stations.latest${query}`
+    );
+    await settle(tableReady);
+    return w;
+  };
+
+  it('shows the filters and the export, and no search or column choice', async () => {
+    expect(headerControls(await open())).toEqual({
+      search: 'absent',
+      filters: 'enabled',
+      language: false,
+      view: false,
+      attributes: false,
+      export: true,
+      actions: true,
+    });
+  });
+
+  it('marks the filters of the series list, a legacy where among them', async () => {
+    const w = await open('?where=sactive.eq.true');
+    const filters = headerButton(w, en.datasets.header.filters)!;
+    expect(filters.find('span.rounded-full').exists()).toBe(true);
+  });
+
+  it('exports every series the list filters', async () => {
+    const w = await open('?where=sactive.eq.true&limit=50');
+    expect(await download(w)).toEqual([
+      [
+        'json',
+        'https://mobility.api.opendatahub.com/v2/flat/ParkingStation/*/latest?where=sactive.eq.true&limit=-1',
+      ],
+    ]);
+  });
+});
 
 describe('the header of a viewer without an API family', () => {
   it('shows only the controls of its capabilities', async () => {

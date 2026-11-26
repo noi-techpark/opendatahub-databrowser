@@ -150,6 +150,8 @@ export interface BaseViewConfig {
 
 export interface ListViewConfig extends BaseViewConfig {
   elements: ListElements[];
+  // Names of registered row actions, offered after the fixed ones
+  rowActions?: string[];
 }
 export interface DetailViewConfig extends BaseViewConfig {
   elements: DetailElements[];

@@ -12,6 +12,7 @@ const api = vi.hoisted(() => ({
   fetchHistory: vi.fn(),
 }));
 vi.mock('./timeseriesApi', () => api);
+vi.mock('./sparklineBatch', () => ({ loadSparkline: vi.fn() }));
 
 import {
   TimeseriesQuotaError,
@@ -51,12 +52,13 @@ const seriesRef = {
 };
 
 describe('query keys', () => {
-  it('latest keys carry the type, filters, offset and limit', () => {
+  it('latest keys carry the type, filters, where, offset and limit', () => {
     expect(latestQueryKey({ stype: 'X' })).toEqual([
       'timeseries',
       'latest',
       'X',
       {},
+      null,
       0,
       null,
     ]);
@@ -64,10 +66,19 @@ describe('query keys', () => {
       latestQueryKey({
         stype: 'X',
         filters: { q: 'a' },
+        where: 'sactive.eq.true',
         offset: 200,
         limit: -1,
       })
-    ).toEqual(['timeseries', 'latest', 'X', { q: 'a' }, 200, -1]);
+    ).toEqual([
+      'timeseries',
+      'latest',
+      'X',
+      { q: 'a' },
+      'sactive.eq.true',
+      200,
+      -1,
+    ]);
   });
 
   it('history keys carry the series key and both ends of the range', () => {

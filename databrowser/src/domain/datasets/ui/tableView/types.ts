@@ -10,12 +10,15 @@ export type Column = ListElements & { firstPropertyPath: string | undefined };
 
 export type RecordLocation = (recordId: string) => RouteLocationRaw;
 
-/** An action a table row offers after the fixed ones, leading to a location. */
+/**
+ * An action a table row offers after the fixed ones, leading to a location.
+ * `recordLocation` is absent in a table whose rows open no record.
+ */
 export interface RowAction {
   labelKey: string;
   run(
     row: unknown,
-    ctx: { recordLocation: RecordLocation }
+    ctx: { recordLocation?: RecordLocation }
   ): Promise<RouteLocationRaw>;
 }
 

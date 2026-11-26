@@ -30,7 +30,7 @@ describe('loadViewerMessages', () => {
 });
 
 describe('loadLocaleMessages', () => {
-  it('keeps the app strings next to the viewer strings', async () => {
+  it('keeps the app strings next to the strings of every viewer folder', async () => {
     const i18n = createI18n({ legacy: false, locale: 'en' });
     await loadLocaleMessages(i18n, 'en');
     const messages = i18n.global.getLocaleMessage('en') as Record<
@@ -38,6 +38,9 @@ describe('loadLocaleMessages', () => {
       unknown
     >;
     expect(messages.datasets).toBeDefined();
-    expect(messages.viewers).toEqual({});
+    expect(Object.keys(messages.viewers as object)).toEqual(['timeseries']);
+    expect(messages.viewers).toMatchObject({
+      timeseries: { series: { addToChart: 'Add to chart' } },
+    });
   });
 });

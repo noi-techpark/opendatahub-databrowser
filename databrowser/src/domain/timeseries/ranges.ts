@@ -121,3 +121,17 @@ export const checkRange = (range: TimeRange): RangeCheck => {
     ? { ok: false, reason: 'too-long' }
     : { ok: true };
 };
+
+// A range over the limit keeps its end, the latest values being the ones
+// asked for, and starts as late as the limit needs
+export const clampRange = (
+  range: TimeRange
+): { range: TimeRange; clamped: boolean } =>
+  checkRange(range).ok || range.to <= range.from
+    ? { range, clamped: false }
+    : { range: { from: range.to - MAX_RANGE_MS, to: range.to }, clamped: true };
+
+// "Now" on the minute: a range resolved twice within a minute asks for the
+// same rows and keeps its cached response and its address
+export const currentMinute = (): number =>
+  Math.floor(Date.now() / 60_000) * 60_000;

@@ -15,12 +15,13 @@ SPDX-License-Identifier: AGPL-3.0-or-later
         data-test="chart-legend-item"
       >
         <ChartSwatch :entry="entry" />
-        <span class="truncate">
-          <b class="font-semibold">{{ entry.text.label }}</b>
-          <span v-if="entry.text.detail" class="text-gray-700"
-            >, {{ entry.text.detail }}</span
-          >
-        </span>
+        <b class="min-w-0 truncate font-semibold">{{ entry.text.label }}</b>
+        <span
+          v-if="entry.text.detail"
+          class="max-w-[75%] shrink-0 truncate text-gray-700"
+          data-test="chart-legend-detail"
+          >· {{ entry.text.detail }}</span
+        >
         <span
           v-if="entry.text.unit"
           class="shrink-0 text-gray-700"

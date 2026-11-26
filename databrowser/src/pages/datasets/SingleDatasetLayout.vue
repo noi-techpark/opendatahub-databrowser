@@ -6,9 +6,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 
 <template>
   <DatasetBaseLayout>
-    <ContentDivider />
-    <DatasetNavigation />
-    <ContentDivider />
+    <RecordNavigation />
     <section
       :class="ignoreSectionStyling ? '' : `flex flex-col overflow-y-auto`"
     >
@@ -18,8 +16,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 </template>
 
 <script setup lang="ts">
-import ContentDivider from '../../components/content/ContentDivider.vue';
-import DatasetNavigation from '../../domain/datasets/ui/header/DatasetNavigation.vue';
+import RecordNavigation from '../../domain/datasets/ui/header/RecordNavigation.vue';
 import DatasetBaseLayout from './DatasetBaseLayout.vue';
 
 withDefaults(

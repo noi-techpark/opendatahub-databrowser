@@ -4,7 +4,7 @@
 
 import type { Component, Ref } from 'vue';
 import type { DistributionAdapter } from '../catalog/adapters';
-import type { CatalogNature } from '../catalog/types';
+import type { CatalogNature, Distribution } from '../catalog/types';
 
 export type Lazy = () => Promise<Component>;
 
@@ -15,6 +15,7 @@ export interface Capabilities {
   search: boolean; // header search box
   filters: boolean; // Filters toolbox section and filter chips
   columns: boolean; // View (authored/generated) and Attributes
+  charts: boolean; // its records are series the charts page draws and inspects
 }
 
 export interface Viewer {
@@ -25,6 +26,13 @@ export interface Viewer {
   // omitted natures: every nature
   match: { standard: string; natures?: readonly CatalogNature[] };
   body: { list: Lazy; record?: Lazy };
+  // The record body brings its own record sub-bar for this record, so the
+  // shell renders none and loads no configured record. Known from the route
+  // alone, before the body mounts
+  ownsRecordNavigation?: (
+    recordId: string,
+    distribution: Pick<Distribution, 'standard'>
+  ) => boolean;
   capabilities: Capabilities;
 }
 

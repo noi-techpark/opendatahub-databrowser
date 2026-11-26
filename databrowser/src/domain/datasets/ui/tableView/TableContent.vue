@@ -7,14 +7,14 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 <template>
   <TableWithStickyHeader id="dataset-table">
     <template #colgroup-cols>
-      <col v-if="!!slots['row-start']" />
+      <col v-if="!!slots['row-start']" class="w-12" />
       <col
         v-for="col in cols"
         :key="col.title"
         :class="col.class"
         :style="col.style?.widthInPx ? `width:${col.style?.widthInPx}px` : null"
       />
-      <col v-if="showLinkColumn" class="w-28 md:w-32" />
+      <col v-if="showLinkColumn" :class="linkColumnClass" />
     </template>
 
     <template #header-cols>
@@ -30,7 +30,11 @@ SPDX-License-Identifier: AGPL-3.0-or-later
         />
       </TableHeaderCell>
       <TableHeaderCell v-if="showLinkColumn" class="sticky right-0 bg-gray-50">
-        {{ t('datasets.listView.colDetail') }}
+        {{
+          recordLocation == null
+            ? t('datasets.listView.viewLinks.actions.short')
+            : t('datasets.listView.colDetail')
+        }}
       </TableHeaderCell>
     </template>
 
@@ -81,6 +85,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
               :show-force-sync="canForceSync(row.data as RecordActionsData)"
               :show-push="showPush"
               :row-actions="rowActions"
+              :compact="compactLinks"
               @edit="emit('edit', row.recordId)"
               @delete="emit('delete', row.recordId)"
               @refresh="emit('refresh')"
@@ -135,6 +140,8 @@ const props = withDefaults(
     showPush?: boolean;
     canForceSync?: (row: RecordActionsData) => boolean;
     rowActions?: RowAction[];
+    // The links of a row stack on a phone, so the sticky column stays narrow
+    compactLinks?: boolean;
   }>(),
   {
     recordLocation: undefined,
@@ -144,6 +151,7 @@ const props = withDefaults(
     showPush: false,
     canForceSync: () => false,
     rowActions: () => [],
+    compactLinks: false,
   }
 );
 
@@ -176,6 +184,10 @@ const { selectedRowIndex, rowClicked, rowDblClicked } = useTableRowSelection(
 
 const showLinkColumn = computed(() => props.showDetail || props.showEdit);
 
+const linkColumnClass = computed(() =>
+  props.compactLinks ? 'w-16 md:w-32' : 'w-28 md:w-32'
+);
+
 const columnCount = computed(
   () => cols.value.length + 1 + (slots['row-start'] ? 1 : 0)
 );
@@ -186,9 +198,6 @@ const getHasDeprecationInfo = (col: Column) =>
 // A failed action is reported to the person and rethrown to the page's error
 // capture
 const runRowAction = async (action: RowAction, row: unknown) => {
-  if (props.recordLocation == null) {
-    return;
-  }
   try {
     await router.push(
       await action.run(row, { recordLocation: props.recordLocation })
