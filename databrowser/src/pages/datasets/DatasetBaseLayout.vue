@@ -18,7 +18,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
           <DatasetHeader />
         </ContentAlignmentX>
         <NoViewConfigured v-if="noViewKey != null" :registry-key="noViewKey" />
-        <template v-else-if="hasConfig">
+        <template v-else-if="hasConfig || !isConfigured">
           <slot></slot>
         </template>
       </div>
@@ -29,6 +29,8 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 <script setup lang="ts">
 import { storeToRefs } from 'pinia';
 import { computed, onErrorCaptured, ref } from 'vue';
+import { useCatalogContextStore } from '../../domain/catalog/catalogContextStore';
+import { hostBodyHeader } from '../../domain/viewers/shell/bodyHeader';
 import AlertError from '../../components/alert/AlertError.vue';
 import ContentAlignmentX from '../../components/content/ContentAlignmentX.vue';
 import ContentDivider from '../../components/content/ContentDivider.vue';
@@ -43,6 +45,14 @@ const {
   isError,
   error: resolveError,
 } = storeToRefs(useDatasetBaseInfoStore());
+
+hostBodyHeader();
+
+// A path route, and a viewer of an API family, render a DatasetConfig
+const { viewer } = storeToRefs(useCatalogContextStore());
+const isConfigured = computed(
+  () => viewer.value == null || viewer.value.family != null
+);
 
 const capturedError = ref<Error>();
 const error = computed(() => capturedError.value ?? resolveError.value);

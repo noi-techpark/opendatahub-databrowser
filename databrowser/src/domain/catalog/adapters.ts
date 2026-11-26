@@ -9,8 +9,9 @@ export type Bbox = [number, number, number, number];
 
 /**
  * An adapter holds everything the databrowser does differently per API
- * family. It is picked by the catalog's `standard.name` and never by the
- * shape of a URL.
+ * family. A distribution reaches it through the family of its viewer
+ * (`resolveViewer`), a legacy path route through its domain; never through
+ * the shape of a URL.
  *
  * Until the protocol behaviour moves out of the shared `domain` switches, an
  * adapter names the internal domain of its API family and how it filters by
@@ -26,6 +27,12 @@ export interface DistributionAdapter {
    * (`and(fixed,user)`), every other parameter keeps the fixed value.
    */
   combinableParameters: readonly string[];
+  // Query parameters that make a table request answer every record
+  allRows: Readonly<Record<string, string>>;
+  // Whether the export offers CSV next to JSON
+  csvExport: boolean;
+  // Whether requests carry the bearer of a signed-in person
+  auth: boolean;
   /**
    * Add the area filter of a bounding box to the API query of a table
    * request. Existing filters are kept.
@@ -59,6 +66,9 @@ export const adapters: readonly DistributionAdapter[] = [
     standard: 'opendatahub-content',
     domain: 'tourism',
     combinableParameters: ['rawfilter'],
+    allRows: { pagesize: '1000000' },
+    csvExport: true,
+    auth: true,
     applyArea: (query, bbox) => ({ ...query, polygon: bboxToPolygon(bbox) }),
   },
   {
@@ -66,6 +76,9 @@ export const adapters: readonly DistributionAdapter[] = [
     standard: 'opendatahub-timeseries',
     domain: 'mobility',
     combinableParameters: ['where'],
+    allRows: { limit: '1000000' },
+    csvExport: false,
+    auth: false,
     applyArea: (query, bbox) => ({
       ...query,
       where:
@@ -76,15 +89,20 @@ export const adapters: readonly DistributionAdapter[] = [
   },
 ];
 
-export const adapterForStandard = (
-  standardName: string | undefined
-): DistributionAdapter | undefined =>
-  adapters.find(({ standard }) => standard === standardName);
+export const adapterForFamily = (
+  family: DistributionAdapter['id']
+): DistributionAdapter => adapters.find(({ id }) => id === family)!;
 
 export const adapterForDomain = (
   domain: string | undefined
 ): DistributionAdapter | undefined =>
   adapters.find((adapter) => adapter.domain === domain);
+
+/** The family of an API named by its family (`content`) or its domain (`tourism`). */
+export const adapterForApi = (
+  api: string | undefined
+): DistributionAdapter | undefined =>
+  adapters.find(({ id }) => id === api) ?? adapterForDomain(api);
 
 /**
  * Parse `west,south,east,north`. Anything that is not four numbers inside

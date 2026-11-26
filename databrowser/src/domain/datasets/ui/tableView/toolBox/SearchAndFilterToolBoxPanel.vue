@@ -121,7 +121,7 @@ const { distribution } = storeToRefs(useCatalogContextStore());
 // total only what matches the filters
 const metaDataTotalCount = computed(() =>
   Math.max(
-    props.pagination.totalItems,
+    props.pagination.totalItems ?? 0,
     distribution.value?.enhancement?.recordCount ?? 0
   )
 );

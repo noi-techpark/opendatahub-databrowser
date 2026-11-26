@@ -1,0 +1,121 @@
+// SPDX-FileCopyrightText: NOI Techpark <digital@noi.bz.it>
+//
+// SPDX-License-Identifier: AGPL-3.0-or-later
+
+import type { AxiosAdapter, AxiosError } from 'axios';
+import { readFileSync } from 'node:fs';
+import { resolve } from 'node:path';
+
+// Recorded responses of the catalog and the data APIs for the page tests.
+// The axios mock of a test file installs `recordedAdapter`; it must not import
+// the app, which imports axios.
+
+export const fixture = <T>(name: string): T =>
+  JSON.parse(
+    readFileSync(resolve(__dirname, 'configuredBodies', name), 'utf8')
+  ) as T;
+
+interface Recorded {
+  id: string;
+}
+
+export type RecordedDistribution = Recorded & {
+  standard: { name: string; version?: string; entity?: string };
+  nature: string;
+  accessURL: string;
+};
+
+export const catalog = fixture<{
+  distributions: RecordedDistribution[];
+  dataServices: Recorded[];
+  datasets: Recorded[];
+}>('catalog.json');
+
+const byId = <T extends Recorded>(items: T[], id: string) =>
+  items.find((item) => item.id === decodeURIComponent(id));
+
+export const answerRecorded = (url: URL): unknown => {
+  const path = url.pathname;
+  if (path in http.answers) {
+    return http.answers[path];
+  }
+  const tail = path.split('/').at(-1)!;
+  if (path.startsWith('/v1/distributions/')) {
+    return byId(http.distributions, tail);
+  }
+  if (path === '/v1/distributions') {
+    return { items: http.distributions, pagenumber: 1, totalPages: 1 };
+  }
+  if (path.startsWith('/v1/data-services/')) {
+    return byId(catalog.dataServices, tail);
+  }
+  if (path.startsWith('/v1/datasets/')) {
+    return byId(catalog.datasets, tail);
+  }
+  if (path === '/v1/datasets') {
+    return { items: [], pagenumber: 1, totalPages: 1 };
+  }
+  if (path === '/v1/tools') {
+    return { items: [] };
+  }
+  if (path === '/v1/Source' || path === '/v1/Publisher') {
+    return [];
+  }
+  if (path === '/v1/PushResponseSearch') {
+    return { Items: [] };
+  }
+  if (path === '/v1/Accommodation') {
+    return fixture('accommodation-list.json');
+  }
+  if (path === '/v1/Accommodation/0D502BB9-5856-4D77-8C13-D2533602B2E7') {
+    return fixture('accommodation-record.json');
+  }
+  if (path === '/v2/flat/ParkingStation') {
+    return fixture('parking-station-list.json');
+  }
+  if (path === '/v2/flat/ParkingStation/*/latest') {
+    return url.searchParams.get('where') === 'and(scode.eq."105")'
+      ? fixture('parking-station-record.json')
+      : fixture('parking-station-latest.json');
+  }
+  return undefined;
+};
+
+export const http = {
+  served: [] as string[],
+  distributions: catalog.distributions,
+  // Responses of a test, by path, in place of the recorded ones
+  answers: {} as Record<string, unknown>,
+  reset() {
+    this.served = [];
+    this.distributions = catalog.distributions;
+    this.answers = {};
+  },
+};
+
+export const recordedAdapter =
+  (Error: typeof AxiosError): AxiosAdapter =>
+  async (config) => {
+    const url = new URL(
+      /^https?:/.test(config.url!)
+        ? config.url!
+        : `${config.baseURL!.replace(/\/$/, '')}${config.url}`
+    );
+    for (const [key, value] of config.params instanceof URLSearchParams
+      ? config.params
+      : []) {
+      url.searchParams.append(key, value);
+    }
+    http.served.push(`${url.pathname}${url.search}`);
+    const data = answerRecorded(url);
+    if (data === undefined) {
+      throw new Error(
+        `No recorded response for ${url}`,
+        'ERR_BAD_REQUEST',
+        config,
+        undefined,
+        { status: 404, statusText: 'Not Found', data: {}, headers: {}, config }
+      );
+    }
+    return { data, status: 200, statusText: 'OK', headers: {}, config };
+  };

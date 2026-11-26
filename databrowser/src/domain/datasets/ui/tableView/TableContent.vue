@@ -7,6 +7,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 <template>
   <TableWithStickyHeader id="dataset-table">
     <template #colgroup-cols>
+      <col v-if="!!slots['row-start']" />
       <col
         v-for="col in cols"
         :key="col.title"
@@ -17,12 +18,15 @@ SPDX-License-Identifier: AGPL-3.0-or-later
     </template>
 
     <template #header-cols>
+      <TableHeaderCell v-if="!!slots['row-start']" />
       <TableHeaderCell v-for="col in cols" :key="col.title">
         <SortAndFilterHeader
           :title="col.title"
           :property-path="col.firstPropertyPath"
           :reference-base-path="col.params?.referenceBasePath"
           :is-deprecated="getHasDeprecationInfo(col)"
+          :sortable="col.sortable"
+          :filterable="col.filterable"
         />
       </TableHeaderCell>
       <TableHeaderCell v-if="showLinkColumn" class="sticky right-0 bg-gray-50">
@@ -33,94 +37,170 @@ SPDX-License-Identifier: AGPL-3.0-or-later
     <template #body-rows>
       <tr v-if="rows.length === 0">
         <TableCell
-          :colspan="cols.length + 1"
+          :colspan="columnCount"
           class="border-none"
           data-test="dataset-table-no-results"
         >
           <TableDataEmpty />
         </TableCell>
       </tr>
-      <tr
-        v-for="({ recordId, data, values }, rowIndex) in rows"
-        :key="recordId ?? rowIndex"
-        class="hover:bg-green-400/10"
-        :class="{ 'bg-green-400/10': rowIndex === selectedRowIndex }"
-        @click="rowClicked(rowIndex)"
-        @dblclick="rowDblClicked(recordId)"
-      >
-        <TableCell
-          v-for="(col, colIndex) in cols"
-          :key="col.title"
-          class="relative mix-blend-multiply"
+      <template v-for="(row, rowIndex) in rows" :key="row.recordId ?? rowIndex">
+        <tr
+          class="hover:bg-green-400/10"
+          :class="{ 'bg-green-400/10': rowIndex === selectedRowIndex }"
+          @click="rowClicked(rowIndex)"
+          @dblclick="rowDblClicked(row.recordId)"
         >
-          <ComponentRenderer
-            :tag-name="col.component"
-            :attributes="values[colIndex]"
-          />
-        </TableCell>
-        <TableCell
-          v-if="showLinkColumn"
-          class="sticky right-0 bg-white shadow-table-static-col"
-        >
-          <TableLinks
-            :data="data as RecordActionsData"
-            :record-id="recordId"
-            :show-edit="showEdit"
-            :show-delete="showDelete"
-            :show-force-sync="
-              showForceSync && hasSyncConfig((data as RecordActionsData).Source)
-            "
-            :show-push="showPush"
-            :refetch="refetch"
-          />
-        </TableCell>
-      </tr>
+          <TableCell v-if="!!slots['row-start']">
+            <slot name="row-start" :row="row" :row-index="rowIndex"></slot>
+          </TableCell>
+          <TableCell
+            v-for="(col, colIndex) in cols"
+            :key="col.title"
+            class="relative mix-blend-multiply"
+          >
+            <ComponentRenderer
+              :tag-name="col.component"
+              :attributes="row.values[colIndex]"
+            />
+          </TableCell>
+          <TableCell
+            v-if="showLinkColumn"
+            class="sticky right-0 bg-white shadow-table-static-col"
+          >
+            <TableLinks
+              :record-id="row.recordId"
+              :detail-location="
+                row.recordId == null
+                  ? undefined
+                  : recordLocation?.(row.recordId)
+              "
+              :show-edit="showEdit"
+              :show-delete="showDelete"
+              :show-duplicate="showDuplicate"
+              :show-force-sync="canForceSync(row.data as RecordActionsData)"
+              :show-push="showPush"
+              :row-actions="rowActions"
+              @edit="emit('edit', row.recordId)"
+              @delete="emit('delete', row.recordId)"
+              @refresh="emit('refresh')"
+              @duplicate="emit('duplicate', row.data as RecordActionsData)"
+              @push="emit('push', row.data as RecordActionsData)"
+              @sync="emit('sync', row.data as RecordActionsData)"
+              @row-action="runRowAction($event, row.data)"
+            />
+          </TableCell>
+        </tr>
+        <slot
+          name="row-after"
+          :row="row"
+          :row-index="rowIndex"
+          :colspan="columnCount"
+        ></slot>
+      </template>
     </template>
   </TableWithStickyHeader>
 </template>
 
 <script setup lang="ts">
-import { computed, toRefs } from 'vue';
+import { computed, toRefs, useSlots } from 'vue';
 import { useI18n } from 'vue-i18n';
+import { useRouter } from 'vue-router';
 import ComponentRenderer from '../../../../components/componentRenderer/ComponentRenderer.vue';
 import TableCell from '../../../../components/table/TableCell.vue';
 import TableHeaderCell from '../../../../components/table/TableHeaderCell.vue';
 import TableWithStickyHeader from '../../../../components/table/TableWithStickyHeader.vue';
-import { DatasetDomain } from '../../../datasets/config/types';
+import { RecordId } from '../../types';
 import SortAndFilterHeader from './SortAndFilterHeader.vue';
 import TableDataEmpty from './TableDataEmpty.vue';
 import TableLinks from './TableLinks.vue';
 import { RecordValues } from './load/types';
-import { Column, RecordActionsData } from './types';
+import { Column, RecordActionsData, RecordLocation, RowAction } from './types';
 import { useTableRowSelection } from './useTableRowSelection';
-import { useSyncSourceStore } from '@/domain/syncData/syncSourceStore';
+import { useHeaderAlert } from '@/layouts/useHeaderAlert';
 
 const { t } = useI18n();
-const { hasSyncConfig } = useSyncSourceStore();
+const router = useRouter();
+const { fire: fireAlert } = useHeaderAlert();
 
 const props = withDefaults(
   defineProps<{
     rows: RecordValues[];
     cols: Column[];
     showDetail: boolean;
-    showEdit: boolean;
-    showDelete: boolean;
-    showForceSync: boolean;
-    showPush: boolean;
-    datasetDomain: DatasetDomain | undefined;
-    refetch: () => Promise<void>;
+    recordLocation?: RecordLocation;
+    showEdit?: boolean;
+    showDelete?: boolean;
+    showDuplicate?: boolean;
+    showPush?: boolean;
+    canForceSync?: (row: RecordActionsData) => boolean;
+    rowActions?: RowAction[];
   }>(),
-  {}
+  {
+    recordLocation: undefined,
+    showEdit: false,
+    showDelete: false,
+    showDuplicate: false,
+    showPush: false,
+    canForceSync: () => false,
+    rowActions: () => [],
+  }
 );
 
-const { rows, cols } = toRefs(props);
+const emit = defineEmits<{
+  edit: [recordId: RecordId];
+  delete: [recordId: RecordId];
+  refresh: [];
+  duplicate: [row: RecordActionsData];
+  push: [row: RecordActionsData];
+  sync: [row: RecordActionsData];
+}>();
 
-// Table row selection logic
-const { selectedRowIndex, rowClicked, rowDblClicked } =
-  useTableRowSelection(rows);
+defineSlots<{
+  'row-start'?: (props: { row: RecordValues; rowIndex: number }) => unknown;
+  'row-after'?: (props: {
+    row: RecordValues;
+    rowIndex: number;
+    colspan: number;
+  }) => unknown;
+}>();
+
+const slots = useSlots();
+
+const { rows, cols, recordLocation } = toRefs(props);
+
+const { selectedRowIndex, rowClicked, rowDblClicked } = useTableRowSelection(
+  rows,
+  recordLocation
+);
 
 const showLinkColumn = computed(() => props.showDetail || props.showEdit);
 
+const columnCount = computed(
+  () => cols.value.length + 1 + (slots['row-start'] ? 1 : 0)
+);
+
 const getHasDeprecationInfo = (col: Column) =>
   col.deprecationInfo && col.deprecationInfo.length > 0;
+
+// A failed action is reported to the person and rethrown to the page's error
+// capture
+const runRowAction = async (action: RowAction, row: unknown) => {
+  if (props.recordLocation == null) {
+    return;
+  }
+  try {
+    await router.push(
+      await action.run(row, { recordLocation: props.recordLocation })
+    );
+  } catch (error) {
+    fireAlert({
+      title: t('datasets.listView.rowActionFailed', {
+        action: t(action.labelKey),
+      }),
+      content: error instanceof Error ? error.message : String(error),
+    });
+    throw error;
+  }
+};
 </script>

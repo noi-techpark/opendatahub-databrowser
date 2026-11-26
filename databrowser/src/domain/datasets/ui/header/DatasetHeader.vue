@@ -14,25 +14,27 @@ SPDX-License-Identifier: AGPL-3.0-or-later
       <DatasetHeaderMoreInfoPopup />
 
       <DatasetHeaderSearch
-        :disabled="!isTableView"
+        v-if="capabilities.search"
+        :disabled="search == null"
         :open="inputSearchOpen"
         class="flex md:hidden"
         @open="handleInputSearchOpen"
       />
     </div>
     <DatasetHeaderOverlay
+      v-if="capabilities.search"
       :active="inputSearchOpen"
       padded
       @overlay-click="handleInputSearchOpen(false)"
     >
       <InputSearch
-        :disabled="!isTableView"
+        :disabled="search == null"
         id="search-dataset"
         class="md:w-80"
         :show-confirm-button="true"
         :class="[inputSearchOpen ? 'flex' : 'hidden md:flex']"
-        :model-value="searchfilter"
-        @search="search"
+        :model-value="search?.value"
+        @search="searchFor"
       />
     </DatasetHeaderOverlay>
 
@@ -40,24 +42,25 @@ SPDX-License-Identifier: AGPL-3.0-or-later
       <div class="flex w-full items-center gap-2 md:w-auto">
         <!-- filters button -->
         <DatasetHeaderButton
-          :disabled="!isTableView"
+          v-if="capabilities.filters"
+          :disabled="activeFilters == null"
           @click="openToolBoxHandler(ToolBoxSectionKey.FILTERS)"
           :label="t('datasets.header.filters')"
           :icon="OdhFilter"
           :active="isToolBoxActive(ToolBoxSectionKey.FILTERS)"
-          :has-bullet="hasActiveFilters()"
+          :has-bullet="(activeFilters?.value ?? 0) > 0"
         />
 
         <!-- Language picker -->
         <LanguagePicker
-          v-if="showLanguagePicker"
+          v-if="capabilities.languages"
           :current-language="currentLanguage"
           @language-changed="changeLanguage"
         />
 
         <!-- view button -->
         <ViewPicker
-          v-if="showViewPicker"
+          v-if="capabilities.columns"
           :picked="viewChoice"
           :options="viewOptions"
           @picked-change="changeChoice($event)"
@@ -65,6 +68,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 
         <!-- attributes button -->
         <DatasetHeaderButton
+          v-if="capabilities.columns"
           @click="openToolBoxHandler(ToolBoxSectionKey.ATTRIBUTES)"
           :label="t('datasets.header.attributes')"
           :icon="OdhAttributes"
@@ -101,6 +105,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 
         <!-- export button -->
         <DatasetHeaderButton
+          v-if="capabilities.export"
           @click="openToolBoxHandler(ToolBoxSectionKey.EXPORTS)"
           label="Export"
           class="md:flex"
@@ -175,7 +180,6 @@ import DatasetHeaderPinButton from './DatasetHeaderPinButton.vue';
 import { useToolBoxStore } from '../toolBox/toolBoxStore';
 import { ToolBoxSectionKey } from '@/domain/datasets/ui/toolBox/types';
 import ViewPicker from '@/components/view/ViewPicker.vue';
-import { useTableFilterStore } from '@/domain/datasets/ui/tableView/filter/tableFilterStore';
 import OdhFilter from '@/components/svg/odh/OdhFilter.vue';
 import OdhAttributes from '@/components/svg/odh/OdhAttributes.vue';
 import OdhExport from '@/components/svg/odh/OdhExport.vue';
@@ -191,9 +195,15 @@ import { useSingleRecordLoadData } from '../common/load/useSingleRecordLoadData'
 import { Publisher } from '@/domain/cellComponents/components/cells/pushDataCell/types';
 import { useEventDelete } from '../tableView/useTableDelete';
 import { RecordActionsData } from '../tableView/types';
+import { useBodyHeader } from '@/domain/viewers/shell/bodyHeader';
+import { useViewerCapabilities } from '@/domain/viewers/shell/viewerCapabilities';
 
 const toolBoxStore = useToolBoxStore();
-const tableFilterStore = useTableFilterStore();
+
+const capabilities = useViewerCapabilities();
+const bodyHeader = useBodyHeader();
+const search = computed(() => bodyHeader.value.search);
+const activeFilters = computed(() => bodyHeader.value.activeFilters);
 
 const router = useRouter();
 const { currentRoute } = router;
@@ -215,9 +225,10 @@ const handleInputSearchOpen = (state: boolean) => {
   inputSearchOpen.value = state;
 };
 
-const searchfilter = useDatasetQueryStore().handle('searchfilter');
-const search = (term: string) => {
-  searchfilter.value = term === '' ? undefined : term;
+const searchFor = (term: string) => {
+  if (search.value != null) {
+    search.value.value = term === '' ? undefined : term;
+  }
   handleInputSearchOpen(false);
 };
 
@@ -225,9 +236,6 @@ const { addRecordSupported, editRecordSupported, deleteRecordSupported } =
   storeToRefs(useDatasetPermissionStore());
 
 const currentLanguage = useDatasetQueryStore().handle('language');
-
-const showLanguagePicker = computed(() => datasetDomain.value === 'tourism');
-const showViewPicker = computed(() => true);
 
 const { updateUserSetting } = useUserSettings();
 
@@ -393,10 +401,6 @@ const handleSync = () => {
 
 const changeLanguage = (value: string) => {
   updateUserSetting('preferredDatasetLanguage', value);
-};
-
-const hasActiveFilters = () => {
-  return tableFilterStore.tableFilters.length > 0;
 };
 
 const isToolBoxActive = (sectionKey: ToolBoxSectionKey) => {

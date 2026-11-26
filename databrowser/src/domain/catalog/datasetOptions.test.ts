@@ -24,14 +24,15 @@ const distribution = (
   id: string,
   datasetId: string,
   standard: DistributionSummary['standard'],
-  lifecycle: DistributionSummary['lifecycle'] = 'supported'
+  lifecycle: DistributionSummary['lifecycle'] = 'supported',
+  nature: DistributionSummary['nature'] = 'static'
 ): DistributionSummary => ({
   id,
   datasetId,
   title: { en: id },
   standard,
   mediaType: 'application/json',
-  nature: 'static',
+  nature,
   lifecycle,
   closed: false,
   accessURL: `https://tourism.api.opendatahub.com/v1/${standard.entity}`,
@@ -91,6 +92,13 @@ const distributions = [
     'deprecated'
   ),
   distribution('museums.pois', 'museums', content('Accommodation')),
+  distribution(
+    'museums.visits-archive',
+    'museums',
+    { name: 'opendatahub-timeseries', version: 'v2', entity: 'Museum' },
+    'supported',
+    'archive'
+  ),
   distribution('sta.gtfs', 'sta', { name: 'gtfs' }),
   distribution('old.thing', 'old', content('Accommodation'), 'retired'),
 ];
@@ -138,6 +146,14 @@ describe('buildDatasetOptions', () => {
       'opendatahub-content/v1/AccommodationFeatures/static'
     );
     expect(features.deprecated).toBe(true);
+  });
+
+  it('lists a nature no viewer of the standard takes as not supported yet', () => {
+    const archive = build()
+      .find(({ id }) => id === 'museums')!
+      .distributions.find(({ id }) => id === 'museums.visits-archive')!;
+    expect(archive.unavailable).toBe('unsupported-nature');
+    expect(archive.viewKey).toBeUndefined();
   });
 
   it('skips the second level when one distribution is openable', () => {

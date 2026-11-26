@@ -102,7 +102,12 @@ export interface SubElement {
   elements: DetailElements | EditElements;
 }
 
-export type ListElements = PropertyConfig;
+export type ListElements = PropertyConfig & {
+  // Whether the column header offers sorting and filtering by the column's
+  // property; both default to true
+  sortable?: boolean;
+  filterable?: boolean;
+};
 
 export interface SubCategoryElement {
   name: string;

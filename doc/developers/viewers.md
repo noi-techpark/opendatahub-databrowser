@@ -62,7 +62,6 @@ import type { DistributionAdapter } from '../catalog/adapters';
 type Lazy = () => Promise<Component>;
 
 export interface Capabilities {
-  map: boolean;       // Actions > Map
   export: boolean;    // Export panel
   edit: boolean;      // Edit, New, Duplicate, Delete (with a token)
   languages: boolean; // language picker and the `language` key
@@ -87,7 +86,6 @@ export type ViewerResolution =
 /** Bindings a body hands the header; `provideBodyHeader()` in the body, `useBodyHeader()` in the header. */
 export interface BodyHeader {
   search?: Ref<string | undefined>; // two-way, on the body's own URL key
-  filterPanel?: Lazy;
   activeFilters?: Ref<number>;
   exportUrl?: Ref<string | undefined>;
 }
@@ -137,7 +135,7 @@ state. `catalog-check.mjs` runs it too.
 | Viewer (folder) | family | match | body | capabilities |
 |---|---|---|---|---|
 | `content` (`content/`) | content | `opendatahub-content` | TableView / DetailView | all true |
-| `timeseries-stations` (`timeseries/`) | timeseries | `opendatahub-timeseries`, `static` | TableView / DetailView | map, export, search, filters, columns |
+| `timeseries-stations` (`timeseries/`) | timeseries | `opendatahub-timeseries`, `static` | TableView / DetailView | export, search, filters, columns |
 | `timeseries-series` (`timeseries/`) | timeseries | `opendatahub-timeseries`, `realtime` | SeriesList / SeriesPage or station DetailView | export, filters |
 
 `timeseries-series` keeps `family: 'timeseries'`. Until step 8 it renders today's table. From step 8
@@ -266,7 +264,7 @@ Each step lands green with both guards of §6. The realtime table snapshot is re
 
 **`legacyUrls.test.ts` (routing guard, exists).** Owned by a separate agent. It stubs the pages and
 asserts only route name, params, query and hash. Its corpus `src/domain/catalog/__fixtures__/legacyUrls.json`
-holds 295 URLs of the kinds `table|detail|edit|raw|new` (119, 90, 83, 1, 2), each with its source on
+holds 301 URLs of the kinds `table|detail|edit|raw|new` (120, 90, 84, 3, 4), each with its source on
 `main`. They are checked against the frozen catalog snapshot `__fixtures__/legacyUrls.catalog.json`.
 Rows to add:
 - `.latest` with every legacy key, e.g.

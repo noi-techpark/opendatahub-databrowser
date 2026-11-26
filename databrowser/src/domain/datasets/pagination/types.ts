@@ -3,7 +3,9 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
 export interface Pagination {
-  totalItems: number;
+  // Absent when the API counts nothing; such a list pages with Previous and
+  // Next only
+  totalItems?: number;
   pageCount: number;
   pageSize: number;
   currentPage: number;

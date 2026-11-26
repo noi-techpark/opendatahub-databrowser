@@ -3115,5 +3115,94 @@
     "expect": {
       "to": "legacy"
     }
+  },
+  {
+    "kind": "table",
+    "url": "/dataset/table/mobility/v2/flat/ParkingSensor/*/latest?where=sactive.eq.true&offset=200&limit=50&select=scode,mvalue",
+    "source": "src/config/mobility/stationTypesLatest/stationTypesLatest.route.ts on main, with every key of the timeseries table query",
+    "expect": {
+      "to": "catalog",
+      "distributionId": "parking-sensors.latest",
+      "query": {
+        "where": "sactive.eq.true",
+        "offset": "200",
+        "limit": "50",
+        "select": "scode,mvalue"
+      },
+      "hash": ""
+    }
+  },
+  {
+    "kind": "raw",
+    "url": "/dataset/raw/tourism/v1/ODHActivityPoi/7BF5C3D4-5E24-59C9-829C-25A2BCF9769B?tagfilter=museums&language=it",
+    "source": "route DatasetRawPage of main, with the query the old raw link kept",
+    "expect": {
+      "to": "edit",
+      "distributionId": "museums.pois",
+      "query": {
+        "tagfilter": "museums",
+        "language": "it",
+        "distributionId": "museums.pois"
+      },
+      "hash": ""
+    }
+  },
+  {
+    "kind": "raw",
+    "url": "/dataset/raw/mobility/v2/flat/ParkingStation/105?language=en",
+    "source": "route DatasetRawPage of main, with the query the old raw link kept",
+    "expect": {
+      "to": "edit",
+      "distributionId": "parking-stations.inventory",
+      "query": {
+        "language": "en",
+        "distributionId": "parking-stations.inventory"
+      },
+      "hash": ""
+    }
+  },
+  {
+    "kind": "new",
+    "url": "/dataset/new/tourism/v1/ODHActivityPoi?tagfilter=museums&language=de",
+    "source": "route DatasetNewPage of main, with the query of the table it was opened from",
+    "expect": {
+      "to": "edit",
+      "distributionId": "museums.pois",
+      "query": {
+        "tagfilter": "museums",
+        "language": "de",
+        "distributionId": "museums.pois"
+      },
+      "hash": ""
+    }
+  },
+  {
+    "kind": "new",
+    "url": "/dataset/new/tourism/v1/AccommodationRoom?language=it",
+    "source": "route DatasetNewPage of main, with the query of the table it was opened from",
+    "expect": {
+      "to": "edit",
+      "distributionId": "accommodation.rooms",
+      "query": {
+        "language": "it",
+        "distributionId": "accommodation.rooms"
+      },
+      "hash": ""
+    }
+  },
+  {
+    "kind": "edit",
+    "url": "/dataset/edit/tourism/v1/ODHActivityPoi/7BF5C3D4-5E24-59C9-829C-25A2BCF9769B?tagfilter=museums&language=de#contact",
+    "source": "route DatasetEditPage of main, with the query the old edit link kept",
+    "expect": {
+      "to": "edit",
+      "distributionId": "museums.pois",
+      "query": {
+        "tagfilter": "museums",
+        "language": "de",
+        "distributionId": "museums.pois"
+      },
+      "hash": "#contact"
+    }
   }
 ]

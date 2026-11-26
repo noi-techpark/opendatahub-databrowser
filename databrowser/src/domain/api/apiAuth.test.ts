@@ -33,6 +33,18 @@ describe('buildAuthInterceptor', () => {
     expect(config.headers.Authorization).toBe('Bearer token-1');
   });
 
+  it('adds the bearer to a request of the content API named by its domain', async () => {
+    useAuth().authenticate('token-1');
+    const config = await buildAuthInterceptor(ref('tourism'))(request());
+    expect(config.headers.Authorization).toBe('Bearer token-1');
+  });
+
+  it('adds no bearer to a request of the timeseries API', async () => {
+    useAuth().authenticate('token-1');
+    const config = await buildAuthInterceptor(ref('timeseries'))(request());
+    expect(config.headers.Authorization).toBeUndefined();
+  });
+
   it('adds no bearer to a request of another domain', async () => {
     useAuth().authenticate('token-1');
     const intercept = buildAuthInterceptor(ref('mobility'));

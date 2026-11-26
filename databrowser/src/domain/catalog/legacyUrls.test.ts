@@ -138,10 +138,12 @@ beforeEach(() => {
 describe('the corpus of legacy URLs', () => {
   const count = (kind: Kind) => corpus.filter((e) => e.kind === kind).length;
 
-  it('holds table, detail and edit URLs, each with a source', () => {
+  it('holds URLs of every kind, each with a source', () => {
     expect(count('table')).toBeGreaterThanOrEqual(100);
     expect(count('detail')).toBeGreaterThanOrEqual(80);
     expect(count('edit')).toBeGreaterThanOrEqual(80);
+    expect(count('raw')).toBeGreaterThanOrEqual(3);
+    expect(count('new')).toBeGreaterThanOrEqual(4);
     expect(corpus.every((entry) => entry.source.trim() !== '')).toBe(true);
   });
 

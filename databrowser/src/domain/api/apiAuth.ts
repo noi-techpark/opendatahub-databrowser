@@ -12,6 +12,7 @@ import { storeToRefs } from 'pinia';
 import { computed, MaybeRef, Ref, toValue, watch } from 'vue';
 import { dataApiAuth } from '@/config/utils';
 import { useAuth } from '../auth/store/auth';
+import { adapterForApi } from '../catalog/adapters';
 import { useDatasetBaseInfoStore } from '../datasets/config/store/datasetBaseInfoStore';
 
 export const buildAuthInterceptor = (apiType: Ref<string | undefined>) => {
@@ -28,25 +29,17 @@ export const buildAuthInterceptor = (apiType: Ref<string | undefined>) => {
     }
   };
 
-  const datasetDomain = computed(
-    () => apiType.value ?? useDatasetBaseInfoStore().datasetDomain
+  // The API is named by the caller, or it is the one of the dataset of the
+  // table, detail, edit or raw view
+  const adapter = computed(() =>
+    adapterForApi(apiType.value ?? useDatasetBaseInfoStore().datasetDomain)
   );
   const { ready, isAuthenticated, accessToken } = storeToRefs(useAuth());
 
   return async (
     config: InternalAxiosRequestConfig
   ): Promise<InternalAxiosRequestConfig> => {
-    // Auth is supported at the moment only for tourism (aka content)
-    // domain. For all other domains, we don't add auth information.
-    const withAuth =
-      // The apiType can be provided by method param. It is
-      // useful when we want to specify the api type manually
-      apiType.value === 'content' ||
-      // As fallback we try to get the dataset domain from the store.
-      // This is useful when we are in the table, detail, edit or raw
-      // view, because then the dataset domain is already set, no need
-      // to pass it as param.
-      datasetDomain.value === 'tourism';
+    const withAuth = adapter.value?.auth === true;
 
     if (dataApiAuth && withAuth) {
       return new Promise((resolve) => {

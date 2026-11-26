@@ -2,8 +2,9 @@
 //
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
-// Runs the view registry coverage test against the live catalog instead of
-// the committed snapshot. Used by the scheduled workflow and the release job.
+// Runs the view registry coverage test and the viewer tests against the live
+// catalog instead of the committed snapshot. Used by the scheduled workflow
+// and the release job.
 //
 //   CATALOG_API_URL=https://... npm run catalog:check
 
@@ -21,7 +22,12 @@ console.log(`Checking ${count} live distributions`);
 
 const result = spawnSync(
   'npx',
-  ['vitest', 'run', 'src/domain/datasets/config/registry'],
+  [
+    'vitest',
+    'run',
+    'src/domain/datasets/config/registry',
+    'src/domain/viewers',
+  ],
   {
     stdio: 'inherit',
     env: { ...process.env, CATALOG_SNAPSHOT: output },

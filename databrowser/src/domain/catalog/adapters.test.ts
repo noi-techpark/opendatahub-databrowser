@@ -4,8 +4,9 @@
 
 import { describe, expect, it } from 'vitest';
 import {
+  adapterForApi,
   adapterForDomain,
-  adapterForStandard,
+  adapterForFamily,
   formatBbox,
   parseBbox,
 } from './adapters';
@@ -13,7 +14,7 @@ import {
 const bbox = parseBbox('11.2,46.4,11.4,46.6')!;
 
 describe('content adapter area filter', () => {
-  const adapter = adapterForStandard('opendatahub-content')!;
+  const adapter = adapterForFamily('content');
 
   it('turns the bbox into a closed WKT polygon in lon lat order', () => {
     expect(adapter.applyArea({}, bbox)).toEqual({
@@ -29,7 +30,7 @@ describe('content adapter area filter', () => {
 });
 
 describe('timeseries adapter area filter', () => {
-  const adapter = adapterForStandard('opendatahub-timeseries')!;
+  const adapter = adapterForFamily('timeseries');
 
   it('turns the bbox into a bounding box inside expression', () => {
     expect(adapter.applyArea({}, bbox)).toEqual({
@@ -45,12 +46,17 @@ describe('timeseries adapter area filter', () => {
 });
 
 describe('adapter lookup', () => {
-  it('picks by standard and by domain', () => {
-    expect(adapterForStandard('opendatahub-timeseries')?.domain).toBe(
-      'mobility'
-    );
+  it('picks the API of a family or a domain name', () => {
+    expect(adapterForApi('content')?.id).toBe('content');
+    expect(adapterForApi('mobility')?.id).toBe('timeseries');
+    expect(adapterForApi('gtfs')).toBeUndefined();
+    expect(adapterForApi(undefined)).toBeUndefined();
+  });
+
+  it('picks by family and by domain', () => {
+    expect(adapterForFamily('timeseries').domain).toBe('mobility');
     expect(adapterForDomain('tourism')?.standard).toBe('opendatahub-content');
-    expect(adapterForStandard('gtfs')).toBeUndefined();
+    expect(adapterForDomain('transport')).toBeUndefined();
   });
 });
 

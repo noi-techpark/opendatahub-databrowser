@@ -32,10 +32,16 @@ const hasEmptyMobilityData = (data: unknown) => {
   return Array.isArray(records) && records.length === 0;
 };
 
+export interface SingleRecordLoadOptions {
+  // false: read what another component of the page already loaded
+  refetchOnMount?: boolean;
+}
+
 export const useSingleRecordLoadData = (
   datasetDomain: MaybeRef<DatasetDomain | undefined>,
   fullPath: MaybeRef<string | undefined>,
-  isNewView: MaybeRef<boolean>
+  isNewView: MaybeRef<boolean>,
+  { refetchOnMount = true }: SingleRecordLoadOptions = {}
 ) => {
   const normalizedPath = useNormalizePath(fullPath, datasetDomain);
 
@@ -47,6 +53,7 @@ export const useSingleRecordLoadData = (
     {
       withAuth: true,
       enabled,
+      refetchOnMount,
       queryKey: [normalizedPath],
     }
   );
@@ -74,6 +81,7 @@ export const useSingleRecordLoadData = (
   } = useApiRead(fallbackPath, {
     withAuth: true,
     enabled: fallbackEnabled,
+    refetchOnMount,
     queryKey: [fallbackPath],
   });
 
