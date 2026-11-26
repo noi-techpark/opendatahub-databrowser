@@ -5,12 +5,18 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 -->
 
 <template>
-  <div class="relative z-9 flex items-center">
+  <div class="relative z-9 flex items-center" :title="title ?? undefined">
     <ButtonCustom
       size="xs"
       variant="ghost"
       :disabled="disabled"
+      :unavailable="unavailable"
+      :aria-label="ariaLabel ?? undefined"
+      :aria-describedby="description ? descriptionId : undefined"
       :active="active"
+      :href="href ?? undefined"
+      :target="href ? target : undefined"
+      :rel="href && target === '_blank' ? 'noopener' : undefined"
       class="flex h-11 items-center justify-center px-2 text-center text-base"
       @click="emit('click')"
     >
@@ -22,11 +28,14 @@ SPDX-License-Identifier: AGPL-3.0-or-later
         class="absolute top-2 right-3 h-1 w-1 rounded-full bg-green-700"
       ></span>
     </ButtonCustom>
+    <span v-if="description" :id="descriptionId" class="sr-only">
+      {{ description }}
+    </span>
   </div>
 </template>
 
 <script setup lang="ts">
-import type { Component } from 'vue';
+import { useId, type Component } from 'vue';
 import ButtonCustom from '@/components/button/ButtonCustom.vue';
 
 withDefaults(
@@ -36,13 +45,27 @@ withDefaults(
     disabled?: boolean;
     hasBullet?: boolean;
     icon?: Component | null;
+    href?: string | null;
+    target?: string;
+    title?: string | null;
+    ariaLabel?: string | null;
+    unavailable?: boolean;
+    description?: string | null;
   }>(),
   {
     active: false,
     disabled: false,
     icon: null,
+    href: null,
+    target: '_blank',
+    title: null,
+    ariaLabel: null,
+    unavailable: false,
+    description: null,
   }
 );
+
+const descriptionId = useId();
 
 const emit = defineEmits<{
   (e: 'click'): void;

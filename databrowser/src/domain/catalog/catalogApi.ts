@@ -58,16 +58,18 @@ const getAllPages = async <T>(
   params: QueryParams
 ): Promise<T[]> => {
   const items: T[] = [];
-  let cursor: string | undefined;
+  let pagenumber = 1;
+  let totalPages = 1;
   do {
     const page: CatalogPage<T> = await get<CatalogPage<T>>(path, {
       ...params,
-      limit: PAGE_SIZE,
-      cursor,
+      pagenumber,
+      pagesize: PAGE_SIZE,
     });
     items.push(...page.items);
-    cursor = page.nextCursor;
-  } while (cursor != null);
+    totalPages = page.totalPages;
+    pagenumber += 1;
+  } while (pagenumber <= totalPages);
   return items;
 };
 

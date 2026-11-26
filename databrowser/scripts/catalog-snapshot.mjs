@@ -27,22 +27,25 @@ export const fetchDistributions = async (
 ) => {
   const base = catalogApiUrl.replace(/\/+$/, '');
   const items = [];
-  let cursor;
+  const pagesize = 200;
+  let pagenumber = 1;
+  let totalPages = 1;
   do {
-    const params = new URLSearchParams({ limit: '200' });
+    const params = new URLSearchParams({
+      pagenumber: String(pagenumber),
+      pagesize: String(pagesize),
+    });
     standards.forEach((standard) => params.append('standard', standard));
     lifecycles.forEach((lifecycle) => params.append('lifecycle', lifecycle));
-    if (cursor != null) {
-      params.set('cursor', cursor);
-    }
     const response = await fetch(`${base}/distributions?${params}`);
     if (!response.ok) {
       throw new Error(`${response.url} answered ${response.status}`);
     }
     const page = await response.json();
     items.push(...page.items);
-    cursor = page.nextCursor;
-  } while (cursor != null);
+    totalPages = page.totalPages ?? 1;
+    pagenumber += 1;
+  } while (pagenumber <= totalPages);
 
   return items.sort((a, b) => a.id.localeCompare(b.id));
 };

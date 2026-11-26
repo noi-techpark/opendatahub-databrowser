@@ -1,0 +1,36 @@
+// SPDX-FileCopyrightText: NOI Techpark <digital@noi.bz.it>
+//
+// SPDX-License-Identifier: AGPL-3.0-or-later
+
+import { describe, expect, it, vi } from 'vitest';
+
+const get = vi.hoisted(() => vi.fn());
+vi.mock('axios', () => ({
+  default: { create: () => ({ get }), isAxiosError: () => false },
+}));
+
+import { fetchDatasetSummaries } from './catalogApi';
+
+describe('fetchDatasetSummaries', () => {
+  it('reads every page with pagenumber and pagesize', async () => {
+    get.mockImplementation(
+      async (_path: string, { params }: { params: URLSearchParams }) => {
+        const pagenumber = Number(params.get('pagenumber'));
+        return {
+          data: {
+            items: [{ id: `d${pagenumber}` }],
+            pagenumber,
+            totalPages: 2,
+          },
+        };
+      }
+    );
+    const items = await fetchDatasetSummaries();
+    expect(items.map((item) => item.id)).toEqual(['d1', 'd2']);
+    const sent = get.mock.calls.map(([, { params }]) => params.toString());
+    expect(sent[0]).toContain('pagenumber=1');
+    expect(sent[0]).toContain('pagesize=200');
+    expect(sent[1]).toContain('pagenumber=2');
+    expect(sent.join('&')).not.toMatch(/limit=|cursor=/);
+  });
+});

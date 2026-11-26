@@ -18,3 +18,15 @@ export const catalogApiUrl = (
 
 export const catalogToolId =
   import.meta.env.VITE_APP_CATALOG_TOOL_ID || 'databrowser';
+
+// The data APIs are called with the signed-in person's token unless this is
+// "false". A local build signs in at a local Keycloak that the public data
+// APIs do not know, and would send them a token they answer with 401
+export const dataApiAuth = import.meta.env.VITE_APP_DATA_API_AUTH !== 'false';
+
+// Origin of the Open Data Hub console, where a view is pinned to the
+// dashboard. Empty leaves out the pin button
+export const consoleUrl = (import.meta.env.VITE_APP_CONSOLE_URL || '').replace(
+  /\/+$/,
+  ''
+);

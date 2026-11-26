@@ -11,7 +11,7 @@ import {
 } from '../config/types';
 import { stringifyRouteQuery } from './stringifyQuery';
 import { adapterForDomain, parseBbox } from '../../catalog/adapters';
-import { FixedQueryConflict, mergeFixedQuery } from '../../catalog/fixedQuery';
+import { mergeFixedQuery } from '../../catalog/fixedQuery';
 import { bboxQueryKey, distributionIdQueryKey } from '../../catalog/routeKeys';
 import {
   domainIsKnownToHaveOpenApiDocument,
@@ -61,20 +61,6 @@ export const computeApiQuery = (
 
   return adapter.applyArea(stringifyRouteQuery(apiQuery), bbox);
 };
-
-/**
- * The user's parameters that the distribution's fixed query overrides because
- * the API cannot combine them.
- */
-export const computeFixedQueryConflicts = (
-  domain: DatasetDomain,
-  query: DatasetQuery | undefined
-): FixedQueryConflict[] =>
-  mergeFixedQuery(
-    query?.raw ?? {},
-    query?.fixed,
-    adapterForDomain(domain)?.combinableParameters
-  ).conflicts;
 
 export const computeApiFullUrl = (
   domain: DatasetDomain,

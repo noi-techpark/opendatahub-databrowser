@@ -10,19 +10,21 @@ function json(body: unknown, status = 200) {
 }
 
 describe('CatalogClient', () => {
-  it('appends /v1 once and follows the dataset cursor', async () => {
+  it('appends /v1 once and reads every page of datasets', async () => {
     const urls: string[] = [];
     const fetcher = vi.fn(async (url: string) => {
       urls.push(url);
-      return url.includes('cursor=next')
-        ? json({ items: [{ id: 'b' }] })
-        : json({ items: [{ id: 'a' }], nextCursor: 'next' });
+      return url.includes('pagenumber=2')
+        ? json({ items: [{ id: 'b' }], pagenumber: 2, totalPages: 2 })
+        : json({ items: [{ id: 'a' }], pagenumber: 1, totalPages: 2 });
     });
     const client = new CatalogClient('http://catalog.test/', fetcher);
     const items = await client.datasets();
     expect(items.map((item) => item.id)).toEqual(['a', 'b']);
-    expect(urls[0]).toBe('http://catalog.test/v1/datasets?limit=200');
-    expect(urls[1]).toContain('cursor=next');
+    expect(urls).toEqual([
+      'http://catalog.test/v1/datasets?pagenumber=1&pagesize=200',
+      'http://catalog.test/v1/datasets?pagenumber=2&pagesize=200',
+    ]);
     expect(new CatalogClient('http://catalog.test/v1', fetcher)['base']).toBe(
       'http://catalog.test/v1'
     );

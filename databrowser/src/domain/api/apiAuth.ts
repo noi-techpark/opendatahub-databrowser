@@ -10,6 +10,7 @@ import axios, {
 } from 'axios';
 import { storeToRefs } from 'pinia';
 import { computed, MaybeRef, Ref, toValue, watch } from 'vue';
+import { dataApiAuth } from '@/config/utils';
 import { useAuth } from '../auth/store/auth';
 import { useDatasetBaseInfoStore } from '../datasets/config/store/datasetBaseInfoStore';
 
@@ -47,7 +48,7 @@ export const buildAuthInterceptor = (apiType: Ref<string | undefined>) => {
       // to pass it as param.
       datasetDomain.value === 'tourism';
 
-    if (withAuth) {
+    if (dataApiAuth && withAuth) {
       return new Promise((resolve) => {
         // Wait for the auth store to be ready
         watch(

@@ -5,9 +5,12 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 -->
 
 <template>
-  <button
-    :class="[className, { relative: indicator }]"
-    :disabled="disabled"
+  <component
+    :is="href ? 'a' : 'button'"
+    :class="[className, { relative: indicator, 'no-underline': href }]"
+    :href="href"
+    :disabled="href ? undefined : disabled"
+    :aria-disabled="unavailable ? 'true' : undefined"
     button-custom
   >
     <div
@@ -15,7 +18,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
       class="absolute top-2 right-2 h-1.5 w-1.5 rounded-sm bg-green-500"
     ></div>
     <slot></slot>
-  </button>
+  </component>
 </template>
 
 <script setup lang="ts">
@@ -31,6 +34,10 @@ const props = withDefaults(
     disabled?: boolean;
     active?: boolean;
     indicator?: boolean;
+    href?: string;
+    // Looks disabled and is announced as such, but stays focusable so that
+    // its explanation can be reached
+    unavailable?: boolean;
   }>(),
   {
     variant: Variant.solid,
@@ -39,6 +46,8 @@ const props = withDefaults(
     disabled: false,
     active: false,
     indicator: false,
+    href: undefined,
+    unavailable: false,
   }
 );
 
@@ -50,7 +59,7 @@ const className = computed(() => {
     variant,
     tone,
     size,
-    disabled: props.disabled,
+    disabled: props.disabled || props.unavailable,
     active: props.active,
   });
 });

@@ -4,7 +4,7 @@
     "status": 200,
     "contentType": "application/json"
   },
-  "http://catalog.test/v1/datasets?limit=200": {
+  "http://catalog.test/v1/datasets?pagenumber=1&pagesize=200": {
     "file": "479b33a31c65ee68.bin",
     "status": 200,
     "contentType": "application/json"

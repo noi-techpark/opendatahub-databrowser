@@ -4,7 +4,7 @@
 
 import { describe, expect, it } from 'vitest';
 import { DatasetQuery } from '../config/types';
-import { computeApiFullUrl, computeFixedQueryConflicts } from './apiLocation';
+import { computeApiFullUrl } from './apiLocation';
 
 const query = (
   raw: DatasetQuery['raw'],
@@ -144,25 +144,5 @@ describe('computeApiFullUrl with the fixed query of a distribution', () => {
 
   it('does not filter a single record by the fixed query', () => {
     expect(tourism({}, 'abc')).toBe('/v1/ODHActivityPoi/abc?');
-  });
-});
-
-describe('computeFixedQueryConflicts', () => {
-  it('reports what the fixed query overrode', () => {
-    expect(
-      computeFixedQueryConflicts(
-        'tourism',
-        query({ tagfilter: 'hiking' }, { tagfilter: 'museums' })
-      )
-    ).toEqual([{ key: 'tagfilter', fixed: 'museums', user: 'hiking' }]);
-  });
-
-  it('reports nothing for a combinable filter', () => {
-    expect(
-      computeFixedQueryConflicts(
-        'tourism',
-        query({ rawfilter: 'x' }, { rawfilter: 'y' })
-      )
-    ).toEqual([]);
   });
 });

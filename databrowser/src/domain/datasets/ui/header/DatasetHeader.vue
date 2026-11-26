@@ -71,6 +71,8 @@ SPDX-License-Identifier: AGPL-3.0-or-later
           :active="isToolBoxActive(ToolBoxSectionKey.ATTRIBUTES)"
         />
 
+        <DatasetHeaderPinButton />
+
         <TagCustom
           v-if="isLegacyRoute"
           :text="t('catalog.view.legacyTag')"
@@ -169,6 +171,7 @@ import DatasetHeaderOverlay from './DatasetHeaderOverlay.vue';
 import DatasetHeaderSearch from './DatasetHeaderSearch.vue';
 import DatasetHeaderSelectDataset from './DatasetHeaderSelectDataset.vue';
 import DatasetHeaderButton from './DatasetHeaderButton.vue';
+import DatasetHeaderPinButton from './DatasetHeaderPinButton.vue';
 import { useToolBoxStore } from '../toolBox/toolBoxStore';
 import { ToolBoxSectionKey } from '@/domain/datasets/ui/toolBox/types';
 import ViewPicker from '@/components/view/ViewPicker.vue';
