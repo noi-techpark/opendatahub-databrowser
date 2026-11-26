@@ -25,8 +25,32 @@ export function setI18nLanguage(i18n: I18n, locale: Locale) {
   document.querySelector('html')?.setAttribute('lang', locale);
 }
 
+type MessageFiles = Record<string, () => Promise<Record<string, unknown>>>;
+
+// Each viewer folder keeps its strings next to its code
+const viewerMessageFiles = import.meta.glob<Record<string, unknown>>(
+  './domain/viewers/*/*.json',
+  { import: 'default' }
+);
+
+/** The strings of every viewer folder in a locale, keyed by folder. */
+export const loadViewerMessages = async (
+  files: MessageFiles,
+  locale: Locale
+): Promise<Record<string, Record<string, unknown>>> =>
+  Object.fromEntries(
+    await Promise.all(
+      Object.entries(files)
+        .filter(([path]) => path.endsWith(`/${locale}.json`))
+        .map(async ([path, load]) => [path.split('/').at(-2)!, await load()])
+    )
+  );
+
 export const loadLocaleMessages = async (i18n: I18n, locale: Locale) => {
   // Load locale messages with dynamic import
   const messages = await import(`./locales/${locale}.json`);
-  i18n.global.setLocaleMessage(locale, messages.default);
+  i18n.global.setLocaleMessage(locale, {
+    ...messages.default,
+    viewers: await loadViewerMessages(viewerMessageFiles, locale),
+  });
 };

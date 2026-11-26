@@ -90,23 +90,6 @@ SPDX-License-Identifier: AGPL-3.0-or-later
             </PopoverContent>
             <PopoverContentDivider class="hidden md:block" />
           </template>
-          <!--      <PopoverContent-->
-          <!--        :disabled="true"-->
-          <!--        with-hover-->
-          <!--        class="flex items-center gap-2"-->
-          <!--        @click="emitEvent('openAnalytics', close)"-->
-          <!--      >-->
-          <!--        <div>{{ t('datasets.listView.viewLinks.openInAnalytics.short') }}</div>-->
-          <!--      </PopoverContent>-->
-          <!--      <PopoverContentDivider />-->
-          <!--      <PopoverContent-->
-          <!--        :disabled="true"-->
-          <!--        with-hover-->
-          <!--        class="flex items-center gap-2"-->
-          <!--        @click="emitEvent('openQuality', close)"-->
-          <!--      >-->
-          <!--        <div>{{ t('datasets.listView.viewLinks.openInDataQuality.short') }}</div>-->
-          <!--      </PopoverContent>-->
           <template v-if="showDelete">
             <PopoverContentDivider class="hidden md:block" />
             <PopoverContent
@@ -118,6 +101,17 @@ SPDX-License-Identifier: AGPL-3.0-or-later
               <div class="hidden md:block">
                 {{ t('datasets.listView.viewLinks.delete.short') }}
               </div>
+            </PopoverContent>
+          </template>
+          <template v-for="action in rowActions" :key="action.labelKey">
+            <PopoverContentDivider class="hidden md:block" />
+            <PopoverContent
+              with-hover
+              class="flex items-center justify-center gap-2 md:justify-start"
+              data-test="row-action"
+              @click="runAction(action, close)"
+            >
+              {{ t(action.labelKey) }}
             </PopoverContent>
           </template>
         </div>
@@ -141,6 +135,7 @@ import IconClose from '@/components/svg/IconClose.vue';
 import { RecordId } from '@/domain/datasets/types';
 import IconEdit from '@/components/svg/IconEdit.vue';
 import OdhLoading from '@/components/svg/odh/OdhLoading.vue';
+import { RowAction } from '../types';
 
 const { t } = useI18n();
 
@@ -152,6 +147,7 @@ withDefaults(
     showDuplicate?: boolean;
     showForceSync?: boolean;
     showPush?: boolean;
+    rowActions?: RowAction[];
   }>(),
   {
     showDelete: false,
@@ -159,35 +155,27 @@ withDefaults(
     showDuplicate: false,
     showForceSync: false,
     showPush: false,
+    rowActions: () => [],
   }
 );
 
 const isOpen = ref(false);
 
-const emit = defineEmits([
-  'edit',
-  'duplicate',
-  'refresh',
-  'sync',
-  'push',
-  'openAnalytics',
-  'openQuality',
-  'delete',
-]);
+type FixedAction =
+  'edit' | 'duplicate' | 'refresh' | 'sync' | 'push' | 'delete';
 
-const emitEvent = (
-  event:
-    | 'edit'
-    | 'duplicate'
-    | 'refresh'
-    | 'sync'
-    | 'push'
-    | 'openAnalytics'
-    | 'openQuality'
-    | 'delete',
-  closePopup: () => void
-) => {
+const emit = defineEmits<{
+  (event: FixedAction): void;
+  (event: 'rowAction', action: RowAction): void;
+}>();
+
+const emitEvent = (event: FixedAction, closePopup: () => void) => {
   emit(event);
+  onClose(closePopup);
+};
+
+const runAction = (action: RowAction, closePopup: () => void) => {
+  emit('rowAction', action);
   onClose(closePopup);
 };
 

@@ -28,9 +28,13 @@ export const useTableFilterStore = defineStore('tableFilterStore', () => {
   // Get table columns
   const { cols } = storeToRefs(useTableViewColsStore());
 
+  const filterableCols = computed(() =>
+    cols.value.filter(({ filterable }) => filterable !== false)
+  );
+
   // Create select options for filter column select
   const filterColSelectOptions = computed<SelectOption[]>(() =>
-    cols.value.map<SelectOption>((col) => ({
+    filterableCols.value.map<SelectOption>((col) => ({
       label: col.title,
       value: col.firstPropertyPath,
     }))
@@ -49,7 +53,7 @@ export const useTableFilterStore = defineStore('tableFilterStore', () => {
   // Add empty filter
   const addEmptyFilter = () => {
     // Find first column with firstPropertyPath set
-    const colWithPropertyPath = cols.value.find(
+    const colWithPropertyPath = filterableCols.value.find(
       (col) => col.firstPropertyPath != null
     );
     // If such a column exists, add a filter for it

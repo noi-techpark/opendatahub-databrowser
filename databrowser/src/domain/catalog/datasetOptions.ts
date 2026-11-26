@@ -5,7 +5,8 @@
 import { viewRegistry } from '../datasets/config/registry/viewRegistry';
 import { resolveView } from '../datasets/config/registry/resolveView';
 import { ViewRegistry } from '../datasets/config/registry/types';
-import { adapterForStandard } from './adapters';
+import { resolveViewer } from '../viewers/registry';
+import { ViewerResolution } from '../viewers/types';
 import { pickLocalized } from './localized';
 import { toolsForDistribution } from './toolLinks';
 import { CatalogTool, DatasetSummary, DistributionSummary } from './types';
@@ -17,7 +18,7 @@ export interface DistributionOption {
   nature: string;
   deprecated: boolean;
   // Why the databrowser cannot open the distribution, absent when it can
-  unavailable?: 'unsupported' | 'no-view';
+  unavailable?: Exclude<ViewerResolution['kind'], 'viewer'> | 'no-view';
   viewKey?: string;
   tools: CatalogTool[];
   summary: DistributionSummary;
@@ -39,9 +40,18 @@ const toDistributionOption = (
   language: string,
   databrowserToolId: string | undefined
 ): DistributionOption => {
-  const supported = adapterForStandard(summary.standard.name) != null;
-  const resolution = supported ? resolveView(registry, summary) : undefined;
-  const openable = resolution != null && resolution.level !== 'none';
+  const viewerResolution = resolveViewer(summary);
+  const configured =
+    viewerResolution.kind === 'viewer' &&
+    viewerResolution.viewer.family != null;
+  const resolution = configured ? resolveView(registry, summary) : undefined;
+  const unavailable =
+    viewerResolution.kind !== 'viewer'
+      ? viewerResolution.kind
+      : resolution?.level === 'none'
+        ? 'no-view'
+        : undefined;
+  const openable = unavailable == null;
 
   return {
     id: summary.id,
@@ -49,7 +59,7 @@ const toDistributionOption = (
     entity: summary.standard.entity,
     nature: summary.nature,
     deprecated: summary.lifecycle === 'deprecated',
-    unavailable: openable ? undefined : supported ? 'no-view' : 'unsupported',
+    unavailable,
     viewKey: resolution?.key,
     tools: openable
       ? []

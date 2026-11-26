@@ -240,6 +240,9 @@
       "recordsOutOf": "records out of",
       "outOf": "out of",
       "ofUnknown": "of unknown",
+      "previousPage": "Previous page",
+      "nextPage": "Next page",
+      "rowActionFailed": "{action} failed",
       "showDeprecatedFields": "Show deprecated fields",
       "tableFilterHint": "Filters have been applied to this view",
       "toolBox": {
@@ -376,14 +379,6 @@
         "duplicate": {
           "short": "Duplicate",
           "title": "Duplicate"
-        },
-        "openInAnalytics": {
-          "short": "Open in Analytics",
-          "title": "Open in Analytics"
-        },
-        "openInDataQuality": {
-          "short": "Open in Data Quality",
-          "title": "Open in Data Quality"
         }
       }
     },
@@ -690,6 +685,7 @@
       "back": "All datasets",
       "deprecated": "deprecated",
       "noView": "No databrowser view",
+      "notSupportedYet": "Not supported yet",
       "openIn": "Open in {tool}",
       "openInCatalog": "Open in the catalog"
     },
@@ -718,6 +714,7 @@
       "notFound": "The catalog has no distribution {id}",
       "error": "The catalog could not be reached",
       "unsupported": "The databrowser does not show {standard} distributions",
+      "unsupportedNature": "The databrowser does not show {nature} {standard} distributions yet",
       "unsupportedHint": "The catalog describes this distribution, and may list other tools that open it.",
       "backToDatasets": "Choose another dataset"
     },

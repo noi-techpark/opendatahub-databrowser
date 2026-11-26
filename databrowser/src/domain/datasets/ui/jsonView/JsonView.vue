@@ -92,6 +92,10 @@ import EditSaveError from '@/domain/datasets/ui/editView/EditSaveError.vue';
 import DiscardChangesDialog from '@/domain/datasets/ui/editView/dialogs/DiscardChangesDialog.vue';
 import { useJsonEditorConfigurator } from '@/domain/datasets/ui/common/editor/useJsonEditorConfigurator';
 import JsonError from '@/domain/datasets/ui/jsonView/JsonError.vue';
+import { useExportUrl } from '@/domain/datasets/ui/toolBox/export/exportUrl';
+import { provideBodyHeader } from '@/domain/viewers/shell/bodyHeader';
+
+provideBodyHeader({ exportUrl: useExportUrl() });
 
 const {
   isError,

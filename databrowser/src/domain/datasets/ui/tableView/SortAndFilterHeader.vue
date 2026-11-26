@@ -142,16 +142,26 @@ const props = withDefaults(
     propertyPath?: PropertyPath;
     isDeprecated?: boolean;
     referenceBasePath?: string;
+    sortable?: boolean;
+    filterable?: boolean;
   }>(),
-  { propertyPath: undefined, isDeprecated: false, referenceBasePath: undefined }
+  {
+    propertyPath: undefined,
+    isDeprecated: false,
+    referenceBasePath: undefined,
+    sortable: true,
+    filterable: true,
+  }
 );
 
 const { title, propertyPath } = toRefs(props);
 
-const { canSort, isCurrentSortAsc, isCurrentSortDesc } =
-  useTableSortForPropertyPath(propertyPath);
+const sort = useTableSortForPropertyPath(propertyPath);
+const { isCurrentSortAsc, isCurrentSortDesc } = sort;
+const canSort = computed(() => props.sortable && sort.canSort.value);
 
-const canFilter = useTableFilterStore().canFilter(propertyPath);
+const hasFilterPath = useTableFilterStore().canFilter(propertyPath);
+const canFilter = computed(() => props.filterable && hasFilterPath.value);
 
 const isReference = computed(() => {
   return !!props.referenceBasePath;

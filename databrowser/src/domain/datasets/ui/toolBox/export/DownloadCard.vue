@@ -15,10 +15,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
     <ToolBoxCardBody>
       <div class="flex flex-col gap-4">
         <div class="flex items-center gap-2">
-          <ToggleCustom
-            v-model="isDownloadCSV"
-            :disabled="datasetDomain !== 'tourism'"
-          />
+          <ToggleCustom v-model="isDownloadCSV" :disabled="!csvExport" />
           <div class="flex flex-col text-xs">
             <span class="font-bold">
               {{ t('datasets.toolBox.exportDatasets.download.csv.header') }}
@@ -79,7 +76,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 
 <script setup lang="ts">
 import { storeToRefs } from 'pinia';
-import { computed, ref, toRefs } from 'vue';
+import { computed, ref } from 'vue';
 import { useI18n } from 'vue-i18n';
 import ButtonCustom from '@/components/button/ButtonCustom.vue';
 import { Size } from '@/components/button/types';
@@ -93,15 +90,12 @@ import ToolBoxCard from '../ToolBoxCard.vue';
 import ToolBoxCardBody from '../ToolBoxCardBody.vue';
 import ToolBoxCardHeader from '../ToolBoxCardHeader.vue';
 import InfoDownload from '@/domain/datasets/ui/toolBox/export/InfoDownload.vue';
+import { adapterForDomain } from '@/domain/catalog/adapters';
 
 const { t } = useI18n();
 const downloadStore = useDownloadStore();
 
-const props = defineProps<{
-  url: string;
-}>();
-
-const { url } = toRefs(props);
+const props = defineProps<{ exportUrl: string }>();
 
 const isDownloadMedia = ref(false);
 const isDownloadJson = ref(false);
@@ -112,45 +106,21 @@ const isDownloadInProgress = computed(() => {
 });
 
 const isDownloadButtonDisabled = computed(() => {
-  const canDownloadCsv =
-    isDownloadCSV.value && datasetDomain.value === 'tourism';
+  const canDownloadCsv = isDownloadCSV.value && csvExport.value;
   const canDownloadJson = isDownloadJson.value;
   return (!canDownloadCsv && !canDownloadJson) || isDownloadInProgress.value;
 });
 
-const { datasetDomain, datasetId } = storeToRefs(useDatasetBaseInfoStore());
+const { datasetDomain } = storeToRefs(useDatasetBaseInfoStore());
+const csvExport = computed(
+  () => adapterForDomain(datasetDomain.value)?.csvExport === true
+);
 const { distribution } = storeToRefs(useCatalogContextStore());
 
 const { startDownload } = useDownloadStore();
 
 const download = () => {
-  const downloadUrl = URL.parse(url.value);
-  if (downloadUrl == null) {
-    console.error('Invalid URL:', url.value);
-    return;
-  }
-
-  if (datasetId.value != null) {
-    downloadUrl.pathname = downloadUrl.pathname.replace(
-      new RegExp(`/${datasetId.value.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}$`),
-      ''
-    );
-  }
-
-  // Set request parameters based on API and download type
-  switch (datasetDomain.value) {
-    case 'tourism':
-      downloadUrl.searchParams.set('pagesize', '1000000');
-      break;
-    case 'mobility':
-      downloadUrl.searchParams.set('limit', '1000000');
-      break;
-    default:
-      console.debug(
-        `Unknown dataset domain (${datasetDomain.value}), no additional request parameters set.`
-      );
-      return;
-  }
+  const downloadUrl = new URL(props.exportUrl);
 
   const filename =
     pickLocalized(distribution.value?.detail, 'en')?.title || 'download';
@@ -160,7 +130,7 @@ const download = () => {
   if (isDownloadJson.value) {
     startDownload(`${downloadUrl}`, filename, 'json');
   }
-  if (isDownloadCSV.value && datasetDomain.value === 'tourism') {
+  if (isDownloadCSV.value && csvExport.value) {
     downloadUrl.searchParams.set('format', 'csv');
     startDownload(`${downloadUrl}`, filename, 'csv');
   }

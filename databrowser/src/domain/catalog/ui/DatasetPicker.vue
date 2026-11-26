@@ -99,7 +99,11 @@ SPDX-License-Identifier: AGPL-3.0-or-later
             <span>{{ distribution.title }}</span>
             <span class="text-sm">
               {{ distribution.entity }} · {{ distribution.nature }} ·
-              {{ t('catalog.picker.noView') }}
+              {{
+                distribution.unavailable === 'unsupported-nature'
+                  ? t('catalog.picker.notSupportedYet')
+                  : t('catalog.picker.noView')
+              }}
             </span>
             <span class="flex flex-wrap gap-x-3 text-sm">
               <a

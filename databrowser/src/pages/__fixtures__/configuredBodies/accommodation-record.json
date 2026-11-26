@@ -1,0 +1,411 @@
+{
+  "Id": "0D502BB9-5856-4D77-8C13-D2533602B2E7",
+  "Self": "https://tourism.api.opendatahub.com/v1/Accommodation/0D502BB9-5856-4D77-8C13-D2533602B2E7",
+  "Tags": [],
+  "HgvId": null,
+  "_Meta": {
+    "Id": "0D502BB9-5856-4D77-8C13-D2533602B2E7",
+    "Type": "accommodation",
+    "Source": "discoverswiss",
+    "Reduced": false,
+    "LastUpdate": "2026-11-23T09:32:45.2601376+00:00",
+    "UpdateInfo": {
+      "Revision": 27,
+      "UpdatedBy": "b6f6eacb-540a-4b37-8983-6cc42646488f",
+      "UpdateSource": "https://importer.v2.opendatahub.com/discoverswiss.lodging",
+      "UpdateHistory": [
+        {
+          "UpdatedBy": "b6f6eacb-540a-4b37-8983-6cc42646488f",
+          "LastUpdate": "2026-10-26T09:42:30.6106369+00:00",
+          "UpdateSource": "api"
+        },
+        {
+          "UpdatedBy": "b6f6eacb-540a-4b37-8983-6cc42646488f",
+          "LastUpdate": "2026-11-23T09:32:45.2601376+00:00",
+          "UpdateSource": "https://importer.v2.opendatahub.com/discoverswiss.lodging"
+        }
+      ]
+    }
+  },
+  "Active": true,
+  "Review": null,
+  "Source": "discoverswiss",
+  "TagIds": null,
+  "GpsInfo": [
+    {
+      "Default": null,
+      "Gpstype": "position",
+      "Altitude": 0.0,
+      "Geometry": null,
+      "Latitude": 46.9137379,
+      "Longitude": 9.1637417,
+      "AltitudeUnitofMeasure": "m"
+    }
+  ],
+  "Gpstype": "position",
+  "HasRoom": null,
+  "Mapping": {
+    "discoverswiss": {
+      "id": "log_s9t_qsgttstt-uqbe-erhh-qhdb-cbseeuaiaqef"
+    }
+  },
+  "ODHTags": [],
+  "SmgTags": null,
+  "AccoType": {
+    "Id": "Apartment",
+    "Self": "https://tourism.api.opendatahub.com/v1/AccommodationTypes/Apartment"
+  },
+  "Altitude": 0.0,
+  "BadgeIds": null,
+  "BoardIds": null,
+  "Features": null,
+  "Latitude": 46.9137379,
+  "RatePlan": null,
+  "TVMember": null,
+  "ThemeIds": null,
+  "GpsPoints": {
+    "position": {
+      "Default": null,
+      "Gpstype": "position",
+      "Altitude": 0.0,
+      "Geometry": null,
+      "Latitude": 46.9137379,
+      "Longitude": 9.1637417,
+      "AltitudeUnitofMeasure": "m"
+    }
+  },
+  "IsCamping": null,
+  "Longitude": 9.1637417,
+  "OdhActive": false,
+  "Shortname": "10- Bettzimmer im Restaurant Sternen",
+  "SmgActive": false,
+  "AccoBadges": [],
+  "AccoBoards": [],
+  "AccoDetail": {
+    "de": {
+      "Fax": "",
+      "Vat": null,
+      "Zip": "8767",
+      "City": "Elm",
+      "Name": "10- Bettzimmer im Restaurant Sternen",
+      "Email": "info@sternen-elm.ch",
+      "Phone": "+41 78 821 33 14",
+      "Mobile": null,
+      "Street": "Obmoos 27",
+      "Website": null,
+      "Language": "de",
+      "Lastname": null,
+      "Longdesc": null,
+      "MetaDesc": null,
+      "Firstname": null,
+      "MetaTitle": null,
+      "Shortdesc": null,
+      "CountryCode": "",
+      "NameAddition": null
+    },
+    "en": {
+      "Fax": "",
+      "Vat": null,
+      "Zip": "8767",
+      "City": "Elm",
+      "Name": "10- Bettzimmer im Restaurant Sternen",
+      "Email": "info@sternen-elm.ch",
+      "Phone": "+41 78 821 33 14",
+      "Mobile": null,
+      "Street": "Obmoos 27",
+      "Website": null,
+      "Language": "en",
+      "Lastname": null,
+      "Longdesc": null,
+      "MetaDesc": null,
+      "Firstname": null,
+      "MetaTitle": null,
+      "Shortdesc": null,
+      "CountryCode": "",
+      "NameAddition": null
+    },
+    "it": {
+      "Fax": "",
+      "Vat": null,
+      "Zip": "8767",
+      "City": "Elm",
+      "Name": "10- Bettzimmer im Restaurant Sternen",
+      "Email": "info@sternen-elm.ch",
+      "Phone": "+41 78 821 33 14",
+      "Mobile": null,
+      "Street": "Obmoos 27",
+      "Website": null,
+      "Language": "it",
+      "Lastname": null,
+      "Longdesc": null,
+      "MetaDesc": null,
+      "Firstname": null,
+      "MetaTitle": null,
+      "Shortdesc": null,
+      "CountryCode": "",
+      "NameAddition": null
+    }
+  },
+  "AccoThemes": [],
+  "AccoTypeId": "Apartment",
+  "DistrictId": null,
+  "IsBookable": null,
+  "LastChange": "2026-11-23T09:32:45.2609451+00:00",
+  "TrustYouID": "",
+  "AccoHGVInfo": null,
+  "AccoLTSInfo": null,
+  "FirstImport": "2026-04-20T09:25:50.8272524+00:00",
+  "HasLanguage": ["de", "it", "en", "fr"],
+  "LicenseInfo": {
+    "Author": "",
+    "License": "CC BY-SA",
+    "ClosedData": false,
+    "LicenseHolder": "www.discover.swiss"
+  },
+  "PublishedOn": [],
+  "AccoCategory": {
+    "Id": "Not categorized",
+    "Self": "https://tourism.api.opendatahub.com/v1/AccommodationTypes/Not%20categorized"
+  },
+  "AccoOverview": {
+    "CheckInTo": null,
+    "Apartments": null,
+    "CheckOutTo": null,
+    "MaxPersons": 0,
+    "TotalRooms": null,
+    "CheckInFrom": null,
+    "DoubleRooms": null,
+    "SingleRooms": null,
+    "TripleRooms": null,
+    "CampingUnits": null,
+    "CheckOutFrom": null,
+    "ApartmentBeds": null,
+    "RoomServiceTo": null,
+    "CampingDouches": null,
+    "GarageParkings": null,
+    "QuadrupleRooms": null,
+    "OutdoorParkings": null,
+    "ReceptionOpenTo": null,
+    "RoomServiceFrom": null,
+    "BaggageServiceTo": null,
+    "CampingToilettes": null,
+    "CampingWashrooms": null,
+    "ApartmentRoomSize": null,
+    "ReceptionOpenFrom": null,
+    "BaggageServiceFrom": null,
+    "CampingWashingstands": null
+  },
+  "AccoRoomInfo": null,
+  "DistanceInfo": null,
+  "GastronomyId": null,
+  "HasApartment": false,
+  "ImageGallery": [
+    {
+      "Width": null,
+      "Height": null,
+      "License": null,
+      "ValidTo": null,
+      "ImageUrl": "https://media-v2.discover.swiss/rawmedia/ctd/8705a5326c050244a82e16e30f6b9c8c7ac93e85_9cea1a6d_5876_4e78_9355_8b0aec925087.jpeg",
+      "CopyRight": "VISIT Glarnerland AG",
+      "ImageDesc": {
+        "de": "10- Bettzimmer im Restaurant Sternen (ctd_c43bdd6_image)",
+        "en": "10- Bettzimmer im Restaurant Sternen (ctd_c43bdd6_image)",
+        "fr": "10- Bettzimmer im Restaurant Sternen (ctd_c43bdd6_image)",
+        "it": "10- Bettzimmer im Restaurant Sternen (ctd_c43bdd6_image)"
+      },
+      "ImageName": "img_s9t_sedrttg",
+      "ImageTags": null,
+      "ValidFrom": null,
+      "ImageTitle": {},
+      "ImageSource": "VISIT Glarnerland AG",
+      "IsInGallery": null,
+      "ImageAltText": {},
+      "ListPosition": null,
+      "LicenseHolder": null
+    },
+    {
+      "Width": null,
+      "Height": null,
+      "License": null,
+      "ValidTo": null,
+      "ImageUrl": "https://media-v2.discover.swiss/rawmedia/ctd/dc6321c695a0f47de748d83dcc0df76357301b26_937fbf9d_9aab_4722_bdb5_03dd5dad7297.jpeg",
+      "CopyRight": "VISIT Glarnerland AG",
+      "ImageDesc": {
+        "de": "10- Bettzimmer im Restaurant Sternen (ctd_5c9fc96_img01)",
+        "en": "10- Bettzimmer im Restaurant Sternen (ctd_5c9fc96_img01)",
+        "fr": "10- Bettzimmer im Restaurant Sternen (ctd_5c9fc96_img01)",
+        "it": "10- Bettzimmer im Restaurant Sternen (ctd_5c9fc96_img01)"
+      },
+      "ImageName": "img_s9t_fsjvsjg_y2wab",
+      "ImageTags": null,
+      "ValidFrom": null,
+      "ImageTitle": {},
+      "ImageSource": "VISIT Glarnerland AG",
+      "IsInGallery": null,
+      "ImageAltText": {},
+      "ListPosition": null,
+      "LicenseHolder": null
+    },
+    {
+      "Width": null,
+      "Height": null,
+      "License": null,
+      "ValidTo": null,
+      "ImageUrl": "https://media-v2.discover.swiss/rawmedia/ctd/911810e81ef6e0323c4ee9b9fc76c26bd80aee1e_6ca2cf19_d7b4_4e02_a8f6_09ec891c030f.jpeg",
+      "CopyRight": "VISIT Glarnerland AG",
+      "ImageDesc": {
+        "de": "10- Bettzimmer im Restaurant Sternen (ctd_b5f4364_img02)",
+        "en": "10- Bettzimmer im Restaurant Sternen (ctd_b5f4364_img02)",
+        "fr": "10- Bettzimmer im Restaurant Sternen (ctd_b5f4364_img02)",
+        "it": "10- Bettzimmer im Restaurant Sternen (ctd_b5f4364_img02)"
+      },
+      "ImageName": "img_s9t_rfvedge_y2wac",
+      "ImageTags": null,
+      "ValidFrom": null,
+      "ImageTitle": {},
+      "ImageSource": "VISIT Glarnerland AG",
+      "IsInGallery": null,
+      "ImageAltText": {},
+      "ListPosition": null,
+      "LicenseHolder": null
+    },
+    {
+      "Width": null,
+      "Height": null,
+      "License": null,
+      "ValidTo": null,
+      "ImageUrl": "https://media-v2.discover.swiss/rawmedia/ctd/8e2b34d757523528f6203afc6bc0428ad1c5877b_6400d5c3_15ec_4ebd_a4ea_78ba2b04b1fd.jpeg",
+      "CopyRight": "VISIT Glarnerland AG",
+      "ImageDesc": {
+        "de": "10- Bettzimmer im Restaurant Sternen (ctd_eb564c8_img03)",
+        "en": "10- Bettzimmer im Restaurant Sternen (ctd_eb564c8_img03)",
+        "fr": "10- Bettzimmer im Restaurant Sternen (ctd_eb564c8_img03)",
+        "it": "10- Bettzimmer im Restaurant Sternen (ctd_eb564c8_img03)"
+      },
+      "ImageName": "img_s9t_urfgesi_y2wad",
+      "ImageTags": null,
+      "ValidFrom": null,
+      "ImageTitle": {},
+      "ImageSource": "VISIT Glarnerland AG",
+      "IsInGallery": null,
+      "ImageAltText": {},
+      "ListPosition": null,
+      "LicenseHolder": null
+    },
+    {
+      "Width": null,
+      "Height": null,
+      "License": null,
+      "ValidTo": null,
+      "ImageUrl": "https://media-v2.discover.swiss/rawmedia/ctd/f3a0c99d22591fb2304258525803e93cad5de5b8_19b86c53_bbd9_4765_917b_6b496a48d8d5.jpeg",
+      "CopyRight": "VISIT Glarnerland AG",
+      "ImageDesc": {
+        "de": "10- Bettzimmer im Restaurant Sternen (ctd_0ceb920_img04)",
+        "en": "10- Bettzimmer im Restaurant Sternen (ctd_0ceb920_img04)",
+        "fr": "10- Bettzimmer im Restaurant Sternen (ctd_0ceb920_img04)",
+        "it": "10- Bettzimmer im Restaurant Sternen (ctd_0ceb920_img04)"
+      },
+      "ImageName": "img_s9t_asurjca_y2wae",
+      "ImageTags": null,
+      "ValidFrom": null,
+      "ImageTitle": {},
+      "ImageSource": "VISIT Glarnerland AG",
+      "IsInGallery": null,
+      "ImageAltText": {},
+      "ListPosition": null,
+      "LicenseHolder": null
+    },
+    {
+      "Width": null,
+      "Height": null,
+      "License": null,
+      "ValidTo": null,
+      "ImageUrl": "https://media-v2.discover.swiss/rawmedia/ctd/61729854984bbf99a770cfb19a949fa372149556_1a90842f_de52_4e9c_b628_8e54b0401c4d__1_.jpeg",
+      "CopyRight": "VISIT Glarnerland AG",
+      "ImageDesc": {
+        "de": "10- Bettzimmer im Restaurant Sternen (ctd_3251339_img05)",
+        "en": "10- Bettzimmer im Restaurant Sternen (ctd_3251339_img05)",
+        "fr": "10- Bettzimmer im Restaurant Sternen (ctd_3251339_img05)",
+        "it": "10- Bettzimmer im Restaurant Sternen (ctd_3251339_img05)"
+      },
+      "ImageName": "img_s9t_dcfbddj_y2waf",
+      "ImageTags": null,
+      "ValidFrom": null,
+      "ImageTitle": {},
+      "ImageSource": "VISIT Glarnerland AG",
+      "IsInGallery": null,
+      "ImageAltText": {},
+      "ListPosition": null,
+      "LicenseHolder": null
+    },
+    {
+      "Width": null,
+      "Height": null,
+      "License": null,
+      "ValidTo": null,
+      "ImageUrl": "https://media-v2.discover.swiss/rawmedia/ctd/3c2091cc4c16ee82ab203a12b2afbe313efe26e8_7af0d076_25d9_4fca_a886_54673ab7ab4c.jpeg",
+      "CopyRight": "VISIT Glarnerland AG",
+      "ImageDesc": {
+        "de": "10- Bettzimmer im Restaurant Sternen (ctd_903bbbf_img06)",
+        "en": "10- Bettzimmer im Restaurant Sternen (ctd_903bbbf_img06)",
+        "fr": "10- Bettzimmer im Restaurant Sternen (ctd_903bbbf_img06)",
+        "it": "10- Bettzimmer im Restaurant Sternen (ctd_903bbbf_img06)"
+      },
+      "ImageName": "img_s9t_jadrrrv_y2wag",
+      "ImageTags": null,
+      "ValidFrom": null,
+      "ImageTitle": {},
+      "ImageSource": "VISIT Glarnerland AG",
+      "IsInGallery": null,
+      "ImageAltText": {},
+      "ListPosition": null,
+      "LicenseHolder": null
+    }
+  ],
+  "IsGastronomy": null,
+  "LocationInfo": {
+    "TvInfo": null,
+    "AreaInfo": null,
+    "RegionInfo": {
+      "Id": "-",
+      "Name": {
+        "de": "",
+        "en": "",
+        "fr": "",
+        "it": ""
+      },
+      "Self": "https://tourism.api.opendatahub.com/v1/Region/-"
+    },
+    "DistrictInfo": null,
+    "MunicipalityInfo": {
+      "Id": "-Elm",
+      "Name": {
+        "de": "Elm",
+        "en": "Elm",
+        "fr": "Elm",
+        "it": "Elm"
+      },
+      "Self": "https://tourism.api.opendatahub.com/v1/Municipality/-Elm"
+    }
+  },
+  "MainLanguage": null,
+  "TrustYouScore": null,
+  "TrustYouState": null,
+  "AccoCategoryId": "Not categorized",
+  "AccoProperties": null,
+  "RelatedContent": null,
+  "Representation": null,
+  "TrustYouActive": null,
+  "IndependentData": null,
+  "IsAccommodation": null,
+  "TourismVereinId": null,
+  "TrustYouResults": null,
+  "MssResponseShort": [],
+  "MarketingGroupIds": null,
+  "OperationSchedule": null,
+  "AccoBookingChannel": null,
+  "SpecialFeaturesIds": null,
+  "AccoSpecialFeatures": [],
+  "AdditionalProperties": null,
+  "AltitudeUnitofMeasure": "m"
+}

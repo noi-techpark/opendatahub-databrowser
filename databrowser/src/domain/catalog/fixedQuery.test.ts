@@ -3,11 +3,8 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
 import { describe, expect, it } from 'vitest';
-import { adapterForStandard } from './adapters';
+import { adapterForFamily } from './adapters';
 import { mergeFixedQuery } from './fixedQuery';
-
-const combinable = (standard: string) =>
-  adapterForStandard(standard)?.combinableParameters;
 
 describe('mergeFixedQuery', () => {
   it('adds the fixed query to the user query', () => {
@@ -33,7 +30,7 @@ describe('mergeFixedQuery', () => {
 });
 
 describe('content adapter merge', () => {
-  const content = combinable('opendatahub-content');
+  const content = adapterForFamily('content').combinableParameters;
 
   it('combines a user rawfilter with the fixed one', () => {
     const { query, conflicts } = mergeFixedQuery(
@@ -69,7 +66,7 @@ describe('content adapter merge', () => {
 });
 
 describe('timeseries adapter merge', () => {
-  const timeseries = combinable('opendatahub-timeseries');
+  const timeseries = adapterForFamily('timeseries').combinableParameters;
 
   it('combines a user where with the fixed one', () => {
     const { query, conflicts } = mergeFixedQuery(

@@ -5,6 +5,7 @@
 import axios from 'axios';
 import { catalogApiUrl } from '../../config/utils';
 import { toError } from '../utils/convertError';
+import { viewerStandards } from '../viewers/registry';
 import {
   CatalogPage,
   CatalogTool,
@@ -17,11 +18,6 @@ import {
 
 // The catalog is public, reads are anonymous and carry no credentials
 const catalogClient = axios.create({ baseURL: catalogApiUrl });
-
-export const supportedStandards = [
-  'opendatahub-content',
-  'opendatahub-timeseries',
-];
 
 export const listedLifecycles = ['beta', 'supported', 'deprecated'];
 
@@ -84,13 +80,13 @@ export const fetchTools = async () =>
 
 export const fetchDistributionSummaries = (params: QueryParams = {}) =>
   getAllPages<DistributionSummary>('/distributions', {
-    standard: supportedStandards,
+    standard: viewerStandards,
     lifecycle: listedLifecycles,
     ...params,
   });
 
 export const fetchDatasetSummaries = () =>
-  getAllPages<DatasetSummary>('/datasets', { standard: supportedStandards });
+  getAllPages<DatasetSummary>('/datasets', { standard: viewerStandards });
 
 export const fetchDataset = (id: string) =>
   get<Dataset>(`/datasets/${encodeURIComponent(id)}`);

@@ -10,9 +10,12 @@ import { useComputeSingleRecordCategories } from './singleRecordCategories';
 import { useComputeSingleRecordCurrentCategory } from './singleRecordCurrentCategories';
 import { useComputeSingleRecordSlugWithRouter } from './singleRecordSlug';
 import { useSingleRecordSubcategories } from './singleRecordSubcategories';
-import { useSingleRecordLoadData } from './useSingleRecordLoadData';
+import {
+  SingleRecordLoadOptions,
+  useSingleRecordLoadData,
+} from './useSingleRecordLoadData';
 
-export const useSingleRecordLoad = () => {
+export const useSingleRecordLoad = (options?: SingleRecordLoadOptions) => {
   const {
     isLoading: isConfigLoading,
     datasetDomain,
@@ -27,7 +30,7 @@ export const useSingleRecordLoad = () => {
 
   // Load single record data
   const { data, error, isError, isDataLoading, refetch } =
-    useSingleRecordLoadData(datasetDomain, fullPath, isNewView);
+    useSingleRecordLoadData(datasetDomain, fullPath, isNewView, options);
 
   updateDatasetLocationStore(datasetDomain, datasetPath, datasetQuery, data);
 

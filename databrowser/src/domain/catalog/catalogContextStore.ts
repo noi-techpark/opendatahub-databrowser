@@ -7,7 +7,8 @@ import { computed } from 'vue';
 import { useRouter } from 'vue-router';
 import { viewRegistry } from '../datasets/config/registry/viewRegistry';
 import { resolveView } from '../datasets/config/registry/resolveView';
-import { adapterForStandard, parseBbox } from './adapters';
+import { resolveViewer } from '../viewers/registry';
+import { parseBbox } from './adapters';
 import {
   DistributionTarget,
   computeDistributionTarget,
@@ -56,12 +57,19 @@ export const useCatalogContextStore = defineStore('catalogContext', () => {
     computed(() => distribution.value?.datasetId)
   );
 
-  const adapter = computed(() =>
-    adapterForStandard(distribution.value?.standard.name)
+  const viewerResolution = computed(() =>
+    distribution.value == null ? undefined : resolveViewer(distribution.value)
   );
 
+  const viewer = computed(() =>
+    viewerResolution.value?.kind === 'viewer'
+      ? viewerResolution.value.viewer
+      : undefined
+  );
+
+  // The authored view of a configured body
   const resolution = computed(() =>
-    distribution.value == null
+    distribution.value == null || viewer.value?.family == null
       ? undefined
       : resolveView(viewRegistry, distribution.value)
   );
@@ -69,7 +77,7 @@ export const useCatalogContextStore = defineStore('catalogContext', () => {
   // Where the records are read from. The data service gives the endpoint that
   // is taken off the access URL, so it is awaited unless it is unavailable
   const targetOrError = computed<
-    { target: DistributionTarget } | { error: Error } | undefined
+    { target?: DistributionTarget } | { error: Error } | undefined
   >(() => {
     if (distribution.value == null) {
       return undefined;
@@ -132,7 +140,8 @@ export const useCatalogContextStore = defineStore('catalogContext', () => {
     isDistributionLoading,
     dataService,
     dataset,
-    adapter,
+    viewerResolution,
+    viewer,
     resolution,
     bbox,
     isSettled,

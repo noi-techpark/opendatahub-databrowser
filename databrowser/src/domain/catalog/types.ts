@@ -5,9 +5,23 @@
 // The parts of the OpenDataHub catalog API (contracts/catalog.openapi.yaml of
 // the catalog repository) that the databrowser reads.
 
+import standardNames from './standardNames.json';
+
 export type Localized<T> = Partial<Record<string, T>>;
 
-export type CatalogNature = 'static' | 'realtime' | 'archive' | 'derived';
+// Every `standard.name` the catalog contract enumerates, whether or not the
+// databrowser has a viewer for it. The lint rule against comparing standard
+// names reads the same file.
+export const catalogStandardNames: readonly string[] = standardNames;
+
+export const catalogNatures = [
+  'static',
+  'realtime',
+  'archive',
+  'derived',
+] as const;
+
+export type CatalogNature = (typeof catalogNatures)[number];
 
 export type CatalogLifecycle = 'beta' | 'supported' | 'deprecated' | 'retired';
 

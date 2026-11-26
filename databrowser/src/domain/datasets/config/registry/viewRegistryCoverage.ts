@@ -2,6 +2,7 @@
 //
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
+import { catalogNatures } from '../../../catalog/types';
 import { resolveView } from './resolveView';
 import { ViewDistribution, ViewRegistry } from './types';
 
@@ -23,10 +24,8 @@ export interface CoverageProblems {
   deadKeys: string[];
 }
 
-const natures = ['static', 'realtime', 'archive', 'derived'];
-
 const withoutNature = (key: string): string | undefined => {
-  const nature = natures.find((n) => key.endsWith(`/${n}`));
+  const nature = catalogNatures.find((n) => key.endsWith(`/${n}`));
   return nature == null ? undefined : key.slice(0, -(nature.length + 1));
 };
 

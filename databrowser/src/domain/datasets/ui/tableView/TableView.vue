@@ -18,19 +18,29 @@ SPDX-License-Identifier: AGPL-3.0-or-later
           :cols="cols"
           :rows="rows"
           :show-detail="hasDetailView"
+          :record-location="recordLocation"
           :show-edit="editRecordSupported"
           :show-delete="deleteRecordSupported"
-          :show-force-sync="isAuthenticated"
+          :show-duplicate="addRecordSupported"
           :show-push="isAuthenticated"
-          :dataset-domain="datasetDomain"
-          :refetch="refetch"
+          :can-force-sync="canForceSyncRow"
+          @edit="edit"
+          @delete="remove"
+          @refresh="refetch"
+          @duplicate="duplicate"
+          @push="push"
+          @sync="sync"
         />
       </div>
 
       <TableViewToolBox :url="fullPath" :pagination="pagination" />
     </div>
 
-    <TableFooter :pagination="pagination" />
+    <TableFooter
+      :pagination="pagination"
+      :navigation="navigation"
+      :record-count="distribution?.enhancement?.recordCount"
+    />
   </section>
 
   <EditListDeleteDialog
@@ -85,8 +95,25 @@ import SyncDataDialog from '@/domain/cellComponents/components/cells/syncDataCon
 import { useTableViewStore } from '@/domain/datasets/ui/tableView/tableViewStore';
 import { useAuth } from '@/domain/auth/store/auth.ts';
 import { useEventRefreshTable } from './useTableRefresh';
+import { useTableFilterStore } from './filter/tableFilterStore';
+import { useDatasetQueryStore } from '../../location/store/datasetQueryStore';
+import { useExportUrl } from '../toolBox/export/exportUrl';
+import { provideBodyHeader } from '@/domain/viewers/shell/bodyHeader';
+import { useCatalogContextStore } from '@/domain/catalog/catalogContextStore';
+import { useDatasetPermissionStore } from '../../permission/store/datasetPermissionStore';
+import { useNavigationStore } from '../../navigation/useNavigationStore';
+import { useRecordActions } from './useRecordActions';
+import { RecordActionsData } from './types';
 
 const { t } = useI18n();
+
+const tableFilterStore = useTableFilterStore();
+
+provideBodyHeader({
+  search: useDatasetQueryStore().handle('searchfilter'),
+  activeFilters: computed(() => tableFilterStore.tableFilters.length),
+  exportUrl: useExportUrl(),
+});
 
 const {
   cols,
@@ -98,9 +125,15 @@ const {
   editRecordSupported,
   deleteRecordSupported,
   fullPath,
-  datasetDomain,
   refetch,
 } = useTableLoad();
+
+const { addRecordSupported } = storeToRefs(useDatasetPermissionStore());
+const { distribution } = storeToRefs(useCatalogContextStore());
+const { navigation } = storeToRefs(useNavigationStore());
+
+const { recordLocation, edit, remove, duplicate, push, canForceSync, sync } =
+  useRecordActions();
 
 // Reload table data when requested, e.g. by the refresh action in the header
 useEventRefreshTable.on(() => refetch());
@@ -115,6 +148,8 @@ const {
 
 const auth = useAuth();
 const isAuthenticated = computed(() => auth.isAuthenticated);
+const canForceSyncRow = (row: RecordActionsData) =>
+  isAuthenticated.value && canForceSync(row);
 
 const { deleteDialog, onDelete, isDeleting, closeDeleteConfirmation } =
   useTableDelete(fullPath, refetch);

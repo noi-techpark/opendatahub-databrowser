@@ -2,13 +2,24 @@
 //
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
+import { resolveViewer } from '../viewers/registry';
+import { ViewerResolution } from '../viewers/types';
 import { AccessQuery, computeAccessLocation } from './accessLocation';
-import { adapterForStandard } from './adapters';
+import { adapterForFamily } from './adapters';
 import { Distribution } from './types';
 
-export class UnsupportedStandardError extends Error {
-  constructor(public readonly standardName: string) {
-    super(`The standard "${standardName}" is not supported by the databrowser`);
+export type UnsupportedResolution = Exclude<
+  ViewerResolution,
+  { kind: 'viewer' }
+>;
+
+export class UnsupportedDistributionError extends Error {
+  constructor(public readonly resolution: UnsupportedResolution) {
+    super(
+      resolution.kind === 'unsupported-nature'
+        ? `The databrowser does not show ${resolution.nature} distributions of the standard "${resolution.standard}" yet`
+        : `The standard "${resolution.standard}" is not supported by the databrowser`
+    );
   }
 }
 
@@ -20,16 +31,21 @@ export interface DistributionTarget {
 }
 
 /**
- * Where the databrowser reads the records of a distribution: the adapter's
- * API family, the path and the fixed query computed from the `accessURL`.
+ * Where a configured body reads the records of a distribution: the API family
+ * of its viewer, the path and the fixed query computed from the `accessURL`.
+ * A viewer without a family reads the distribution itself and has no target.
  */
 export const computeDistributionTarget = (
-  distribution: Pick<Distribution, 'id' | 'standard' | 'accessURL'>,
+  distribution: Pick<Distribution, 'id' | 'standard' | 'nature' | 'accessURL'>,
   endpointURL?: string
-): DistributionTarget => {
-  const adapter = adapterForStandard(distribution.standard.name);
-  if (adapter == null) {
-    throw new UnsupportedStandardError(distribution.standard.name);
+): DistributionTarget | undefined => {
+  const resolution = resolveViewer(distribution);
+  if (resolution.kind !== 'viewer') {
+    throw new UnsupportedDistributionError(resolution);
+  }
+  const { family } = resolution.viewer;
+  if (family == null) {
+    return undefined;
   }
 
   const { pathSegments, query } = computeAccessLocation(
@@ -39,7 +55,7 @@ export const computeDistributionTarget = (
 
   return {
     distributionId: distribution.id,
-    domain: adapter.domain,
+    domain: adapterForFamily(family).domain,
     pathSegments,
     query,
   };

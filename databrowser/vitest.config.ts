@@ -11,6 +11,10 @@ export default mergeConfig(
   defineConfig({
     test: {
       environment: 'happy-dom',
+      // Tests must not depend on a local .env file
+      env: {
+        VITE_APP_ODH_LOOKUP_BASE_URL: 'https://tourism.api.opendatahub.com',
+      },
       exclude: [...configDefaults.exclude, 'e2e/**'],
       root: fileURLToPath(new URL('./', import.meta.url)),
       coverage: {

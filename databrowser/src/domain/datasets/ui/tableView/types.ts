@@ -2,10 +2,22 @@
 //
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
+import { RouteLocationRaw } from 'vue-router';
 import { Publisher } from '@/domain/cellComponents/components/cells/pushDataCell/types';
 import { ListElements } from '../../config/types';
 
 export type Column = ListElements & { firstPropertyPath: string | undefined };
+
+export type RecordLocation = (recordId: string) => RouteLocationRaw;
+
+/** An action a table row offers after the fixed ones, leading to a location. */
+export interface RowAction {
+  labelKey: string;
+  run(
+    row: unknown,
+    ctx: { recordLocation: RecordLocation }
+  ): Promise<RouteLocationRaw>;
+}
 
 export interface PushDialogPayload {
   id?: string;

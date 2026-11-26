@@ -135,24 +135,6 @@ export const useTableLocation = (
   );
 };
 
-export const useSingleRecordLocations = (
-  datasetDomain: MaybeRef<DatasetDomain | undefined>,
-  datasetPath: MaybeRef<DatasetPath | undefined>,
-  datasetQuery: MaybeRef<DatasetQuery | undefined>,
-  recordId?: MaybeRef<RecordId>
-) => {
-  const result = reactiveComputed(() =>
-    computeSingleRecordLocations(
-      toValue(datasetDomain),
-      toValue(datasetPath) as DatasetPath,
-      toValue(datasetQuery)?.raw as DatasetQuery['raw'],
-      toValue(recordId)
-    )
-  );
-
-  return toRefs(result);
-};
-
 export const useDatasetViewLocations = (
   datasetDomain: MaybeRef<DatasetDomain | undefined>,
   datasetPath: MaybeRef<DatasetPath | undefined>,

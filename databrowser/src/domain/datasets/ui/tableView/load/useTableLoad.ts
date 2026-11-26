@@ -58,7 +58,6 @@ export const useTableLoad = () => {
     cols,
     rows,
     pagination,
-    datasetDomain,
     fullPath,
     isError,
     error,

@@ -1,0 +1,41 @@
+// SPDX-FileCopyrightText: NOI Techpark <digital@noi.bz.it>
+//
+// SPDX-License-Identifier: AGPL-3.0-or-later
+
+import type { Component, Ref } from 'vue';
+import type { DistributionAdapter } from '../catalog/adapters';
+import type { CatalogNature } from '../catalog/types';
+
+export type Lazy = () => Promise<Component>;
+
+export interface Capabilities {
+  export: boolean; // Export panel
+  edit: boolean; // Edit, New, Duplicate, Delete (with a token)
+  languages: boolean; // language picker and the `language` key
+  search: boolean; // header search box
+  filters: boolean; // Filters toolbox section and filter chips
+  columns: boolean; // View (authored/generated) and Attributes
+}
+
+export interface Viewer {
+  // kebab; also the i18n namespace viewers.<id>
+  id: string;
+  // set for the configured bodies (TableView, DetailView)
+  family?: DistributionAdapter['id'];
+  // omitted natures: every nature
+  match: { standard: string; natures?: readonly CatalogNature[] };
+  body: { list: Lazy; record?: Lazy };
+  capabilities: Capabilities;
+}
+
+export type ViewerResolution =
+  | { kind: 'viewer'; viewer: Viewer }
+  | { kind: 'unsupported-standard'; standard: string }
+  | { kind: 'unsupported-nature'; standard: string; nature: CatalogNature };
+
+/** Bindings a body hands the header; `provideBodyHeader()` in the body, `useBodyHeader()` in the header. */
+export interface BodyHeader {
+  search?: Ref<string | undefined>; // two-way, on the body's own URL key
+  activeFilters?: Ref<number>;
+  exportUrl?: Ref<string | undefined>;
+}

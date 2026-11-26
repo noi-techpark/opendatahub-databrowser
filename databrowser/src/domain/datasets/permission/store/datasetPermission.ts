@@ -14,6 +14,8 @@ export interface ComputeDatasetPermission {
 }
 
 export interface ComputeDatasetPermissionParams {
+  // The viewer of the distribution edits its records
+  canEdit: boolean;
   hasEditView: boolean;
   hasNewView: boolean;
   isEmbeddedSource: boolean;
@@ -22,6 +24,7 @@ export interface ComputeDatasetPermissionParams {
 }
 
 export const computeDatasetPermission = ({
+  canEdit,
   hasEditView,
   hasNewView,
   isEmbeddedSource,
@@ -29,6 +32,7 @@ export const computeDatasetPermission = ({
   operations,
 }: ComputeDatasetPermissionParams): ComputeDatasetPermission => {
   if (
+    !canEdit ||
     operations == null ||
     (isEmbeddedSource === false && isUserSource === false)
   ) {
@@ -54,6 +58,7 @@ export const useComputeDatasetPermission = (
   params: ToMaybeRefs<ComputeDatasetPermissionParams>
 ): ToRefs<ComputeDatasetPermission> => {
   const result = reactiveComputed(() => {
+    const canEdit = toValue(params.canEdit);
     const hasEditView = toValue(params.hasEditView);
     const hasNewView = toValue(params.hasNewView);
     const isEmbeddedSource = toValue(params.isEmbeddedSource);
@@ -61,6 +66,7 @@ export const useComputeDatasetPermission = (
     const operations = toValue(params.operations);
 
     return computeDatasetPermission({
+      canEdit,
       hasEditView,
       hasNewView,
       isEmbeddedSource,

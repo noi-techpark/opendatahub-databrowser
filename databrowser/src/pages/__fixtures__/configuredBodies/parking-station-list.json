@@ -1,0 +1,112 @@
+{
+  "offset": 0,
+  "limit": 2,
+  "data": [
+    {
+      "pactive": true,
+      "pavailable": true,
+      "pcode": "105_facility",
+      "pcoordinate": {
+        "srid": 4326,
+        "x": 11.3572551000081,
+        "y": 46.4981740999847
+      },
+      "pmetadata": {
+        "name_de": "Laurin",
+        "name_en": "Laurin",
+        "name_it": "Laurin",
+        "capacity": 90,
+        "netex_parking": {
+          "type": "urbanParking",
+          "layout": "openSpace",
+          "charging": true,
+          "reservation": "noReservations",
+          "surveillance": true,
+          "vehicletypes": "allPassengerVehicles",
+          "hazard_prohibited": true
+        },
+        "standard_name": "Parcheggio Laurin",
+        "capacity_short_stay": 90,
+        "capacity_subscribers": 90
+      },
+      "pname": "P05 - Laurin",
+      "porigin": "skidata",
+      "ptype": "ParkingFacility",
+      "sactive": true,
+      "savailable": true,
+      "scode": "105",
+      "scoordinate": {
+        "srid": 4326,
+        "x": 11.3572551000081,
+        "y": 46.4981740999847
+      },
+      "smetadata": {
+        "name_de": "Laurin",
+        "name_en": "Laurin",
+        "name_it": "Laurin",
+        "capacity": 90,
+        "free_limit": 89,
+        "netex_parking": {
+          "type": "urbanParking",
+          "layout": "openSpace",
+          "charging": true,
+          "reservation": "noReservations",
+          "surveillance": true,
+          "vehicletypes": "allPassengerVehicles",
+          "hazard_prohibited": true
+        },
+        "standard_name": "Parcheggio Laurin",
+        "occupancy_limit": 90,
+        "capacity_short_stay": 90,
+        "capacity_subscribers": 15,
+        "free_limit_short_stay": 89,
+        "free_limit_subscribers": 14,
+        "occupancy_limit_short_stay": 90,
+        "occupancy_limit_subscribers": 15
+      },
+      "sname": "P05 - Laurin",
+      "sorigin": "skidata",
+      "stype": "ParkingStation"
+    },
+    {
+      "pactive": true,
+      "pavailable": true,
+      "pcode": "607440",
+      "pcoordinate": {
+        "srid": 4326,
+        "x": 11.6504978046581,
+        "y": 46.7137081995625
+      },
+      "pmetadata": {
+        "standard_name": "Parcheggio Stazione Bressanone"
+      },
+      "pname": "Parcheggio Stazione Bressanone",
+      "porigin": "skidata",
+      "ptype": "ParkingFacility",
+      "sactive": true,
+      "savailable": true,
+      "scode": "607440_0",
+      "scoordinate": {
+        "srid": 4326,
+        "x": 11.650497804658093,
+        "y": 46.713708199562525
+      },
+      "smetadata": {
+        "capacity": 199,
+        "free_limit": 199,
+        "municipality": "Bressanone",
+        "standard_name": "Parcheggio Stazione Bressanone 01-Priel",
+        "occupancy_limit": 199,
+        "capacity_short_stay": 198,
+        "capacity_subscribers": 1,
+        "free_limit_short_stay": 198,
+        "free_limit_subscribers": 1,
+        "occupancy_limit_short_stay": 198,
+        "occupancy_limit_subscribers": 1
+      },
+      "sname": "Parcheggio Stazione Bressanone 01-Priel",
+      "sorigin": "skidata",
+      "stype": "ParkingStation"
+    }
+  ]
+}

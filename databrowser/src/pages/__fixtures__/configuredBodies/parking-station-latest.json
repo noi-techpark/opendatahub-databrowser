@@ -1,0 +1,118 @@
+{
+  "offset": 0,
+  "limit": 3,
+  "data": [
+    {
+      "_timestamp": "2017-10-22 23:00:59.000+0000",
+      "tdescription": "occupied",
+      "tmetadata": {},
+      "tname": "occupied",
+      "ttype": "Instantaneous",
+      "tunit": "",
+      "mperiod": 300,
+      "mtransactiontime": "2017-10-25 13:55:00.857+0000",
+      "mvalidtime": "2017-10-22 23:00:59.000+0000",
+      "mvalue": 0,
+      "sactive": true,
+      "savailable": true,
+      "scode": "113",
+      "scoordinate": {
+        "srid": 4326,
+        "x": 11.33818,
+        "y": 46.49869
+      },
+      "smetadata": {
+        "name_de": "Direzional Park",
+        "name_en": "Direzional Park",
+        "name_it": "Direzional Park",
+        "capacity": 114,
+        "netex_parking": {
+          "type": "urbanParking",
+          "layout": "underground",
+          "charging": false,
+          "reservation": "noReservations",
+          "surveillance": true,
+          "vehicletypes": "allPassengerVehicles",
+          "hazard_prohibited": true
+        },
+        "standard_name": "Parcheggio Direzional Park"
+      },
+      "sname": "P13 – Direzional Park",
+      "sorigin": "FAMAS",
+      "stype": "ParkingStation"
+    },
+    {
+      "_timestamp": "2017-10-22 23:00:59.000+0000",
+      "tdescription": "free",
+      "tmetadata": {},
+      "tname": "free",
+      "ttype": "Instantaneous",
+      "tunit": "",
+      "mperiod": 300,
+      "mtransactiontime": "2026-03-23 10:25:32.438+0000",
+      "mvalidtime": "2017-10-22 23:00:59.000+0000",
+      "mvalue": 114,
+      "prlineage": "el-parking-free-slot-calculation",
+      "prname": "el-parking-free-slot-calculation",
+      "prversion": "f4f0f6386998f35cc657d2e34a7a791e9c454897",
+      "sactive": true,
+      "savailable": true,
+      "scode": "113",
+      "scoordinate": {
+        "srid": 4326,
+        "x": 11.33818,
+        "y": 46.49869
+      },
+      "smetadata": {
+        "name_de": "Direzional Park",
+        "name_en": "Direzional Park",
+        "name_it": "Direzional Park",
+        "capacity": 114,
+        "netex_parking": {
+          "type": "urbanParking",
+          "layout": "underground",
+          "charging": false,
+          "reservation": "noReservations",
+          "surveillance": true,
+          "vehicletypes": "allPassengerVehicles",
+          "hazard_prohibited": true
+        },
+        "standard_name": "Parcheggio Direzional Park"
+      },
+      "sname": "P13 – Direzional Park",
+      "sorigin": "FAMAS",
+      "stype": "ParkingStation"
+    },
+    {
+      "_timestamp": "2017-10-25 12:50:31.000+0000",
+      "tdescription": "occupied",
+      "tmetadata": {},
+      "tname": "occupied",
+      "ttype": "Instantaneous",
+      "tunit": "",
+      "mperiod": 300,
+      "mtransactiontime": "2017-10-25 13:55:00.270+0000",
+      "mvalidtime": "2017-10-25 12:50:31.000+0000",
+      "mvalue": 233,
+      "sactive": false,
+      "savailable": true,
+      "scode": "102",
+      "scoordinate": {
+        "srid": 4326,
+        "x": 11.356304500008052,
+        "y": 46.49644859998472
+      },
+      "smetadata": {
+        "state": 1,
+        "capacity": 233,
+        "mainaddress": "Via Dr. Julius Perathoner",
+        "phonenumber": "0471 970289",
+        "municipality": "Bolzano - Bozen",
+        "disabledtoiletavailable": true
+      },
+      "sname": "P02 - City parking",
+      "sorigin": "FAMAS",
+      "stype": "ParkingStation"
+    }
+  ]
+}

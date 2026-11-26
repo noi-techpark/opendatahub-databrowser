@@ -17,7 +17,9 @@ SPDX-License-Identifier: AGPL-3.0-or-later
         <template v-else>
           <AlertError
             :title="
-              t('catalog.page.unsupported', { standard: problem.standard })
+              problem.kind === 'unsupported-nature'
+                ? t('catalog.page.unsupportedNature', problem)
+                : t('catalog.page.unsupported', problem)
             "
           >
             {{ t('catalog.page.unsupportedHint') }}
@@ -51,10 +53,12 @@ import InternalLink from '../../../components/link/InternalLink.vue';
 import AppLayout from '../../../layouts/AppLayout.vue';
 import { catalogDistributionUrl } from '../catalogApi';
 import { useCatalogContextStore } from '../catalogContextStore';
-import { UnsupportedStandardError } from '../distributionRoute';
+import {
+  UnsupportedDistributionError,
+  UnsupportedResolution,
+} from '../distributionRoute';
 
-type Problem =
-  { kind: 'not-found' } | { kind: 'unsupported'; standard: string };
+type Problem = { kind: 'not-found' } | UnsupportedResolution;
 
 const { t } = useI18n();
 
@@ -69,8 +73,8 @@ const problem = computed<Problem | undefined>(() => {
   if (error instanceof AxiosError && error.response?.status === 404) {
     return { kind: 'not-found' };
   }
-  if (targetError.value instanceof UnsupportedStandardError) {
-    return { kind: 'unsupported', standard: targetError.value.standardName };
+  if (targetError.value instanceof UnsupportedDistributionError) {
+    return targetError.value.resolution;
   }
   return undefined;
 });

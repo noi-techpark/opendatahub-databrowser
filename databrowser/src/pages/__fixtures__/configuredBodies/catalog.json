@@ -1,0 +1,161 @@
+{
+  "distributions": [
+    {
+      "id": "accommodation.accommodations",
+      "datasetId": "accommodation",
+      "detail": {
+        "en": {
+          "description": "Every accommodation with its category, location, features and contact.",
+          "title": "Accommodations"
+        }
+      },
+      "hasLanguage": ["en"],
+      "standard": {
+        "entity": "Accommodation",
+        "name": "opendatahub-content",
+        "version": "v1"
+      },
+      "mediaType": "application/json",
+      "nature": "static",
+      "lifecycle": "supported",
+      "accessURL": "https://tourism.api.opendatahub.com/v1/Accommodation",
+      "accessService": "opendatahub-content-api",
+      "providers": [
+        {
+          "closed": false,
+          "license": "CC0-1.0",
+          "name": "LTS",
+          "technicalProvider": "NOI Techpark"
+        }
+      ],
+      "enhancement": {
+        "recordCount": 16219
+      }
+    },
+    {
+      "id": "parking-stations.inventory",
+      "datasetId": "parking-stations",
+      "detail": {
+        "en": {
+          "description": "Every car park and parking area with its capacity and provider metadata. The Legocity stations of NOI Techpark are inactive test stations.",
+          "title": "Parking stations, inventory"
+        }
+      },
+      "hasLanguage": ["en"],
+      "standard": {
+        "entity": "ParkingStation",
+        "name": "opendatahub-timeseries",
+        "version": "v2"
+      },
+      "mediaType": "application/json",
+      "nature": "static",
+      "lifecycle": "supported",
+      "accessURL": "https://mobility.api.opendatahub.com/v2/flat/ParkingStation",
+      "accessService": "opendatahub-timeseries-api",
+      "providers": [
+        {
+          "closed": false,
+          "license": "CC0-1.0",
+          "name": "Municipality of Bolzano",
+          "technicalProvider": "FAMAS"
+        }
+      ],
+      "enhancement": {
+        "recordCount": 927
+      }
+    },
+    {
+      "id": "parking-stations.latest",
+      "datasetId": "parking-stations",
+      "detail": {
+        "en": {
+          "description": "Latest free and occupied spaces of every car park, with the forecasts some providers publish.",
+          "title": "Parking stations, latest occupancy"
+        }
+      },
+      "hasLanguage": ["en"],
+      "standard": {
+        "entity": "ParkingStation",
+        "name": "opendatahub-timeseries",
+        "version": "v2"
+      },
+      "mediaType": "application/json",
+      "nature": "realtime",
+      "lifecycle": "supported",
+      "accessURL": "https://mobility.api.opendatahub.com/v2/flat/ParkingStation/*/latest",
+      "accessService": "opendatahub-timeseries-api",
+      "providers": [
+        {
+          "closed": false,
+          "license": "CC0-1.0",
+          "name": "Municipality of Bolzano",
+          "technicalProvider": "FAMAS"
+        }
+      ],
+      "enhancement": {
+        "recordCount": 4422
+      }
+    }
+  ],
+  "dataServices": [
+    {
+      "id": "opendatahub-content-api",
+      "endpointURL": "https://tourism.api.opendatahub.com"
+    },
+    {
+      "id": "opendatahub-timeseries-api",
+      "endpointURL": "https://mobility.api.opendatahub.com"
+    }
+  ],
+  "datasets": [
+    {
+      "id": "accommodation",
+      "hasLanguage": ["en", "it", "de"],
+      "tags": ["tourism", "accommodation"],
+      "aliases": [
+        "7c8f490d-7b54-4a88-801f-f7669f5aaed9",
+        "77d6cc88-4315-4b3d-a287-eb1ec4cc99d0",
+        "3110f671-3976-4eda-9f53-2d4ad59d2c4d",
+        "93317701-2ffa-4a6c-9fee-5d15a28a93ed",
+        "1d6afd7e-5186-4a75-9a1e-be62d9ded39d",
+        "15ce8f5c-4266-490a-8f7a-5a97b19cf4f6",
+        "c225e0c3-b20a-415f-94c7-19dcfe55d813",
+        "eb0dcadb-52c4-4336-a8e7-8e94b3764f17",
+        "22216d9a-7dca-4cd0-8c35-7929bbc0a432",
+        "8770bebf-4682-43f7-af5a-badc38f8bda2",
+        "c45be589-2838-4239-909d-bbc280ddc21a",
+        "f55b27c6-687e-450e-b6c0-292343135557",
+        "4fa497d8-ca38-4793-85c0-3d08c710512c",
+        "1d8ed634-c545-4f6a-bba6-e6361dce757c",
+        "f7ba659f-1eed-4845-bc72-6f6a9209c149"
+      ],
+      "detail": {
+        "en": {
+          "description": "Hotels, pensions, bed and breakfasts, farmhouses, campsites, apartments, youth hostels and mountain huts in South Tyrol and Switzerland, with their rooms, features and categories.",
+          "title": "Accommodation"
+        }
+      }
+    },
+    {
+      "id": "parking-stations",
+      "hasLanguage": ["en", "it", "de"],
+      "tags": ["transport", "mobility", "parking"],
+      "aliases": [
+        "178ea911-cc54-418e-b42e-52cad18f1ec1",
+        "b43e6251-98b3-420d-b9c8-eba39c5fbcc4",
+        "b6eb966a-87bd-4b58-ae58-37d948c51923",
+        "c0478591-b78e-4213-8fed-fb6ab4786575",
+        "532d74ad-aea2-45c4-8c9a-a0c4acc5272b",
+        "34b6bbc1-3883-46f4-9f19-c71be692c611",
+        "fdd7e5e7-003e-453c-8c8b-d75d4c1c6733",
+        "8eb5fe75-f6e0-4ee1-9f0f-9f9b40b5f578"
+      ],
+      "detail": {
+        "en": {
+          "description": "Car parks and parking areas in South Tyrol, Trentino and Switzerland with their capacity and current occupancy, and the parking facilities that group several car parks.",
+          "title": "Parking stations"
+        }
+      }
+    }
+  ]
+}

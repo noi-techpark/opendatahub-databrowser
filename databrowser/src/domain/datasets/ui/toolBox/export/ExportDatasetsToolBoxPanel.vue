@@ -33,7 +33,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
       </ToolBoxCardBody>
     </ToolBoxCard>
 
-    <DownloadCard v-if="url != null" :url="url"></DownloadCard>
+    <DownloadCard v-if="exportUrl != null" :export-url="exportUrl" />
 
     <ToolBoxSectionLabel v-if="!!referencesUrls">{{
       t('datasets.toolBox.exportDatasets.sectionReferencesData')
@@ -122,7 +122,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 
 <script setup lang="ts">
 import { useClipboard } from '@vueuse/core';
-import { ref, toRefs, watch } from 'vue';
+import { computed, ref, toRefs, watch } from 'vue';
 import { useI18n } from 'vue-i18n';
 import ArrowLine from '@/components/svg/ArrowLine.vue';
 import IconCheck from '@/components/svg/IconCheck.vue';
@@ -137,6 +137,7 @@ import ButtonCustom from '@/components/button/ButtonCustom.vue';
 import { Size } from '@/components/button/types';
 import IconInfo from '@/components/svg/IconInfo.vue';
 import ButtonExternalLink from '@/components/button/ButtonExternalLink.vue';
+import { useBodyHeader } from '@/domain/viewers/shell/bodyHeader';
 
 const { t } = useI18n();
 
@@ -149,6 +150,9 @@ const props = withDefaults(
 );
 
 const { url, referencesUrls } = toRefs(props);
+
+const bodyHeader = useBodyHeader();
+const exportUrl = computed(() => bodyHeader.value.exportUrl?.value);
 
 const referenceUrlToCopy = ref('');
 const referencesUrlsAccordions = ref<Record<string, boolean>>({});

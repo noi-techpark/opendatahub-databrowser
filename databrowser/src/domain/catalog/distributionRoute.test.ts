@@ -4,7 +4,7 @@
 
 import { describe, expect, it } from 'vitest';
 import {
-  UnsupportedStandardError,
+  UnsupportedDistributionError,
   computeDistributionTarget,
 } from './distributionRoute';
 
@@ -15,6 +15,7 @@ const museums = {
     version: 'v1',
     entity: 'ODHActivityPoi',
   },
+  nature: 'static' as const,
   accessURL:
     'https://tourism.api.opendatahub.com/v1/ODHActivityPoi?tagfilter=museums',
 };
@@ -26,12 +27,13 @@ const latest = {
     version: 'v2',
     entity: 'ParkingStation',
   },
+  nature: 'realtime' as const,
   accessURL:
     'https://mobility.api.opendatahub.com/v2/flat/ParkingStation/*/latest',
 };
 
 describe('computeDistributionTarget', () => {
-  it('picks the API family by standard and takes path and fixed query from the access URL', () => {
+  it('picks the API family of the viewer and takes path and fixed query from the access URL', () => {
     expect(
       computeDistributionTarget(museums, 'https://tourism.api.opendatahub.com')
     ).toEqual({
@@ -50,9 +52,19 @@ describe('computeDistributionTarget', () => {
     });
   });
 
-  it('refuses a standard without an adapter', () => {
+  it('refuses a standard without a viewer', () => {
     expect(() =>
       computeDistributionTarget({ ...museums, standard: { name: 'gtfs' } })
-    ).toThrow(UnsupportedStandardError);
+    ).toThrow(
+      expect.objectContaining({
+        resolution: { kind: 'unsupported-standard', standard: 'gtfs' },
+      })
+    );
+  });
+
+  it('refuses a nature no viewer of the standard takes yet', () => {
+    expect(() =>
+      computeDistributionTarget({ ...latest, nature: 'archive' })
+    ).toThrow(UnsupportedDistributionError);
   });
 });

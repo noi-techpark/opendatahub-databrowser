@@ -58,6 +58,8 @@ import LoadingError from '../../../../components/loading/LoadingError.vue';
 import MainAndSubCategories from '../common/MainAndSubCategories.vue';
 import { useSingleRecordLoad } from '../common/load/useSingleRecordLoad';
 import DetailViewToolBox from '@/domain/datasets/ui/detailView/toolBox/DetailViewToolBox.vue';
+import { useExportUrl } from '../toolBox/export/exportUrl';
+import { provideBodyHeader } from '@/domain/viewers/shell/bodyHeader';
 import EditListDeleteDialog from '@/domain/cellComponents/components/utils/editList/dialogs/EditListDeleteDialog.vue';
 import PushDataDialog from '@/domain/cellComponents/components/cells/pushDataCell/PushDataDialog.vue';
 import SyncDataDialog from '@/domain/cellComponents/components/cells/syncDataConfigCell/SyncDataDialog.vue';
@@ -69,6 +71,10 @@ import { useDatasetLocationStore } from '../../location/store/useDatasetLocation
 const { t } = useI18n();
 const router = useRouter();
 
+provideBodyHeader({ exportUrl: useExportUrl() });
+
+// The header of the record page loads the record as soon as the page knows
+// it; this body may mount later, after its own chunk, and reads that load
 const {
   isError,
   data,
@@ -78,7 +84,7 @@ const {
   categories,
   subcategories,
   currentCategory,
-} = useSingleRecordLoad();
+} = useSingleRecordLoad({ refetchOnMount: false });
 
 const tableViewStore = useTableViewStore();
 const {

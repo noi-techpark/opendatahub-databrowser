@@ -1,0 +1,243 @@
+{
+  "offset": 0,
+  "limit": 200,
+  "data": [
+    {
+      "_timestamp": "2021-12-26 07:05:03.000+0000",
+      "tdescription": "free",
+      "tmetadata": {},
+      "tname": "free",
+      "ttype": "Instantaneous",
+      "tunit": "",
+      "mperiod": 300,
+      "mtransactiontime": "2021-12-26 07:05:25.906+0000",
+      "mvalidtime": "2021-12-26 07:05:03.000+0000",
+      "mvalue": 57,
+      "pactive": true,
+      "pavailable": true,
+      "pcode": "105_facility",
+      "pcoordinate": {
+        "srid": 4326,
+        "x": 11.3572551000081,
+        "y": 46.4981740999847
+      },
+      "pmetadata": {
+        "name_de": "Laurin",
+        "name_en": "Laurin",
+        "name_it": "Laurin",
+        "capacity": 90,
+        "netex_parking": {
+          "type": "urbanParking",
+          "layout": "openSpace",
+          "charging": true,
+          "reservation": "noReservations",
+          "surveillance": true,
+          "vehicletypes": "allPassengerVehicles",
+          "hazard_prohibited": true
+        },
+        "standard_name": "Parcheggio Laurin",
+        "capacity_short_stay": 90,
+        "capacity_subscribers": 90
+      },
+      "pname": "P05 - Laurin",
+      "porigin": "skidata",
+      "ptype": "ParkingFacility",
+      "prlineage": "NOI",
+      "prname": "FreeParkingSlotsCalculation",
+      "prversion": "0.1.0",
+      "sactive": true,
+      "savailable": true,
+      "scode": "105",
+      "scoordinate": {
+        "srid": 4326,
+        "x": 11.3572551000081,
+        "y": 46.4981740999847
+      },
+      "smetadata": {
+        "name_de": "Laurin",
+        "name_en": "Laurin",
+        "name_it": "Laurin",
+        "capacity": 90,
+        "free_limit": 89,
+        "netex_parking": {
+          "type": "urbanParking",
+          "layout": "openSpace",
+          "charging": true,
+          "reservation": "noReservations",
+          "surveillance": true,
+          "vehicletypes": "allPassengerVehicles",
+          "hazard_prohibited": true
+        },
+        "standard_name": "Parcheggio Laurin",
+        "occupancy_limit": 90,
+        "capacity_short_stay": 90,
+        "capacity_subscribers": 15,
+        "free_limit_short_stay": 89,
+        "free_limit_subscribers": 14,
+        "occupancy_limit_short_stay": 90,
+        "occupancy_limit_subscribers": 15
+      },
+      "sname": "P05 - Laurin",
+      "sorigin": "skidata",
+      "stype": "ParkingStation"
+    },
+    {
+      "_timestamp": "2021-12-26 07:05:03.000+0000",
+      "tdescription": "occupied",
+      "tmetadata": {},
+      "tname": "occupied",
+      "ttype": "Instantaneous",
+      "tunit": "",
+      "mperiod": 300,
+      "mtransactiontime": "2021-12-26 07:05:10.836+0000",
+      "mvalidtime": "2021-12-26 07:05:03.000+0000",
+      "mvalue": 33,
+      "pactive": true,
+      "pavailable": true,
+      "pcode": "105_facility",
+      "pcoordinate": {
+        "srid": 4326,
+        "x": 11.3572551000081,
+        "y": 46.4981740999847
+      },
+      "pmetadata": {
+        "name_de": "Laurin",
+        "name_en": "Laurin",
+        "name_it": "Laurin",
+        "capacity": 90,
+        "netex_parking": {
+          "type": "urbanParking",
+          "layout": "openSpace",
+          "charging": true,
+          "reservation": "noReservations",
+          "surveillance": true,
+          "vehicletypes": "allPassengerVehicles",
+          "hazard_prohibited": true
+        },
+        "standard_name": "Parcheggio Laurin",
+        "capacity_short_stay": 90,
+        "capacity_subscribers": 90
+      },
+      "pname": "P05 - Laurin",
+      "porigin": "skidata",
+      "ptype": "ParkingFacility",
+      "prlineage": "FAMAS",
+      "prname": "dc-parking-MeBo",
+      "prversion": "3.0.0",
+      "sactive": true,
+      "savailable": true,
+      "scode": "105",
+      "scoordinate": {
+        "srid": 4326,
+        "x": 11.3572551000081,
+        "y": 46.4981740999847
+      },
+      "smetadata": {
+        "name_de": "Laurin",
+        "name_en": "Laurin",
+        "name_it": "Laurin",
+        "capacity": 90,
+        "free_limit": 89,
+        "netex_parking": {
+          "type": "urbanParking",
+          "layout": "openSpace",
+          "charging": true,
+          "reservation": "noReservations",
+          "surveillance": true,
+          "vehicletypes": "allPassengerVehicles",
+          "hazard_prohibited": true
+        },
+        "standard_name": "Parcheggio Laurin",
+        "occupancy_limit": 90,
+        "capacity_short_stay": 90,
+        "capacity_subscribers": 15,
+        "free_limit_short_stay": 89,
+        "free_limit_subscribers": 14,
+        "occupancy_limit_short_stay": 90,
+        "occupancy_limit_subscribers": 15
+      },
+      "sname": "P05 - Laurin",
+      "sorigin": "skidata",
+      "stype": "ParkingStation"
+    },
+    {
+      "_timestamp": "2025-10-15 13:35:00.000+0000",
+      "tdescription": "mean square error of 30 minutes forecasts",
+      "tmetadata": {},
+      "tname": "parking-forecast-rmse-30",
+      "ttype": "Forecast",
+      "tunit": "",
+      "mperiod": 1800,
+      "mtransactiontime": "2025-10-15 13:20:01.264+0000",
+      "mvalidtime": "2025-10-15 13:35:00.000+0000",
+      "mvalue": 7.8,
+      "pactive": true,
+      "pavailable": true,
+      "pcode": "105_facility",
+      "pcoordinate": {
+        "srid": 4326,
+        "x": 11.3572551000081,
+        "y": 46.4981740999847
+      },
+      "pmetadata": {
+        "name_de": "Laurin",
+        "name_en": "Laurin",
+        "name_it": "Laurin",
+        "capacity": 90,
+        "netex_parking": {
+          "type": "urbanParking",
+          "layout": "openSpace",
+          "charging": true,
+          "reservation": "noReservations",
+          "surveillance": true,
+          "vehicletypes": "allPassengerVehicles",
+          "hazard_prohibited": true
+        },
+        "standard_name": "Parcheggio Laurin",
+        "capacity_short_stay": 90,
+        "capacity_subscribers": 90
+      },
+      "pname": "P05 - Laurin",
+      "porigin": "skidata",
+      "ptype": "ParkingFacility",
+      "prlineage": "STA",
+      "prname": "odh-mobility-dc-parking-forecast",
+      "prversion": "9182181b78067621406c0c8fa7c0de1954ca8f2e",
+      "sactive": true,
+      "savailable": true,
+      "scode": "105",
+      "scoordinate": {
+        "srid": 4326,
+        "x": 11.3572551000081,
+        "y": 46.4981740999847
+      },
+      "smetadata": {
+        "name_de": "Laurin",
+        "name_en": "Laurin",
+        "name_it": "Laurin",
+        "capacity": 90,
+        "free_limit": 89,
+        "netex_parking": {
+          "type": "urbanParking",
+          "layout": "openSpace",
+          "charging": true,
+          "reservation": "noReservations",
+          "surveillance": true,
+          "vehicletypes": "allPassengerVehicles",
+          "hazard_prohibited": true
+        },
+        "standard_name": "Parcheggio Laurin",
+        "occupancy_limit": 90,
+        "capacity_short_stay": 90,
+        "capacity_subscribers": 15,
+        "free_limit_short_stay": 89,
+        "free_limit_subscribers": 14,
+        "occupancy_limit_short_stay": 90,
+        "occupancy_limit_subscribers": 15
+      },
+      "sname": "P05 - Laurin",
+      "sorigin": "skidata",
+      "stype": "ParkingStation"
+    }
+  ]
+}
