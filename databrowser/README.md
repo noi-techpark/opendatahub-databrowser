@@ -115,7 +115,9 @@ VITE_APP_CONSOLE_URL=https://console.opendatahub.com
 A signed-in person's token is sent to the data APIs (the tourism API). A build whose Keycloak is
 not the one the data APIs trust, such as a local stack with its own Keycloak, gets a 401 on every
 table. Set `VITE_APP_DATA_API_AUTH=false` for such a build: sign-in still works, but data requests
-carry no token. The default is `true`.
+carry no token. The default is `true`. It exists for local development only (the platform's local
+stack and a local dev server); testing and production builds never set it, since their tokens are
+what grants access to protected data.
 
 ```bash
 VITE_APP_DATA_API_AUTH=false
