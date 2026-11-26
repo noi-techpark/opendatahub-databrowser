@@ -5,6 +5,7 @@
  */
 
 @import 'tailwindcss';
+@import './designSystem/theme.css';
 
 @plugin '@tailwindcss/forms';
 

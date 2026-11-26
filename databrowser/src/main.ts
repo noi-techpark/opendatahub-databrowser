@@ -9,6 +9,7 @@ import CookieConsent from 'vue-cookieconsent';
 import App from './App.vue';
 import { consentOptions } from './cookieconsent/consentOptions';
 import './cookieconsent/cookieconsent.css';
+import { configureDesignSystemMap } from './designSystem/configureMap';
 import registerCellComponents from './domain/cellComponents/plugins/registerCellComponents';
 import { setupI18n } from './i18n';
 import './index.css';
@@ -17,6 +18,8 @@ import '@/domain/datasets/jsonEditor/monacoInit';
 import { createHead } from '@unhead/vue/client';
 
 const isProduction = process.env.NODE_ENV !== 'development';
+
+configureDesignSystemMap();
 
 const app = createApp(App);
 // Enable performance measurement in development mode

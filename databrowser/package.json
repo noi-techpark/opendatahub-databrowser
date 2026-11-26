@@ -23,6 +23,7 @@
   "dependencies": {
     "@floating-ui/dom": "^1.8.0",
     "@headlessui/vue": "^1.7.23",
+    "@odh/design-system": "file:../../opendatahub-design/packages/ui",
     "@tanstack/vue-query": "^5.104.2",
     "@tiptap/extension-link": "^3.32.0",
     "@tiptap/extension-subscript": "^3.32.0",

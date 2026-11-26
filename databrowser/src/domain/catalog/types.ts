@@ -55,7 +55,15 @@ export interface Distribution {
   lifecycle: CatalogLifecycle;
   accessURL: string;
   accessService?: string;
-  enhancement?: { recordCount?: number };
+  enhancement?: { recordCount?: number; preview?: CatalogPreview };
+}
+
+// Vector tiles of the distribution's geometry; realtime distributions have none
+export interface CatalogPreview {
+  tiles: string;
+  layers: string[];
+  minzoom: number;
+  maxzoom: number;
 }
 
 export interface Dataset {
