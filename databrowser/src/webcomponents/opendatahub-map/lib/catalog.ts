@@ -61,17 +61,21 @@ export class CatalogClient {
 
   async datasets(): Promise<DatasetSummary[]> {
     const items: DatasetSummary[] = [];
-    let cursor: string | undefined;
+    let pagenumber = 1;
+    let totalPages = 1;
     do {
-      const query = new URLSearchParams({ limit: '200' });
-      if (cursor) query.set('cursor', cursor);
+      const query = new URLSearchParams({
+        pagenumber: String(pagenumber),
+        pagesize: '200',
+      });
       const page = await this.get<{
         items: DatasetSummary[];
-        nextCursor?: string;
+        totalPages: number;
       }>(`/datasets?${query.toString()}`);
       items.push(...page.items);
-      cursor = page.nextCursor;
-    } while (cursor);
+      totalPages = page.totalPages;
+      pagenumber += 1;
+    } while (pagenumber <= totalPages);
     return items;
   }
 

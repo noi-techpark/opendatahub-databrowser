@@ -84,6 +84,43 @@ CATALOG_API_URL=http://localhost:8000/v1 npm run catalog:check
 
 A distribution that has no view yet is listed with a reason in `acknowledgedGaps` of the registry.
 
+### Pin to dashboard
+
+In the table view, the "Pin" button offers the current view to the dashboard of the Open Data Hub
+console, following the console's pin link contract
+(`<console>/pin?v=1&tool=databrowser&kind=table-view&payload=...`). The pinned URL is the address
+of the table as it is in the address bar, without a trailing slash on the path, and carries:
+
+- the filters (`rawfilter`), the sort (`rawsort`) and the search (`searchfilter`)
+- the language (`language`)
+- the page (`pagenumber`) and the page size (`pagesize`)
+
+The choice of columns is not carried. It is a setting of the browser (Attributes toolbox and
+column sets, kept in the local storage), so a pinned view opens with the columns active in the
+browser that opens it, or the default columns in another browser or profile.
+
+The label of the pin is what the header shows: "dataset title – distribution title" when the two
+differ, else the one there is, then the title of the configuration, then the id.
+
+Set the console origin with `VITE_APP_CONSOLE_URL`; when empty the button is not shown. A view whose
+link exceeds 2048 characters cannot be pinned and the button is announced as unavailable with the
+reason.
+
+```bash
+VITE_APP_CONSOLE_URL=https://console.opendatahub.com
+```
+
+### Data API authentication
+
+A signed-in person's token is sent to the data APIs (the tourism API). A build whose Keycloak is
+not the one the data APIs trust, such as a local stack with its own Keycloak, gets a 401 on every
+table. Set `VITE_APP_DATA_API_AUTH=false` for such a build: sign-in still works, but data requests
+carry no token. The default is `true`.
+
+```bash
+VITE_APP_DATA_API_AUTH=false
+```
+
 ### Start development
 
 To start the development server, run:

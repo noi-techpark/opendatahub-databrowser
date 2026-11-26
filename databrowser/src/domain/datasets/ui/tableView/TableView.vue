@@ -7,7 +7,6 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 <template>
   <section class="flex flex-1 flex-col justify-start overflow-y-auto">
     <AreaFilterChip />
-    <FixedQueryChips />
     <TableFilterHint />
 
     <div class="flex flex-1 overflow-y-auto">
@@ -71,7 +70,6 @@ import { useI18n } from 'vue-i18n';
 import { useRouter } from 'vue-router';
 import { storeToRefs } from 'pinia';
 import AreaFilterChip from '@/domain/catalog/ui/AreaFilterChip.vue';
-import FixedQueryChips from '@/domain/catalog/ui/FixedQueryChips.vue';
 import LoadingError from '@/components/loading/LoadingError.vue';
 import TableContent from './TableContent.vue';
 import TableFooter from './TableFooter.vue';

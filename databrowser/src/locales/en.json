@@ -183,6 +183,10 @@
     "header": {
       "addRecord": "Add a record",
       "attributes": "Columns",
+      "pin": "Pin",
+      "pinToDashboard": "Pin to dashboard",
+      "pinToDashboardNewTab": "Pin to dashboard (opens in a new tab)",
+      "pinTooLong": "This view is too long to pin; remove some filters",
       "filters": "Filters",
       "actions": {
         "title": "Actions",
@@ -694,11 +698,6 @@
       "requestAccess": "Request access",
       "deprecated": "This distribution is deprecated.",
       "otherDistributions": "Other distributions of this dataset"
-    },
-    "fixedQuery": {
-      "label": "Set by the distribution",
-      "hint": "This filter selects the records of the distribution and cannot be changed",
-      "conflict": "The filter {key}={user} was ignored, the distribution sets {key}={fixed}."
     },
     "area": {
       "label": "Area",

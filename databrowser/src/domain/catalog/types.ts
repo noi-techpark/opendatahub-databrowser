@@ -90,5 +90,6 @@ export interface CatalogTool {
 
 export interface CatalogPage<T> {
   items: T[];
-  nextCursor?: string;
+  pagenumber: number;
+  totalPages: number;
 }
