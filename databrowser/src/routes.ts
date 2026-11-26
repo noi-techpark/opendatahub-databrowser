@@ -67,6 +67,16 @@ export const router = createRouter({
       component: () => import('./pages/StartPage.vue'),
       name: 'StartPage',
     },
+    // Fake data and fixed strings: it must not reach a production build
+    ...(import.meta.env.DEV
+      ? [
+          {
+            path: '/home-preview',
+            component: () => import('./pages/HomePreviewPage.vue'),
+            name: 'HomePreviewPage',
+          },
+        ]
+      : []),
     {
       // Old catalogue links carry a MetaData id, which is an alias of a
       // catalog dataset

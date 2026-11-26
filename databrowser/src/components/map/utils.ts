@@ -9,7 +9,6 @@ import {
   Map,
   setWorkerUrl,
 } from 'maplibre-gl';
-import maplibreWorkerUrl from 'maplibre-gl/dist/maplibre-gl-worker.mjs?url';
 import { MaybeRef, toValue, watch } from 'vue';
 import { LineString, MultiLineString } from 'geojson';
 import {
@@ -21,9 +20,8 @@ import {
   mapStyleUrl,
 } from './consts';
 import { MapGLOptions } from './types';
+import { maplibreWorkerUrl } from './workerUrl';
 
-// maplibre-gl 6 looks for its worker next to its own module file, which no
-// longer holds once Vite bundles it. Point it to the worker file Vite emits.
 setWorkerUrl(maplibreWorkerUrl);
 
 /**
