@@ -75,6 +75,11 @@ export const router = createRouter({
             component: () => import('./pages/HomePreviewPage.vue'),
             name: 'HomePreviewPage',
           },
+          {
+            path: '/chart-preview',
+            component: () => import('./pages/ChartPreviewPage.vue'),
+            name: 'ChartPreviewPage',
+          },
         ]
       : []),
     {

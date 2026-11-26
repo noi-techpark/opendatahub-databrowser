@@ -641,6 +641,39 @@
       "copied": "Copied!",
       "openFullscreen": "Show JSON in fullscreen",
       "close": "Close"
+    },
+    "chart": {
+      "hint": "Hover or tap the chart to read the values at one moment.",
+      "cursorLabel": "Time cursor",
+      "cursorValue": "{time}, {readings}",
+      "reading": "{name}: {value}",
+      "separator": "; ",
+      "loading": "Loading values …",
+      "noSeries": "No series in this chart.",
+      "noValues": "No values in this range.",
+      "unitless": "value",
+      "legend": {
+        "forecast": "{label} (forecast)",
+        "detail": "{label}, {detail}",
+        "unit": "{name}, in {unit}"
+      },
+      "now": "Now",
+      "values": "{count} value | {count} values",
+      "valuesDecimated": "{count} value, drawn decimated | {count} values, drawn decimated",
+      "hiddenUnits": "Not drawn, a chart shows at most two units: {series}",
+      "bandSpan": "{value}, {from} to {to}",
+      "table": {
+        "caption": "Values from {from} to {to}",
+        "series": "Series",
+        "count": "Values",
+        "range": "Range",
+        "latest": "Latest",
+        "between": "{min} to {max}",
+        "latestAt": "{value} at {time}"
+      },
+      "sparkline": "{label}: {min} to {max}, latest {latest}",
+      "sparklineEmpty": "No values",
+      "sparklineFailed": "The values could not be loaded"
     }
   },
   "catalog": {
