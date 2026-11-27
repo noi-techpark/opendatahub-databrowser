@@ -56,18 +56,37 @@ SPDX-License-Identifier: AGPL-3.0-or-later
       >
         <div v-if="item.type === 'reference' && referenceInfo">
           <p class="mb-3 text-black">
-            {{ item.description }}
+            <template v-if="internalReference">
+              {{ t('datasets.detailView.thisIsAReference') }}
+              <RouterLink :to="internalReference" class="text-hint-info">
+                {{ referenceInfo.label || internalReference }}
+              </RouterLink>
+            </template>
+            <template v-else>
+              {{ item.description }}
 
-            <a :href="referenceInfo!.url" class="text-hint-info">
-              {{ referenceInfo!.url }}
-            </a>
+              <a :href="referenceInfo!.url" class="text-hint-info">
+                {{ referenceInfo!.url }}
+              </a>
+            </template>
           </p>
 
           <p
             v-for="refDetail in referenceInfo.referenceDetailViewUrls"
             :key="refDetail.url"
           >
+            <RouterLink
+              v-if="internalReference && internalRoute(refDetail.url)"
+              :to="internalRoute(refDetail.url)!"
+              class="text-hint-info uppercase underline"
+            >
+              {{ t('datasets.navigation.detailView') }}
+              <span v-if="refDetail.reference"
+                >({{ refDetail.reference }})</span
+              >
+            </RouterLink>
             <span
+              v-else
               class="cursor-pointer text-hint-info uppercase underline"
               @click="
                 onGoToReference(
@@ -102,9 +121,11 @@ import TagCustom from '../../../../components/tag/TagCustom.vue';
 
 import { DeprecationInfo, ReferenceInfo } from '../../config/types';
 import { useI18n } from 'vue-i18n';
+import { useRouter } from 'vue-router';
 import { useGoToReferenceAttributeDialogStore } from '../common/dialogs/goToReferenceAttributeDialog/goToReferenceAttributeDialogStore';
 
 const { t } = useI18n();
+const router = useRouter();
 
 const goToReferenceAttributeDialogStore =
   useGoToReferenceAttributeDialogStore();
@@ -123,6 +144,28 @@ const props = defineProps<{
   hasEmptyValue?: boolean;
   referenceInfo?: ReferenceInfo;
 }>();
+
+const internalRoute = (url?: string) => {
+  if (!url) return undefined;
+  try {
+    const target = new URL(url, window.location.href);
+    if (target.origin !== window.location.origin) return undefined;
+    const location = `${target.pathname}${target.search}${target.hash}`;
+    const resolved = router.resolve(location);
+    return resolved.matched.length > 0 &&
+      !resolved.matched.some(
+        (record) => record.meta.catchAll || record.meta.leavesApp
+      )
+      ? location
+      : undefined;
+  } catch {
+    return undefined;
+  }
+};
+
+const internalReference = computed(() =>
+  internalRoute(props.referenceInfo?.url)
+);
 
 const hasTitleOrTooltip = computed(
   () => (props.title != null && props.title.length > 0) || props.tooltip != null

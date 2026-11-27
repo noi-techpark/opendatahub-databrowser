@@ -88,6 +88,7 @@ export const router = createRouter({
       // Old catalogue links carry a MetaData id, which is an alias of a
       // catalog dataset
       path: '/dataset-overview/:id',
+      meta: { leavesApp: true },
       beforeEnter: (to) => {
         window.location.assign(catalogDatasetUrl(String(to.params.id)));
         return false;
@@ -96,6 +97,7 @@ export const router = createRouter({
     },
     {
       path: '/:pathMatch(.*)*',
+      meta: { catchAll: true },
       redirect: '/',
     },
   ],

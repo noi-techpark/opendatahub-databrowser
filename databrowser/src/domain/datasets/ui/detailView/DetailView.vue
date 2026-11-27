@@ -25,6 +25,8 @@ SPDX-License-Identifier: AGPL-3.0-or-later
     </div>
   </template>
 
+  <GoToReferenceAttributeDialog />
+
   <EditListDeleteDialog
     :show-dialog="deleteDialog.isVisible"
     :title="t('datasets.editView.dialog.deleteDialog.commonTitleSingular')"
@@ -56,6 +58,7 @@ import { useRouter } from 'vue-router';
 import { storeToRefs } from 'pinia';
 import LoadingError from '../../../../components/loading/LoadingError.vue';
 import MainAndSubCategories from '../common/MainAndSubCategories.vue';
+import GoToReferenceAttributeDialog from '../common/dialogs/goToReferenceAttributeDialog/GoToReferenceAttributeDialog.vue';
 import { useSingleRecordLoad } from '../common/load/useSingleRecordLoad';
 import DetailViewToolBox from '@/domain/datasets/ui/detailView/toolBox/DetailViewToolBox.vue';
 import { useExportUrl } from '../toolBox/export/exportUrl';
