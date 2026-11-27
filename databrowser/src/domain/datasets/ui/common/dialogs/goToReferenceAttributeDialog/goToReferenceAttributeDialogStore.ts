@@ -19,7 +19,7 @@ const initialState: State = {
 export const useGoToReferenceAttributeDialogStore = defineStore(
   'goToReferenceAttributeDialogStore',
   {
-    state: () => initialState,
+    state: () => ({ ...initialState }),
 
     actions: {
       hide() {

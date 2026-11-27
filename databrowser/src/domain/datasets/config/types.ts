@@ -16,6 +16,7 @@ export interface DeprecationInfo {
 }
 
 export interface ReferenceInfo {
+  label?: string;
   from?: string;
   origin: string;
   url: string;

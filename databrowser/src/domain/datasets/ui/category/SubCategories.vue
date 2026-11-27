@@ -95,6 +95,7 @@ const getReferenceInfo = (
   referenceInfo?: ReferenceInfo
 ) => {
   if (!referenceInfo) return;
+  if (!referenceInfo.origin) return referenceInfo;
 
   const basePath = `${window.location.origin}/dataset/detail/${datasetDomain.value}/${datasetPath.value?.[0]}/${referenceInfo.origin}`;
 

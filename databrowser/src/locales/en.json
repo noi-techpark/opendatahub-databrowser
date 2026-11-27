@@ -91,6 +91,7 @@
       "showEmptyFieldsDesc": "Show fields without a value",
       "showDeprecatedFields": "Show deprecated fields",
       "showDeprecatedFieldsDesc": "Deprecated attributes are not available in the long run and will be removed from the database.",
+      "thisIsAReference": "This field references:",
       "thisIsAReferenceOfDataset": "This field is a reference of the dataset: {url}",
       "toolBox": {
         "settings": {
