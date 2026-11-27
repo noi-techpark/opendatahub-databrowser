@@ -26,10 +26,6 @@ vi.mock('axios', async (importOriginal) => {
   return actual;
 });
 
-vi.mock('@/domain/auth/keycloak', () => ({
-  keycloak: { createAccountUrl: () => '' },
-}));
-
 vi.mock('swagger-client', () => ({
   default: async () => ({ spec: { openapi: '3.0.1', paths: {} } }),
 }));

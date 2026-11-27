@@ -34,10 +34,6 @@ vi.mock('@/domain/catalog/catalogApi', async (importOriginal) => ({
   fetchDataset: async () => ({}),
 }));
 
-vi.mock('@/domain/auth/keycloak', () => ({
-  keycloak: { createAccountUrl: () => '' },
-}));
-
 const vehicles = 'sta-public-transport.gtfs-rt-vehicle-positions-json';
 
 // A media query list whose answer the test changes

@@ -3,26 +3,145 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
 import Keycloak from 'keycloak-js';
+import { useAuth } from './store/auth';
 
-export const keycloak = new Keycloak({
-  url: import.meta.env.VITE_APP_KEYCLOAK_URL,
-  realm: import.meta.env.VITE_APP_KEYCLOAK_REALM,
-  clientId: import.meta.env.VITE_APP_KEYCLOAK_CLIENT_ID,
-});
+export const initTimeoutMs = 5000;
+const refreshIntervalMs = 6000;
 
-keycloak
-  .init({
-    onLoad: 'check-sso',
-    silentCheckSsoRedirectUri: import.meta.env.VITE_APP_KEYCLOAK_REDIRECT_URI,
-    pkceMethod: 'S256',
-  })
-  .then(() => {
-    setInterval(() => {
-      keycloak.updateToken(70).catch(() => {
-        if (keycloak.token) {
-          // Application has still an invalid token. Let's clear it.
-          keycloak.clearToken();
+// Keycloak is optional: without its three variables the app runs anonymously
+export const keycloakFromEnv = (): Keycloak | null => {
+  const url = import.meta.env.VITE_APP_KEYCLOAK_URL;
+  const realm = import.meta.env.VITE_APP_KEYCLOAK_REALM;
+  const clientId = import.meta.env.VITE_APP_KEYCLOAK_CLIENT_ID;
+  return url && realm && clientId
+    ? new Keycloak({ url, realm, clientId })
+    : null;
+};
+
+export interface SignInOptions {
+  timeoutMs?: number;
+  silentCheckSsoRedirectUri?: string;
+}
+
+// A Keycloak instance initialises only once, so every attempt gets a new one
+export const createSignIn = (
+  create: () => Keycloak | null,
+  {
+    timeoutMs = initTimeoutMs,
+    silentCheckSsoRedirectUri = import.meta.env.VITE_APP_KEYCLOAK_REDIRECT_URI,
+  }: SignInOptions = {}
+) => {
+  let current: Keycloak | null = null;
+  let attempt: Promise<void> | null = null;
+  let refresh: ReturnType<typeof setInterval> | undefined;
+
+  const wire = (kc: Keycloak) => {
+    const auth = useAuth();
+    const authenticate = () => current === kc && auth.authenticate(kc.token);
+    const unauthenticate = () => current === kc && auth.unauthenticate();
+    kc.onAuthSuccess = authenticate;
+    kc.onAuthRefreshSuccess = authenticate;
+    kc.onAuthError = unauthenticate;
+    kc.onAuthRefreshError = unauthenticate;
+  };
+
+  const startRefresh = (kc: Keycloak) => {
+    clearInterval(refresh);
+    refresh = setInterval(() => {
+      kc.updateToken(70).catch(() => {
+        if (kc.token) {
+          kc.clearToken();
         }
       });
-    }, 6000);
-  });
+    }, refreshIntervalMs);
+  };
+
+  // Without a silent check page, check-sso would redirect the whole window
+  // to Keycloak on load. With one, keycloak-js redirects only after Keycloak's
+  // 3rd-party iframe answered that cookies are blocked
+  const initOptions = {
+    ...(silentCheckSsoRedirectUri
+      ? { onLoad: 'check-sso' as const, silentCheckSsoRedirectUri }
+      : {}),
+    pkceMethod: 'S256' as const,
+    messageReceiveTimeout: Math.min(5000, timeoutMs),
+  };
+
+  const withTimeout = <T>(promise: Promise<T>) =>
+    new Promise<T>((resolve, reject) => {
+      const timer = setTimeout(
+        () => reject(new Error('Keycloak init timed out')),
+        timeoutMs
+      );
+      promise.then(resolve, reject).finally(() => clearTimeout(timer));
+    });
+
+  const init = (): Promise<void> => {
+    if (attempt != null) {
+      return attempt;
+    }
+
+    const auth = useAuth();
+    let kc: Keycloak | null = null;
+    try {
+      kc = create();
+    } catch {
+      kc = null;
+    }
+    current = kc;
+    clearInterval(refresh);
+
+    if (kc == null) {
+      auth.signIn = 'unconfigured';
+      auth.ready = true;
+      return Promise.resolve();
+    }
+
+    auth.signIn = 'initialising';
+    wire(kc);
+    const instance = kc;
+    attempt = withTimeout(instance.init(initOptions))
+      .then(() => {
+        if (current !== instance) {
+          return;
+        }
+        auth.signIn = 'available';
+        startRefresh(instance);
+      })
+      .catch(() => {
+        if (current !== instance) {
+          return;
+        }
+        current = null;
+        attempt = null;
+        auth.signIn = 'unavailable';
+      })
+      .finally(() => {
+        auth.ready = true;
+      });
+    return attempt;
+  };
+
+  const whenAvailable = async (action: (kc: Keycloak) => unknown) => {
+    await init();
+    if (current != null && useAuth().signIn === 'available') {
+      await action(current);
+    }
+  };
+
+  return {
+    init,
+    login: () => whenAvailable((kc) => kc.login()),
+    register: () => whenAvailable((kc) => kc.register()),
+    logout: () => whenAvailable((kc) => kc.logout()),
+    accountUrl: () => {
+      try {
+        return current?.createAccountUrl() ?? '';
+      } catch {
+        return '';
+      }
+    },
+  };
+};
+
+export const signIn = createSignIn(keycloakFromEnv);

@@ -3,7 +3,9 @@
     "login": "Login",
     "register": "Register",
     "logout": "Logout",
-    "profile": "Profile"
+    "profile": "Profile",
+    "signInUnavailable": "Sign-in unavailable",
+    "signInRetry": "Sign-in unavailable, try again"
   },
   "contact": {
     "email": "help{'@'}opendatahub.com",
