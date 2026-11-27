@@ -171,20 +171,31 @@ it('shows where a selected vehicle is headed', async () => {
   );
 });
 
-it('reads a live feed with the phone cap on a phone', async () => {
+it('reads a large feed whole and says its size where it is large', async () => {
   const big = JSON.stringify(gtfs) + ' '.repeat(1_200_000);
   fetcher.mockImplementation(() => Promise.resolve(new Response(big)));
   const phone = await mountMap(`?layers=${vehicles}`, true);
   await vi.waitFor(() =>
-    expect(phone.wrapper.text()).toContain(
-      'the feed is too large to read on this device'
-    )
+    expect(phone.wrapper.text()).toContain('This feed is 1.2 MB per refresh.')
   );
+  expect(phone.wrapper.text()).toMatch(/\d+ vehicles/);
   phone.wrapper.unmount();
   const desktop = await mountMap(`?layers=${vehicles}`);
   await vi.waitFor(() =>
     expect(desktop.wrapper.text()).toMatch(/\d+ vehicles/)
   );
+  expect(desktop.wrapper.text()).not.toContain('per refresh');
+});
+
+it('keeps the refresh chosen for a large feed in the address', async () => {
+  const big = JSON.stringify(gtfs) + ' '.repeat(1_200_000);
+  fetcher.mockImplementation(() => Promise.resolve(new Response(big)));
+  const { wrapper, written } = await mountMap(`?layers=${vehicles}`, true);
+  await vi.waitFor(() =>
+    expect(wrapper.find('[data-test="live-large-manual"]').exists()).toBe(true)
+  );
+  await wrapper.get('[data-test="live-large-manual"]').trigger('click');
+  expect((await written()).refresh).toBe('manual');
 });
 
 it('selects a record picked on the map by its record id', async () => {

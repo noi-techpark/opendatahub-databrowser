@@ -9,15 +9,19 @@ import recordedSiri from './__fixtures__/siri.xml?raw';
 import { decodeGtfsRtJson, decodeSiriVm } from './liveDecode';
 import { FeedError } from './liveFeed';
 
+const gtfs = (text: string) => decodeGtfsRtJson(new Response(text).body!);
+
+const siriVm = (text: string) => decodeSiriVm(new Response(text).body!);
+
 describe('decodeGtfsRtJson', () => {
   const feed = (entity: unknown[]) => JSON.stringify({ entity });
 
-  it('decodes the vehicles of a recorded feed', () => {
-    expect(decodeGtfsRtJson(recordedGtfs)).toHaveLength(3);
+  it('decodes the vehicles of a recorded feed', async () => {
+    expect(await gtfs(recordedGtfs)).toHaveLength(3);
   });
 
-  it('keeps the vehicle label and the route, and titles a vehicle by its label', () => {
-    const vehicles = decodeGtfsRtJson(recordedGtfs);
+  it('keeps the vehicle label and the route, and titles a vehicle by its label', async () => {
+    const vehicles = await gtfs(recordedGtfs);
     expect(
       vehicles.map(({ title, properties }) => [
         title,
@@ -31,8 +35,8 @@ describe('decodeGtfsRtJson', () => {
     ]);
   });
 
-  it('titles a vehicle without a label by its id, never by its route', () => {
-    const [only] = decodeGtfsRtJson(
+  it('titles a vehicle without a label by its id, never by its route', async () => {
+    const [only] = await gtfs(
       feed([
         {
           id: 'e1',
@@ -47,12 +51,12 @@ describe('decodeGtfsRtJson', () => {
     expect(only!.properties).toMatchObject({ route_id: 'R7' });
   });
 
-  it('decodes a recorded feed without entities as no vehicles', () => {
-    expect(decodeGtfsRtJson(recordedEmpty)).toEqual([]);
+  it('decodes a recorded feed without entities as no vehicles', async () => {
+    expect(await gtfs(recordedEmpty)).toEqual([]);
   });
 
-  it('names a vehicle by its label, else its id, else its entity', () => {
-    const [only] = decodeGtfsRtJson(
+  it('names a vehicle by its label, else its id, else its entity', async () => {
+    const [only] = await gtfs(
       feed([
         { id: 'e1', vehicle: { position: { latitude: 46, longitude: 11 } } },
       ])
@@ -60,8 +64,8 @@ describe('decodeGtfsRtJson', () => {
     expect(only).toMatchObject({ id: 'e1', title: 'e1' });
   });
 
-  it('carries the motion fields of a vehicle', () => {
-    const [only] = decodeGtfsRtJson(
+  it('carries the motion fields of a vehicle', async () => {
+    const [only] = await gtfs(
       feed([
         {
           id: 'v',
@@ -95,13 +99,13 @@ describe('decodeGtfsRtJson', () => {
       { id: 'e', vehicle: { position: { latitude: 'north', longitude: 11 } } },
     ],
     ['an entity that is not an object', 'text'],
-  ])('leaves out an entity with %s', (_, entity) => {
-    expect(decodeGtfsRtJson(feed([entity]))).toEqual([]);
+  ])('leaves out an entity with %s', async (_, entity) => {
+    expect(await gtfs(feed([entity]))).toEqual([]);
   });
 
-  it('keeps the last of two vehicles with the same id', () => {
+  it('keeps the last of two vehicles with the same id', async () => {
     const position = (latitude: number) => ({ latitude, longitude: 11 });
-    const features = decodeGtfsRtJson(
+    const features = await gtfs(
       feed([
         { id: 'same', vehicle: { position: position(46) } },
         { id: 'same', vehicle: { position: position(47) } },
@@ -111,10 +115,10 @@ describe('decodeGtfsRtJson', () => {
     expect(features[0]!.geometry).toMatchObject({ coordinates: [11, 47] });
   });
 
-  it('refuses what is not a feed', () => {
-    expect(() => decodeGtfsRtJson('not json')).toThrow(FeedError);
-    expect(decodeGtfsRtJson('{"header":{}}')).toEqual([]);
-    expect(() => decodeGtfsRtJson('[]')).toThrow(FeedError);
+  it('refuses what is not a feed', async () => {
+    await expect(gtfs('not json')).rejects.toThrow(FeedError);
+    expect(await gtfs('{"header":{}}')).toEqual([]);
+    await expect(gtfs('[]')).rejects.toThrow(FeedError);
   });
 });
 
@@ -124,13 +128,13 @@ describe('decodeSiriVm', () => {
   const place =
     '<VehicleLocation><Longitude>11.3</Longitude><Latitude>46.5</Latitude></VehicleLocation>';
 
-  it('decodes the vehicles of a recorded answer', () => {
-    expect(decodeSiriVm(recordedSiri)).toHaveLength(3);
+  it('decodes the vehicles of a recorded answer', async () => {
+    expect(await siriVm(recordedSiri)).toHaveLength(3);
   });
 
-  it('keeps the published line name, the line and the destination of a recorded answer', () => {
+  it('keeps the published line name, the line and the destination of a recorded answer', async () => {
     expect(
-      decodeSiriVm(recordedSiri).map(({ title, properties }) => [
+      (await siriVm(recordedSiri)).map(({ title, properties }) => [
         title,
         properties!.published_line_name,
         properties!.line_ref,
@@ -143,13 +147,13 @@ describe('decodeSiriVm', () => {
     ]);
   });
 
-  it('leaves the destination out when the journey names none', () => {
-    const [only] = decodeSiriVm(siri(`<VehicleRef>V1</VehicleRef>${place}`));
+  it('leaves the destination out when the journey names none', async () => {
+    const [only] = await siriVm(siri(`<VehicleRef>V1</VehicleRef>${place}`));
     expect(only!.properties).not.toHaveProperty('direction_name');
   });
 
-  it('falls back to the journey reference for the id and to the line for the title', () => {
-    const [only] = decodeSiriVm(
+  it('falls back to the journey reference for the id and to the line for the title', async () => {
+    const [only] = await siriVm(
       siri(
         `<LineRef>L1</LineRef><FramedVehicleJourneyRef><DatedVehicleJourneyRef>J9</DatedVehicleJourneyRef></FramedVehicleJourneyRef>${place}`
       )
@@ -157,8 +161,8 @@ describe('decodeSiriVm', () => {
     expect(only).toMatchObject({ id: 'J9', title: 'L1' });
   });
 
-  it('carries the bearing', () => {
-    const [only] = decodeSiriVm(
+  it('carries the bearing', async () => {
+    const [only] = await siriVm(
       siri(`<VehicleRef>7</VehicleRef><Bearing>270</Bearing>${place}`)
     );
     expect(only!.properties).toMatchObject({ bearing: 270 });
@@ -171,12 +175,12 @@ describe('decodeSiriVm', () => {
       '<VehicleRef>7</VehicleRef><VehicleLocation><Longitude>11</Longitude><Latitude>99</Latitude></VehicleLocation>',
     ],
     ['no name at all', place],
-  ])('leaves out an activity with %s', (_, journey) => {
-    expect(decodeSiriVm(siri(journey))).toEqual([]);
+  ])('leaves out an activity with %s', async (_, journey) => {
+    expect(await siriVm(siri(journey))).toEqual([]);
   });
 
-  it('reads text as text, never as markup', () => {
-    const [only] = decodeSiriVm(
+  it('reads text as text, never as markup', async () => {
+    const [only] = await siriVm(
       siri(
         `<VehicleRef>7</VehicleRef><PublishedLineName>&lt;img src=x onerror=alert(1)&gt;</PublishedLineName>${place}`
       )
@@ -184,23 +188,23 @@ describe('decodeSiriVm', () => {
     expect(only!.title).toBe('<img src=x onerror=alert(1)>');
   });
 
-  it('refuses an answer that declares a document type or entities, unread', () => {
+  it('refuses an answer that declares a document type or entities, unread', async () => {
     const bomb = `<?xml version="1.0"?><!DOCTYPE Siri [<!ENTITY a "aaaaaaaaaa"><!ENTITY b "&a;&a;&a;&a;&a;">]><Siri><ServiceDelivery><VehicleMonitoringDelivery><VehicleActivity><MonitoredVehicleJourney><VehicleRef>&b;</VehicleRef><VehicleLocation><Longitude>11</Longitude><Latitude>46</Latitude></VehicleLocation></MonitoredVehicleJourney></VehicleActivity></VehicleMonitoringDelivery></ServiceDelivery></Siri>`;
-    expect(() => decodeSiriVm(bomb)).toThrow(FeedError);
-    expect(() => decodeSiriVm('<!doctype Siri><Siri/>')).toThrow(FeedError);
+    await expect(siriVm(bomb)).rejects.toThrow(FeedError);
+    await expect(siriVm('<!doctype Siri><Siri/>')).rejects.toThrow(FeedError);
     const external = `<?xml version="1.0"?><!ENTITY xxe SYSTEM "file:///etc/passwd"><Siri/>`;
-    expect(() => decodeSiriVm(external)).toThrow(FeedError);
+    await expect(siriVm(external)).rejects.toThrow(FeedError);
   });
 
-  it('refuses malformed XML and documents that are not SIRI', () => {
-    expect(() => decodeSiriVm('<Siri><unclosed>')).toThrow(FeedError);
-    expect(() => decodeSiriVm('<html></html>')).toThrow(FeedError);
+  it('refuses malformed XML and documents that are not SIRI', async () => {
+    await expect(siriVm('<Siri><unclosed>')).rejects.toThrow(FeedError);
+    await expect(siriVm('<html></html>')).rejects.toThrow(FeedError);
   });
 });
 
-it('rejects null-island coordinates', () => {
+it('rejects null-island coordinates', async () => {
   expect(
-    decodeGtfsRtJson(
+    await gtfs(
       JSON.stringify({
         entity: [
           { id: 'v', vehicle: { position: { latitude: 0, longitude: 0 } } },

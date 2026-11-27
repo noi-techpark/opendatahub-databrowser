@@ -18,7 +18,9 @@ export class UnsupportedDistributionError extends Error {
     super(
       resolution.kind === 'unsupported-nature'
         ? `The databrowser does not show ${resolution.nature} distributions of the standard "${resolution.standard}" yet`
-        : `The standard "${resolution.standard}" is not supported by the databrowser`
+        : resolution.kind === 'unsupported-format'
+          ? `The databrowser has no view yet for this kind of "${resolution.standard}" feed`
+          : `The standard "${resolution.standard}" is not supported by the databrowser`
     );
   }
 }

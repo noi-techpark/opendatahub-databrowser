@@ -4,7 +4,12 @@
 
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 import gtfs from './__fixtures__/gtfs.json';
-import { pollInterval } from './liveFeed';
+import {
+  livePolicy,
+  phoneSlowdown,
+  pollInterval,
+  type LargeFeedChoice,
+} from './liveFeed';
 import {
   createLivePoller,
   maxBackoff,
@@ -69,19 +74,116 @@ it('keeps the age of the last good read through a hidden tab and a failure', asy
   poller.stop();
 });
 
-it('refuses oversized bodies', async () => {
+it('keeps a large feed live on a desktop', async () => {
   const status = vi.fn();
-  const positions = vi.fn();
+  const features = vi.fn();
+  const fetcher = vi.fn(async () => response());
   const poller = createLivePoller({
-    maxBytes: () => 10,
-    fetch: vi.fn().mockResolvedValue(response()),
+    policy: () => ({
+      ...livePolicy(pollInterval, false, undefined),
+      threshold: 10,
+    }),
+    fetch: fetcher,
     onStatus: status,
-    onFeatures: positions,
+    onFeatures: features,
   });
   poller.setFeed(feed);
   await vi.advanceTimersByTimeAsync(0);
-  expect(status.mock.lastCall?.[1].state).toBe('too-large');
-  expect(positions).not.toHaveBeenCalled();
+  expect(status.mock.lastCall?.[1]).toMatchObject({
+    state: 'ok',
+    size: { bytes: JSON.stringify(gtfs).length, large: true },
+  });
+  expect(features.mock.lastCall?.[1]).toHaveLength(3);
+  await vi.advanceTimersByTimeAsync(pollInterval);
+  expect(fetcher).toHaveBeenCalledTimes(2);
+  poller.stop();
+});
+
+it('loads a large feed once on a phone until it is chosen live', async () => {
+  const url: { refresh?: LargeFeedChoice } = {};
+  const fetcher = vi.fn(async () => response());
+  const poller = createLivePoller({
+    policy: () => ({
+      ...livePolicy(pollInterval, true, url.refresh),
+      threshold: 10,
+    }),
+    fetch: fetcher,
+    onStatus: vi.fn(),
+    onFeatures: vi.fn(),
+  });
+  poller.setFeed(feed);
+  await vi.advanceTimersByTimeAsync(10 * pollInterval);
+  expect(fetcher).toHaveBeenCalledTimes(1);
+  url.refresh = 'live';
+  poller.reschedule();
+  await vi.advanceTimersByTimeAsync(0);
+  expect(fetcher).toHaveBeenCalledTimes(2);
+  await vi.advanceTimersByTimeAsync(phoneSlowdown * pollInterval);
+  expect(fetcher).toHaveBeenCalledTimes(3);
+  poller.stop();
+});
+
+it('polls a phone more slowly', async () => {
+  const fetcher = vi.fn(async () => response());
+  const poller = createLivePoller({
+    policy: () => livePolicy(pollInterval, true, undefined),
+    fetch: fetcher,
+    onStatus: vi.fn(),
+    onFeatures: vi.fn(),
+  });
+  poller.setFeed(feed);
+  await vi.advanceTimersByTimeAsync(phoneSlowdown * pollInterval - 1);
+  expect(fetcher).toHaveBeenCalledTimes(1);
+  await vi.advanceTimersByTimeAsync(1);
+  expect(fetcher).toHaveBeenCalledTimes(2);
+  poller.stop();
+});
+
+it('measures a read by the Content-Length the server sends', async () => {
+  const status = vi.fn();
+  const poller = createLivePoller({
+    fetch: vi.fn(
+      async () =>
+        new Response(JSON.stringify(gtfs), {
+          headers: { 'Content-Length': '5000000' },
+        })
+    ),
+    onStatus: status,
+    onFeatures: vi.fn(),
+  });
+  poller.setFeed(feed);
+  await vi.advanceTimersByTimeAsync(0);
+  expect(status.mock.lastCall?.[1].size).toEqual({
+    bytes: 5_000_000,
+    large: true,
+  });
+  poller.stop();
+});
+
+it('times out a read that stops sending, not one that is slow but moving', async () => {
+  const status = vi.fn();
+  const text = JSON.stringify(gtfs);
+  let sent = 0;
+  const trickle = new ReadableStream<Uint8Array>({
+    async pull(controller) {
+      if (sent >= 3) return controller.close();
+      await new Promise((resolve) => setTimeout(resolve, 10_000));
+      sent += 1;
+      controller.enqueue(
+        new TextEncoder().encode(
+          text.slice(((sent - 1) * text.length) / 3, (sent * text.length) / 3)
+        )
+      );
+    },
+  });
+  const poller = createLivePoller({
+    fetch: vi.fn(async () => new Response(trickle)),
+    onStatus: status,
+    onFeatures: vi.fn(),
+  });
+  poller.setFeed(feed);
+  await vi.advanceTimersByTimeAsync(30_000);
+  expect(status.mock.lastCall?.[1].state).toBe('ok');
   poller.stop();
 });
 
@@ -475,24 +577,6 @@ it.each([
   expect(retryAfterDelay(value, 100_000)).toBe(delay);
 });
 
-it('takes the size cap in force at each request', async () => {
-  const status = vi.fn();
-  let cap = 10;
-  const poller = createLivePoller({
-    maxBytes: () => cap,
-    fetch: vi.fn().mockImplementation(() => Promise.resolve(response())),
-    onStatus: status,
-    onFeatures: vi.fn(),
-  });
-  poller.setFeed(feed);
-  await vi.advanceTimersByTimeAsync(0);
-  expect(status.mock.lastCall?.[1].state).toBe('too-large');
-  cap = 3_000_000;
-  await vi.advanceTimersByTimeAsync(pollInterval);
-  expect(status.mock.lastCall?.[1].state).toBe('ok');
-  poller.stop();
-});
-
 it('tells a feed it could not reach from one that answered with an error', async () => {
   const status = vi.fn();
   const poller = createLivePoller({
@@ -503,5 +587,52 @@ it('tells a feed it could not reach from one that answered with an error', async
   poller.setFeed(feed);
   await vi.advanceTimersByTimeAsync(0);
   expect(status.mock.lastCall?.[1].error.reason).toBe('network');
+  poller.stop();
+});
+
+it('waits out the Retry-After of a 429 when the tab comes back', async () => {
+  let hidden = false;
+  const listeners = new EventTarget();
+  const page = {
+    get hidden() {
+      return hidden;
+    },
+    addEventListener: listeners.addEventListener.bind(listeners),
+    removeEventListener: listeners.removeEventListener.bind(listeners),
+  };
+  const fetcher = vi.fn().mockResolvedValue(throttled('90'));
+  const poller = createLivePoller({
+    page,
+    fetch: fetcher,
+    onStatus: vi.fn(),
+    onFeatures: vi.fn(),
+  });
+  poller.setFeed(feed);
+  await vi.advanceTimersByTimeAsync(0);
+  hidden = true;
+  listeners.dispatchEvent(new Event('visibilitychange'));
+  await vi.advanceTimersByTimeAsync(10_000);
+  hidden = false;
+  listeners.dispatchEvent(new Event('visibilitychange'));
+  await vi.advanceTimersByTimeAsync(79_999);
+  expect(fetcher).toHaveBeenCalledTimes(1);
+  await vi.advanceTimersByTimeAsync(1);
+  expect(fetcher).toHaveBeenCalledTimes(2);
+  poller.stop();
+});
+
+it('stops downloading a body that does not decode', async () => {
+  let signal: AbortSignal | undefined;
+  const poller = createLivePoller({
+    fetch: vi.fn(async (_url: RequestInfo | URL, init?: RequestInit) => {
+      signal = init?.signal ?? undefined;
+      return new Response('not json');
+    }),
+    onStatus: vi.fn(),
+    onFeatures: vi.fn(),
+  });
+  poller.setFeed(feed);
+  await vi.advanceTimersByTimeAsync(0);
+  expect(signal?.aborted).toBe(true);
   poller.stop();
 });

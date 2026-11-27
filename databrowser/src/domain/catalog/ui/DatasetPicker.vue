@@ -100,7 +100,8 @@ SPDX-License-Identifier: AGPL-3.0-or-later
             <span class="text-sm">
               {{ distribution.entity }} · {{ distribution.nature }} ·
               {{
-                distribution.unavailable === 'unsupported-nature'
+                distribution.unavailable === 'unsupported-nature' ||
+                distribution.unavailable === 'unsupported-format'
                   ? t('catalog.picker.notSupportedYet')
                   : t('catalog.picker.noView')
               }}

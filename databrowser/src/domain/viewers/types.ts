@@ -8,6 +8,20 @@ import type { CatalogNature, Distribution } from '../catalog/types';
 
 export type Lazy = () => Promise<Component>;
 
+export type RealtimeEntity = 'vehicles' | 'trips' | 'alerts';
+
+export type ViewerDistribution = Pick<Distribution, 'standard' | 'nature'> &
+  Partial<Pick<Distribution, 'mediaType' | 'accessURL'>>;
+
+// Omitted lists take every value
+export interface ViewerMatch {
+  standard: string;
+  natures?: readonly CatalogNature[];
+  // without parameters, in lower case
+  mediaTypes?: readonly string[];
+  entities?: readonly RealtimeEntity[];
+}
+
 export interface Capabilities {
   export: boolean; // Export panel
   edit: boolean; // Edit, New, Duplicate, Delete (with a token)
@@ -23,8 +37,7 @@ export interface Viewer {
   id: string;
   // set for the configured bodies (TableView, DetailView)
   family?: DistributionAdapter['id'];
-  // omitted natures: every nature
-  match: { standard: string; natures?: readonly CatalogNature[] };
+  match: ViewerMatch;
   body: { list: Lazy; record?: Lazy };
   // The record body brings its own record sub-bar for this record, so the
   // shell renders none and loads no configured record. Known from the route
@@ -39,7 +52,9 @@ export interface Viewer {
 export type ViewerResolution =
   | { kind: 'viewer'; viewer: Viewer }
   | { kind: 'unsupported-standard'; standard: string }
-  | { kind: 'unsupported-nature'; standard: string; nature: CatalogNature };
+  | { kind: 'unsupported-nature'; standard: string; nature: CatalogNature }
+  // a nature it takes, in a media type or of an entity no viewer reads
+  | { kind: 'unsupported-format'; standard: string };
 
 /** Bindings a body hands the header; `provideBodyHeader()` in the body, `useBodyHeader()` in the header. */
 export interface BodyHeader {

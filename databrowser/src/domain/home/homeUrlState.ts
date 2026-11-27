@@ -7,10 +7,12 @@ import {
   layerFilter,
   list,
   mapView,
+  oneOf,
   selection,
   text,
   type Codec,
 } from '@odh/design-system/url-state';
+import { largeFeedChoices } from '../live/liveFeed';
 
 const catalogId = text({ pattern: /^[^\s,]+$/, maxLength: 200 });
 
@@ -35,6 +37,8 @@ export const homeUrl = defineUrlSchema({
   category: text({ pattern: /^[a-z][a-z-]*$/, maxLength: 40, history: 'push' }),
   open: list(catalogId, { history: 'replace' }),
   q: untrimmedText,
+  // How the large live feed is refreshed; absent is the device's default
+  refresh: oneOf(largeFeedChoices, { history: 'replace' }),
 });
 
 export const homeMapFields = {

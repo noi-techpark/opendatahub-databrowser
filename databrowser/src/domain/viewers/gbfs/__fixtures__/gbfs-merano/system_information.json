@@ -1,0 +1,19 @@
+{
+  "last_updated": 1795771578,
+  "ttl": 0,
+  "version": "2.1",
+  "data": {
+    "system_id": "odh_bikesharing_me",
+    "language": "it",
+    "name": "Bikesharing  Merano",
+    "timezone": "Europe/Rome",
+    "url": "https://www.comune.merano.bz.it/it/Bikesharing",
+    "purchase_url": "https://www.comune.merano.bz.it/it/Bikesharing",
+    "rental_apps": {
+      "ios": {
+        "store_uri": "https://apps.apple.com/de/app/moqo/id1385011262",
+        "discovery_uri": "unknown://uri"
+      }
+    }
+  }
+}

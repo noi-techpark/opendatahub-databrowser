@@ -48,6 +48,7 @@
     "monaco-editor": "^0.57.0",
     "monaco-editor-vue3": "^1.0.4",
     "pinia": "^4.0.3",
+    "protobufjs": "^8.8.1",
     "ramda": "^0.32.0",
     "swagger-client": "^3.38.2",
     "uuid": "^14.0.3",

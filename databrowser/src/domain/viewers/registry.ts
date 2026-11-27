@@ -2,15 +2,21 @@
 //
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
-import { CatalogNature, CatalogStandard } from '../catalog/types';
+import { CatalogNature } from '../catalog/types';
 import { contentViewer } from './content';
+import { realtimeEntity, viewerMediaType } from './distributionKind';
+import { gbfsViewer } from './gbfs';
+import { gtfsRtViewer, siriViewer } from './realtime';
 import { timeseriesSeriesViewer, timeseriesStationsViewer } from './timeseries';
-import { Viewer, ViewerResolution } from './types';
+import type { Viewer, ViewerDistribution, ViewerResolution } from './types';
 
 export const viewers: readonly Viewer[] = [
   contentViewer,
   timeseriesStationsViewer,
   timeseriesSeriesViewer,
+  gtfsRtViewer,
+  siriViewer,
+  gbfsViewer,
 ];
 
 const unique = (values: string[]) => [...new Set(values)];
@@ -33,25 +39,36 @@ export const viewerOfFamily = (family: NonNullable<Viewer['family']>) =>
 export const takesNature = (viewer: Viewer, nature: CatalogNature) =>
   viewer.match.natures == null || viewer.match.natures.includes(nature);
 
+const takes = (viewer: Viewer, distribution: ViewerDistribution) => {
+  const { mediaTypes, entities } = viewer.match;
+  const media = viewerMediaType(distribution);
+  const entity = realtimeEntity(distribution);
+  return (
+    takesNature(viewer, distribution.nature) &&
+    (mediaTypes == null || (media != null && mediaTypes.includes(media))) &&
+    (entities == null || (entity != null && entities.includes(entity)))
+  );
+};
+
 /**
- * Pick the viewer of a distribution by its standard and nature, the only
- * place that compares them. A standard with viewers but none for the nature
- * is a state of its own: the databrowser does not support it yet.
+ * Pick the viewer of a distribution by its standard, nature, media type and
+ * entity, the only place that compares them. A standard with viewers but
+ * none that takes the distribution is a state of its own: the databrowser
+ * does not support its nature, or this kind of feed, yet.
  */
-export const resolveViewer = ({
-  standard,
-  nature,
-}: {
-  standard: Pick<CatalogStandard, 'name'>;
-  nature: CatalogNature;
-}): ViewerResolution => {
+export const resolveViewer = (
+  distribution: ViewerDistribution
+): ViewerResolution => {
+  const { standard, nature } = distribution;
   const candidates = viewers.filter(
     ({ match }) => match.standard === standard.name
   );
-  const viewer = candidates.find((candidate) => takesNature(candidate, nature));
+  const viewer = candidates.find((candidate) => takes(candidate, distribution));
   if (viewer != null) {
     return { kind: 'viewer', viewer };
   }
+  if (candidates.some((candidate) => takesNature(candidate, nature)))
+    return { kind: 'unsupported-format', standard: standard.name };
   return candidates.length > 0
     ? { kind: 'unsupported-nature', standard: standard.name, nature }
     : { kind: 'unsupported-standard', standard: standard.name };

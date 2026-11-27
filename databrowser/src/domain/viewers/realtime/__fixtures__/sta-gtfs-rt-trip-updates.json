@@ -1,0 +1,2340 @@
+{
+  "header": {
+    "gtfs_realtime_version": "2.0",
+    "incrementality": "FULL_DATASET",
+    "timestamp": 1795772101
+  },
+  "entity": [
+    {
+      "id": "271126_RAI_2502_1562559041681753354_it:apb:ServiceJourney:062502B-SAD_Bahn-51-24-33780:16970",
+      "trip_update": {
+        "trip": {
+          "trip_id": "51.TA.6-250-B-26a-24.10.R",
+          "route_id": "6-250-B-26a-24",
+          "direction_id": 1,
+          "start_date": "20261127",
+          "schedule_relationship": "SCHEDULED"
+        },
+        "stop_time_update": [
+          {
+            "stop_sequence": 14,
+            "stop_id": "it:22021:97:1:1559",
+            "arrival": { "delay": 1001 },
+            "departure": { "delay": 1001 },
+            "schedule_relationship": "SCHEDULED"
+          },
+          {
+            "stop_sequence": 15,
+            "stop_id": "it:22021:93:0:35",
+            "arrival": { "delay": 1001 },
+            "departure": { "delay": 1001 },
+            "schedule_relationship": "SCHEDULED"
+          },
+          {
+            "stop_sequence": 16,
+            "stop_id": "it:22021:75:1:37",
+            "arrival": { "delay": 1001 },
+            "departure": { "delay": 1001 },
+            "schedule_relationship": "SCHEDULED"
+          },
+          {
+            "stop_sequence": 18,
+            "stop_id": "it:22021:36:1:40020",
+            "arrival": { "delay": 1001 },
+            "schedule_relationship": "SCHEDULED"
+          }
+        ],
+        "timestamp": 1795771986
+      }
+    },
+    {
+      "id": "271126_PIZ_321_1562558361046877257_it:apb:ServiceJourney:86321-Pizzin-59-2-35040:2",
+      "trip_update": {
+        "trip": {
+          "trip_id": "59.TA.86-321-26a-2.1.H",
+          "route_id": "86-321-26a-2",
+          "direction_id": 0,
+          "start_date": "20261127",
+          "schedule_relationship": "SCHEDULED"
+        },
+        "stop_time_update": [
+          {
+            "stop_sequence": 1,
+            "stop_id": "it:22021:1006:0:8377",
+            "arrival": { "delay": 450 },
+            "schedule_relationship": "SCHEDULED"
+          }
+        ],
+        "timestamp": 1795772018
+      }
+    },
+    {
+      "id": "271126_RAI_314_1562559041715307549_it:apb:ServiceJourney:85314-Rainer-4-1-36960:32",
+      "trip_update": {
+        "trip": {
+          "trip_id": "4.TA.85-314-26a-1.2.R",
+          "route_id": "85-314-26a-1",
+          "direction_id": 1,
+          "start_date": "20261127",
+          "schedule_relationship": "SCHEDULED"
+        },
+        "stop_time_update": [
+          {
+            "stop_sequence": 8,
+            "stop_id": "it:22021:1454:0:8054",
+            "arrival": { "delay": 383 },
+            "departure": { "delay": 383 },
+            "schedule_relationship": "SCHEDULED"
+          },
+          {
+            "stop_sequence": 9,
+            "stop_id": "it:22021:3204:0:3234",
+            "arrival": { "delay": 383 },
+            "departure": { "delay": 383 },
+            "schedule_relationship": "SCHEDULED"
+          },
+          {
+            "stop_sequence": 10,
+            "stop_id": "it:22021:1455:0:8058",
+            "arrival": { "delay": 383 },
+            "departure": { "delay": 383 },
+            "schedule_relationship": "SCHEDULED"
+          },
+          {
+            "stop_sequence": 11,
+            "stop_id": "it:22021:1456:0:8060",
+            "arrival": { "delay": 383 },
+            "departure": { "delay": 383 },
+            "schedule_relationship": "SCHEDULED"
+          },
+          {
+            "stop_sequence": 12,
+            "stop_id": "it:22021:1457:0:8061",
+            "arrival": { "delay": 383 },
+            "schedule_relationship": "SCHEDULED"
+          }
+        ],
+        "timestamp": 1795771950
+      }
+    },
+    {
+      "id": "271126_SASA_237_1562557997560103994_",
+      "trip_update": {
+        "trip": {
+          "trip_id": "2.T1.80-237-26a-1.4.H",
+          "route_id": "80-237-26a-1",
+          "direction_id": 0,
+          "start_date": "20261127",
+          "schedule_relationship": "SCHEDULED"
+        },
+        "stop_time_update": [
+          {
+            "stop_sequence": 1,
+            "stop_id": "it:22021:221:0:22108",
+            "arrival": { "delay": 376 },
+            "schedule_relationship": "SCHEDULED"
+          },
+          {
+            "stop_sequence": 4,
+            "stop_id": "it:22021:2041:0:9954",
+            "arrival": { "delay": 376 },
+            "departure": { "delay": 376 },
+            "schedule_relationship": "SCHEDULED"
+          },
+          {
+            "stop_sequence": 5,
+            "stop_id": "it:22021:2077:0:2814",
+            "arrival": { "delay": 376 },
+            "departure": { "delay": 376 },
+            "schedule_relationship": "SCHEDULED"
+          },
+          {
+            "stop_sequence": 6,
+            "stop_id": "it:22021:2076:0:9486",
+            "arrival": { "delay": 376 },
+            "departure": { "delay": 376 },
+            "schedule_relationship": "SCHEDULED"
+          },
+          {
+            "stop_sequence": 7,
+            "stop_id": "it:22021:2075:0:9485",
+            "arrival": { "delay": 376 },
+            "departure": { "delay": 376 },
+            "schedule_relationship": "SCHEDULED"
+          },
+          {
+            "stop_sequence": 8,
+            "stop_id": "it:22021:2074:0:9484",
+            "arrival": { "delay": 376 },
+            "departure": { "delay": 376 },
+            "schedule_relationship": "SCHEDULED"
+          },
+          {
+            "stop_sequence": 9,
+            "stop_id": "it:22021:2073:0:1567",
+            "arrival": { "delay": 376 },
+            "departure": { "delay": 376 },
+            "schedule_relationship": "SCHEDULED"
+          },
+          {
+            "stop_sequence": 10,
+            "stop_id": "it:22021:2072:0:9483",
+            "arrival": { "delay": 376 },
+            "departure": { "delay": 376 },
+            "schedule_relationship": "SCHEDULED"
+          },
+          {
+            "stop_sequence": 11,
+            "stop_id": "it:22021:2071:0:9482",
+            "arrival": { "delay": 376 },
+            "departure": { "delay": 376 },
+            "schedule_relationship": "SCHEDULED"
+          },
+          {
+            "stop_sequence": 12,
+            "stop_id": "it:22021:2070:0:9481",
+            "arrival": { "delay": 376 },
+            "departure": { "delay": 376 },
+            "schedule_relationship": "SCHEDULED"
+          },
+          {
+            "stop_sequence": 13,
+            "stop_id": "it:22021:2043:0:569",
+            "arrival": { "delay": 376 },
+            "departure": { "delay": 376 },
+            "schedule_relationship": "SCHEDULED"
+          }
+        ],
+        "timestamp": 1795772010
+      }
+    },
+    {
+      "id": "271126_RAI_2502_1562559041681753384_it:apb:ServiceJourney:062502B-SAD_Bahn-15-24-34560:16970",
+      "trip_update": {
+        "trip": {
+          "trip_id": "15.TA.6-250-B-26a-24.8.H",
+          "route_id": "6-250-B-26a-24",
+          "direction_id": 0,
+          "start_date": "20261127",
+          "schedule_relationship": "SCHEDULED"
+        },
+        "stop_time_update": [
+          {
+            "stop_sequence": 10,
+            "stop_id": "it:22021:2702:0:89",
+            "arrival": { "delay": 370 },
+            "departure": { "delay": 370 },
+            "schedule_relationship": "SCHEDULED"
+          },
+          {
+            "stop_sequence": 11,
+            "stop_id": "it:22021:160:1:92",
+            "arrival": { "delay": 370 },
+            "departure": { "delay": 370 },
+            "schedule_relationship": "SCHEDULED"
+          },
+          {
+            "stop_sequence": 12,
+            "stop_id": "it:22021:174:0:94",
+            "arrival": { "delay": 370 },
+            "departure": { "delay": 370 },
+            "schedule_relationship": "SCHEDULED"
+          },
+          {
+            "stop_sequence": 13,
+            "stop_id": "it:22021:173:0:11",
+            "arrival": { "delay": 370 },
+            "departure": { "delay": 370 },
+            "schedule_relationship": "SCHEDULED"
+          },
+          {
+            "stop_sequence": 14,
+            "stop_id": "it:22021:200:0:96",
+            "arrival": { "delay": 370 },
+            "departure": { "delay": 370 },
+            "schedule_relationship": "SCHEDULED"
+          },
+          {
+            "stop_sequence": 15,
+            "stop_id": "it:22021:202:0:97",
+            "arrival": { "delay": 370 },
+            "departure": { "delay": 370 },
+            "schedule_relationship": "SCHEDULED"
+          },
+          {
+            "stop_sequence": 16,
+            "stop_id": "it:22021:2502:0:99",
+            "arrival": { "delay": 370 },
+            "departure": { "delay": 370 },
+            "schedule_relationship": "SCHEDULED"
+          }
+        ],
+        "timestamp": 1795771924
+      }
+    },
+    {
+      "id": "271126_RAI_311_1562559041681753438_it:apb:ServiceJourney:85311-Rainer-33-3-36900:13658",
+      "trip_update": {
+        "trip": {
+          "trip_id": "33.TA.85-311-26a-3.5.R",
+          "route_id": "85-311-26a-3",
+          "direction_id": 1,
+          "start_date": "20261127",
+          "schedule_relationship": "SCHEDULED"
+        },
+        "stop_time_update": [
+          {
+            "stop_sequence": 14,
+            "stop_id": "it:22021:1402:0:8118",
+            "arrival": { "delay": 339 },
+            "departure": { "delay": 339 },
+            "schedule_relationship": "SCHEDULED"
+          },
+          {
+            "stop_sequence": 15,
+            "stop_id": "it:22021:1403:0:8120",
+            "arrival": { "delay": 339 },
+            "departure": { "delay": 339 },
+            "schedule_relationship": "SCHEDULED"
+          },
+          {
+            "stop_sequence": 16,
+            "stop_id": "it:22021:1404:0:8122",
+            "arrival": { "delay": 339 },
+            "departure": { "delay": 339 },
+            "schedule_relationship": "SCHEDULED"
+          },
+          {
+            "stop_sequence": 18,
+            "stop_id": "it:22021:1406:0:8126",
+            "arrival": { "delay": 339 },
+            "departure": { "delay": 339 },
+            "schedule_relationship": "SCHEDULED"
+          },
+          {
+            "stop_sequence": 19,
+            "stop_id": "it:22021:1407:0:8128",
+            "arrival": { "delay": 339 },
+            "departure": { "delay": 339 },
+            "schedule_relationship": "SCHEDULED"
+          },
+          {
+            "stop_sequence": 20,
+            "stop_id": "it:22021:1408:0:8130",
+            "arrival": { "delay": 339 },
+            "departure": { "delay": 339 },
+            "schedule_relationship": "SCHEDULED"
+          },
+          {
+            "stop_sequence": 21,
+            "stop_id": "it:22021:1409:0:41028",
+            "arrival": { "delay": 339 },
+            "departure": { "delay": 339 },
+            "schedule_relationship": "SCHEDULED"
+          },
+          {
+            "stop_sequence": 22,
+            "stop_id": "it:22021:1410:0:8132",
+            "arrival": { "delay": 339 },
+            "departure": { "delay": 339 },
+            "schedule_relationship": "SCHEDULED"
+          },
+          {
+            "stop_sequence": 23,
+            "stop_id": "it:22021:2854:0:2521",
+            "arrival": { "delay": 339 },
+            "departure": { "delay": 339 },
+            "schedule_relationship": "SCHEDULED"
+          },
+          {
+            "stop_sequence": 24,
+            "stop_id": "it:22021:1411:0:8134",
+            "arrival": { "delay": 339 },
+            "departure": { "delay": 339 },
+            "schedule_relationship": "SCHEDULED"
+          },
+          {
+            "stop_sequence": 25,
+            "stop_id": "it:22021:2665:0:2252",
+            "arrival": { "delay": 339 },
+            "departure": { "delay": 339 },
+            "schedule_relationship": "SCHEDULED"
+          },
+          {
+            "stop_sequence": 26,
+            "stop_id": "it:22021:1412:0:8136",
+            "arrival": { "delay": 339 },
+            "departure": { "delay": 339 },
+            "schedule_relationship": "SCHEDULED"
+          }
+        ],
+        "timestamp": 1795772027
+      }
+    },
+    {
+      "id": "271126_BGP_450_1562558707580273802_it:apb:ServiceJourney:89450-KronplM-54-7-37440:15349",
+      "trip_update": {
+        "trip": {
+          "trip_id": "54.TA.89-450-26a-7.18.R",
+          "route_id": "89-450-26a-7",
+          "direction_id": 1,
+          "start_date": "20261127",
+          "schedule_relationship": "SCHEDULED"
+        },
+        "stop_time_update": [
+          {
+            "stop_sequence": 5,
+            "stop_id": "it:22021:1743:0:40725",
+            "arrival": { "delay": 315 },
+            "departure": { "delay": 315 },
+            "schedule_relationship": "SCHEDULED"
+          },
+          {
+            "stop_sequence": 6,
+            "stop_id": "it:22021:1740:0:7454",
+            "arrival": { "delay": 315 },
+            "departure": { "delay": 315 },
+            "schedule_relationship": "SCHEDULED"
+          },
+          {
+            "stop_sequence": 7,
+            "stop_id": "it:22021:1790:0:7456",
+            "arrival": { "delay": 315 },
+            "departure": { "delay": 315 },
+            "schedule_relationship": "SCHEDULED"
+          },
+          {
+            "stop_sequence": 8,
+            "stop_id": "it:22021:1791:0:9051",
+            "arrival": { "delay": 315 },
+            "departure": { "delay": 315 },
+            "schedule_relationship": "SCHEDULED"
+          },
+          {
+            "stop_sequence": 9,
+            "stop_id": "it:22021:1792:0:9049",
+            "arrival": { "delay": 315 },
+            "departure": { "delay": 315 },
+            "schedule_relationship": "SCHEDULED"
+          },
+          {
+            "stop_sequence": 10,
+            "stop_id": "it:22021:1793:0:7458",
+            "arrival": { "delay": 315 },
+            "departure": { "delay": 315 },
+            "schedule_relationship": "SCHEDULED"
+          },
+          {
+            "stop_sequence": 11,
+            "stop_id": "it:22021:1794:0:7460",
+            "arrival": { "delay": 315 },
+            "departure": { "delay": 315 },
+            "schedule_relationship": "SCHEDULED"
+          },
+          {
+            "stop_sequence": 12,
+            "stop_id": "it:22021:1795:0:7462",
+            "arrival": { "delay": 315 },
+            "departure": { "delay": 315 },
+            "schedule_relationship": "SCHEDULED"
+          },
+          {
+            "stop_sequence": 13,
+            "stop_id": "it:22021:1796:0:7464",
+            "arrival": { "delay": 315 },
+            "departure": { "delay": 315 },
+            "schedule_relationship": "SCHEDULED"
+          },
+          {
+            "stop_sequence": 14,
+            "stop_id": "it:22021:1797:0:7466",
+            "arrival": { "delay": 315 },
+            "departure": { "delay": 315 },
+            "schedule_relationship": "SCHEDULED"
+          },
+          {
+            "stop_sequence": 15,
+            "stop_id": "it:22021:1798:0:7468",
+            "arrival": { "delay": 315 },
+            "departure": { "delay": 315 },
+            "schedule_relationship": "SCHEDULED"
+          },
+          {
+            "stop_sequence": 16,
+            "stop_id": "it:22021:1799:0:7476",
+            "arrival": { "delay": 315 },
+            "departure": { "delay": 135 },
+            "schedule_relationship": "SCHEDULED"
+          }
+        ],
+        "timestamp": 1795772025
+      }
+    },
+    {
+      "id": "271126_BGP_9424_1562558707571885163_it:apb:ServiceJourney:219424-GeLore-2-3-35700:15986",
+      "trip_update": {
+        "trip": {
+          "trip_id": "2.TA.21-424-26a-3.1.H",
+          "route_id": "21-424-26a-3",
+          "direction_id": 0,
+          "start_date": "20261127",
+          "schedule_relationship": "SCHEDULED"
+        },
+        "stop_time_update": [
+          {
+            "stop_sequence": 1,
+            "stop_id": "it:22021:1725:1:1911",
+            "arrival": { "delay": 311 },
+            "schedule_relationship": "SCHEDULED"
+          },
+          {
+            "stop_sequence": 16,
+            "stop_id": "it:22021:1189:0:7042",
+            "arrival": { "delay": 311 },
+            "departure": { "delay": 311 },
+            "schedule_relationship": "SCHEDULED"
+          }
+        ],
+        "timestamp": 1795772061
+      }
+    },
+    {
+      "id": "271126_SASA_210_1562557997585269805_",
+      "trip_update": {
+        "trip": {
+          "trip_id": "606.T1.1-210-26a-1.12.R",
+          "route_id": "1-210-26a-1",
+          "direction_id": 1,
+          "start_date": "20261127",
+          "schedule_relationship": "SCHEDULED"
+        },
+        "stop_time_update": [
+          {
+            "stop_sequence": 1,
+            "stop_id": "it:22021:2294:1:475",
+            "arrival": { "delay": 305 },
+            "schedule_relationship": "SCHEDULED"
+          }
+        ],
+        "timestamp": 1795772058
+      }
+    },
+    {
+      "id": "271126_BGP_450_1562558707580273801_it:apb:ServiceJourney:89450-KronplM-53-7-35640:15349",
+      "trip_update": {
+        "trip": {
+          "trip_id": "53.TA.89-450-26a-7.18.R",
+          "route_id": "89-450-26a-7",
+          "direction_id": 1,
+          "start_date": "20261127",
+          "schedule_relationship": "SCHEDULED"
+        },
+        "stop_time_update": [
+          {
+            "stop_sequence": 19,
+            "stop_id": "it:22021:1801:0:7480",
+            "arrival": { "delay": 291 },
+            "departure": { "delay": 291 },
+            "schedule_relationship": "SCHEDULED"
+          },
+          {
+            "stop_sequence": 20,
+            "stop_id": "it:22021:1802:0:7482",
+            "arrival": { "delay": 291 },
+            "departure": { "delay": 291 },
+            "schedule_relationship": "SCHEDULED"
+          },
+          {
+            "stop_sequence": 21,
+            "stop_id": "it:22021:1803:0:7484",
+            "arrival": { "delay": 291 },
+            "departure": { "delay": 291 },
+            "schedule_relationship": "SCHEDULED"
+          },
+          {
+            "stop_sequence": 22,
+            "stop_id": "it:22021:1804:0:7486",
+            "arrival": { "delay": 291 },
+            "departure": { "delay": 291 },
+            "schedule_relationship": "SCHEDULED"
+          },
+          {
+            "stop_sequence": 23,
+            "stop_id": "it:22021:1805:0:41006",
+            "arrival": { "delay": 291 },
+            "departure": { "delay": 291 },
+            "schedule_relationship": "SCHEDULED"
+          },
+          {
+            "stop_sequence": 24,
+            "stop_id": "it:22021:3214:0:3254",
+            "arrival": { "delay": 291 },
+            "departure": { "delay": 291 },
+            "schedule_relationship": "SCHEDULED"
+          },
+          {
+            "stop_sequence": 25,
+            "stop_id": "it:22021:1807:0:7492",
+            "arrival": { "delay": 291 },
+            "departure": { "delay": 291 },
+            "schedule_relationship": "SCHEDULED"
+          },
+          {
+            "stop_sequence": 26,
+            "stop_id": "it:22021:1808:0:7494",
+            "arrival": { "delay": 291 },
+            "departure": { "delay": 291 },
+            "schedule_relationship": "SCHEDULED"
+          },
+          {
+            "stop_sequence": 27,
+            "stop_id": "it:22021:1809:0:2496",
+            "arrival": { "delay": 291 },
+            "departure": { "delay": 291 },
+            "schedule_relationship": "SCHEDULED"
+          },
+          {
+            "stop_sequence": 28,
+            "stop_id": "it:22021:1810:0:7498",
+            "arrival": { "delay": 291 },
+            "departure": { "delay": 291 },
+            "schedule_relationship": "SCHEDULED"
+          },
+          {
+            "stop_sequence": 29,
+            "stop_id": "it:22021:1811:0:7500",
+            "arrival": { "delay": 291 },
+            "departure": { "delay": 291 },
+            "schedule_relationship": "SCHEDULED"
+          },
+          {
+            "stop_sequence": 30,
+            "stop_id": "it:22021:1812:0:7502",
+            "arrival": { "delay": 291 },
+            "departure": { "delay": 291 },
+            "schedule_relationship": "SCHEDULED"
+          }
+        ],
+        "timestamp": 1795772040
+      }
+    },
+    {
+      "id": "271126_SIMOB_263_1562558583974134963_",
+      "trip_update": {
+        "trip": {
+          "trip_id": "38.T1.84-263-26a-3.5.H",
+          "route_id": "84-263-26a-3",
+          "direction_id": 0,
+          "start_date": "20261127",
+          "schedule_relationship": "SCHEDULED"
+        },
+        "stop_time_update": [
+          {
+            "stop_sequence": 5,
+            "stop_id": "it:22021:102:1:40753",
+            "arrival": { "delay": 262 },
+            "departure": { "delay": 262 },
+            "schedule_relationship": "SCHEDULED"
+          },
+          {
+            "stop_sequence": 11,
+            "stop_id": "it:22021:101:0:77",
+            "arrival": { "delay": 262 },
+            "departure": { "delay": 262 },
+            "schedule_relationship": "SCHEDULED"
+          },
+          {
+            "stop_sequence": 12,
+            "stop_id": "it:22021:111:0:40637",
+            "arrival": { "delay": 262 },
+            "departure": { "delay": 262 },
+            "schedule_relationship": "SCHEDULED"
+          }
+        ],
+        "timestamp": 1795772010
+      }
+    },
+    {
+      "id": "271126_RAI_310_1562559041681753409_it:apb:ServiceJourney:85310-Rainer-4-3-36600:13949",
+      "trip_update": {
+        "trip": {
+          "trip_id": "4.TA.85-310-26a-3.4.H",
+          "route_id": "85-310-26a-3",
+          "direction_id": 0,
+          "start_date": "20261127",
+          "schedule_relationship": "SCHEDULED"
+        },
+        "stop_time_update": [
+          {
+            "stop_sequence": 14,
+            "stop_id": "it:22021:1169:0:40952",
+            "arrival": { "delay": 257 },
+            "departure": { "delay": 257 },
+            "schedule_relationship": "SCHEDULED"
+          },
+          {
+            "stop_sequence": 15,
+            "stop_id": "it:22021:1170:1:7911",
+            "arrival": { "delay": 257 },
+            "departure": { "delay": 257 },
+            "schedule_relationship": "SCHEDULED"
+          },
+          {
+            "stop_sequence": 16,
+            "stop_id": "it:22021:1498:0:7913",
+            "arrival": { "delay": 257 },
+            "departure": { "delay": 257 },
+            "schedule_relationship": "SCHEDULED"
+          },
+          {
+            "stop_sequence": 17,
+            "stop_id": "it:22021:1497:0:7915",
+            "arrival": { "delay": 257 },
+            "departure": { "delay": 257 },
+            "schedule_relationship": "SCHEDULED"
+          },
+          {
+            "stop_sequence": 18,
+            "stop_id": "it:22021:1496:0:7917",
+            "arrival": { "delay": 257 },
+            "departure": { "delay": 257 },
+            "schedule_relationship": "SCHEDULED"
+          },
+          {
+            "stop_sequence": 19,
+            "stop_id": "it:22021:1495:0:7919",
+            "arrival": { "delay": 257 },
+            "departure": { "delay": 257 },
+            "schedule_relationship": "SCHEDULED"
+          },
+          {
+            "stop_sequence": 20,
+            "stop_id": "it:22021:3025:0:2884",
+            "arrival": { "delay": 257 },
+            "departure": { "delay": 257 },
+            "schedule_relationship": "SCHEDULED"
+          },
+          {
+            "stop_sequence": 21,
+            "stop_id": "it:22021:1494:0:7921",
+            "arrival": { "delay": 257 },
+            "departure": { "delay": 257 },
+            "schedule_relationship": "SCHEDULED"
+          },
+          {
+            "stop_sequence": 22,
+            "stop_id": "it:22021:1493:0:7923",
+            "arrival": { "delay": 257 },
+            "departure": { "delay": 257 },
+            "schedule_relationship": "SCHEDULED"
+          },
+          {
+            "stop_sequence": 23,
+            "stop_id": "it:22021:1491:0:7925",
+            "arrival": { "delay": 257 },
+            "departure": { "delay": 257 },
+            "schedule_relationship": "SCHEDULED"
+          },
+          {
+            "stop_sequence": 24,
+            "stop_id": "it:22021:1490:0:7927",
+            "arrival": { "delay": 257 },
+            "departure": { "delay": 257 },
+            "schedule_relationship": "SCHEDULED"
+          },
+          {
+            "stop_sequence": 25,
+            "stop_id": "it:22021:1489:0:1628",
+            "arrival": { "delay": 257 },
+            "departure": { "delay": 257 },
+            "schedule_relationship": "SCHEDULED"
+          }
+        ],
+        "timestamp": 1795772061
+      }
+    },
+    {
+      "id": "271126_SASA_210_1562557997576881198_",
+      "trip_update": {
+        "trip": {
+          "trip_id": "643.T1.1-210-26a-1.4.H",
+          "route_id": "1-210-26a-1",
+          "direction_id": 0,
+          "start_date": "20261127",
+          "schedule_relationship": "SCHEDULED"
+        },
+        "stop_time_update": [
+          {
+            "stop_sequence": 22,
+            "stop_id": "it:22021:2370:0:871",
+            "arrival": { "delay": 235 },
+            "departure": { "delay": 235 },
+            "schedule_relationship": "SCHEDULED"
+          },
+          {
+            "stop_sequence": 23,
+            "stop_id": "it:22021:2371:0:872",
+            "arrival": { "delay": 235 },
+            "departure": { "delay": 235 },
+            "schedule_relationship": "SCHEDULED"
+          }
+        ],
+        "timestamp": 1795772054
+      }
+    },
+    {
+      "id": "271126_BGP_441_1562558707605439504_it:apb:ServiceJourney:90441-Holzer-55-4-37680:14300",
+      "trip_update": {
+        "trip": {
+          "trip_id": "55.TA.90-441-26a-4.10.R",
+          "route_id": "90-441-26a-4",
+          "direction_id": 1,
+          "start_date": "20261127",
+          "schedule_relationship": "SCHEDULED"
+        },
+        "stop_time_update": [
+          {
+            "stop_sequence": 3,
+            "stop_id": "it:22021:1924:0:40995",
+            "arrival": { "delay": 194 },
+            "departure": { "delay": 194 },
+            "schedule_relationship": "SCHEDULED"
+          },
+          {
+            "stop_sequence": 4,
+            "stop_id": "it:22021:1925:0:7702",
+            "arrival": { "delay": 194 },
+            "departure": { "delay": 194 },
+            "schedule_relationship": "SCHEDULED"
+          },
+          {
+            "stop_sequence": 5,
+            "stop_id": "it:22021:2797:0:2412",
+            "arrival": { "delay": 194 },
+            "departure": { "delay": 194 },
+            "schedule_relationship": "SCHEDULED"
+          },
+          {
+            "stop_sequence": 6,
+            "stop_id": "it:22021:1926:0:7704",
+            "arrival": { "delay": 194 },
+            "departure": { "delay": 194 },
+            "schedule_relationship": "SCHEDULED"
+          },
+          {
+            "stop_sequence": 7,
+            "stop_id": "it:22021:1927:0:1494",
+            "arrival": { "delay": 194 },
+            "departure": { "delay": 194 },
+            "schedule_relationship": "SCHEDULED"
+          },
+          {
+            "stop_sequence": 8,
+            "stop_id": "it:22021:2640:0:2128",
+            "arrival": { "delay": 194 },
+            "departure": { "delay": 194 },
+            "schedule_relationship": "SCHEDULED"
+          },
+          {
+            "stop_sequence": 9,
+            "stop_id": "it:22021:1928:0:7706",
+            "arrival": { "delay": 194 },
+            "departure": { "delay": 194 },
+            "schedule_relationship": "SCHEDULED"
+          },
+          {
+            "stop_sequence": 10,
+            "stop_id": "it:22021:1929:0:7708",
+            "arrival": { "delay": 194 },
+            "departure": { "delay": 194 },
+            "schedule_relationship": "SCHEDULED"
+          },
+          {
+            "stop_sequence": 11,
+            "stop_id": "it:22021:1930:0:7710",
+            "arrival": { "delay": 194 },
+            "departure": { "delay": 194 },
+            "schedule_relationship": "SCHEDULED"
+          },
+          {
+            "stop_sequence": 12,
+            "stop_id": "it:22021:1931:0:7712",
+            "arrival": { "delay": 194 },
+            "departure": { "delay": 194 },
+            "schedule_relationship": "SCHEDULED"
+          },
+          {
+            "stop_sequence": 13,
+            "stop_id": "it:22021:1932:0:7714",
+            "arrival": { "delay": 194 },
+            "departure": { "delay": 194 },
+            "schedule_relationship": "SCHEDULED"
+          },
+          {
+            "stop_sequence": 14,
+            "stop_id": "it:22021:1933:0:7716",
+            "arrival": { "delay": 194 },
+            "departure": { "delay": 194 },
+            "schedule_relationship": "SCHEDULED"
+          }
+        ],
+        "timestamp": 1795772101
+      }
+    },
+    {
+      "id": "271126_PIZ_401_1562558361080431713_it:apb:ServiceJourney:87401-Pizzin-44-14-35220:16487",
+      "trip_update": {
+        "trip": {
+          "trip_id": "44.TA.87-401-26a-14.12.R",
+          "route_id": "87-401-26a-14",
+          "direction_id": 1,
+          "start_date": "20261127",
+          "schedule_relationship": "SCHEDULED"
+        },
+        "stop_time_update": [
+          {
+            "stop_sequence": 22,
+            "stop_id": "it:22021:1187:0:7040",
+            "arrival": { "delay": 187 },
+            "departure": { "delay": 187 },
+            "schedule_relationship": "SCHEDULED"
+          },
+          {
+            "stop_sequence": 23,
+            "stop_id": "it:22021:2609:0:1905",
+            "arrival": { "delay": 187 },
+            "departure": { "delay": 187 },
+            "schedule_relationship": "SCHEDULED"
+          },
+          {
+            "stop_sequence": 24,
+            "stop_id": "it:22021:1725:1:1911",
+            "arrival": { "delay": 187 },
+            "departure": { "delay": 187 },
+            "schedule_relationship": "SCHEDULED"
+          },
+          {
+            "stop_sequence": 25,
+            "stop_id": "it:22021:1190:0:7044",
+            "arrival": { "delay": 187 },
+            "departure": { "delay": 187 },
+            "schedule_relationship": "SCHEDULED"
+          },
+          {
+            "stop_sequence": 26,
+            "stop_id": "it:22021:1191:0:1367",
+            "arrival": { "delay": 187 },
+            "departure": { "delay": 187 },
+            "schedule_relationship": "SCHEDULED"
+          },
+          {
+            "stop_sequence": 27,
+            "stop_id": "it:22021:1192:0:7046",
+            "arrival": { "delay": 187 },
+            "departure": { "delay": 187 },
+            "schedule_relationship": "SCHEDULED"
+          },
+          {
+            "stop_sequence": 28,
+            "stop_id": "it:22021:2236:0:40781",
+            "arrival": { "delay": 187 },
+            "departure": { "delay": 187 },
+            "schedule_relationship": "SCHEDULED"
+          },
+          {
+            "stop_sequence": 29,
+            "stop_id": "it:22021:1753:0:40751",
+            "arrival": { "delay": 187 },
+            "departure": { "delay": 187 },
+            "schedule_relationship": "SCHEDULED"
+          },
+          {
+            "stop_sequence": 30,
+            "stop_id": "it:22021:1196:0:7860",
+            "arrival": { "delay": 187 },
+            "departure": { "delay": 187 },
+            "schedule_relationship": "SCHEDULED"
+          },
+          {
+            "stop_sequence": 31,
+            "stop_id": "it:22021:1194:1:3091",
+            "arrival": { "delay": 187 },
+            "schedule_relationship": "SCHEDULED"
+          }
+        ],
+        "timestamp": 1795771992
+      }
+    },
+    {
+      "id": "271126_KSM_185_1562558682733216813_it:apb:ServiceJourney:82185-KSM-29-1-37080:138",
+      "trip_update": {
+        "trip": {
+          "trip_id": "29.TA.82-185-26a-1.3.R",
+          "route_id": "82-185-26a-1",
+          "direction_id": 1,
+          "start_date": "20261127",
+          "schedule_relationship": "SCHEDULED"
+        },
+        "stop_time_update": [
+          {
+            "stop_sequence": 8,
+            "stop_id": "it:22021:856:0:8872",
+            "arrival": { "delay": 157 },
+            "departure": { "delay": 157 },
+            "schedule_relationship": "SCHEDULED"
+          },
+          {
+            "stop_sequence": 9,
+            "stop_id": "it:22021:2569:0:2079",
+            "arrival": { "delay": 157 },
+            "departure": { "delay": 157 },
+            "schedule_relationship": "SCHEDULED"
+          },
+          {
+            "stop_sequence": 11,
+            "stop_id": "it:22021:973:0:8953",
+            "arrival": { "delay": 157 },
+            "departure": { "delay": 157 },
+            "schedule_relationship": "SCHEDULED"
+          },
+          {
+            "stop_sequence": 12,
+            "stop_id": "it:22021:974:0:8956",
+            "arrival": { "delay": 157 },
+            "departure": { "delay": 157 },
+            "schedule_relationship": "SCHEDULED"
+          },
+          {
+            "stop_sequence": 13,
+            "stop_id": "it:22021:972:0:8958",
+            "arrival": { "delay": 157 },
+            "departure": { "delay": 157 },
+            "schedule_relationship": "SCHEDULED"
+          },
+          {
+            "stop_sequence": 14,
+            "stop_id": "it:22021:970:0:8960",
+            "arrival": { "delay": 157 },
+            "departure": { "delay": 157 },
+            "schedule_relationship": "SCHEDULED"
+          },
+          {
+            "stop_sequence": 15,
+            "stop_id": "it:22021:969:0:1205",
+            "arrival": { "delay": 157 },
+            "departure": { "delay": 157 },
+            "schedule_relationship": "SCHEDULED"
+          },
+          {
+            "stop_sequence": 16,
+            "stop_id": "it:22021:968:0:1207",
+            "arrival": { "delay": 157 },
+            "departure": { "delay": 157 },
+            "schedule_relationship": "SCHEDULED"
+          },
+          {
+            "stop_sequence": 17,
+            "stop_id": "it:22021:967:0:8962",
+            "arrival": { "delay": 157 },
+            "departure": { "delay": 157 },
+            "schedule_relationship": "SCHEDULED"
+          },
+          {
+            "stop_sequence": 18,
+            "stop_id": "it:22021:966:0:8964",
+            "arrival": { "delay": 157 },
+            "departure": { "delay": 157 },
+            "schedule_relationship": "SCHEDULED"
+          },
+          {
+            "stop_sequence": 19,
+            "stop_id": "it:22021:965:0:8966",
+            "arrival": { "delay": 157 },
+            "departure": { "delay": 157 },
+            "schedule_relationship": "SCHEDULED"
+          },
+          {
+            "stop_sequence": 20,
+            "stop_id": "it:22021:964:0:8968",
+            "arrival": { "delay": 157 },
+            "departure": { "delay": 157 },
+            "schedule_relationship": "SCHEDULED"
+          }
+        ],
+        "timestamp": 1795771962
+      }
+    },
+    {
+      "id": "271126_BGP_453_1562558707580273820_it:apb:ServiceJourney:89453-KronplM-13-1-37800:149",
+      "trip_update": {
+        "trip": {
+          "trip_id": "13.TA.89-453-26a-1.3.R",
+          "route_id": "89-453-26a-1",
+          "direction_id": 1,
+          "start_date": "20261127",
+          "schedule_relationship": "SCHEDULED"
+        },
+        "stop_time_update": [
+          {
+            "stop_sequence": 2,
+            "stop_id": "it:22021:1841:0:7551",
+            "arrival": { "delay": 136 },
+            "departure": { "delay": 136 },
+            "schedule_relationship": "SCHEDULED"
+          },
+          {
+            "stop_sequence": 3,
+            "stop_id": "it:22021:2552:0:2152",
+            "arrival": { "delay": 136 },
+            "departure": { "delay": 136 },
+            "schedule_relationship": "SCHEDULED"
+          },
+          {
+            "stop_sequence": 4,
+            "stop_id": "it:22021:1842:0:7554",
+            "arrival": { "delay": 136 },
+            "departure": { "delay": 136 },
+            "schedule_relationship": "SCHEDULED"
+          },
+          {
+            "stop_sequence": 5,
+            "stop_id": "it:22021:2613:0:2269",
+            "arrival": { "delay": 136 },
+            "departure": { "delay": 136 },
+            "schedule_relationship": "SCHEDULED"
+          },
+          {
+            "stop_sequence": 6,
+            "stop_id": "it:22021:1843:0:7570",
+            "arrival": { "delay": 136 },
+            "departure": { "delay": 136 },
+            "schedule_relationship": "SCHEDULED"
+          },
+          {
+            "stop_sequence": 7,
+            "stop_id": "it:22021:1844:0:41034",
+            "arrival": { "delay": 136 },
+            "departure": { "delay": 136 },
+            "schedule_relationship": "SCHEDULED"
+          },
+          {
+            "stop_sequence": 8,
+            "stop_id": "it:22021:1845:0:7574",
+            "arrival": { "delay": 136 },
+            "departure": { "delay": 136 },
+            "schedule_relationship": "SCHEDULED"
+          },
+          {
+            "stop_sequence": 9,
+            "stop_id": "it:22021:1846:0:7576",
+            "arrival": { "delay": 136 },
+            "departure": { "delay": 136 },
+            "schedule_relationship": "SCHEDULED"
+          },
+          {
+            "stop_sequence": 10,
+            "stop_id": "it:22021:2570:0:2099",
+            "arrival": { "delay": 136 },
+            "departure": { "delay": 136 },
+            "schedule_relationship": "SCHEDULED"
+          },
+          {
+            "stop_sequence": 11,
+            "stop_id": "it:22021:1847:0:7578",
+            "arrival": { "delay": 136 },
+            "departure": { "delay": 136 },
+            "schedule_relationship": "SCHEDULED"
+          },
+          {
+            "stop_sequence": 12,
+            "stop_id": "it:22021:1848:0:7579",
+            "arrival": { "delay": 136 },
+            "schedule_relationship": "SCHEDULED"
+          }
+        ],
+        "timestamp": 1795771942
+      }
+    },
+    {
+      "id": "271126_KSM_182_1562558682733216780_it:apb:ServiceJourney:82182-KSM-7-2-37920:15489",
+      "trip_update": {
+        "trip": {
+          "trip_id": "7.TA.82-182-26a-2.17.H",
+          "route_id": "82-182-26a-2",
+          "direction_id": 0,
+          "start_date": "20261127",
+          "schedule_relationship": "SCHEDULED"
+        },
+        "stop_time_update": [
+          {
+            "stop_sequence": 2,
+            "stop_id": "it:22021:3548:0:35481",
+            "arrival": { "delay": 119 },
+            "departure": { "delay": 119 },
+            "schedule_relationship": "SCHEDULED"
+          },
+          {
+            "stop_sequence": 3,
+            "stop_id": "it:22021:3549:0:35491",
+            "arrival": { "delay": 119 },
+            "departure": { "delay": 119 },
+            "schedule_relationship": "SCHEDULED"
+          },
+          {
+            "stop_sequence": 4,
+            "stop_id": "it:22021:1374:0:3012",
+            "arrival": { "delay": 119 },
+            "departure": { "delay": 119 },
+            "schedule_relationship": "SCHEDULED"
+          },
+          {
+            "stop_sequence": 5,
+            "stop_id": "it:22021:1373:0:8533",
+            "arrival": { "delay": 119 },
+            "departure": { "delay": 119 },
+            "schedule_relationship": "SCHEDULED"
+          },
+          {
+            "stop_sequence": 6,
+            "stop_id": "it:22021:3094:0:3010",
+            "arrival": { "delay": 119 },
+            "departure": { "delay": 119 },
+            "schedule_relationship": "SCHEDULED"
+          },
+          {
+            "stop_sequence": 7,
+            "stop_id": "it:22021:2789:0:2046",
+            "arrival": { "delay": 119 },
+            "departure": { "delay": 119 },
+            "schedule_relationship": "SCHEDULED"
+          },
+          {
+            "stop_sequence": 8,
+            "stop_id": "it:22021:1372:0:8531",
+            "arrival": { "delay": 119 },
+            "departure": { "delay": 119 },
+            "schedule_relationship": "SCHEDULED"
+          },
+          {
+            "stop_sequence": 9,
+            "stop_id": "it:22021:3550:0:35501",
+            "arrival": { "delay": 119 },
+            "departure": { "delay": 119 },
+            "schedule_relationship": "SCHEDULED"
+          },
+          {
+            "stop_sequence": 10,
+            "stop_id": "it:22021:1371:0:8529",
+            "arrival": { "delay": 119 },
+            "departure": { "delay": 119 },
+            "schedule_relationship": "SCHEDULED"
+          },
+          {
+            "stop_sequence": 11,
+            "stop_id": "it:22021:1370:0:8527",
+            "arrival": { "delay": 119 },
+            "departure": { "delay": 119 },
+            "schedule_relationship": "SCHEDULED"
+          },
+          {
+            "stop_sequence": 12,
+            "stop_id": "it:22021:1369:0:8525",
+            "arrival": { "delay": 119 },
+            "departure": { "delay": 119 },
+            "schedule_relationship": "SCHEDULED"
+          },
+          {
+            "stop_sequence": 13,
+            "stop_id": "it:22021:1368:0:1718",
+            "arrival": { "delay": 119 },
+            "departure": { "delay": 119 },
+            "schedule_relationship": "SCHEDULED"
+          }
+        ],
+        "timestamp": 1795772048
+      }
+    },
+    {
+      "id": "271126_SASA_240_1562557997392331805_",
+      "trip_update": {
+        "trip": {
+          "trip_id": "75.TA.80-240-26a-1.10.R",
+          "route_id": "80-240-26a-1",
+          "direction_id": 1,
+          "start_date": "20261127",
+          "schedule_relationship": "SCHEDULED"
+        },
+        "stop_time_update": [
+          {
+            "stop_sequence": 13,
+            "stop_id": "it:22021:229:0:320",
+            "arrival": { "delay": 105 },
+            "departure": { "delay": 105 },
+            "schedule_relationship": "SCHEDULED"
+          }
+        ],
+        "timestamp": 1795772030
+      }
+    },
+    {
+      "id": "271126_KSM_184_1562558682724828216_it:apb:ServiceJourney:82184-KSM-58-9-37980:16353",
+      "trip_update": {
+        "trip": {
+          "trip_id": "58.T0.82-184-26a-9.22.R",
+          "route_id": "82-184-26a-9",
+          "direction_id": 1,
+          "start_date": "20261127",
+          "schedule_relationship": "SCHEDULED"
+        },
+        "stop_time_update": [
+          {
+            "stop_sequence": 2,
+            "stop_id": "it:22021:901:0:1013",
+            "arrival": { "delay": 74 },
+            "departure": { "delay": 74 },
+            "schedule_relationship": "SCHEDULED"
+          },
+          {
+            "stop_sequence": 3,
+            "stop_id": "it:22021:902:0:1016",
+            "arrival": { "delay": 74 },
+            "departure": { "delay": 74 },
+            "schedule_relationship": "SCHEDULED"
+          },
+          {
+            "stop_sequence": 4,
+            "stop_id": "it:22021:903:0:6832",
+            "arrival": { "delay": 74 },
+            "departure": { "delay": 74 },
+            "schedule_relationship": "SCHEDULED"
+          },
+          {
+            "stop_sequence": 5,
+            "stop_id": "it:22021:904:0:6834",
+            "arrival": { "delay": 74 },
+            "departure": { "delay": 74 },
+            "schedule_relationship": "SCHEDULED"
+          },
+          {
+            "stop_sequence": 6,
+            "stop_id": "it:22021:905:0:6835",
+            "arrival": { "delay": 74 },
+            "departure": { "delay": 74 },
+            "schedule_relationship": "SCHEDULED"
+          },
+          {
+            "stop_sequence": 7,
+            "stop_id": "it:22021:904:0:6833",
+            "arrival": { "delay": 74 },
+            "departure": { "delay": 74 },
+            "schedule_relationship": "SCHEDULED"
+          },
+          {
+            "stop_sequence": 8,
+            "stop_id": "it:22021:903:0:6831",
+            "arrival": { "delay": 74 },
+            "departure": { "delay": 74 },
+            "schedule_relationship": "SCHEDULED"
+          },
+          {
+            "stop_sequence": 9,
+            "stop_id": "it:22021:911:0:1020",
+            "arrival": { "delay": 74 },
+            "departure": { "delay": 74 },
+            "schedule_relationship": "SCHEDULED"
+          },
+          {
+            "stop_sequence": 10,
+            "stop_id": "it:22021:910:0:1022",
+            "arrival": { "delay": 74 },
+            "departure": { "delay": 74 },
+            "schedule_relationship": "SCHEDULED"
+          },
+          {
+            "stop_sequence": 11,
+            "stop_id": "it:22021:909:0:1023",
+            "arrival": { "delay": 74 },
+            "departure": { "delay": 74 },
+            "schedule_relationship": "SCHEDULED"
+          },
+          {
+            "stop_sequence": 12,
+            "stop_id": "it:22021:910:0:1021",
+            "arrival": { "delay": 74 },
+            "departure": { "delay": 74 },
+            "schedule_relationship": "SCHEDULED"
+          },
+          {
+            "stop_sequence": 13,
+            "stop_id": "it:22021:911:0:6841",
+            "arrival": { "delay": 74 },
+            "departure": { "delay": 74 },
+            "schedule_relationship": "SCHEDULED"
+          }
+        ],
+        "timestamp": 1795772056
+      }
+    },
+    {
+      "id": "271126_PIZ_3201_1562558361072043032_it:apb:ServiceJourney:8632011-Pizzin-44-2-35160:1",
+      "trip_update": {
+        "trip": {
+          "trip_id": "44.T0.86-320-1-26a-2.1.H",
+          "route_id": "86-320-1-26a-2",
+          "direction_id": 0,
+          "start_date": "20261127",
+          "schedule_relationship": "SCHEDULED"
+        },
+        "stop_time_update": [
+          {
+            "stop_sequence": 1,
+            "stop_id": "it:22021:1543:0:8333",
+            "arrival": { "delay": 67 },
+            "schedule_relationship": "SCHEDULED"
+          },
+          {
+            "stop_sequence": 37,
+            "stop_id": "it:22021:1533:0:40700",
+            "arrival": { "delay": 67 },
+            "departure": { "delay": 67 },
+            "schedule_relationship": "SCHEDULED"
+          },
+          {
+            "stop_sequence": 39,
+            "stop_id": "it:22021:1000:0:8318",
+            "arrival": { "delay": 67 },
+            "departure": { "delay": 67 },
+            "schedule_relationship": "SCHEDULED"
+          },
+          {
+            "stop_sequence": 40,
+            "stop_id": "it:22021:1534:0:40698",
+            "arrival": { "delay": 67 },
+            "departure": { "delay": 67 },
+            "schedule_relationship": "SCHEDULED"
+          },
+          {
+            "stop_sequence": 41,
+            "stop_id": "it:22021:1001:0:8320",
+            "arrival": { "delay": 67 },
+            "departure": { "delay": 67 },
+            "schedule_relationship": "SCHEDULED"
+          },
+          {
+            "stop_sequence": 42,
+            "stop_id": "it:22021:1536:0:8322",
+            "arrival": { "delay": 67 },
+            "departure": { "delay": 67 },
+            "schedule_relationship": "SCHEDULED"
+          },
+          {
+            "stop_sequence": 43,
+            "stop_id": "it:22021:1539:0:8326",
+            "arrival": { "delay": 67 },
+            "departure": { "delay": 67 },
+            "schedule_relationship": "SCHEDULED"
+          },
+          {
+            "stop_sequence": 44,
+            "stop_id": "it:22021:1540:0:8328",
+            "arrival": { "delay": 67 },
+            "departure": { "delay": 67 },
+            "schedule_relationship": "SCHEDULED"
+          },
+          {
+            "stop_sequence": 45,
+            "stop_id": "it:22021:1541:0:8330",
+            "arrival": { "delay": 67 },
+            "departure": { "delay": 67 },
+            "schedule_relationship": "SCHEDULED"
+          },
+          {
+            "stop_sequence": 46,
+            "stop_id": "it:22021:1542:0:8332",
+            "arrival": { "delay": 67 },
+            "departure": { "delay": 67 },
+            "schedule_relationship": "SCHEDULED"
+          }
+        ],
+        "timestamp": 1795772050
+      }
+    },
+    {
+      "id": "271126_BGP_441_1562558707588662335_it:apb:ServiceJourney:90441-Holzer-58-4-37740:14314",
+      "trip_update": {
+        "trip": {
+          "trip_id": "58.TA.90-441-26a-4.4.H",
+          "route_id": "90-441-26a-4",
+          "direction_id": 0,
+          "start_date": "20261127",
+          "schedule_relationship": "SCHEDULED"
+        },
+        "stop_time_update": [
+          {
+            "stop_sequence": 6,
+            "stop_id": "it:22021:1938:0:7725",
+            "arrival": { "delay": 55 },
+            "departure": { "delay": 55 },
+            "schedule_relationship": "SCHEDULED"
+          },
+          {
+            "stop_sequence": 7,
+            "stop_id": "it:22021:1937:0:7724",
+            "arrival": { "delay": 55 },
+            "departure": { "delay": 55 },
+            "schedule_relationship": "SCHEDULED"
+          },
+          {
+            "stop_sequence": 8,
+            "stop_id": "it:22021:2509:0:1484",
+            "arrival": { "delay": 55 },
+            "departure": { "delay": 55 },
+            "schedule_relationship": "SCHEDULED"
+          },
+          {
+            "stop_sequence": 9,
+            "stop_id": "it:22021:1936:0:7721",
+            "arrival": { "delay": 55 },
+            "departure": { "delay": 55 },
+            "schedule_relationship": "SCHEDULED"
+          },
+          {
+            "stop_sequence": 10,
+            "stop_id": "it:22021:1935:0:7719",
+            "arrival": { "delay": 55 },
+            "departure": { "delay": 55 },
+            "schedule_relationship": "SCHEDULED"
+          },
+          {
+            "stop_sequence": 11,
+            "stop_id": "it:22021:1934:0:7717",
+            "arrival": { "delay": 55 },
+            "departure": { "delay": 55 },
+            "schedule_relationship": "SCHEDULED"
+          },
+          {
+            "stop_sequence": 12,
+            "stop_id": "it:22021:1933:0:7715",
+            "arrival": { "delay": 55 },
+            "departure": { "delay": 55 },
+            "schedule_relationship": "SCHEDULED"
+          },
+          {
+            "stop_sequence": 13,
+            "stop_id": "it:22021:1932:0:7713",
+            "arrival": { "delay": 55 },
+            "departure": { "delay": 55 },
+            "schedule_relationship": "SCHEDULED"
+          },
+          {
+            "stop_sequence": 14,
+            "stop_id": "it:22021:1931:0:7711",
+            "arrival": { "delay": 55 },
+            "departure": { "delay": 55 },
+            "schedule_relationship": "SCHEDULED"
+          },
+          {
+            "stop_sequence": 15,
+            "stop_id": "it:22021:1930:0:7709",
+            "arrival": { "delay": 55 },
+            "departure": { "delay": 55 },
+            "schedule_relationship": "SCHEDULED"
+          },
+          {
+            "stop_sequence": 16,
+            "stop_id": "it:22021:1929:0:7707",
+            "arrival": { "delay": 55 },
+            "departure": { "delay": 55 },
+            "schedule_relationship": "SCHEDULED"
+          },
+          {
+            "stop_sequence": 17,
+            "stop_id": "it:22021:1928:0:7705",
+            "arrival": { "delay": 55 },
+            "departure": { "delay": 55 },
+            "schedule_relationship": "SCHEDULED"
+          }
+        ],
+        "timestamp": 1795772040
+      }
+    },
+    {
+      "id": "271126_BGP_460_1562558707571885194_it:apb:ServiceJourney:88460-KronplM-3-15-34500:16152",
+      "trip_update": {
+        "trip": {
+          "trip_id": "3.TA.88-460-26a-15.7.H",
+          "route_id": "88-460-26a-15",
+          "direction_id": 0,
+          "start_date": "20261127",
+          "schedule_relationship": "SCHEDULED"
+        },
+        "stop_time_update": [
+          {
+            "stop_sequence": 32,
+            "stop_id": "it:22021:1239:0:7304",
+            "arrival": { "delay": 45 },
+            "departure": { "delay": 45 },
+            "schedule_relationship": "SCHEDULED"
+          },
+          {
+            "stop_sequence": 33,
+            "stop_id": "it:22021:1238:0:7302",
+            "arrival": { "delay": 45 },
+            "departure": { "delay": 45 },
+            "schedule_relationship": "SCHEDULED"
+          },
+          {
+            "stop_sequence": 34,
+            "stop_id": "it:22021:1237:0:7300",
+            "arrival": { "delay": 45 },
+            "departure": { "delay": 45 },
+            "schedule_relationship": "SCHEDULED"
+          },
+          {
+            "stop_sequence": 35,
+            "stop_id": "it:22021:1188:0:1917",
+            "arrival": { "delay": 45 },
+            "departure": { "delay": 45 },
+            "schedule_relationship": "SCHEDULED"
+          },
+          {
+            "stop_sequence": 36,
+            "stop_id": "it:22021:1725:1:1911",
+            "arrival": { "delay": 45 },
+            "departure": { "delay": 45 },
+            "schedule_relationship": "SCHEDULED"
+          },
+          {
+            "stop_sequence": 37,
+            "stop_id": "it:22021:1190:0:7044",
+            "arrival": { "delay": 45 },
+            "departure": { "delay": 45 },
+            "schedule_relationship": "SCHEDULED"
+          },
+          {
+            "stop_sequence": 38,
+            "stop_id": "it:22021:1191:0:1367",
+            "arrival": { "delay": 45 },
+            "departure": { "delay": 45 },
+            "schedule_relationship": "SCHEDULED"
+          },
+          {
+            "stop_sequence": 39,
+            "stop_id": "it:22021:1192:0:7046",
+            "arrival": { "delay": 45 },
+            "departure": { "delay": 45 },
+            "schedule_relationship": "SCHEDULED"
+          },
+          {
+            "stop_sequence": 40,
+            "stop_id": "it:22021:2236:0:40781",
+            "arrival": { "delay": 45 },
+            "departure": { "delay": 45 },
+            "schedule_relationship": "SCHEDULED"
+          },
+          {
+            "stop_sequence": 41,
+            "stop_id": "it:22021:1753:0:40751",
+            "arrival": { "delay": 45 },
+            "departure": { "delay": 45 },
+            "schedule_relationship": "SCHEDULED"
+          },
+          {
+            "stop_sequence": 42,
+            "stop_id": "it:22021:1196:0:7860",
+            "arrival": { "delay": 45 },
+            "departure": { "delay": 45 },
+            "schedule_relationship": "SCHEDULED"
+          },
+          {
+            "stop_sequence": 43,
+            "stop_id": "it:22021:1194:1:3089",
+            "arrival": { "delay": 45 },
+            "schedule_relationship": "SCHEDULED"
+          }
+        ],
+        "timestamp": 1795771852
+      }
+    },
+    {
+      "id": "271126_STA_9277_1562558861829997574_it:apb:ServiceJourney:219277-GeMals-6-3-37800:3",
+      "trip_update": {
+        "trip": {
+          "trip_id": "6.TA.21-277-26a-3.1.H",
+          "route_id": "21-277-26a-3",
+          "direction_id": 0,
+          "start_date": "20261127",
+          "schedule_relationship": "SCHEDULED"
+        },
+        "stop_time_update": [
+          {
+            "stop_sequence": 2,
+            "stop_id": "it:22021:56:0:9498",
+            "arrival": { "delay": 25 },
+            "departure": { "delay": 25 },
+            "schedule_relationship": "SCHEDULED"
+          },
+          {
+            "stop_sequence": 3,
+            "stop_id": "it:22021:660:0:2338",
+            "arrival": { "delay": 25 },
+            "departure": { "delay": 25 },
+            "schedule_relationship": "SCHEDULED"
+          },
+          {
+            "stop_sequence": 4,
+            "stop_id": "it:22021:2535:0:2393",
+            "arrival": { "delay": 25 },
+            "departure": { "delay": 25 },
+            "schedule_relationship": "SCHEDULED"
+          },
+          {
+            "stop_sequence": 5,
+            "stop_id": "it:22021:37:0:9497",
+            "arrival": { "delay": 25 },
+            "departure": { "delay": 25 },
+            "schedule_relationship": "SCHEDULED"
+          },
+          {
+            "stop_sequence": 6,
+            "stop_id": "it:22021:164:0:1918",
+            "arrival": { "delay": 25 },
+            "departure": { "delay": 25 },
+            "schedule_relationship": "SCHEDULED"
+          },
+          {
+            "stop_sequence": 7,
+            "stop_id": "it:22021:35:0:1934",
+            "arrival": { "delay": 25 },
+            "departure": { "delay": 25 },
+            "schedule_relationship": "SCHEDULED"
+          },
+          {
+            "stop_sequence": 8,
+            "stop_id": "it:22021:120:0:1921",
+            "arrival": { "delay": 25 },
+            "departure": { "delay": 25 },
+            "schedule_relationship": "SCHEDULED"
+          },
+          {
+            "stop_sequence": 9,
+            "stop_id": "it:22021:36:1:40020",
+            "arrival": { "delay": 25 },
+            "schedule_relationship": "SCHEDULED"
+          }
+        ],
+        "timestamp": 1795771832
+      }
+    },
+    {
+      "id": "271126_RAI_319_1562559041681753106_it:apb:ServiceJourney:85319-Rainer-3-1-37860:37",
+      "trip_update": {
+        "trip": {
+          "trip_id": "3.TA.85-319-26a-3.6.H",
+          "route_id": "85-319-26a-3",
+          "direction_id": 0,
+          "start_date": "20261127",
+          "schedule_relationship": "SCHEDULED"
+        },
+        "stop_time_update": [
+          {
+            "stop_sequence": 6,
+            "stop_id": "it:22021:1433:0:1458",
+            "arrival": { "delay": 3 },
+            "departure": { "delay": 3 },
+            "schedule_relationship": "SCHEDULED"
+          },
+          {
+            "stop_sequence": 7,
+            "stop_id": "it:22021:1432:0:8033",
+            "arrival": { "delay": 3 },
+            "departure": { "delay": 3 },
+            "schedule_relationship": "SCHEDULED"
+          },
+          {
+            "stop_sequence": 8,
+            "stop_id": "it:22021:1431:0:8031",
+            "arrival": { "delay": 3 },
+            "departure": { "delay": 3 },
+            "schedule_relationship": "SCHEDULED"
+          },
+          {
+            "stop_sequence": 9,
+            "stop_id": "it:22021:1430:0:1723",
+            "arrival": { "delay": 3 },
+            "departure": { "delay": 3 },
+            "schedule_relationship": "SCHEDULED"
+          },
+          {
+            "stop_sequence": 10,
+            "stop_id": "it:22021:1429:0:8007",
+            "arrival": { "delay": 3 },
+            "departure": { "delay": 3 },
+            "schedule_relationship": "SCHEDULED"
+          },
+          {
+            "stop_sequence": 11,
+            "stop_id": "it:22021:1428:0:8005",
+            "arrival": { "delay": 3 },
+            "departure": { "delay": 3 },
+            "schedule_relationship": "SCHEDULED"
+          },
+          {
+            "stop_sequence": 12,
+            "stop_id": "it:22021:1427:0:8003",
+            "arrival": { "delay": 3 },
+            "departure": { "delay": 3 },
+            "schedule_relationship": "SCHEDULED"
+          },
+          {
+            "stop_sequence": 13,
+            "stop_id": "it:22021:1426:0:8001",
+            "arrival": { "delay": 3 },
+            "departure": { "delay": 3 },
+            "schedule_relationship": "SCHEDULED"
+          },
+          {
+            "stop_sequence": 14,
+            "stop_id": "it:22021:1425:0:1681",
+            "arrival": { "delay": 3 },
+            "departure": { "delay": 3 },
+            "schedule_relationship": "SCHEDULED"
+          },
+          {
+            "stop_sequence": 15,
+            "stop_id": "it:22021:3004:0:2813",
+            "arrival": { "delay": 3 },
+            "departure": { "delay": 3 },
+            "schedule_relationship": "SCHEDULED"
+          },
+          {
+            "stop_sequence": 16,
+            "stop_id": "it:22021:1419:0:1456",
+            "arrival": { "delay": 3 },
+            "departure": { "delay": 3 },
+            "schedule_relationship": "SCHEDULED"
+          },
+          {
+            "stop_sequence": 17,
+            "stop_id": "it:22021:1393:1:8101",
+            "arrival": { "delay": 3 },
+            "departure": { "delay": 3 },
+            "schedule_relationship": "SCHEDULED"
+          }
+        ],
+        "timestamp": 1795772050
+      }
+    },
+    {
+      "id": "271126_SIMOB_130_1562558583974134900_",
+      "trip_update": {
+        "trip": {
+          "trip_id": "5.TA.81-130-26a-4.1.H",
+          "route_id": "81-130-26a-4",
+          "direction_id": 0,
+          "start_date": "20261127",
+          "schedule_relationship": "SCHEDULED"
+        },
+        "stop_time_update": [
+          {
+            "stop_sequence": 5,
+            "stop_id": "it:22021:702:0:9445",
+            "arrival": { "delay": 0 },
+            "departure": { "delay": 0 },
+            "schedule_relationship": "SCHEDULED"
+          }
+        ],
+        "timestamp": 1795766580
+      }
+    },
+    {
+      "id": "271126_SASA_132_1562557997492995144_",
+      "trip_update": {
+        "trip": {
+          "trip_id": "23.T0.80-132-26a-3.5.H",
+          "route_id": "80-132-26a-3",
+          "direction_id": 0,
+          "start_date": "20261127",
+          "schedule_relationship": "SCHEDULED"
+        },
+        "stop_time_update": [
+          {
+            "stop_sequence": 1,
+            "stop_id": "it:22021:784:0:9580",
+            "arrival": { "delay": 0 },
+            "schedule_relationship": "SCHEDULED"
+          },
+          {
+            "stop_sequence": 3,
+            "stop_id": "it:22021:766:0:9574",
+            "arrival": { "delay": 0 },
+            "departure": { "delay": 0 },
+            "schedule_relationship": "SCHEDULED"
+          },
+          {
+            "stop_sequence": 5,
+            "stop_id": "it:22021:766:0:9573",
+            "arrival": { "delay": 0 },
+            "departure": { "delay": 0 },
+            "schedule_relationship": "SCHEDULED"
+          }
+        ],
+        "timestamp": 1795766741
+      }
+    },
+    {
+      "id": "271126_SIMOB_170_1562558583965746284_",
+      "trip_update": {
+        "trip": {
+          "trip_id": "13.TA.83-170-26a-3.4.H",
+          "route_id": "83-170-26a-3",
+          "direction_id": 0,
+          "start_date": "20261127",
+          "schedule_relationship": "SCHEDULED"
+        },
+        "stop_time_update": [
+          {
+            "stop_sequence": 1,
+            "stop_id": "it:22021:2958:0:2817",
+            "arrival": { "delay": 0 },
+            "schedule_relationship": "SCHEDULED"
+          },
+          {
+            "stop_sequence": 22,
+            "stop_id": "it:22021:870:0:8895",
+            "arrival": { "delay": 0 },
+            "departure": { "delay": 0 },
+            "schedule_relationship": "SCHEDULED"
+          },
+          {
+            "stop_sequence": 23,
+            "stop_id": "it:22021:871:0:8898",
+            "arrival": { "delay": 0 },
+            "departure": { "delay": 0 },
+            "schedule_relationship": "SCHEDULED"
+          },
+          {
+            "stop_sequence": 24,
+            "stop_id": "it:22021:872:0:1182",
+            "arrival": { "delay": 0 },
+            "departure": { "delay": 0 },
+            "schedule_relationship": "SCHEDULED"
+          },
+          {
+            "stop_sequence": 26,
+            "stop_id": "it:22021:872:0:1185",
+            "arrival": { "delay": 0 },
+            "departure": { "delay": 0 },
+            "schedule_relationship": "SCHEDULED"
+          },
+          {
+            "stop_sequence": 27,
+            "stop_id": "it:22021:871:0:8897",
+            "arrival": { "delay": 0 },
+            "departure": { "delay": 0 },
+            "schedule_relationship": "SCHEDULED"
+          },
+          {
+            "stop_sequence": 28,
+            "stop_id": "it:22021:870:0:8896",
+            "arrival": { "delay": 0 },
+            "departure": { "delay": 0 },
+            "schedule_relationship": "SCHEDULED"
+          },
+          {
+            "stop_sequence": 34,
+            "stop_id": "it:22021:1093:0:8801",
+            "arrival": { "delay": 0 },
+            "departure": { "delay": 0 },
+            "schedule_relationship": "SCHEDULED"
+          },
+          {
+            "stop_sequence": 35,
+            "stop_id": "it:22021:1092:1:8622",
+            "arrival": { "delay": 0 },
+            "departure": { "delay": 0 },
+            "schedule_relationship": "SCHEDULED"
+          },
+          {
+            "stop_sequence": 36,
+            "stop_id": "it:22021:1093:0:8802",
+            "arrival": { "delay": 0 },
+            "departure": { "delay": 0 },
+            "schedule_relationship": "SCHEDULED"
+          }
+        ],
+        "timestamp": 1795770420
+      }
+    },
+    {
+      "id": "271126_SASA_210_1562557997224559643_",
+      "trip_update": {
+        "trip": {
+          "trip_id": "607.T1.1-210-26a-1.12.R",
+          "route_id": "1-210-26a-1",
+          "direction_id": 1,
+          "start_date": "20261127",
+          "schedule_relationship": "SCHEDULED"
+        },
+        "stop_time_update": [
+          {
+            "stop_sequence": 1,
+            "stop_id": "it:22021:2294:1:475",
+            "arrival": { "delay": 0 },
+            "schedule_relationship": "SCHEDULED"
+          }
+        ],
+        "timestamp": 1795770166
+      }
+    },
+    {
+      "id": "271126_SASA_210_1562557997585269806_",
+      "trip_update": {
+        "trip": {
+          "trip_id": "581.T1.1-210-26a-1.2.H",
+          "route_id": "1-210-26a-1",
+          "direction_id": 0,
+          "start_date": "20261127",
+          "schedule_relationship": "SCHEDULED"
+        },
+        "stop_time_update": [
+          {
+            "stop_sequence": 29,
+            "stop_id": "it:22021:2294:1:475",
+            "departure": { "delay": 0 },
+            "schedule_relationship": "SCHEDULED"
+          }
+        ],
+        "timestamp": 1795765503
+      }
+    },
+    {
+      "id": "271126_RAI_2502_1562559041681753390_it:apb:ServiceJourney:062502B-SAD_Bahn-16-24-36360:16970",
+      "trip_update": {
+        "trip": {
+          "trip_id": "16.TA.6-250-B-26a-24.8.H",
+          "route_id": "6-250-B-26a-24",
+          "direction_id": 0,
+          "start_date": "20261127",
+          "schedule_relationship": "SCHEDULED"
+        },
+        "stop_time_update": [
+          {
+            "stop_sequence": 6,
+            "stop_id": "it:22021:102:1:40752",
+            "arrival": { "delay": 0 },
+            "departure": { "delay": 0 },
+            "schedule_relationship": "SCHEDULED"
+          },
+          {
+            "stop_sequence": 7,
+            "stop_id": "it:22021:123:1:40030",
+            "arrival": { "delay": 0 },
+            "departure": { "delay": 0 },
+            "schedule_relationship": "SCHEDULED"
+          },
+          {
+            "stop_sequence": 8,
+            "stop_id": "it:22021:152:0:85",
+            "arrival": { "delay": 0 },
+            "departure": { "delay": 0 },
+            "schedule_relationship": "SCHEDULED"
+          },
+          {
+            "stop_sequence": 10,
+            "stop_id": "it:22021:2702:0:89",
+            "arrival": { "delay": 0 },
+            "departure": { "delay": 0 },
+            "schedule_relationship": "SCHEDULED"
+          },
+          {
+            "stop_sequence": 11,
+            "stop_id": "it:22021:160:1:92",
+            "arrival": { "delay": 0 },
+            "departure": { "delay": 0 },
+            "schedule_relationship": "SCHEDULED"
+          },
+          {
+            "stop_sequence": 12,
+            "stop_id": "it:22021:174:0:94",
+            "arrival": { "delay": 0 },
+            "departure": { "delay": 0 },
+            "schedule_relationship": "SCHEDULED"
+          },
+          {
+            "stop_sequence": 13,
+            "stop_id": "it:22021:173:0:11",
+            "arrival": { "delay": 0 },
+            "departure": { "delay": 0 },
+            "schedule_relationship": "SCHEDULED"
+          },
+          {
+            "stop_sequence": 14,
+            "stop_id": "it:22021:200:0:96",
+            "arrival": { "delay": 0 },
+            "departure": { "delay": 0 },
+            "schedule_relationship": "SCHEDULED"
+          },
+          {
+            "stop_sequence": 15,
+            "stop_id": "it:22021:202:0:97",
+            "arrival": { "delay": 0 },
+            "departure": { "delay": 0 },
+            "schedule_relationship": "SCHEDULED"
+          },
+          {
+            "stop_sequence": 16,
+            "stop_id": "it:22021:2502:0:99",
+            "arrival": { "delay": 0 },
+            "departure": { "delay": 0 },
+            "schedule_relationship": "SCHEDULED"
+          }
+        ],
+        "timestamp": 1795771766
+      }
+    },
+    {
+      "id": "271126_SIMOB_263_1562558583974134943_",
+      "trip_update": {
+        "trip": {
+          "trip_id": "68.T1.84-263-26a-3.13.H",
+          "route_id": "84-263-26a-3",
+          "direction_id": 0,
+          "start_date": "20261127",
+          "schedule_relationship": "SCHEDULED"
+        },
+        "stop_time_update": [
+          {
+            "stop_sequence": 1,
+            "stop_id": "it:22021:2615:0:118",
+            "departure": { "delay": 0 },
+            "schedule_relationship": "SCHEDULED"
+          },
+          {
+            "stop_sequence": 2,
+            "stop_id": "it:22021:119:0:9494",
+            "arrival": { "delay": 0 },
+            "departure": { "delay": 0 },
+            "schedule_relationship": "SCHEDULED"
+          },
+          {
+            "stop_sequence": 3,
+            "stop_id": "it:22021:117:0:1227",
+            "arrival": { "delay": 0 },
+            "departure": { "delay": 0 },
+            "schedule_relationship": "SCHEDULED"
+          },
+          {
+            "stop_sequence": 4,
+            "stop_id": "it:22021:103:0:28",
+            "arrival": { "delay": 0 },
+            "departure": { "delay": 0 },
+            "schedule_relationship": "SCHEDULED"
+          },
+          {
+            "stop_sequence": 5,
+            "stop_id": "it:22021:114:0:40756",
+            "arrival": { "delay": 0 },
+            "departure": { "delay": 0 },
+            "schedule_relationship": "SCHEDULED"
+          },
+          {
+            "stop_sequence": 6,
+            "stop_id": "it:22021:113:0:40755",
+            "arrival": { "delay": 0 },
+            "departure": { "delay": 0 },
+            "schedule_relationship": "SCHEDULED"
+          },
+          {
+            "stop_sequence": 7,
+            "stop_id": "it:22021:102:1:40753",
+            "arrival": { "delay": 0 },
+            "schedule_relationship": "SCHEDULED"
+          }
+        ],
+        "timestamp": 1795768260
+      }
+    },
+    {
+      "id": "271126_SIMOB_269_1562558584007689227_",
+      "trip_update": {
+        "trip": {
+          "trip_id": "12.TA.84-269-26a-9.1.H",
+          "route_id": "84-269-26a-9",
+          "direction_id": 0,
+          "start_date": "20261127",
+          "schedule_relationship": "SCHEDULED"
+        },
+        "stop_time_update": [
+          {
+            "stop_sequence": 1,
+            "stop_id": "it:22021:144:1:40907",
+            "departure": { "delay": 0 },
+            "schedule_relationship": "SCHEDULED"
+          },
+          {
+            "stop_sequence": 2,
+            "stop_id": "it:22021:145:0:40909",
+            "arrival": { "delay": 0 },
+            "departure": { "delay": 0 },
+            "schedule_relationship": "SCHEDULED"
+          },
+          {
+            "stop_sequence": 3,
+            "stop_id": "it:22021:147:0:40910",
+            "arrival": { "delay": 0 },
+            "departure": { "delay": 0 },
+            "schedule_relationship": "SCHEDULED"
+          },
+          {
+            "stop_sequence": 4,
+            "stop_id": "it:22021:148:0:40913",
+            "arrival": { "delay": 0 },
+            "departure": { "delay": 0 },
+            "schedule_relationship": "SCHEDULED"
+          },
+          {
+            "stop_sequence": 5,
+            "stop_id": "it:22021:149:0:40914",
+            "arrival": { "delay": 0 },
+            "departure": { "delay": 0 },
+            "schedule_relationship": "SCHEDULED"
+          },
+          {
+            "stop_sequence": 6,
+            "stop_id": "it:22021:150:0:2230",
+            "arrival": { "delay": 0 },
+            "departure": { "delay": 0 },
+            "schedule_relationship": "SCHEDULED"
+          },
+          {
+            "stop_sequence": 7,
+            "stop_id": "it:22021:148:0:40912",
+            "arrival": { "delay": 0 },
+            "departure": { "delay": 0 },
+            "schedule_relationship": "SCHEDULED"
+          },
+          {
+            "stop_sequence": 8,
+            "stop_id": "it:22021:147:0:40911",
+            "arrival": { "delay": 0 },
+            "departure": { "delay": 0 },
+            "schedule_relationship": "SCHEDULED"
+          },
+          {
+            "stop_sequence": 9,
+            "stop_id": "it:22021:145:0:40908",
+            "arrival": { "delay": 0 },
+            "departure": { "delay": 0 },
+            "schedule_relationship": "SCHEDULED"
+          },
+          {
+            "stop_sequence": 10,
+            "stop_id": "it:22021:144:1:40907",
+            "arrival": { "delay": 0 },
+            "schedule_relationship": "SCHEDULED"
+          }
+        ],
+        "timestamp": 1795770240
+      }
+    },
+    {
+      "id": "271126_PIZ_3202_1562558361046877242_it:apb:ServiceJourney:8632022-Pizzin-19-2-38100:39",
+      "trip_update": {
+        "trip": {
+          "trip_id": "19.T11.86-320-2-26a-2.8.H",
+          "route_id": "86-320-2-26a-2",
+          "direction_id": 0,
+          "start_date": "20261127",
+          "schedule_relationship": "SCHEDULED"
+        },
+        "stop_time_update": [
+          {
+            "stop_sequence": 1,
+            "stop_id": "it:22021:1508:0:40770",
+            "departure": { "delay": 0 },
+            "schedule_relationship": "SCHEDULED"
+          },
+          {
+            "stop_sequence": 2,
+            "stop_id": "it:22021:1507:0:8310",
+            "arrival": { "delay": 0 },
+            "departure": { "delay": 0 },
+            "schedule_relationship": "SCHEDULED"
+          },
+          {
+            "stop_sequence": 3,
+            "stop_id": "it:22021:1499:0:7906",
+            "arrival": { "delay": 0 },
+            "departure": { "delay": 0 },
+            "schedule_relationship": "SCHEDULED"
+          },
+          {
+            "stop_sequence": 4,
+            "stop_id": "it:22021:1518:0:40769",
+            "arrival": { "delay": 0 },
+            "departure": { "delay": 0 },
+            "schedule_relationship": "SCHEDULED"
+          },
+          {
+            "stop_sequence": 5,
+            "stop_id": "it:22021:1520:0:40768",
+            "arrival": { "delay": 0 },
+            "departure": { "delay": 0 },
+            "schedule_relationship": "SCHEDULED"
+          },
+          {
+            "stop_sequence": 6,
+            "stop_id": "it:22021:1144:0:7006",
+            "arrival": { "delay": 0 },
+            "departure": { "delay": 0 },
+            "schedule_relationship": "SCHEDULED"
+          },
+          {
+            "stop_sequence": 7,
+            "stop_id": "it:22021:1526:0:8360",
+            "arrival": { "delay": 0 },
+            "departure": { "delay": 0 },
+            "schedule_relationship": "SCHEDULED"
+          },
+          {
+            "stop_sequence": 8,
+            "stop_id": "it:22021:1527:0:8349",
+            "arrival": { "delay": 0 },
+            "departure": { "delay": 0 },
+            "schedule_relationship": "SCHEDULED"
+          },
+          {
+            "stop_sequence": 9,
+            "stop_id": "it:22021:1528:0:40706",
+            "arrival": { "delay": 0 },
+            "departure": { "delay": 0 },
+            "schedule_relationship": "SCHEDULED"
+          },
+          {
+            "stop_sequence": 10,
+            "stop_id": "it:22021:1529:0:80004",
+            "arrival": { "delay": 0 },
+            "departure": { "delay": 0 },
+            "schedule_relationship": "SCHEDULED"
+          },
+          {
+            "stop_sequence": 11,
+            "stop_id": "it:22021:1530:0:9999",
+            "arrival": { "delay": 0 },
+            "departure": { "delay": 0 },
+            "schedule_relationship": "SCHEDULED"
+          },
+          {
+            "stop_sequence": 12,
+            "stop_id": "it:22021:1532:0:8315",
+            "arrival": { "delay": 0 },
+            "departure": { "delay": 0 },
+            "schedule_relationship": "SCHEDULED"
+          }
+        ],
+        "timestamp": 1795771986
+      }
+    }
+  ]
+}

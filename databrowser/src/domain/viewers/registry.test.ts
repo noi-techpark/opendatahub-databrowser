@@ -35,7 +35,9 @@ const catalog = (
       id: string;
       lifecycle: string;
       nature: CatalogNature;
-      standard: { name: string };
+      standard: { name: string; entity?: string };
+      mediaType: string;
+      accessURL: string;
     }[];
   }
 ).items;
@@ -106,6 +108,64 @@ describe('the viewer registry', () => {
 });
 
 describe('resolveViewer', () => {
+  const sta = 'https://gtfs.api.opendatahub.com/v1/realtime/sta-time-tables';
+
+  it.each([
+    ['gtfs-rt', 'VehiclePosition', 'application/json', 'gtfs-rt'],
+    ['gtfs-rt', 'TripUpdate', 'application/x-protobuf', 'gtfs-rt'],
+    ['siri', 'SX', 'application/xml', 'siri'],
+    ['siri', 'ET', 'application/json; charset=utf-8', 'siri'],
+  ])(
+    'opens %s %s served as %s with the %s viewer',
+    (name, entity, mediaType, id) => {
+      expect(
+        resolveViewer({
+          standard: { name, entity },
+          nature: 'realtime',
+          mediaType,
+          accessURL: `${sta}/feed`,
+        })
+      ).toMatchObject({ kind: 'viewer', viewer: { id } });
+    }
+  );
+
+  it('knows the entity of a feed by its access URL when the catalog names none', () => {
+    expect(
+      resolveViewer({
+        standard: { name: 'gtfs-rt' },
+        nature: 'realtime',
+        mediaType: 'application/json',
+        accessURL: `${sta}/service-alerts`,
+      })
+    ).toMatchObject({ kind: 'viewer', viewer: { id: 'gtfs-rt' } });
+  });
+
+  it.each([
+    ['a media type it cannot read', 'text/csv', 'VehiclePosition'],
+    ['an entity it does not know', 'application/json', 'Shape'],
+  ])('has no view yet for a realtime feed with %s', (_, mediaType, entity) => {
+    expect(
+      resolveViewer({
+        standard: { name: 'gtfs-rt', entity },
+        nature: 'realtime',
+        mediaType,
+        accessURL: `${sta}/feed`,
+      })
+    ).toEqual({ kind: 'unsupported-format', standard: 'gtfs-rt' });
+  });
+
+  it('opens GBFS whatever nature the catalog gives it', () => {
+    expect(
+      resolveViewer({
+        standard: { name: 'gbfs' },
+        nature: 'static',
+        mediaType: 'application/json',
+      })
+    ).toMatchObject({ kind: 'viewer', viewer: { id: 'gbfs' } });
+  });
+});
+
+describe('resolveViewer for the API families', () => {
   it('picks the viewer of the standard and nature', () => {
     expect(
       resolveViewer({

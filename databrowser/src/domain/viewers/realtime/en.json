@@ -1,0 +1,148 @@
+{
+  "tabs": {
+    "vehicles": "Vehicles",
+    "trips": "Trips",
+    "alerts": "Alerts",
+    "feed": "Feed"
+  },
+  "nouns": {
+    "vehicles": "vehicles",
+    "trips": "trips",
+    "alerts": "alerts"
+  },
+  "counts": {
+    "vehicles": "{count} vehicle | {count} vehicles",
+    "trips": "{count} trip | {count} trips",
+    "alerts": "{count} alert | {count} alerts"
+  },
+  "noMatch": "No {noun} match the filters; the feed holds {count}.",
+  "terms": {
+    "gtfsRt": {
+      "vehicle": "Vehicle",
+      "trip": "Trip",
+      "route": "Route",
+      "stop": "Stop",
+      "effect": "Effect",
+      "cause": "Cause",
+      "header": "Header text",
+      "affectedRoutes": "Affected routes",
+      "affectedStops": "Affected stops",
+      "affectedTrips": "Affected trips"
+    },
+    "siri": {
+      "vehicle": "Vehicle",
+      "trip": "Journey",
+      "route": "Line",
+      "stop": "Stop point",
+      "effect": "Severity",
+      "cause": "Reason",
+      "header": "Summary",
+      "affectedRoutes": "Affected lines",
+      "affectedStops": "Affected stop points",
+      "affectedTrips": "Affected journeys"
+    }
+  },
+  "columns": {
+    "lastReport": "Last report",
+    "delay": "Delay",
+    "largestDelay": "Largest delay",
+    "nextStop": "Next stop",
+    "stopsListed": "Stops listed",
+    "activePeriod": "Active period",
+    "arrivalDelay": "Arrival delay",
+    "departureDelay": "Departure delay",
+    "aimed": "Aimed",
+    "expected": "Expected"
+  },
+  "delay": {
+    "onTime": "on time",
+    "late": "+{minutes} min",
+    "early": "{minutes} min early",
+    "cancelled": "cancelled"
+  },
+  "period": {
+    "range": "{start} – {end}",
+    "open": "open",
+    "always": "no period: always",
+    "more": "{first}, +{count} more",
+    "active": "active now",
+    "inactive": "not active now"
+  },
+  "direction": "direction {id}",
+  "more": "+{count} more",
+  "chips": {
+    "line": "Line {line}",
+    "delay": "Delay ≥ {minutes} min",
+    "active": "Active now"
+  },
+  "filters": {
+    "title": "Filters",
+    "all": "All ({count})",
+    "delay": "Delay at least (minutes)",
+    "anyDelay": "any delay",
+    "delayHint": "Of the largest delay of a trip, early or late.",
+    "active": "Active now",
+    "order": "Order",
+    "sorts": {
+      "feed": "As in the feed",
+      "delay": "Largest delay first",
+      "age": "Oldest report first",
+      "route": "By {route}"
+    },
+    "language": "Language of the texts",
+    "languageHint": "The languages this feed has, Ladin included.",
+    "noLanguage": "not stated"
+  },
+  "facts": {
+    "format": "Format",
+    "timestamp": "Feed timestamp",
+    "version": "GTFS-RT version",
+    "incrementality": "Incrementality",
+    "entities": "Entities",
+    "vehicles": "Vehicle positions",
+    "trips": "Trip updates",
+    "alerts": "Alerts",
+    "responseTimestamp": "Response timestamp",
+    "producer": "Producer",
+    "moreData": "More data",
+    "siriVersion": "SIRI version",
+    "vehicleActivities": "Vehicle activities",
+    "vehicleJourneys": "Vehicle journeys",
+    "situations": "Situations"
+  },
+  "record": {
+    "gone": "Not in the feed any more",
+    "goneHint": {
+      "vehicles": "The last read ({at}) holds no record {id}: a vehicle has no page of its own.",
+      "trips": "The last read ({at}) holds no trip {id}. A trip leaves the feed when it ends.",
+      "alerts": "The last read ({at}) holds no alert {id}. An alert leaves the feed when it is withdrawn."
+    },
+    "vehicles": "vehicle",
+    "trips": "trip",
+    "alerts": "alert",
+    "tabs": {
+      "vehicles": "Vehicle",
+      "trips": "Stops",
+      "alerts": "Texts",
+      "json": "JSON"
+    },
+    "stopUpdates": "{stop} updates",
+    "timesHint": "Aimed and expected times as the feed gives them; the delay is their difference.",
+    "delaysHint": "The feed gives delays only, no times: the stop order is all that says which stop is next. Stop names need the static timetable.",
+    "texts": "Texts",
+    "noLanguage": "language not stated",
+    "affected": "Affected",
+    "direction": "Direction",
+    "serviceDate": "Service date",
+    "reported": "Reported",
+    "severity": "Severity",
+    "periods": "Active periods",
+    "id": "Id"
+  },
+  "formats": {
+    "gtfsRtJson": "GTFS-RT JSON",
+    "gtfsRtProtobuf": "GTFS-RT protobuf",
+    "siriXml": "SIRI XML",
+    "siriJson": "SIRI Lite JSON"
+  }
+}

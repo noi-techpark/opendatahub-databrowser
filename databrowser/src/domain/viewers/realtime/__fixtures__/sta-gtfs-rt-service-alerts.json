@@ -1,0 +1,463 @@
+{
+  "header": {
+    "gtfs_realtime_version": "2.0",
+    "incrementality": "FULL_DATASET",
+    "timestamp": 1795772100
+  },
+  "entity": [
+    {
+      "id": "2026-4571508",
+      "alert": {
+        "active_period": [
+          { "start": 1786158000, "end": 1786190400 },
+          { "start": 1786762800, "end": 1786795200 },
+          { "start": 1787367600, "end": 1787400000 },
+          { "start": 1787972400, "end": 1788004800 },
+          { "start": 1788577200, "end": 1788609600 },
+          { "start": 1789182000, "end": 1789214400 }
+        ],
+        "informed_entity": [
+          { "stop_id": "it:22021:465:0:5036" },
+          { "stop_id": "it:22021:465:0:5035" }
+        ],
+        "cause": "OTHER_CAUSE",
+        "effect": "UNKNOWN_EFFECT",
+        "header_text": {
+          "translation": [
+            { "text": "Markt", "language": "de" },
+            { "text": "Market", "language": "en" },
+            { "text": "Mercato", "language": "it" },
+            { "text": "Mercat", "language": "lld" }
+          ]
+        },
+        "severity_level": "INFO"
+      }
+    },
+    {
+      "id": "2026-4571712",
+      "alert": {
+        "active_period": [{ "start": 1795993500, "end": 1801436100 }],
+        "informed_entity": [
+          { "route_id": "1-117-26a-1" },
+          { "route_id": "1-117-26a-2" },
+          { "route_id": "1-117-26a-3" },
+          { "route_id": "1-117-26a-1" },
+          { "route_id": "1-117-26a-2" },
+          { "route_id": "1-117-26a-3" },
+          { "route_id": "80-120-26a-1" },
+          { "route_id": "80-120-26a-2" },
+          { "route_id": "80-120-26a-3" },
+          { "route_id": "80-120-26a-4" },
+          { "route_id": "80-120-26a-5" },
+          { "route_id": "80-120-26a-1" }
+        ],
+        "cause": "CONSTRUCTION",
+        "effect": "UNKNOWN_EFFECT",
+        "header_text": {
+          "translation": [
+            { "text": "Baustelle", "language": "de" },
+            { "text": "Construction site", "language": "en" },
+            { "text": "Cantiere", "language": "it" },
+            { "text": "Cunstruziun", "language": "lld" }
+          ]
+        },
+        "severity_level": "INFO"
+      }
+    },
+    {
+      "id": "2026-4571426",
+      "alert": {
+        "active_period": [{ "start": 1794265500, "end": 1795820280 }],
+        "informed_entity": [{ "stop_id": "it:22021:1477:0:9080" }],
+        "cause": "CONSTRUCTION",
+        "effect": "NO_SERVICE",
+        "header_text": {
+          "translation": [
+            { "text": "Baustelle", "language": "de" },
+            { "text": "Construction site", "language": "en" },
+            { "text": "Cantiere", "language": "it" },
+            { "text": "Cunstruziun", "language": "lld" }
+          ]
+        },
+        "severity_level": "INFO"
+      }
+    },
+    {
+      "id": "2026-4571430",
+      "alert": {
+        "active_period": [{ "start": 1776636300, "end": 1796338680 }],
+        "informed_entity": [
+          { "stop_id": "it:22021:1138:0:8840" },
+          { "stop_id": "it:22021:1138:0:8839" }
+        ],
+        "cause": "CONSTRUCTION",
+        "effect": "UNKNOWN_EFFECT",
+        "header_text": {
+          "translation": [
+            { "text": "Baustelle", "language": "de" },
+            { "text": "Construction site", "language": "en" },
+            { "text": "Cantiere", "language": "it" },
+            { "text": "Cunstruziun", "language": "lld" }
+          ]
+        },
+        "severity_level": "INFO"
+      }
+    },
+    {
+      "id": "2026-4571434",
+      "alert": {
+        "active_period": [{ "start": 1792361100, "end": 1797634680 }],
+        "informed_entity": [{ "stop_id": "it:22021:1217:0:7095" }],
+        "cause": "CONSTRUCTION",
+        "effect": "NO_SERVICE",
+        "header_text": {
+          "translation": [
+            { "text": "Baustelle", "language": "de" },
+            { "text": "Construction site", "language": "en" },
+            { "text": "Cantiere", "language": "it" },
+            { "text": "Cunstruziun", "language": "lld" }
+          ]
+        },
+        "severity_level": "INFO"
+      }
+    },
+    {
+      "id": "2026-4571438",
+      "alert": {
+        "active_period": [{ "start": 1793315100, "end": 1798757880 }],
+        "informed_entity": [
+          { "route_id": "21-308-26a-3" },
+          { "route_id": "21-308-26a-4" },
+          { "route_id": "21-308-26a-5" },
+          { "route_id": "21-308-26a-3" },
+          { "route_id": "21-308-26a-4" },
+          { "route_id": "21-308-26a-5" }
+        ],
+        "cause": "CONSTRUCTION",
+        "effect": "UNKNOWN_EFFECT",
+        "header_text": {
+          "translation": [
+            { "text": "Baustelle", "language": "de" },
+            { "text": "Construction site", "language": "en" },
+            { "text": "Cantiere", "language": "it" },
+            { "text": "Cunstruziun", "language": "lld" }
+          ]
+        },
+        "severity_level": "INFO"
+      }
+    },
+    {
+      "id": "2026-4571442",
+      "alert": {
+        "active_period": [{ "start": 1788645900, "end": 1798757880 }],
+        "informed_entity": [
+          { "stop_id": "it:22021:648:0:1130" },
+          { "stop_id": "it:22021:648:0:1129" }
+        ],
+        "cause": "CONSTRUCTION",
+        "effect": "NO_SERVICE",
+        "header_text": {
+          "translation": [
+            { "text": "Baustelle", "language": "de" },
+            { "text": "Construction site", "language": "en" },
+            { "text": "Cantiere", "language": "it" },
+            { "text": "Cunstruziun", "language": "lld" }
+          ]
+        },
+        "severity_level": "INFO"
+      }
+    },
+    {
+      "id": "2026-4571448",
+      "alert": {
+        "active_period": [{ "start": 1794303420, "end": 1891378680 }],
+        "informed_entity": [
+          { "route_id": "21-129-26a-1" },
+          { "route_id": "21-129-26a-2" },
+          { "route_id": "21-129-26a-3" }
+        ],
+        "cause": "UNKNOWN_CAUSE",
+        "effect": "UNKNOWN_EFFECT",
+        "header_text": {
+          "translation": [
+            { "text": "Freitext", "language": "de" },
+            { "text": "Free text", "language": "en" },
+            { "text": "Testo libero", "language": "it" },
+            { "text": "Test lìber", "language": "lld" }
+          ]
+        },
+        "severity_level": "INFO"
+      }
+    },
+    {
+      "id": "2026-4571452",
+      "alert": {
+        "active_period": [{ "start": 1794303960, "end": 1891378680 }],
+        "informed_entity": [
+          { "route_id": "21-145-26a-1" },
+          { "route_id": "21-145-26a-2" }
+        ],
+        "cause": "UNKNOWN_CAUSE",
+        "effect": "UNKNOWN_EFFECT",
+        "header_text": {
+          "translation": [
+            { "text": "Freitext", "language": "de" },
+            { "text": "Free text", "language": "en" },
+            { "text": "Testo libero", "language": "it" },
+            { "text": "Test lìber", "language": "lld" }
+          ]
+        },
+        "severity_level": "INFO"
+      }
+    },
+    {
+      "id": "2026-4571456",
+      "alert": {
+        "active_period": [{ "start": 1794305580, "end": 1891378680 }],
+        "informed_entity": [
+          { "route_id": "21-318-26a-1" },
+          { "route_id": "21-318-26a-1" }
+        ],
+        "cause": "UNKNOWN_CAUSE",
+        "effect": "UNKNOWN_EFFECT",
+        "header_text": {
+          "translation": [
+            { "text": "Freitext", "language": "de" },
+            { "text": "Free text", "language": "en" },
+            { "text": "Testo libero", "language": "it" },
+            { "text": "Test lìber", "language": "lld" }
+          ]
+        },
+        "severity_level": "INFO"
+      }
+    },
+    {
+      "id": "2026-4571460",
+      "alert": {
+        "active_period": [{ "start": 1794305820, "end": 1891378680 }],
+        "informed_entity": [
+          { "route_id": "21-282-26a-1" },
+          { "route_id": "21-282-26a-2" },
+          { "route_id": "21-282-26a-1" },
+          { "route_id": "21-282-26a-2" }
+        ],
+        "cause": "UNKNOWN_CAUSE",
+        "effect": "UNKNOWN_EFFECT",
+        "header_text": {
+          "translation": [
+            { "text": "Freitext", "language": "de" },
+            { "text": "Free text", "language": "en" },
+            { "text": "Testo libero", "language": "it" },
+            { "text": "Test lìber", "language": "lld" }
+          ]
+        },
+        "severity_level": "INFO"
+      }
+    },
+    {
+      "id": "2026-4571464",
+      "alert": {
+        "active_period": [{ "start": 1794306060, "end": 1891378680 }],
+        "informed_entity": [{ "route_id": "22-258-26a-1" }],
+        "cause": "UNKNOWN_CAUSE",
+        "effect": "UNKNOWN_EFFECT",
+        "header_text": {
+          "translation": [
+            { "text": "Freitext", "language": "de" },
+            { "text": "Free text", "language": "en" },
+            { "text": "Testo libero", "language": "it" },
+            { "text": "Test lìber", "language": "lld" }
+          ]
+        },
+        "severity_level": "INFO"
+      }
+    },
+    {
+      "id": "2026-4571468",
+      "alert": {
+        "active_period": [{ "start": 1794306420, "end": 1893452280 }],
+        "informed_entity": [
+          { "route_id": "1-B01-26a-1" },
+          { "route_id": "1-B01-26a-2" },
+          { "route_id": "1-M01-26a-1" },
+          { "route_id": "22-171-1-26a-1" },
+          { "route_id": "22-171-1-26a-2" },
+          { "route_id": "22-171-1-26a-3" },
+          { "route_id": "22-355-7-26a-1" },
+          { "route_id": "22-355-7-26a-2" },
+          { "route_id": "22-416-1-26a-1" },
+          { "route_id": "22-178-1-26a-1" },
+          { "route_id": "22-178-1-26a-2" },
+          { "route_id": "22-178-1-26a-3" }
+        ],
+        "cause": "UNKNOWN_CAUSE",
+        "effect": "UNKNOWN_EFFECT",
+        "header_text": {
+          "translation": [
+            { "text": "Freitext", "language": "de" },
+            { "text": "Free text", "language": "en" },
+            { "text": "Testo libero", "language": "it" },
+            { "text": "Test lìber", "language": "lld" }
+          ]
+        },
+        "severity_level": "INFO"
+      }
+    },
+    {
+      "id": "2026-4571472",
+      "alert": {
+        "active_period": [{ "start": 1794306960, "end": 2533931880 }],
+        "informed_entity": [
+          { "route_id": "3-160-26a-1" },
+          { "route_id": "3-160-26a-10" },
+          { "route_id": "3-160-26a-6" },
+          { "route_id": "3-160-26a-7" },
+          { "route_id": "3-160-26a-8" },
+          { "route_id": "3-160-26a-9" }
+        ],
+        "cause": "UNKNOWN_CAUSE",
+        "effect": "UNKNOWN_EFFECT",
+        "header_text": {
+          "translation": [
+            { "text": "Freitext", "language": "de" },
+            { "text": "Free text", "language": "en" },
+            { "text": "Testo libero", "language": "it" },
+            { "text": "Test lìber", "language": "lld" }
+          ]
+        },
+        "severity_level": "INFO"
+      }
+    },
+    {
+      "id": "2026-4571476",
+      "alert": {
+        "active_period": [{ "start": 1786195680, "end": 1798757880 }],
+        "informed_entity": [
+          { "route_id": "7-203-26a-1" },
+          { "route_id": "7-203-26a-2" },
+          { "route_id": "7-203-26a-3" },
+          { "route_id": "7-203-26a-4" }
+        ],
+        "cause": "UNKNOWN_CAUSE",
+        "effect": "UNKNOWN_EFFECT",
+        "header_text": {
+          "translation": [
+            { "text": "Freitext", "language": "de" },
+            { "text": "Free text", "language": "en" },
+            { "text": "Testo libero", "language": "it" },
+            { "text": "Test lìber", "language": "lld" }
+          ]
+        },
+        "severity_level": "INFO"
+      }
+    },
+    {
+      "id": "2026-4571480",
+      "alert": {
+        "active_period": [{ "start": 1783893900, "end": 1817071080 }],
+        "informed_entity": [
+          { "stop_id": "it:22021:2189:0:5133" },
+          { "stop_id": "it:22021:2189:0:5132" },
+          { "stop_id": "it:22021:2190:0:5131" },
+          { "stop_id": "it:22021:2190:0:5130" }
+        ],
+        "cause": "CONSTRUCTION",
+        "effect": "NO_SERVICE",
+        "header_text": {
+          "translation": [
+            { "text": "Baustelle", "language": "de" },
+            { "text": "Construction site", "language": "en" },
+            { "text": "Cantiere", "language": "it" },
+            { "text": "Cunstruziun", "language": "lld" }
+          ]
+        },
+        "severity_level": "INFO"
+      }
+    },
+    {
+      "id": "2026-4571484",
+      "alert": {
+        "active_period": [{ "start": 1794542400, "end": 1814392680 }],
+        "informed_entity": [
+          { "stop_id": "it:22021:2081:0:5094" },
+          { "stop_id": "it:22021:2081:0:5095" }
+        ],
+        "cause": "CONSTRUCTION",
+        "effect": "UNKNOWN_EFFECT",
+        "header_text": {
+          "translation": [
+            { "text": "Baustelle", "language": "de" },
+            { "text": "Construction site", "language": "en" },
+            { "text": "Cantiere", "language": "it" },
+            { "text": "Cunstruziun", "language": "lld" }
+          ]
+        },
+        "severity_level": "INFO"
+      }
+    },
+    {
+      "id": "2026-4571496",
+      "alert": {
+        "active_period": [{ "start": 1794179100, "end": 1795820280 }],
+        "informed_entity": [
+          { "stop_id": "it:22021:3644:0:36441" },
+          { "stop_id": "it:22021:3645:0:36451" }
+        ],
+        "cause": "CONSTRUCTION",
+        "effect": "NO_SERVICE",
+        "header_text": {
+          "translation": [
+            { "text": "Baustelle", "language": "de" },
+            { "text": "Construction site", "language": "en" },
+            { "text": "Cantiere", "language": "it" },
+            { "text": "Cunstruziun", "language": "lld" }
+          ]
+        },
+        "severity_level": "INFO"
+      }
+    },
+    {
+      "id": "2026-4571504",
+      "alert": {
+        "active_period": [{ "start": 1789337100, "end": 1798757880 }],
+        "informed_entity": [
+          { "stop_id": "it:22021:2628:0:2089" },
+          { "stop_id": "it:22021:2614:0:2086" },
+          { "stop_id": "it:22021:2614:0:2087" },
+          { "stop_id": "it:22021:800:0:2180" },
+          { "stop_id": "it:22021:800:0:2181" },
+          { "stop_id": "it:22021:2628:0:2088" }
+        ],
+        "cause": "CONSTRUCTION",
+        "effect": "NO_SERVICE",
+        "header_text": {
+          "translation": [
+            { "text": "Baustelle", "language": "de" },
+            { "text": "Construction site", "language": "en" },
+            { "text": "Cantiere", "language": "it" },
+            { "text": "Cunstruziun", "language": "lld" }
+          ]
+        },
+        "severity_level": "INFO"
+      }
+    },
+    {
+      "id": "2026-4571528",
+      "alert": {
+        "active_period": [{ "start": 1794556800, "end": 1891378680 }],
+        "informed_entity": [{ "route_id": "22-348-26a-1" }],
+        "cause": "UNKNOWN_CAUSE",
+        "effect": "UNKNOWN_EFFECT",
+        "header_text": {
+          "translation": [
+            { "text": "Freitext", "language": "de" },
+            { "text": "Free text", "language": "en" },
+            { "text": "Testo libero", "language": "it" },
+            { "text": "Test lìber", "language": "lld" }
+          ]
+        },
+        "severity_level": "INFO"
+      }
+    }
+  ]
+}

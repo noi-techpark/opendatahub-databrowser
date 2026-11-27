@@ -5,7 +5,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 -->
 
 <template>
-  <PopoverCustom>
+  <PopoverCustom v-bind="narrow ? { class: 'min-w-0' } : {}">
     <template #trigger>
       <PopoverCustomButton
         class="flex h-11 w-full items-center justify-between gap-2 rounded-sm border border-lightgray px-3 text-left md:w-64"
@@ -47,11 +47,16 @@ import PopoverCustomPanel from '@/components/popover/PopoverCustomPanel.vue';
 import IconArrowDown from '@/components/svg/IconArrowDown.vue';
 import { useCatalogContextStore } from '@/domain/catalog/catalogContextStore';
 import { pickLocalized } from '@/domain/catalog/localized';
+import { useNarrowScreen } from '@/domain/home/useNarrowScreen';
 import DatasetPicker from '@/domain/catalog/ui/DatasetPicker.vue';
 import { useUserSettings } from '@/domain/user/userSettings';
 import { useDatasetBaseInfoStore } from '../../config/store/datasetBaseInfoStore';
 
 const { t } = useI18n();
+
+// On a phone the popover is the flex item of the header row: without
+// min-w-0 a long title widens it and pushes the info button off screen
+const narrow = useNarrowScreen();
 
 const { distribution, dataset } = storeToRefs(useCatalogContextStore());
 const { description } = storeToRefs(useDatasetBaseInfoStore());

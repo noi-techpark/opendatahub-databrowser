@@ -80,6 +80,31 @@ const render = async (
 };
 
 describe('TableContent', () => {
+  it('highlights the row selected from outside, and none for null', async () => {
+    const { wrapper } = await render({ selectedRecordId: '106' });
+    const highlighted = () =>
+      wrapper
+        .findAll('tbody tr')
+        .map((row) => row.classes().includes('bg-green-400/10'));
+    expect(highlighted()).toEqual([false, true]);
+    await wrapper.setProps({ selectedRecordId: null });
+    expect(highlighted()).toEqual([false, false]);
+  });
+
+  it('emits the record of a row chosen by click or keyboard', async () => {
+    const { wrapper } = await render({ selectedRecordId: null });
+    const [first, second] = wrapper.findAll('tbody tr');
+    await first.trigger('click');
+    expect(second.attributes('tabindex')).toBe('0');
+    await second.trigger('keydown', { key: 'Enter' });
+    expect(wrapper.emitted('select')).toEqual([['105'], ['106']]);
+  });
+
+  it('keeps rows out of the tab order when it owns the selection', async () => {
+    const { wrapper } = await render();
+    expect(wrapper.find('tbody tr').attributes('tabindex')).toBeUndefined();
+  });
+
   it('links every row to the location of its record', async () => {
     const { wrapper } = await render({
       recordLocation: (id) => `/records/${id}`,
