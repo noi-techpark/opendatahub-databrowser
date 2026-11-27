@@ -237,13 +237,19 @@ the service estimated it. The header search is a name search across types: `/sea
 hits per type for the tabs, and a tab without hits gives way to the first with hits.
 A reference with one target type in the archive links there; one with several (`trips.service_id`:
 `calendar` or `calendar_dates`) links where `/refs` of one row per distinct value resolves it, else
-stays text. A target keyed by several columns opens its tab filtered by the first. The departures
+stays text. The departures
 day defaults to today in the agency's timezone and is written into the URL.
+NeTEx adds node types (an `xml` column, whose cut XML is marked), paged references with "Load
+more" (the pages shown are `refpages` in the URL), ambiguous references listing their `candidates`,
+and the `passing-times` lens of a service journey. Referrers open with the `filter` the service
+names. A target keyed by several columns opens the entity when its type has `partialKey` (a NeTEx
+line: the id alone, escaped as a key part, or the `id~version` `/refs` names), else its tab
+filtered by the first key value; list cells of such a column are resolved through `/refs`.
 
 **Entity.** Main holds the typed values; References (`/refs`) use the in-app reference box,
 labelled by the target's name; Referenced by (`/referrers`) opens the referring tab filtered to the
 entity (`eq`, `has` through an untyped reference list); each lens the viewer knows (`departures`,
-`stop-sequence`, `dates`) is a category; a kind no layer types has an XML category. The category is
+`stop-sequence`, `dates`, `passing-times`) is a category; a kind no layer types has an XML category. The category is
 the hash, so it is valid before the references load.
 
 **States.** A 404 on the descriptor is "no graph yet" with a link to the catalog; a 503 or no

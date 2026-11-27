@@ -4,6 +4,7 @@
       "column": "route_id",
       "count": 5,
       "estimated": false,
+      "filter": "route_id.eq.1-110-26a-1",
       "type": "trips"
     }
   ],

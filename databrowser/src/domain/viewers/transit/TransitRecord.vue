@@ -105,28 +105,53 @@ the category in the hash -->
         class="max-h-[60vh] overflow-auto rounded-sm border border-gray-300 bg-white p-3 font-mono text-xs"
         >{{ JSON.stringify(entity.data.value, null, 2) }}</pre>
     </ContentAlignmentX>
-    <div v-else class="flex md:overflow-y-auto" data-test="transit-detail">
-      <MainAndSubCategories
-        :data="data"
-        :categories="categories"
-        :sub-categories="subCategories"
-        :current-category="currentCategory"
-        :slug="slug"
-        :show-edit-hint="false"
-        :editable="false"
-      />
-    </div>
+    <template v-else>
+      <div class="flex md:overflow-y-auto" data-test="transit-detail">
+        <MainAndSubCategories
+          :data="data"
+          :categories="categories"
+          :sub-categories="subCategories"
+          :current-category="currentCategory"
+          :slug="slug"
+          :show-edit-hint="false"
+          :editable="false"
+        />
+      </div>
+      <ContentAlignmentX v-if="slug === 'references'" class="pb-6">
+        <TransitFailure
+          v-if="refs.isFetchNextPageError.value"
+          :failure="failureOfError(refs.error.value)"
+          :message="refs.error.value?.message"
+          data-test="transit-more-references-failed"
+          @retry="refs.fetchNextPage()"
+        />
+        <ButtonCustom
+          v-else-if="
+            refs.hasNextPage.value || refPages > url.state.value.refpages
+          "
+          :size="Size.xs"
+          class="px-3 py-1.5"
+          :disabled="refs.isFetchingNextPage.value"
+          data-test="transit-more-references"
+          @click="url.set({ refpages: url.state.value.refpages + 1 })"
+        >
+          {{ t('viewers.transit.detail.moreReferences') }}
+        </ButtonCustom>
+      </ContentAlignmentX>
+    </template>
   </template>
 </template>
 
 <script setup lang="ts">
 import { toQueryRecord } from '@odh/design-system/url-state';
-import { skipToken, useQuery } from '@tanstack/vue-query';
+import { skipToken, useInfiniteQuery, useQuery } from '@tanstack/vue-query';
 import { storeToRefs } from 'pinia';
 import { computed, watch } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { useRoute, useRouter } from 'vue-router';
+import ButtonCustom from '@/components/button/ButtonCustom.vue';
 import ButtonLink from '@/components/button/ButtonLink.vue';
+import { Size } from '@/components/button/types';
 import ContentAlignmentX from '@/components/content/ContentAlignmentX.vue';
 import ContentDivider from '@/components/content/ContentDivider.vue';
 import IconStrokedArrowDown from '@/components/svg/IconStrokedArrowDown.vue';
@@ -146,13 +171,13 @@ import {
   requestUrl,
   transitGraphApi,
 } from './api/transitGraphApi';
-import type { Referrer } from './api/types';
+import type { ReferenceList } from './api/types';
 import { detailConfig, recordData } from './detailConfig';
 import TransitFailure from './TransitFailure.vue';
 import TransitGraphState from './TransitGraphState.vue';
 import TransitVersionBar from './TransitVersionBar.vue';
 import {
-  keyedBySeveral,
+  opensAsList,
   useDistributionId,
   useGraphVersion,
   useTransitLocations,
@@ -249,7 +274,60 @@ const queryOf = <T,>(
   });
 
 const entity = queryOf('entity', transitGraphApi.entity);
-const refs = queryOf('refs', transitGraphApi.refs);
+
+// A node's references come a page at a time; its reference columns on the
+// first
+const refs = useInfiniteQuery(() => {
+  const ref = type.value == null ? undefined : entityRef.value;
+  return {
+    queryKey: ['transit-graph', distribution.value, 'refs', ref],
+    queryFn:
+      ref == null
+        ? skipToken
+        : ({ pageParam }: { pageParam: string | undefined }) =>
+            transitGraphApi.refs(
+              distribution.value,
+              ref.type,
+              ref.id,
+              pageParam
+            ),
+    initialPageParam: undefined as string | undefined,
+    getNextPageParam: (page: ReferenceList) => page.next,
+    retry: false,
+  };
+});
+
+// The address names how many pages are shown, so a reload, a shared link or
+// Back shows exactly those; a failed page waits for Retry
+const refPages = computed(() => refs.data.value?.pages.length ?? 0);
+watch(
+  () => [
+    url.state.value.refpages,
+    refPages.value,
+    refs.hasNextPage.value,
+    refs.isFetching.value,
+  ],
+  () => {
+    if (
+      refPages.value > 0 &&
+      refPages.value < url.state.value.refpages &&
+      refs.hasNextPage.value &&
+      !refs.isFetching.value &&
+      !refs.isFetchNextPageError.value
+    ) {
+      refs.fetchNextPage();
+    }
+  },
+  { immediate: true }
+);
+
+const refList = computed(
+  () =>
+    refs.data.value?.pages
+      .slice(0, url.state.value.refpages)
+      .flatMap((page) => page.refs) ?? []
+);
+
 const referrers = queryOf('referrers', transitGraphApi.referrers);
 
 const notFound = computed(
@@ -262,7 +340,7 @@ const target = (type: string, id: string) => {
   const types = graph.data.value?.types ?? [];
   return {
     url: router.resolve(entityLocation(types, type, id)).href,
-    list: keyedBySeveral(types, type),
+    list: opensAsList(types, type),
   };
 };
 
@@ -272,7 +350,7 @@ const view = computed(() =>
     : detailConfig(
         t,
         type.value,
-        refs.data.value?.refs ?? [],
+        refList.value,
         referrers.data.value?.referrers ?? [],
         { titleOf, target }
       )
@@ -288,10 +366,11 @@ const data = computed(() => {
         distribution: distribution.value,
         type: type.value,
         entity: current,
-        refs: refs.data.value?.refs ?? [],
+        refs: refList.value,
         referrers: referrers.data.value?.referrers ?? [],
-        referrerLocation: (r: Referrer, id: string) =>
-          referrerLocation(graph.data.value?.types ?? [], r, id),
+        referrerLocation,
+        entityLocation: (target: string, id: string) =>
+          entityLocation(graph.data.value?.types ?? [], target, id),
         titleOf,
         failed: {
           refs: refs.error.value != null,

@@ -19,9 +19,11 @@ const prefix = '/transit-graph';
 export const transit = {
   // Requests as `/<distribution>/<path>?<query>`, path segments decoded
   served: [] as string[],
-  // Answers by the decoded path, `/<distribution>/stops/<id>`
+  // Answers by the decoded path, `/<distribution>/stops/<id>`, or by the
+  // path and its decoded query, `/<distribution>/<type>/<id>/refs?cursor=3`
   answers: {} as Record<string, unknown>,
-  // Failures by the decoded path: a status, or 0 for no answer at all
+  // Failures by the decoded path, or the path and its query: a status, or 0
+  // for no answer at all
   failures: {} as Record<string, number>,
   // Paths whose answer never comes
   held: [] as string[],
@@ -49,11 +51,15 @@ export const transitAdapter =
         : '';
     transit.served.push(query === '' ? path : `${path}?${query}`);
     if (transit.held.includes(path)) return new Promise(() => undefined);
-    const status = transit.failures[path];
+    const status =
+      transit.failures[`${path}?${query}`] ?? transit.failures[path];
     if (status === 0) {
       throw new Error('Network Error', 'ERR_NETWORK', config);
     }
-    const data = status == null ? transit.answers[path] : undefined;
+    const data =
+      status == null
+        ? (transit.answers[`${path}?${query}`] ?? transit.answers[path])
+        : undefined;
     if (data === undefined) {
       const failed = status ?? 404;
       throw new Error(

@@ -1,0 +1,16 @@
+{
+  "id": "test:ServiceJourneyInterchange:1",
+  "name": "Night connection \u0026 wait",
+  "row": {
+    "_id": "test:ServiceJourneyInterchange:1",
+    "id": "test:ServiceJourneyInterchange:1",
+    "name": "Night connection \u0026 wait",
+    "parent": "test:GeneralFrame:1",
+    "refs": "FromJourneyRef it:apb:ServiceJourney:905003B-Holzer-26-1-78660:TA:\nToJourneyRef it:apb:ServiceJourney:905003B-Holzer-5-1-85860:TA:\nToPointRef it:apb:ScheduledStopPoint:nowhere:\nOrganisationRef it:apb:Authority:apb:\nOrganisationRef it:apb:Authority:apb:\nFlexibleLineRef it:apb:Line:90500B.26a:\nLineRef it:apb:Line:90500B.26a:",
+    "truncated": "0",
+    "version": "1",
+    "xml": "\u003cServiceJourneyInterchange id=\"test:ServiceJourneyInterchange:1\" version=\"1\"\u003e\n  \u003cName\u003eNight connection \u0026amp; wait\u003c/Name\u003e\n  \u003cFromJourneyRef ref=\"it:apb:ServiceJourney:905003B-Holzer-26-1-78660:TA:\"/\u003e\n  \u003cToJourneyRef ref=\"it:apb:ServiceJourney:905003B-Holzer-5-1-85860:TA:\"/\u003e\n  \u003cToPointRef ref=\"it:apb:ScheduledStopPoint:nowhere:\"/\u003e\n  \u003cOrganisationRef ref=\"it:apb:Authority:apb:\"/\u003e\n  \u003cOrganisationRef ref=\"it:apb:Authority:apb:\" nameOfRefClass=\"Authority\"/\u003e\n  \u003cFlexibleLineRef ref=\"it:apb:Line:90500B.26a:\" version=\"3\"/\u003e\n  \u003cLineRef ref=\"it:apb:Line:90500B.26a:\"/\u003e\n  \u003cMaximumWaitTime\u003ePT5M\u003c/MaximumWaitTime\u003e\n  \u003cnoticeAssignments/\u003e\n\u003c/ServiceJourneyInterchange\u003e"
+  },
+  "type": "service_journey_interchange",
+  "version": "2026-11-27T00:53:00Z"
+}

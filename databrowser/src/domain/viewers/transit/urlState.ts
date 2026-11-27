@@ -20,7 +20,7 @@ const typeName = /^[a-z][a-z0-9_]{0,62}$/;
 // A column name, `_row` the line of a file without a key
 const columnName = /^[a-z_][a-z0-9_]{0,63}$/;
 
-const decodeFilter = (value: string): Filter | undefined => {
+export const decodeFilter = (value: string): Filter | undefined => {
   const [column, operator, ...rest] = value.split('.');
   return columnName.test(column) && isFilterOperator(operator)
     ? { column, operator, value: rest.join('.') }
@@ -63,9 +63,11 @@ export const transitListSchema = defineUrlSchema({
 // detail:
 //   raw   1 shows the answer of the service
 //   date  the service day of the departures lens, YYYY-MM-DD
+//   refpages  the pages of a node's references shown
 export const transitRecordSchema = defineUrlSchema({
   raw: flag({ history: 'push' }),
   date: text({ pattern: /^\d{4}-\d{2}-\d{2}$/, history: 'push' }),
+  refpages: int({ min: 1, max: 100, default: 1, history: 'push' }),
 });
 
 export const useTransitListUrl = () =>

@@ -5,7 +5,8 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 -->
 
 <!-- A value of the transit graph: a link when it names an entity of the
-graph, with a quieter hint beside it -->
+graph, with a quieter hint beside it and, for a value that may name several,
+a link to each -->
 <template>
   <span
     v-if="cell != null"
@@ -30,6 +31,12 @@ graph, with a quieter hint beside it -->
     reader and a copy -->
     <template v-if="cell.hint">
       {{ ' ' }}<span class="text-xs text-gray-700">{{ cell.hint }}</span>
+    </template>
+    <template v-for="link in cell.links" :key="link.text">
+      {{ ' '
+      }}<InternalLink :to="link.to" class="text-sm" @click.stop>{{
+        link.text
+      }}</InternalLink>
     </template>
   </span>
 </template>

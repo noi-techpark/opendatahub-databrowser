@@ -4,6 +4,7 @@
 
 import type { Component } from 'vue';
 import DeparturesLens from './DeparturesLens.vue';
+import PassingTimesLens from './PassingTimesLens.vue';
 import ServiceDatesLens from './ServiceDatesLens.vue';
 import StopSequenceLens from './StopSequenceLens.vue';
 
@@ -13,4 +14,5 @@ export const lensComponents: Readonly<Record<string, Component>> = {
   departures: DeparturesLens,
   'stop-sequence': StopSequenceLens,
   dates: ServiceDatesLens,
+  'passing-times': PassingTimesLens,
 };

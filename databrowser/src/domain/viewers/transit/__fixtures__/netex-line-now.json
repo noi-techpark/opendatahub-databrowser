@@ -1,0 +1,27 @@
+{
+  "id": "it:apb:Line:90500B.26a:",
+  "name": "B500 · B500 now",
+  "row": {
+    "_id": "it:apb:Line:90500B.26a:~2",
+    "authority_ref": null,
+    "description": null,
+    "id": "it:apb:Line:90500B.26a:",
+    "monitored": null,
+    "name": "B500 now",
+    "name_lang": null,
+    "operator_ref": null,
+    "private_code": null,
+    "public_code": "B500",
+    "responsibility_set_ref": null,
+    "short_name": null,
+    "transport_mode": null,
+    "transport_submode": null,
+    "type_of_line_ref": null,
+    "url": null,
+    "valid_between_from": "2000-01-01T00:00:00",
+    "valid_between_to": "2999-12-31T23:59:59",
+    "version": "2"
+  },
+  "type": "line",
+  "version": "2026-11-27T00:53:00Z"
+}

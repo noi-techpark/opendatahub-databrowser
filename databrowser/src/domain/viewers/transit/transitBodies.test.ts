@@ -20,7 +20,14 @@ import {
 } from '../../../pages/__fixtures__/recordedHttp';
 import InputSearch from '@/components/input/InputSearch.vue';
 import { recorded, transit } from './__fixtures__/transitGraphHttp';
-import type { DeparturesLens, Entity, EntityPage, SearchResult } from './api/types';
+import type {
+  DeparturesLens,
+  Entity,
+  EntityPage,
+  PassingTimesLens,
+  ReferenceList,
+  SearchResult,
+} from './api/types';
 
 // The transit bodies mounted through the real routes, the catalog recorded
 // and the transit graph answered from the golden responses of its own tests
@@ -249,7 +256,9 @@ describe('the list of an archive', () => {
     };
     const w = await openPage(`${page}?tab=routes`);
     await settle(() => rows(w).length > 0);
-    expect(w.text().replace(/\s+/g, ' ')).toContain('1 - 3 out of about 61,292');
+    expect(w.text().replace(/\s+/g, ' ')).toContain(
+      '1 - 3 out of about 61,292'
+    );
   });
 
   it('says that no entity matches the filters', async () => {
@@ -446,6 +455,26 @@ describe('a reference with several target types', () => {
     );
   });
 
+  it('keeps a value holding ~ whole', async () => {
+    transit.answers[`/${gtfs}/trips`] = {
+      ...tripsPage,
+      items: [{ ...trip.row, service_id: 'T0~night' }],
+    };
+    transit.answers[`/${gtfs}/trips/${trip.id}/refs`] = {
+      version: trip.version,
+      refs: [{ column: 'service_id', id: 'T0~night', type: 'calendar_dates' }],
+    };
+    const w = await openPage(`${page}?tab=trips`);
+    const link = () =>
+      w
+        .findAll('[data-test="transit-list"] tbody tr a')
+        .find((a) => a.text() === 'T0~night');
+    await settle(() => link() != null);
+    expect(decodeURIComponent(link()!.attributes('href')!)).toBe(
+      `${page}?tab=calendar_dates&f=service_id.eq.T0~night`
+    );
+  });
+
   it('stays text when the service cannot resolve it', async () => {
     transit.answers[`/${gtfs}/trips`] = tripsPage;
     const w = await openPage(`${page}?tab=trips`);
@@ -604,20 +633,331 @@ describe('an entity', () => {
       '"trip_headsign": "Bronzolo Raif"'
     );
   });
+});
 
-  it('shows the XML of a NeTEx kind no layer types', async () => {
-    const id = 'it:apb:TopographicPlace:068fbe84-501f-4a46-8ff0-40ffc6c8c76e:';
-    const path = `/${netex}/topographic_place/${id}`;
+describe('a NeTEx archive', () => {
+  const netexPage = `/catalog/distributions/${netex}`;
+  const recordOf = (type: string, id: string, hash = '') =>
+    `${netexPage}/records/${encodeURIComponent(`${type}:${id}`)}${hash}`;
+
+  // An entity of the NeTEx archive with its references and referrers
+  const answerNode = (
+    type: string,
+    id: string,
+    entity: unknown,
+    refs: unknown = { version: 'v', refs: [] },
+    referrers: unknown = { version: 'v', referrers: [] }
+  ) => {
+    const path = `/${netex}/${type}/${id}`;
+    transit.answers[path] = entity;
+    transit.answers[`${path}/refs`] = refs;
+    transit.answers[`${path}/referrers`] = referrers;
+  };
+
+  beforeEach(() => {
     transit.answers[`/${netex}`] = recorded('netex-graph');
-    transit.answers[path] = recorded('netex-topographic-place');
-    transit.answers[`${path}/refs`] = { version: 'v', refs: [] };
-    transit.answers[`${path}/referrers`] = { version: 'v', referrers: [] };
-    const w = await openPage(
-      `/catalog/distributions/${netex}/records/${encodeURIComponent(`topographic_place:${id}`)}#xml`
-    );
+  });
+
+  const zone = 'test:TariffZone:long';
+  const interchange = 'test:ServiceJourneyInterchange:1';
+  const journey = 'it:apb:ServiceJourney:905003B-Holzer-5-1-85860:TA:';
+
+  it('shows the XML of a node, and says when the service cut it', async () => {
+    answerNode('tariff_zone', zone, recorded('netex-tariff-zone'));
+    const w = await openPage(recordOf('tariff_zone', zone, '#xml'));
     await settle(() => w.find('[data-test="subcategory-item-xml"]').exists());
     expect(w.find('[data-test="subcategory-item-xml"]').text()).toContain(
-      '<TopographicPlaceType>town</TopographicPlaceType>'
+      '<TariffZone id="test:TariffZone:long" version="1">'
+    );
+    expect(w.find('[data-test="transit-detail"]').text()).toContain(
+      'The service cut this XML at its size bound'
+    );
+  });
+
+  const interchangeRefs = `/${netex}/service_journey_interchange/${interchange}/refs`;
+
+  // The interchange's references in three pages, cursors 3 and 6
+  const answerPagedRefs = () => {
+    const all = recorded<ReferenceList>('netex-interchange-refs');
+    answerNode(
+      'service_journey_interchange',
+      interchange,
+      recorded('netex-interchange'),
+      { version: all.version, refs: all.refs.slice(0, 3), next: '3' }
+    );
+    transit.answers[`${interchangeRefs}?cursor=3`] = recorded(
+      'netex-interchange-refs-page'
+    );
+    transit.answers[`${interchangeRefs}?cursor=6`] = {
+      version: all.version,
+      refs: all.refs.slice(6),
+    };
+  };
+
+  const referenceItems = (w: Awaited<ReturnType<typeof openPage>>) =>
+    w.findAll('[data-test^="subcategory-item-"]');
+
+  const moreReferences = (w: Awaited<ReturnType<typeof openPage>>) =>
+    w.find('[data-test="transit-more-references"]');
+
+  it('loads the references of a node a page at a time, the pages in the address', async () => {
+    answerPagedRefs();
+    const w = await openPage(
+      recordOf('service_journey_interchange', interchange, '#references')
+    );
+    await settle(() => moreReferences(w).exists());
+    expect(referenceItems(w)).toHaveLength(3);
+    await moreReferences(w).trigger('click');
+    await settle(() => referenceItems(w).length === 6);
+    expect(query().refpages).toBe('2');
+    expect(transit.served).toContain(`${interchangeRefs}?cursor=3`);
+    await moreReferences(w).trigger('click');
+    await settle(() => referenceItems(w).length === 8);
+    expect(query().refpages).toBe('3');
+    expect(moreReferences(w).exists()).toBe(false);
+  });
+
+  it('shows only the reference pages the address names after going back', async () => {
+    answerPagedRefs();
+    const w = await openPage(
+      recordOf('service_journey_interchange', interchange, '#references')
+    );
+    await settle(() => moreReferences(w).exists());
+    await moreReferences(w).trigger('click');
+    await settle(() => referenceItems(w).length === 6);
+    router.back();
+    await settle(() => query().refpages === undefined);
+    await settle(() => referenceItems(w).length === 3);
+    expect(moreReferences(w).exists()).toBe(true);
+  });
+
+  it('loads again the reference pages a shared link names', async () => {
+    answerPagedRefs();
+    const w = await openPage(
+      recordOf(
+        'service_journey_interchange',
+        interchange,
+        '?refpages=3#references'
+      )
+    );
+    await settle(() => referenceItems(w).length === 8);
+    expect(transit.served).toEqual(
+      expect.arrayContaining([
+        `${interchangeRefs}?cursor=3`,
+        `${interchangeRefs}?cursor=6`,
+      ])
+    );
+  });
+
+  it('says a page of references failed, and retries it', async () => {
+    answerPagedRefs();
+    const w = await openPage(
+      recordOf('service_journey_interchange', interchange, '#references')
+    );
+    await settle(() => moreReferences(w).exists());
+    transit.failures[`${interchangeRefs}?cursor=3`] = 503;
+    await moreReferences(w).trigger('click');
+    await settle(() =>
+      w.find('[data-test="transit-more-references-failed"]').exists()
+    );
+    expect(referenceItems(w)).toHaveLength(3);
+    expect(w.text()).toContain('The transit graph is unavailable right now');
+    delete transit.failures[`${interchangeRefs}?cursor=3`];
+    await w.find('[data-test="transit-retry"]').trigger('click');
+    await settle(() => referenceItems(w).length === 6);
+  });
+
+  it('marks an ambiguous reference and links each type it may name', async () => {
+    answerNode(
+      'service_journey_interchange',
+      interchange,
+      recorded('netex-interchange'),
+      recorded('netex-interchange-refs')
+    );
+    const w = await openPage(
+      recordOf('service_journey_interchange', interchange, '#references')
+    );
+    await settle(() =>
+      w.find('[data-test="transit-detail"]').text().includes('ambiguous')
+    );
+    const link = w
+      .findAll('[data-test="transit-detail"] a')
+      .find((a) => a.text() === 'Responsibility sets');
+    expect(decodeURIComponent(link!.attributes('href')!)).toBe(
+      `${netexPage}/records/responsibility_set:it:apb:Authority:apb:`
+    );
+  });
+
+  it('opens a node referrer with the filter the service names', async () => {
+    answerNode(
+      'service_journey',
+      journey,
+      recorded('netex-journey'),
+      recorded('netex-journey-refs'),
+      recorded('netex-journey-referrers')
+    );
+    const w = await openPage(
+      recordOf('service_journey', journey, '#referenced-by')
+    );
+    await settle(() =>
+      w
+        .find(
+          '[data-test="subcategory-item-servicejourneyinterchange-by-refs"]'
+        )
+        .exists()
+    );
+    const link = w.find(
+      '[data-test="subcategory-item-servicejourneyinterchange-by-refs"] a'
+    );
+    expect(decodeURIComponent(link.attributes('href')!)).toBe(
+      `${netexPage}?tab=service_journey_interchange&f=refs.has.service_journey~${journey}`
+    );
+  });
+
+  it('opens a node whose id repeats by its numbered id', async () => {
+    const id = 'test:NoticeAssignment:twice@2';
+    const row = recorded<EntityPage>('netex-notice-assignments-repeated')
+      .items[1];
+    answerNode(
+      'notice_assignment',
+      id,
+      { version: 'v', type: 'notice_assignment', id, row },
+      recorded('netex-repeated-refs')
+    );
+    const w = await openPage(recordOf('notice_assignment', id, '#xml'));
+    await settle(() => w.find('[data-test="subcategory-item-xml"]').exists());
+    expect(transit.served).toContain(`/${netex}/notice_assignment/${id}`);
+    expect(w.find('[data-test="subcategory-item-xml"]').text()).toContain(
+      'order="2"'
+    );
+  });
+
+  it('links a reference to a versioned line to that version', async () => {
+    const route = 'it:apb:Route:90-500-B-26a-1-1/R:';
+    answerNode(
+      'route',
+      route,
+      {
+        version: 'v',
+        type: 'route',
+        id: route,
+        row: { _id: route, id: route },
+      },
+      recorded('netex-route-refs')
+    );
+    const w = await openPage(recordOf('route', route, '#references'));
+    await settle(() =>
+      w.find('[data-test="subcategory-item-line"] a').exists()
+    );
+    expect(
+      decodeURIComponent(
+        w.find('[data-test="subcategory-item-line"] a').attributes('href')!
+      )
+    ).toBe(`${netexPage}/records/line:it:apb:Line:90500B.26a:~2`);
+  });
+
+  it('opens a versioned line by its id alone', async () => {
+    const line = 'it:apb:Line:90500B.26a:';
+    answerNode('line', line, recorded('netex-line-now'));
+    const w = await openPage(recordOf('line', line));
+    await settle(() =>
+      w.find('[data-test="subcategory-item-public_code"]').exists()
+    );
+    expect(transit.served).toContain(`/${netex}/line/${line}`);
+    expect(w.find('[data-test="subcategory-item-version"]').text()).toContain(
+      '2'
+    );
+  });
+
+  it('shows the passing times of a service journey with their day offsets', async () => {
+    answerNode('service_journey', journey, recorded('netex-journey'));
+    transit.answers[`/${netex}/service_journey/${journey}/passing-times`] =
+      recorded('netex-passing-times');
+    const w = await openPage(
+      recordOf('service_journey', journey, '#passing-times')
+    );
+    const rows = () =>
+      w.findAll('[data-test="transit-passing-times"] tbody tr');
+    await settle(() => rows().length > 0);
+    expect(
+      text(
+        w,
+        '[data-test="transit-passing-times"] tbody tr td:nth-child(5)'
+      ).slice(0, 2)
+    ).toEqual(['23:51', '00:00 +1 d']);
+    expect(
+      text(w, '[data-test="transit-passing-times"] tbody tr td:nth-child(2)')[0]
+    ).toBe('Dobbiaco, Stazione Bus');
+    const summary = w.find('[data-test="transit-passing-summary"]');
+    expect(
+      summary.findAll('a').map((a) => decodeURIComponent(a.attributes('href')!))
+    ).toEqual([
+      `${netexPage}/records/service_journey_pattern:it:apb:ServiceJourneyPattern:90500B.26a100104:`,
+      `${netexPage}/records/day_type:it:apb:DayType:TA_6:`,
+    ]);
+    const place = w.find(
+      '[data-test="transit-passing-times"] tbody tr td:nth-child(3) a'
+    );
+    expect(place.text()).toBe('Dobbiaco, Stazione');
+    expect(decodeURIComponent(place.attributes('href')!)).toBe(
+      `${netexPage}/records/stop_place:it:apb:StopPlace:it-22021-1219:`
+    );
+  });
+
+  it('names a quay once when the stop point has no name', async () => {
+    const lens = recorded<PassingTimesLens>('netex-passing-times');
+    const [first] = lens.items;
+    answerNode('service_journey', journey, recorded('netex-journey'));
+    transit.answers[`/${netex}/service_journey/${journey}/passing-times`] = {
+      ...lens,
+      items: [{ ...first, stopName: undefined }],
+    };
+    const w = await openPage(
+      recordOf('service_journey', journey, '#passing-times')
+    );
+    await settle(() =>
+      w.find('[data-test="transit-passing-times"] tbody tr').exists()
+    );
+    expect(
+      text(w, '[data-test="transit-passing-times"] tbody tr td:nth-child(2)')
+    ).toEqual(['Bus']);
+  });
+
+  // A route list of one row whose line_ref names the line by its id alone
+  const answerRoutes = () => {
+    const route = 'it:apb:Route:90-500-B-26a-1-1/R:';
+    transit.answers[`/${netex}/route`] = {
+      version: 'v',
+      type: 'route',
+      items: [{ _id: route, id: route, line_ref: 'it:apb:Line:90500B.26a:' }],
+      matched: 1,
+      estimated: false,
+    };
+    return `/${netex}/route/${route}/refs`;
+  };
+  const lineLink = (w: Awaited<ReturnType<typeof openPage>>) =>
+    w
+      .findAll('[data-test="transit-list"] tbody tr a')
+      .find((a) => a.text() === 'it:apb:Line:90500B.26a:');
+
+  it('links a line_ref of the list to the line version the service resolves', async () => {
+    transit.answers[answerRoutes()] = recorded('netex-route-refs');
+    const w = await openPage(`${netexPage}?tab=route`);
+    await settle(
+      () => lineLink(w)?.attributes('href')?.includes('~2') === true
+    );
+    expect(decodeURIComponent(lineLink(w)!.attributes('href')!)).toBe(
+      `${netexPage}/records/line:it:apb:Line:90500B.26a:~2`
+    );
+  });
+
+  it('links a line_ref by its id alone when the service cannot resolve it', async () => {
+    const refs = answerRoutes();
+    const w = await openPage(`${netexPage}?tab=route`);
+    await settle(() => transit.served.includes(refs));
+    await settle(() => lineLink(w) != null);
+    expect(decodeURIComponent(lineLink(w)!.attributes('href')!)).toBe(
+      `${netexPage}/records/line:it:apb:Line:90500B.26a:`
     );
   });
 });
@@ -634,7 +974,9 @@ describe('the lenses', () => {
     const base = recorded<DeparturesLens>('departures');
     const departure = base.departures[0];
     transit.answers[`/${gtfs}/stops/${id}/departures`] = {
-      ...base, stop: id, stops: [id, 'p1', 'p2', 'p3'],
+      ...base,
+      stop: id,
+      stops: [id, 'p1', 'p2', 'p3'],
       departures: [
         { ...departure, stopId: 'p1', stopName: 'Station' },
         { ...departure, stopId: 'p2', stopName: 'East' },
@@ -642,15 +984,29 @@ describe('the lenses', () => {
       ],
     };
     for (const [key, name, code] of [
-      [id, 'Station', null], ['p1', 'Station', 'A'],
-      ['p2', 'East', null], ['p3', 'Station', null],
+      [id, 'Station', null],
+      ['p1', 'Station', 'A'],
+      ['p2', 'East', null],
+      ['p3', 'Station', null],
     ]) {
       const entity = entityOf('stops', key!, 'stop', 'stop_id');
-      answerEntity('stops', key!, { ...entity, row: { ...entity.row, stop_name: name, platform_code: code } });
+      answerEntity('stops', key!, {
+        ...entity,
+        row: { ...entity.row, stop_name: name, platform_code: code },
+      });
     }
-    const w = await openPage(lensPage('stops', id, '#departures', '?date=2026-12-01'));
-    await settle(() => text(w, '[data-test="transit-departures"] tbody tr td:nth-child(4)').includes('A'));
-    expect(text(w, '[data-test="transit-departures"] tbody tr td:nth-child(4)')).toEqual(['A', 'East', 'p3']);
+    const w = await openPage(
+      lensPage('stops', id, '#departures', '?date=2026-12-01')
+    );
+    await settle(() =>
+      text(
+        w,
+        '[data-test="transit-departures"] tbody tr td:nth-child(4)'
+      ).includes('A')
+    );
+    expect(
+      text(w, '[data-test="transit-departures"] tbody tr td:nth-child(4)')
+    ).toEqual(['A', 'East', 'p3']);
   });
 
   it('lists the departures of a stop on the day of the address', async () => {

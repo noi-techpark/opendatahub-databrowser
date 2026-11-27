@@ -4,6 +4,7 @@
       "column": "parent_station",
       "count": 2,
       "estimated": false,
+      "filter": "parent_station.eq.Parentit:22021:468",
       "type": "stops"
     }
   ],

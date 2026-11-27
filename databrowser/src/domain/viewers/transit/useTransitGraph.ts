@@ -15,6 +15,7 @@ import { transitGraphApi } from './api/transitGraphApi';
 import type { Referrer, TypeDescriptor } from './api/types';
 import { presentTypes } from './listConfig';
 import {
+  decodeFilter,
   recordIdOf,
   transitListSchema,
   type TransitListState,
@@ -39,18 +40,19 @@ export const useGraphVersion = (distribution: Ref<string>) => {
   return { graph, present, titleOf };
 };
 
-// A referrer through the reference list of an untyped node is found with
-// `has`, through a typed column with `eq`
-const referrerOperator = (types: TypeDescriptor[], referrer: Referrer) =>
-  types
-    .find((type) => type.name === referrer.type)
-    ?.columns.find((c) => c.name === referrer.column)?.type === 'refs'
-    ? 'has'
-    : 'eq';
+// How a reference leads to a type. A key of one column is an entity id as
+// it is. With several columns, a reference holds the first key value: the
+// entity it names, when the type resolves a partial key (a NeTEx line, the
+// version valid now), else the tab filtered to it (calendar_dates)
+export const opensAsList = (types: TypeDescriptor[], type: string) => {
+  const target = types.find((x) => x.name === type);
+  return target != null && target.key.length > 1 && !target.partialKey;
+};
 
-// A type keyed by several columns, as calendar_dates by service and date
-export const keyedBySeveral = (types: TypeDescriptor[], type: string) =>
-  (types.find((x) => x.name === type)?.key.length ?? 0) > 1;
+// The id of an entity keyed by several columns joins their values with `~`,
+// each with `%` and `~` escaped, so a first key value alone is escaped too
+const partialKeyId = (value: string) =>
+  value.replaceAll('%', '%25').replaceAll('~', '%7E');
 
 export const useTransitLocations = (distribution: Ref<string>) => {
   const listLocation = (state: Partial<TransitListState>) =>
@@ -62,38 +64,53 @@ export const useTransitLocations = (distribution: Ref<string>) => {
   const recordLocation = (type: string, id: string) =>
     computeCatalogRecordLocation(distribution.value, recordIdOf(type, id));
 
-  const referrerLocation = (
-    types: TypeDescriptor[],
-    referrer: Referrer,
-    id: string
-  ) =>
+  // The service names the filter that lists a referrer's entities
+  const referrerLocation = (referrer: Referrer) => {
+    const filter = decodeFilter(referrer.filter);
+    return filter == null
+      ? undefined
+      : listLocation({ tab: referrer.type, f: [filter] });
+  };
+
+  const filteredLocation = (target: TypeDescriptor, value: string) =>
     listLocation({
-      tab: referrer.type,
-      f: [
-        {
-          column: referrer.column,
-          operator: referrerOperator(types, referrer),
-          value: id,
-        },
-      ],
+      tab: target.name,
+      f: [{ column: target.key[0], operator: 'eq', value }],
     });
 
-  // A reference names the first key column of a type keyed by several, as
-  // service_id names the calendar dates of a service: it leads to their tab
-  // filtered to it, an entity to its page
+  // A reference the service resolved: its id is an entity id, the first key
+  // value of a type that opens as a list
   const entityLocation = (
     types: TypeDescriptor[],
     type: string,
     id: string
   ) => {
-    const key = types.find((x) => x.name === type)?.key[0];
-    return key != null && keyedBySeveral(types, type)
-      ? listLocation({
-          tab: type,
-          f: [{ column: key, operator: 'eq', value: id }],
-        })
+    const target = types.find((x) => x.name === type);
+    return target != null && opensAsList(types, type)
+      ? filteredLocation(target, id)
       : recordLocation(type, id);
   };
 
-  return { listLocation, recordLocation, referrerLocation, entityLocation };
+  // A reference value as a row holds it, a first key value never split
+  const valueLocation = (
+    types: TypeDescriptor[],
+    type: string,
+    value: string
+  ) => {
+    const target = types.find((x) => x.name === type);
+    if (target == null || target.key.length === 1) {
+      return recordLocation(type, value);
+    }
+    return target.partialKey
+      ? recordLocation(type, partialKeyId(value))
+      : filteredLocation(target, value);
+  };
+
+  return {
+    listLocation,
+    recordLocation,
+    referrerLocation,
+    entityLocation,
+    valueLocation,
+  };
 };

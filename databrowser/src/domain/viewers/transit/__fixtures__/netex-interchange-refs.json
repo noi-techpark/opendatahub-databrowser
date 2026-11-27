@@ -1,0 +1,51 @@
+{
+  "refs": [
+    {
+      "column": "parent",
+      "id": "test:GeneralFrame:1",
+      "type": "frame"
+    },
+    {
+      "column": "FromJourneyRef",
+      "id": "it:apb:ServiceJourney:905003B-Holzer-26-1-78660:TA:",
+      "type": "service_journey"
+    },
+    {
+      "column": "ToJourneyRef",
+      "id": "it:apb:ServiceJourney:905003B-Holzer-5-1-85860:TA:",
+      "type": "service_journey"
+    },
+    {
+      "column": "ToPointRef",
+      "id": "it:apb:ScheduledStopPoint:nowhere:"
+    },
+    {
+      "candidates": [
+        "authority",
+        "responsibility_role_assignment",
+        "responsibility_set"
+      ],
+      "column": "OrganisationRef",
+      "id": "it:apb:Authority:apb:"
+    },
+    {
+      "column": "OrganisationRef",
+      "id": "it:apb:Authority:apb:",
+      "name": "apb · apb",
+      "type": "authority"
+    },
+    {
+      "column": "FlexibleLineRef",
+      "id": "it:apb:Line:90500B.26a:~3",
+      "name": "B500 · B500 old",
+      "type": "line"
+    },
+    {
+      "column": "LineRef",
+      "id": "it:apb:Line:90500B.26a:~2",
+      "name": "B500 · B500 now",
+      "type": "line"
+    }
+  ],
+  "version": "2026-11-27T00:53:00Z"
+}

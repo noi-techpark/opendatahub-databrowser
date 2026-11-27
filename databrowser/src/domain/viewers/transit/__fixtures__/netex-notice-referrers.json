@@ -1,0 +1,12 @@
+{
+  "referrers": [
+    {
+      "column": "refs",
+      "count": 5,
+      "estimated": false,
+      "filter": "refs.has.notice~it:apb:Notice:TZL-O:",
+      "type": "notice_assignment"
+    }
+  ],
+  "version": "2026-11-27T00:53:00Z"
+}

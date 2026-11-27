@@ -1,0 +1,26 @@
+{
+  "refs": [
+    {
+      "column": "day_type_ref",
+      "id": "it:apb:DayType:TA_6:",
+      "name": "giornaliero",
+      "type": "day_type"
+    },
+    {
+      "column": "journey_pattern_ref",
+      "id": "it:apb:ServiceJourneyPattern:90500B.26a100104:",
+      "type": "service_journey_pattern"
+    },
+    {
+      "column": "vehicle_type_ref",
+      "id": "it:apb:VehicleType:12/2/LE:",
+      "type": "vehicle_type"
+    },
+    {
+      "column": "responsibility_set_ref",
+      "id": "it:apb:ResponsibilitySet:1_Holzer:",
+      "type": "responsibility_set"
+    }
+  ],
+  "version": "2026-11-27T00:53:00Z"
+}

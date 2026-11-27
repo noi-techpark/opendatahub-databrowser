@@ -1,0 +1,17 @@
+{
+  "refs": [
+    {
+      "column": "parent",
+      "id": "test:ServiceJourneyInterchange:1",
+      "name": "Night connection \u0026 wait",
+      "type": "service_journey_interchange"
+    },
+    {
+      "column": "NoticeRef",
+      "id": "test:Notice:general",
+      "name": "Read in a general frame by the IT-L2 parser only",
+      "type": "notice"
+    }
+  ],
+  "version": "2026-11-27T00:53:00Z"
+}
