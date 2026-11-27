@@ -64,7 +64,7 @@ not count and why, so a missing departure can be explained -->
 </template>
 
 <script setup lang="ts">
-import { useQuery } from '@tanstack/vue-query';
+import { useQueries, useQuery } from '@tanstack/vue-query';
 import { computed, watch } from 'vue';
 import { useI18n } from 'vue-i18n';
 import TableContent from '../../../datasets/ui/tableView/TableContent.vue';
@@ -125,6 +125,34 @@ const lens = useQuery({
   retry: false,
 });
 
+// Look up the station and the distinct platforms used by departures. The
+// lens provides IDs and names, while platform codes belong to stop records.
+const stopQueries = useQueries({
+  queries: computed(() => {
+    const data = lens.data.value;
+    if (data == null || data.stops.length <= 1) return [];
+    return [
+      ...new Set([data.stop, ...data.departures.map((d) => d.stopId)]),
+    ].map((id) => ({
+      queryKey: ['transit-graph', props.distribution, 'entity', 'stops', id],
+      queryFn: () => transitGraphApi.entity(props.distribution, 'stops', id),
+      retry: false,
+    }));
+  }),
+});
+
+const platformText = (d: Departure) => {
+  const entities = stopQueries.value.flatMap((q) => (q.data ? [q.data] : []));
+  const station = entities.find((e) => e.id === lens.data.value?.stop);
+  const platform = entities.find((e) => e.id === d.stopId);
+  const code = platform?.row.platform_code;
+  const name = platform?.row.stop_name ?? d.stopName;
+  const stationName = station?.row.stop_name ?? station?.name;
+  return (
+    code || (stationName && name && name !== stationName ? name : d.stopId)
+  );
+};
+
 const { recordLocation } = useTransitLocations(
   computed(() => props.distribution)
 );
@@ -161,7 +189,7 @@ const rows = computed(() =>
         time: timeCell(d),
         route: { text: d.routeName, to: recordLocation('routes', d.routeId) },
         headsign: { text: d.headsign || '–' },
-        stop: { text: d.stopName, to: recordLocation('stops', d.stopId) },
+        stop: { text: platformText(d), to: recordLocation('stops', d.stopId) },
         trip: {
           text: d.tripId,
           mono: true,

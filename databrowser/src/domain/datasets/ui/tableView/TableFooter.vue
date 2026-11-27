@@ -11,10 +11,10 @@ SPDX-License-Identifier: AGPL-3.0-or-later
       class="mx-3 block font-semibold text-gray-950"
       data-test="dataset-table-range"
     >
-      {{ firstRecord }} - {{ lastRecord }}
+      {{ number(firstRecord) }} - {{ number(lastRecord) }}
     </span>
     <span v-else class="mx-3 block font-semibold text-gray-950">
-      {{ firstRecord }} - {{ lastRecord }}
+      {{ number(firstRecord) }} - {{ number(lastRecord) }}
       <span class="text-gray-500">
         {{
           totalEstimated
@@ -22,7 +22,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
             : t('datasets.listView.outOf')
         }}&nbsp;</span
       >
-      <span>{{ outOf }}</span>
+      <span>{{ number(outOf) }}</span>
       <span class="hidden text-gray-500 md:inline"
         >&nbsp;{{ t('datasets.listView.areShown') }}</span
       >
@@ -82,7 +82,7 @@ import { NavigationCallback } from '../../navigation/types';
 import { Pagination } from '../../pagination/types';
 import { pageSizeOptions } from './defaultValues';
 
-const { t } = useI18n();
+const { t, locale } = useI18n();
 
 const props = defineProps<{
   pagination: Pagination;
@@ -94,7 +94,12 @@ const props = defineProps<{
   rowsOnPage?: number;
   // The total is the source's estimate, not an exact count
   totalEstimated?: boolean;
+  // Group digits in the app locale; the configured tables print them bare
+  groupDigits?: boolean;
 }>();
+
+const number = (value: number) =>
+  props.groupDigits ? value.toLocaleString(locale.value) : value;
 
 // Any page can be asked for when the pages are counted, or when the source
 // pages by number without a count (an infinite page count); otherwise the

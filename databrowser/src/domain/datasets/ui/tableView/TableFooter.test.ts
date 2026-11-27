@@ -43,6 +43,20 @@ describe('TableFooter', () => {
     expect(text(render({}).wrapper)).toContain('16 - 30 out of 120 are shown');
   });
 
+  it('groups digits in the locale when asked', () => {
+    const big = { ...pagination, totalItems: 26939 };
+    expect(
+      text(render({ pagination: big, groupDigits: true }).wrapper)
+    ).toContain('16 - 30 out of 26,939');
+  });
+
+  it('prints bare digits by default', () => {
+    const big = { ...pagination, totalItems: 26939 };
+    expect(text(render({ pagination: big }).wrapper)).toContain(
+      '16 - 30 out of 26939'
+    );
+  });
+
   it('pages with the paginator when the total is known', () => {
     const { wrapper } = render({});
     expect(
