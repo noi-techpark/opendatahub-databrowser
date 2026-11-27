@@ -236,7 +236,27 @@ it('offers no record page and no charts for a live vehicle', async () => {
   expect(find('selection-show-in-charts').exists()).toBe(false);
 });
 
+it('opens a feature of a transit archive as its entry', async () => {
+  await render({
+    distributionId: 'sta-public-transport.gtfs-static',
+    featureId: 'it:22021:5853:0:3001',
+    title: 'Bolzano, Piazza Walther',
+    kind: 'stop',
+  });
+  expect(href('selection-openEntry')).toBe(
+    '/catalog/distributions/sta-public-transport.gtfs-static/records/it:22021:5853:0:3001'
+  );
+});
+
 it('opens the distribution of a record no viewer shows', async () => {
+  api.summaries.mockResolvedValue([
+    ...legacy.items,
+    ...map.items.map((d) =>
+      d.id === 'sta-public-transport.gtfs-static'
+        ? { ...d, nature: 'archive' }
+        : d
+    ),
+  ]);
   await render({
     distributionId: 'sta-public-transport.gtfs-static',
     featureId: 'it:22021:5853:0:3001',

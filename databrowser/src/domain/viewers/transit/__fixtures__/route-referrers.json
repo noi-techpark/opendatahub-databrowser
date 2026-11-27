@@ -1,0 +1,11 @@
+{
+  "referrers": [
+    {
+      "column": "route_id",
+      "count": 5,
+      "estimated": false,
+      "type": "trips"
+    }
+  ],
+  "version": "2026-11-27T00:06:12Z"
+}

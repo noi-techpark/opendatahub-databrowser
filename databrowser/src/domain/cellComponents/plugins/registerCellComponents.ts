@@ -84,6 +84,8 @@ import SeriesStationCell from '../../viewers/timeseries/cells/SeriesStationCell.
 import SeriesTableCell from '../../viewers/timeseries/cells/SeriesTableCell.vue';
 import SeriesValueCell from '../../viewers/timeseries/cells/SeriesValueCell.vue';
 import TimeseriesSparklineCell from '../../viewers/timeseries/cells/TimeseriesSparklineCell.vue';
+import TransitLensCell from '../../viewers/transit/cells/TransitLensCell.vue';
+import TransitValueCell from '../../viewers/transit/cells/TransitValueCell.vue';
 import { CellComponent } from '../types';
 import { RegisteredComponent } from './types';
 
@@ -259,6 +261,16 @@ export const registeredComponents: readonly RegisteredComponent[] = [
     { supportsTableView: false },
   ],
   [CellComponent.GbfsStateCell, GbfsStateCell, { supportsTableView: false }],
+  [
+    CellComponent.TransitValueCell,
+    TransitValueCell,
+    { supportsTableView: false },
+  ],
+  [
+    CellComponent.TransitLensCell,
+    TransitLensCell,
+    { supportsTableView: false },
+  ],
   [
     CellComponent.SeriesDataTypeCell,
     SeriesDataTypeCell,

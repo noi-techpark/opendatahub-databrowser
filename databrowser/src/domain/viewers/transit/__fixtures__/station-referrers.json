@@ -1,0 +1,11 @@
+{
+  "referrers": [
+    {
+      "column": "parent_station",
+      "count": 2,
+      "estimated": false,
+      "type": "stops"
+    }
+  ],
+  "version": "2026-11-27T00:06:12Z"
+}

@@ -1,0 +1,11 @@
+{
+  "version": "2026-11-26T23:47:01Z",
+  "type": "topographic_place",
+  "id": "it:apb:TopographicPlace:068fbe84-501f-4a46-8ff0-40ffc6c8c76e:",
+  "row": {
+    "_id": "it:apb:TopographicPlace:068fbe84-501f-4a46-8ff0-40ffc6c8c76e:",
+    "id": "it:apb:TopographicPlace:068fbe84-501f-4a46-8ff0-40ffc6c8c76e:",
+    "refs": null,
+    "xml": "<TopographicPlace id=\"it:apb:TopographicPlace:068fbe84-501f-4a46-8ff0-40ffc6c8c76e:\" version=\"any\">\n    <keyList>\n      <KeyValue>\n        <Key>GlobalID</Key>\n        <Value>068fbe84-501f-4a46-8ff0-40ffc6c8c76e</Value>\n      </KeyValue>\n      <KeyValue>\n        <Key>GKZ</Key>\n        <Value>021051</Value>\n      </KeyValue>\n    </keyList>\n    <Descriptor>\n      <Name lang=\"de\">Merano</Name>\n    </Descriptor>\n    <TopographicPlaceType>town</TopographicPlaceType>\n  </TopographicPlace>"
+  }
+}

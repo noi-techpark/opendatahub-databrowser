@@ -54,10 +54,13 @@ describe('computeDistributionTarget', () => {
 
   it('refuses a standard without a viewer', () => {
     expect(() =>
-      computeDistributionTarget({ ...museums, standard: { name: 'gtfs' } })
+      computeDistributionTarget({
+        ...museums,
+        standard: { name: 'netex-epip' },
+      })
     ).toThrow(
       expect.objectContaining({
-        resolution: { kind: 'unsupported-standard', standard: 'gtfs' },
+        resolution: { kind: 'unsupported-standard', standard: 'netex-epip' },
       })
     );
   });

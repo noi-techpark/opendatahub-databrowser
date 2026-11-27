@@ -1,0 +1,52 @@
+{
+  "counts": {
+    "agency": 0,
+    "areas": 0,
+    "attributions": 0,
+    "fare_media": 0,
+    "fare_products": 0,
+    "levels": 0,
+    "networks": 0,
+    "rider_categories": 0,
+    "routes": 0,
+    "stop_times": 0,
+    "stops": 59,
+    "translations": 0,
+    "trips": 6
+  },
+  "estimated": [],
+  "hits": [
+    {
+      "id": "it:22021:468:54:31067",
+      "name": "Bolzano",
+      "type": "stops"
+    },
+    {
+      "id": "it:22021:468:54:31068",
+      "name": "Bolzano",
+      "type": "stops"
+    },
+    {
+      "id": "Parentit:22021:468",
+      "name": "Bolzano",
+      "type": "stops"
+    },
+    {
+      "id": "16.TA.5-100-F-26a-2.13.R",
+      "name": "Bolzano · 8526",
+      "type": "trips"
+    },
+    {
+      "id": "126.T0.1-111-26a-8.18.R",
+      "name": "Bolzano Stazione",
+      "type": "trips"
+    },
+    {
+      "id": "127.T0.1-111-26a-8.18.R",
+      "name": "Bolzano Stazione",
+      "type": "trips"
+    }
+  ],
+  "q": "bolzano",
+  "version": "2026-11-27T00:06:12Z"
+}

@@ -1,0 +1,303 @@
+{
+  "frequencies": [],
+  "items": [
+    {
+      "arrival": "23:34:00",
+      "departure": "23:34:00",
+      "sequence": 1,
+      "stopId": "it:22021:468:2:3086",
+      "stopName": "Bolzano, Stazione di Bolzano",
+      "stopType": "stops"
+    },
+    {
+      "arrival": "23:35:00",
+      "departure": "23:35:00",
+      "sequence": 2,
+      "stopId": "it:22021:468:1:2805",
+      "stopName": "Bolzano, Stazione di Bolzano",
+      "stopType": "stops"
+    },
+    {
+      "arrival": "23:37:00",
+      "departure": "23:37:00",
+      "sequence": 3,
+      "stopId": "it:22021:3511:0:35112",
+      "stopName": "Bolzano, Via Alto Adige",
+      "stopType": "stops"
+    },
+    {
+      "arrival": "23:38:00",
+      "departure": "23:38:00",
+      "sequence": 4,
+      "stopId": "it:22021:467:0:3483",
+      "stopName": "Bolzano, Piazza Domenicani",
+      "stopType": "stops"
+    },
+    {
+      "arrival": "23:39:00",
+      "departure": "23:39:00",
+      "sequence": 5,
+      "stopId": "it:22021:2086:0:5032",
+      "stopName": "Bolzano, Via Cassa di Risparmio",
+      "stopType": "stops"
+    },
+    {
+      "arrival": "23:41:00",
+      "departure": "23:41:00",
+      "sequence": 6,
+      "stopId": "it:22021:466:1:5022",
+      "stopName": "Bolzano, Piazza Vittoria",
+      "stopType": "stops"
+    },
+    {
+      "arrival": "23:42:00",
+      "departure": "23:42:00",
+      "sequence": 7,
+      "stopId": "it:22021:2097:0:5020",
+      "stopName": "Bolzano, Via Cesare Battisti",
+      "stopType": "stops"
+    },
+    {
+      "arrival": "23:43:00",
+      "departure": "23:43:00",
+      "sequence": 8,
+      "stopId": "it:22021:2099:0:5018",
+      "stopName": "Bolzano, Tribunale",
+      "stopType": "stops"
+    },
+    {
+      "arrival": "23:45:00",
+      "departure": "23:45:00",
+      "sequence": 9,
+      "stopId": "it:22021:2100:0:5039",
+      "stopName": "Bolzano, Via di Novacella",
+      "stopType": "stops"
+    },
+    {
+      "arrival": "23:46:00",
+      "departure": "23:46:00",
+      "sequence": 10,
+      "stopId": "it:22021:2101:0:5041",
+      "stopName": "Bolzano, Via Firenze",
+      "stopType": "stops"
+    },
+    {
+      "arrival": "23:48:00",
+      "departure": "23:48:00",
+      "sequence": 11,
+      "stopId": "it:22021:2103:0:5043",
+      "stopName": "Bolzano, Via Roma Sottopasso",
+      "stopType": "stops"
+    },
+    {
+      "arrival": "23:49:00",
+      "departure": "23:49:00",
+      "sequence": 12,
+      "stopId": "it:22021:632:0:5045",
+      "stopName": "Bolzano, Piazzetta Bersaglio",
+      "stopType": "stops"
+    },
+    {
+      "arrival": "23:50:00",
+      "departure": "23:50:00",
+      "sequence": 13,
+      "stopId": "it:22021:2104:0:5047",
+      "stopName": "Bolzano, Piazza Oltrisarco",
+      "stopType": "stops"
+    },
+    {
+      "arrival": "23:51:00",
+      "departure": "23:51:00",
+      "sequence": 14,
+      "stopId": "it:22021:633:0:5049",
+      "stopName": "Bolzano, Bivio Via Volta",
+      "stopType": "stops"
+    },
+    {
+      "arrival": "23:52:00",
+      "departure": "23:52:00",
+      "sequence": 15,
+      "stopId": "it:22021:2105:0:1092",
+      "stopName": "Bolzano, Cimitero Nord",
+      "stopType": "stops"
+    },
+    {
+      "arrival": "23:52:00",
+      "departure": "23:52:00",
+      "sequence": 16,
+      "stopId": "it:22021:2106:0:5051",
+      "stopName": "Bolzano, Cimitero Sud",
+      "stopType": "stops"
+    },
+    {
+      "arrival": "23:53:00",
+      "departure": "23:53:00",
+      "sequence": 17,
+      "stopId": "it:22021:2107:0:5053",
+      "stopName": "Bolzano, Maso della Pieve",
+      "stopType": "stops"
+    },
+    {
+      "arrival": "23:54:00",
+      "departure": "23:54:00",
+      "sequence": 18,
+      "stopId": "it:22021:2108:1:1094",
+      "stopName": "Bolzano, Via Loris Musy",
+      "stopType": "stops"
+    },
+    {
+      "arrival": "23:56:00",
+      "departure": "23:56:00",
+      "sequence": 19,
+      "stopId": "it:22021:2109:0:1096",
+      "stopName": "S. Giacomo, Via Max Valier",
+      "stopType": "stops"
+    },
+    {
+      "arrival": "23:57:00",
+      "departure": "23:57:00",
+      "sequence": 20,
+      "stopId": "it:22021:635:0:1098",
+      "stopName": "S. Giacomo, Centro",
+      "stopType": "stops"
+    },
+    {
+      "arrival": "23:58:00",
+      "departure": "23:58:00",
+      "sequence": 21,
+      "stopId": "it:22021:2110:0:5055",
+      "stopName": "S. Giacomo, Scuole",
+      "stopType": "stops"
+    },
+    {
+      "arrival": "23:58:00",
+      "departure": "23:58:00",
+      "sequence": 22,
+      "stopId": "it:22021:2632:0:2165",
+      "stopName": "S. Giacomo, Zona Sportiva",
+      "stopType": "stops"
+    },
+    {
+      "arrival": "23:59:00",
+      "departure": "23:59:00",
+      "sequence": 23,
+      "stopId": "it:22021:636:0:1100",
+      "stopName": "S. Giacomo, Via Pascoli",
+      "stopType": "stops"
+    },
+    {
+      "arrival": "24:00:00",
+      "departure": "24:00:00",
+      "sequence": 24,
+      "stopId": "it:22021:2111:0:5057",
+      "stopName": "S. Giacomo, Bar Posta",
+      "stopType": "stops"
+    },
+    {
+      "arrival": "24:01:00",
+      "departure": "24:01:00",
+      "sequence": 25,
+      "stopId": "it:22021:656:0:5059",
+      "stopName": "S. Giacomo, Via Vurza",
+      "stopType": "stops"
+    },
+    {
+      "arrival": "24:01:00",
+      "departure": "24:01:00",
+      "sequence": 26,
+      "stopId": "it:22021:2112:0:852",
+      "stopName": "Zona Produttiva Vurza",
+      "stopType": "stops"
+    },
+    {
+      "arrival": "24:02:00",
+      "departure": "24:02:00",
+      "sequence": 27,
+      "stopId": "it:22021:2113:0:880",
+      "stopName": "Bivio La Costa",
+      "stopType": "stops"
+    },
+    {
+      "arrival": "24:03:00",
+      "departure": "24:03:00",
+      "sequence": 28,
+      "stopId": "it:22021:2114:0:1102",
+      "stopName": "Pineta",
+      "stopType": "stops"
+    },
+    {
+      "arrival": "24:05:00",
+      "departure": "24:05:00",
+      "sequence": 29,
+      "stopId": "it:22021:2116:0:1105",
+      "stopName": "Laives, Camping",
+      "stopType": "stops"
+    },
+    {
+      "arrival": "24:06:00",
+      "departure": "24:06:00",
+      "sequence": 30,
+      "stopId": "it:22021:637:0:1106",
+      "stopName": "Laives, Centro",
+      "stopType": "stops"
+    },
+    {
+      "arrival": "24:07:00",
+      "departure": "24:07:00",
+      "sequence": 31,
+      "stopId": "it:22021:638:0:1108",
+      "stopName": "Laives, Posta",
+      "stopType": "stops"
+    },
+    {
+      "arrival": "24:08:00",
+      "departure": "24:08:00",
+      "sequence": 32,
+      "stopId": "it:22021:639:0:1110",
+      "stopName": "Laives, Caserma",
+      "stopType": "stops"
+    },
+    {
+      "arrival": "24:09:00",
+      "departure": "24:09:00",
+      "sequence": 33,
+      "stopId": "it:22021:2545:0:5062",
+      "stopName": "Laives, Bivio Zona Industriale",
+      "stopType": "stops"
+    },
+    {
+      "arrival": "24:11:00",
+      "departure": "24:11:00",
+      "sequence": 34,
+      "stopId": "it:22021:2118:0:5064",
+      "stopName": "Bronzolo, Via Aquila Nera",
+      "stopType": "stops"
+    },
+    {
+      "arrival": "24:12:00",
+      "departure": "24:12:00",
+      "sequence": 35,
+      "stopId": "it:22021:2119:0:5065",
+      "stopName": "Bronzolo, Paese",
+      "stopType": "stops"
+    },
+    {
+      "arrival": "24:12:00",
+      "departure": "24:12:00",
+      "sequence": 36,
+      "stopId": "it:22021:2120:0:5066",
+      "stopName": "Bronzolo, Rione Göller",
+      "stopType": "stops"
+    },
+    {
+      "arrival": "24:14:00",
+      "departure": "24:14:00",
+      "sequence": 37,
+      "stopId": "it:22021:640:0:1117",
+      "stopName": "Bronzolo, Raif",
+      "stopType": "stops"
+    }
+  ],
+  "trip": "1025.T0.1-110-26a-1.3.H",
+  "version": "2026-11-27T00:06:12Z"
+}

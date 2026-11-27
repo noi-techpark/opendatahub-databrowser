@@ -1,0 +1,87 @@
+<!--
+SPDX-FileCopyrightText: NOI Techpark <digital@noi.bz.it>
+
+SPDX-License-Identifier: AGPL-3.0-or-later
+-->
+
+<!-- One tab per entity type of the archive with its count; while a search
+is on, the count of its hits, and types without hits fade -->
+<template>
+  <ContentDivider />
+  <nav
+    class="bg-gray-50 text-sm"
+    :aria-label="t('viewers.transit.tabs.label')"
+    data-test="transit-type-tabs"
+  >
+    <div ref="scroller" class="overflow-x-auto whitespace-nowrap">
+      <ContentAlignmentX class="flex items-center gap-1">
+        <template v-for="(type, index) in types" :key="type.name">
+          <span
+            v-if="type.layer == null && types[index - 1]?.layer != null"
+            class="mr-1 ml-3 border-l border-gray-300 pl-3 text-xs text-gray-700"
+            :title="t('viewers.transit.tabs.untypedHint')"
+            >{{ t('viewers.transit.tabs.untyped') }}</span
+          >
+          <TabLink
+            :label="`${type.title} ${countOf(type)}`"
+            :to="tabLocation(type.name)"
+            :active="type.name === active"
+            :aria-current="type.name === active ? 'page' : undefined"
+            :class="{
+              'opacity-50': search != null && !(search.counts[type.name] > 0),
+              italic: type.layer == null,
+            }"
+            :data-test="`transit-tab-${type.name}`"
+          />
+        </template>
+      </ContentAlignmentX>
+    </div>
+  </nav>
+  <ContentDivider />
+</template>
+
+<script setup lang="ts">
+import { nextTick, onMounted, useTemplateRef, watch } from 'vue';
+import { useI18n } from 'vue-i18n';
+import type { RouteLocationRaw } from 'vue-router';
+import ContentAlignmentX from '@/components/content/ContentAlignmentX.vue';
+import ContentDivider from '@/components/content/ContentDivider.vue';
+import TabLink from '@/components/tab/TabLink.vue';
+import type { SearchResult, TypeDescriptor } from './api/types';
+import { countText } from './present';
+
+const props = defineProps<{
+  types: TypeDescriptor[];
+  active?: string;
+  search?: SearchResult;
+  tabLocation: (type: string) => RouteLocationRaw;
+}>();
+
+const { t, locale } = useI18n();
+
+// A type without name fields has no search count
+const countOf = (type: TypeDescriptor) => {
+  if (props.search == null)
+    return countText(t, locale.value, type.count, false);
+  const hits = props.search.counts[type.name];
+  return hits == null
+    ? ''
+    : countText(
+        t,
+        locale.value,
+        hits,
+        props.search.estimated.includes(type.name)
+      );
+};
+
+// On a phone the active tab is scrolled into view
+const scroller = useTemplateRef<HTMLElement>('scroller');
+const reveal = () =>
+  nextTick(() =>
+    scroller.value
+      ?.querySelector('[aria-current="page"]')
+      ?.scrollIntoView({ block: 'nearest', inline: 'center' })
+  );
+onMounted(reveal);
+watch(() => props.active, reveal);
+</script>

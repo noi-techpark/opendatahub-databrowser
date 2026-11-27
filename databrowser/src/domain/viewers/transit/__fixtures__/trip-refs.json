@@ -1,0 +1,21 @@
+{
+  "refs": [
+    {
+      "column": "route_id",
+      "id": "1-110-26a-1",
+      "name": "110",
+      "type": "routes"
+    },
+    {
+      "column": "service_id",
+      "id": "T0#20",
+      "type": "calendar"
+    },
+    {
+      "column": "shape_id",
+      "id": "1-110-26a-1.3.H",
+      "type": "shapes"
+    }
+  ],
+  "version": "2026-11-27T00:06:12Z"
+}

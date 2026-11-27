@@ -1,0 +1,48 @@
+{
+  "date": "2026-03-31",
+  "departures": [
+    {
+      "at": "2026-03-31T11:09:00+02:00",
+      "dayOffset": 0,
+      "headsign": "Bronzolo per Z.I.Laives",
+      "routeId": "1-110-26a-1",
+      "routeName": "110",
+      "stopId": "it:22021:2111:0:5057",
+      "stopName": "S. Giacomo, Bar Posta",
+      "time": "11:09:00",
+      "tripId": "1000.T0.1-110-26a-1.2.H"
+    },
+    {
+      "at": "2026-03-31T16:20:00+02:00",
+      "dayOffset": 0,
+      "headsign": "Laives Zona industriale",
+      "routeId": "1-111-26a-1",
+      "routeName": "111",
+      "stopId": "it:22021:2111:0:5057",
+      "stopName": "S. Giacomo, Bar Posta",
+      "time": "16:20:00",
+      "tripId": "100.T0.1-111-26a-1.1.H"
+    },
+    {
+      "at": "2026-04-01T00:00:00+02:00",
+      "dayOffset": 1,
+      "headsign": "Bronzolo Raif",
+      "routeId": "1-110-26a-1",
+      "routeName": "110",
+      "stopId": "it:22021:2111:0:5057",
+      "stopName": "S. Giacomo, Bar Posta",
+      "time": "24:00:00",
+      "tripId": "1025.T0.1-110-26a-1.3.H"
+    }
+  ],
+  "skipped": {
+    "lastStop": 0,
+    "noPickup": 0,
+    "notRunning": 11,
+    "untimed": 0
+  },
+  "stop": "it:22021:2111:0:5057",
+  "stops": ["it:22021:2111:0:5057"],
+  "timezone": "Europe/Rome",
+  "version": "2026-11-27T00:06:12Z"
+}

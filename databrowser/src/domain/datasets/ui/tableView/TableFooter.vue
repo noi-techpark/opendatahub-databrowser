@@ -16,7 +16,11 @@ SPDX-License-Identifier: AGPL-3.0-or-later
     <span v-else class="mx-3 block font-semibold text-gray-950">
       {{ firstRecord }} - {{ lastRecord }}
       <span class="text-gray-500">
-        {{ t('datasets.listView.outOf') }}&nbsp;</span
+        {{
+          totalEstimated
+            ? t('datasets.listView.outOfAbout')
+            : t('datasets.listView.outOf')
+        }}&nbsp;</span
       >
       <span>{{ outOf }}</span>
       <span class="hidden text-gray-500 md:inline"
@@ -85,6 +89,11 @@ const props = defineProps<{
   navigation: NavigationCallback;
   // Records of the whole distribution, as the catalog counts them
   recordCount?: number;
+  // Rows of this page in a keyset list, which reaches a page only from its
+  // neighbour and so only steps back and forth, even when it counts
+  rowsOnPage?: number;
+  // The total is the source's estimate, not an exact count
+  totalEstimated?: boolean;
 }>();
 
 // Any page can be asked for when the pages are counted, or when the source
@@ -92,8 +101,9 @@ const props = defineProps<{
 // list only steps back and forth
 const jumpable = computed(
   () =>
-    props.pagination.totalItems != null ||
-    props.pagination.pageCount === Infinity
+    props.rowsOnPage == null &&
+    (props.pagination.totalItems != null ||
+      props.pagination.pageCount === Infinity)
 );
 
 // The catalog's record count covers the whole distribution, the total only
@@ -108,6 +118,9 @@ const firstRecord = computed(() => {
 });
 
 const lastRecord = computed(() => {
+  if (props.rowsOnPage != null) {
+    return firstRecord.value + props.rowsOnPage - 1;
+  }
   const { currentPage, pageSize, totalItems = Infinity } = props.pagination;
   return Math.min(currentPage * pageSize, totalItems);
 });

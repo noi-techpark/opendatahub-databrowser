@@ -84,6 +84,16 @@ CATALOG_API_URL=http://localhost:8000/v1 npm run catalog:check
 
 A distribution that has no view yet is listed with a reason in `acknowledgedGaps` of the registry.
 
+### Transit graph
+
+GTFS and NeTEx archives are browsed through the transit-graph service, which the edge serves at
+`/transit-graph/` on the catalog's origin; by default its URL is derived from
+`VITE_APP_CATALOG_API_URL`. A local service is selected with `VITE_APP_TRANSIT_GRAPH_URL`:
+
+```bash
+VITE_APP_TRANSIT_GRAPH_URL=http://localhost:8091
+```
+
 ### Pin to dashboard
 
 In the table view, the "Pin" button offers the current view to the dashboard of the Open Data Hub
