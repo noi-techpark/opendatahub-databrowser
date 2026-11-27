@@ -10,6 +10,7 @@ import App from './App.vue';
 import { consentOptions } from './cookieconsent/consentOptions';
 import './cookieconsent/cookieconsent.css';
 import { configureDesignSystemMap } from './designSystem/configureMap';
+import { signIn } from './domain/auth/keycloak';
 import registerCellComponents from './domain/cellComponents/plugins/registerCellComponents';
 import { setupI18n } from './i18n';
 import './index.css';
@@ -55,4 +56,7 @@ Promise.all([i18nPromise]).then(([i18n]) => {
 
   // Mount the app
   app.mount('#app');
+
+  // Never rejects: an unreachable Keycloak leaves the app anonymous
+  signIn.init();
 });

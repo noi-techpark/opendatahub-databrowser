@@ -8,7 +8,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
   <div v-if="auth.isAuthenticated">
     <!-- Mobile view -->
     <div class="flex flex-col items-start gap-y-4 md:hidden">
-      <HeaderExternalLink :href="profileUrl" data-test="user-profile-link">
+      <HeaderExternalLink :href="profileUrl()" data-test="user-profile-link">
         {{ t('auth.profile') }}
       </HeaderExternalLink>
       <HeaderButton data-test="user-profile-logout" @click="onLogout">
@@ -25,7 +25,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
       <template #container>
         <PopoverCustomPanel class="mt-1 w-56" :has-close-button="false">
           <ExternalLink
-            :href="profileUrl"
+            :href="profileUrl()"
             data-test="user-profile-link"
             tone="text"
             variant="no-underline"
@@ -46,7 +46,24 @@ SPDX-License-Identifier: AGPL-3.0-or-later
     </PopoverCustom>
   </div>
   <div
+    v-else-if="auth.signIn === 'unavailable' || auth.signIn === 'unconfigured'"
+    class="flex flex-col items-start gap-x-5 gap-y-4 md:flex-row md:items-center"
+    data-test="sign-in-unavailable"
+  >
+    <HeaderButton
+      v-if="auth.signIn === 'unavailable'"
+      data-test="sign-in-retry"
+      @click="onRetry"
+    >
+      {{ t('auth.signInRetry') }}
+    </HeaderButton>
+    <span v-else class="text-gray-500" data-test="sign-in-not-configured">
+      {{ t('auth.signInUnavailable') }}
+    </span>
+  </div>
+  <div
     v-else
+    data-test="sign-in-anonymous"
     class="flex flex-col items-start gap-x-5 gap-y-4 md:flex-row md:items-center"
   >
     <HeaderButton class="md:hidden" @click="onLogin">{{
@@ -83,6 +100,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 </template>
 
 <script setup lang="ts">
+import { useQueryClient } from '@tanstack/vue-query';
 import { useI18n } from 'vue-i18n';
 import HeaderButton from '../../components/header/HeaderButton.vue';
 import HeaderExternalLink from '../../components/header/HeaderExternalLink.vue';
@@ -91,45 +109,35 @@ import PopoverContentDivider from '../../components/popover/PopoverContentDivide
 import PopoverCustom from '../../components/popover/PopoverCustom.vue';
 import PopoverCustomButton from '../../components/popover/PopoverCustomButton.vue';
 import PopoverCustomPanel from '../../components/popover/PopoverCustomPanel.vue';
-import { keycloak } from './keycloak';
+import { signIn } from './keycloak';
 import ProfileButton from './ProfileButton.vue';
 import { useAuth } from './store/auth';
 
 const { t } = useI18n();
 
 const auth = useAuth();
-
-keycloak.onAuthSuccess = () => {
-  auth.authenticate(keycloak.token);
-};
-
-keycloak.onAuthError = () => {
-  auth.unauthenticate();
-};
-
-keycloak.onAuthRefreshSuccess = () => {
-  auth.authenticate(keycloak.token);
-};
-
-keycloak.onAuthRefreshError = () => {
-  auth.unauthenticate();
-};
-
-keycloak.onReady = () => {
-  auth.ready = true;
-};
+const queryClient = useQueryClient();
 
 function onLogin() {
-  keycloak.login();
+  signIn.login();
 }
 
 function onRegister() {
-  keycloak.register();
+  signIn.register();
 }
 
 function onLogout() {
-  keycloak.logout();
+  signIn.logout();
 }
 
-const profileUrl = keycloak.createAccountUrl();
+async function onRetry() {
+  await signIn.init();
+  if (auth.isAuthenticated) {
+    queryClient.invalidateQueries();
+  }
+}
+
+function profileUrl() {
+  return signIn.accountUrl();
+}
 </script>

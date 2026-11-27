@@ -7,7 +7,7 @@ import { acceptHMRUpdate, defineStore } from 'pinia';
 import { initialState } from './initialState';
 
 export const useAuth = defineStore('auth', {
-  state: () => initialState,
+  state: () => ({ ...initialState }),
   getters: {
     user(state) {
       if (state.accessToken) {
