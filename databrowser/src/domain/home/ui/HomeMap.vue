@@ -95,9 +95,11 @@ import InternalLink from '@/components/link/InternalLink.vue';
 import IconClose from '@/components/svg/IconClose.vue';
 import { MapView } from '@/designSystem/map';
 import { pickLocalized } from '../../catalog/localized';
+import { provideLiveClock } from '../../live/liveClock';
 import { livePolicy, pollInterval } from '../../live/liveFeed';
 import { liveFeatureStyle } from '../../live/liveStyle';
 import { useLiveFeed } from '../../live/useLiveFeed';
+import { useStaleIds } from '../../live/useStale';
 import { homeMapFields } from '../homeUrlState';
 import { filteredLayers } from '../layers';
 import { selectionActions } from '../selectionActions';
@@ -176,7 +178,24 @@ const live = useLiveFeed(
   { policy: () => policy.value }
 );
 
-const liveStyle = liveFeatureStyle();
+const clock = provideLiveClock();
+
+// A new style function only when a vehicle crosses the stale limit, so the
+// map redraws its pins then and the layers stay as they are. Another layer
+// may hold a feature with the same id, so only the live layer's count
+const staleIds = useStaleIds(
+  computed(() => live.features.value),
+  ref(0),
+  clock
+);
+
+const liveStyle = computed(() => {
+  const stale = staleIds.value;
+  return liveFeatureStyle({
+    stale: ({ layerId, id }) =>
+      layerId === props.home.drawn.value.live?.layerId && stale.has(id),
+  });
+});
 
 const destinationOf = ({ properties }: MapLayerFeature) =>
   typeof properties.direction_name === 'string'

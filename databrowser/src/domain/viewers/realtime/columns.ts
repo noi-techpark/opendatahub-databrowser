@@ -42,7 +42,7 @@ export const vehicleColumns = (
     column(
       term('vehicle'),
       CellComponent.LiveNameCell,
-      { title: 'label', code: 'id', dimmed: 'stale' },
+      { title: 'label', code: 'id', at: 'seenAt' },
       'w-40'
     ),
     column(

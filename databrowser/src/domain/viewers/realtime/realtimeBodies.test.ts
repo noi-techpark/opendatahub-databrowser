@@ -191,6 +191,26 @@ describe('the GTFS-RT body', () => {
     expect(map.props('layers')).toBe(layersBefore);
   });
 
+  it('greys a vehicle that crosses five minutes without a new read, redrawing the pins and no rows or layers', async () => {
+    const w = await open('vehicles');
+    await settle(() => rows(w).length > 0);
+    const table = w.findComponent(TableContent);
+    const map = w.findComponent({ name: 'MapView' });
+    const [rowsBefore, layersBefore] = [
+      table.props('rows'),
+      map.props('layers'),
+    ];
+    const styleBefore = map.props('featureStyle');
+    const greyed = () => w.findAll('tbody tr td:nth-child(1) .text-gray-600');
+    const before = greyed().length;
+    vi.setSystemTime(Date.now() + 10 * 60_000);
+    await new Promise((resolve) => setTimeout(resolve, 1100));
+    expect(greyed().length).toBeGreaterThan(before);
+    expect(table.props('rows')).toBe(rowsBefore);
+    expect(map.props('layers')).toBe(layersBefore);
+    expect(map.props('featureStyle')).not.toBe(styleBefore);
+  });
+
   it('says no vehicle matches a filter that leaves none', async () => {
     const w = await open('vehicles', '?line=nowhere');
     await settle(() => w.find('[data-test="no-match"]').exists());

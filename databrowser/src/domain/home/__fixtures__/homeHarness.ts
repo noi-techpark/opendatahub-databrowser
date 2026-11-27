@@ -46,6 +46,7 @@ export const mapViewStub = defineComponent({
     layers: { type: Array as PropType<unknown[]>, default: () => [] },
     selected: { type: String, default: undefined },
     labels: { type: Object, default: () => ({}) },
+    featureStyle: { type: Function, default: undefined },
   },
   emits: ['update:selected', 'select', 'state', 'ready', 'error'],
   setup(props, { slots, emit, expose }) {
