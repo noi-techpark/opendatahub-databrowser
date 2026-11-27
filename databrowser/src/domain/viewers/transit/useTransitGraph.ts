@@ -54,6 +54,15 @@ export const opensAsList = (types: TypeDescriptor[], type: string) => {
 const partialKeyId = (value: string) =>
   value.replaceAll('%', '%25').replaceAll('~', '%7E');
 
+// A NeTEx node, a type with its element's XML
+export const isNodeType = (type: TypeDescriptor) =>
+  type.columns.some((c) => c.type === 'xml');
+
+// A node is served by its document id with `%` and `@` escaped, as `@` marks
+// the repeats of an id
+const nodeId = (value: string) =>
+  value.replaceAll('%', '%25').replaceAll('@', '%40');
+
 export const useTransitLocations = (distribution: Ref<string>) => {
   const listLocation = (state: Partial<TransitListState>) =>
     computeCatalogTableLocation(
@@ -78,8 +87,9 @@ export const useTransitLocations = (distribution: Ref<string>) => {
       f: [{ column: target.key[0], operator: 'eq', value }],
     });
 
-  // A reference the service resolved: its id is an entity id, the first key
-  // value of a type that opens as a list
+  // A reference the service resolved, or a node's parent: its id is the one
+  // an entity is served by, the first key value of a type that opens as a
+  // list
   const entityLocation = (
     types: TypeDescriptor[],
     type: string,
@@ -91,15 +101,17 @@ export const useTransitLocations = (distribution: Ref<string>) => {
       : recordLocation(type, id);
   };
 
-  // A reference value as a row holds it, a first key value never split
+  // A reference value as the document has it, a first key value never
+  // split, as a row's reference columns and an ambiguous reference hold it
   const valueLocation = (
     types: TypeDescriptor[],
     type: string,
     value: string
   ) => {
     const target = types.find((x) => x.name === type);
-    if (target == null || target.key.length === 1) {
-      return recordLocation(type, value);
+    if (target == null) return recordLocation(type, value);
+    if (target.key.length === 1) {
+      return recordLocation(type, isNodeType(target) ? nodeId(value) : value);
     }
     return target.partialKey
       ? recordLocation(type, partialKeyId(value))

@@ -195,7 +195,9 @@ export interface RecordInput {
   refs: Reference[];
   referrers: Referrer[];
   referrerLocation: (referrer: Referrer) => RouteLocationRaw | undefined;
-  entityLocation: (type: string, id: string) => RouteLocationRaw;
+  // Where an ambiguous reference's id, as the document has it, leads in one
+  // of its candidate types
+  candidateLocation: (type: string, id: string) => RouteLocationRaw;
   titleOf: (type: string) => string;
   // The references or the referrers could not be read
   failed: { refs: boolean; referrers: boolean };
@@ -212,7 +214,7 @@ const referenceCell = (input: RecordInput, ref: Reference): CellValue => {
       hint: t('viewers.transit.detail.ambiguous', { count: candidates.length }),
       links: candidates.map((type) => ({
         text: input.titleOf(type),
-        to: input.entityLocation(type, ref.id),
+        to: input.candidateLocation(type, ref.id),
       })),
     };
   }

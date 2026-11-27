@@ -193,8 +193,13 @@ const route = useRoute();
 const router = useRouter();
 const distribution = useDistributionId();
 const { graph, present, titleOf } = useGraphVersion(distribution);
-const { recordLocation, referrerLocation, listLocation, entityLocation } =
-  useTransitLocations(distribution);
+const {
+  recordLocation,
+  referrerLocation,
+  listLocation,
+  entityLocation,
+  valueLocation,
+} = useTransitLocations(distribution);
 const { recordId } = storeToRefs(useCatalogContextStore());
 
 const url = useTransitRecordUrl();
@@ -369,8 +374,8 @@ const data = computed(() => {
         refs: refList.value,
         referrers: referrers.data.value?.referrers ?? [],
         referrerLocation,
-        entityLocation: (target: string, id: string) =>
-          entityLocation(graph.data.value?.types ?? [], target, id),
+        candidateLocation: (target: string, id: string) =>
+          valueLocation(graph.data.value?.types ?? [], target, id),
         titleOf,
         failed: {
           refs: refs.error.value != null,
