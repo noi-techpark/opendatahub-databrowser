@@ -42,6 +42,7 @@ describe('loadLocaleMessages', () => {
       'gbfs',
       'realtime',
       'timeseries',
+      'transit',
     ]);
     expect(messages.viewers).toMatchObject({
       timeseries: { series: { addToChart: 'Add to chart' } },

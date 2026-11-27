@@ -1,0 +1,1893 @@
+{
+  "distribution": "sta-public-transport.gtfs-static",
+  "layers": [
+    {
+      "adds": "The files of the GTFS Schedule reference with fares v1, their keys and references, and three lenses: departures, service dates, stop sequence",
+      "id": "gtfs",
+      "kind": "base",
+      "title": "GTFS Schedule",
+      "version": "reference 2025-07"
+    },
+    {
+      "adds": "Fares v2: areas, networks, timeframes, rider categories, fare media and products, the leg, leg join and transfer rules, and routes.network_id",
+      "id": "gtfs-fares-v2",
+      "kind": "extension",
+      "title": "GTFS Fares v2",
+      "version": "reference 2025-07"
+    }
+  ],
+  "loadedAt": "2026-11-27T03:12:40Z",
+  "standard": "gtfs",
+  "types": [
+    {
+      "columns": [
+        {
+          "filterable": true,
+          "layer": "gtfs",
+          "name": "agency_id",
+          "type": "id"
+        },
+        {
+          "filterable": true,
+          "layer": "gtfs",
+          "name": "agency_name",
+          "type": "string"
+        },
+        {
+          "filterable": false,
+          "layer": "gtfs",
+          "name": "agency_url",
+          "type": "string"
+        },
+        {
+          "filterable": true,
+          "layer": "gtfs",
+          "name": "agency_timezone",
+          "type": "string"
+        },
+        {
+          "filterable": true,
+          "layer": "gtfs",
+          "name": "agency_lang",
+          "type": "string"
+        },
+        {
+          "filterable": false,
+          "layer": "gtfs",
+          "name": "agency_phone",
+          "type": "string"
+        },
+        {
+          "filterable": false,
+          "layer": "gtfs",
+          "name": "agency_fare_url",
+          "type": "string"
+        },
+        {
+          "filterable": false,
+          "layer": "gtfs",
+          "name": "agency_email",
+          "type": "string"
+        }
+      ],
+      "count": 1,
+      "key": ["agency_id"],
+      "layer": "gtfs",
+      "lenses": [],
+      "name": "agency",
+      "nameFields": ["agency_name"],
+      "present": true,
+      "source": "agency.txt",
+      "title": "Agency"
+    },
+    {
+      "columns": [
+        {
+          "filterable": true,
+          "layer": "gtfs",
+          "name": "level_id",
+          "type": "id"
+        },
+        {
+          "filterable": true,
+          "layer": "gtfs",
+          "name": "level_index",
+          "type": "number"
+        },
+        {
+          "filterable": true,
+          "layer": "gtfs",
+          "name": "level_name",
+          "type": "string"
+        }
+      ],
+      "count": 0,
+      "key": ["level_id"],
+      "layer": "gtfs",
+      "lenses": [],
+      "name": "levels",
+      "nameFields": ["level_name"],
+      "present": false,
+      "source": "levels.txt",
+      "title": "Levels"
+    },
+    {
+      "columns": [
+        {
+          "filterable": true,
+          "layer": "gtfs",
+          "name": "stop_id",
+          "type": "id"
+        },
+        {
+          "filterable": true,
+          "layer": "gtfs",
+          "name": "stop_code",
+          "type": "string"
+        },
+        {
+          "filterable": true,
+          "layer": "gtfs",
+          "name": "stop_name",
+          "type": "string"
+        },
+        {
+          "filterable": false,
+          "layer": "gtfs",
+          "name": "tts_stop_name",
+          "type": "string"
+        },
+        {
+          "filterable": false,
+          "layer": "gtfs",
+          "name": "stop_desc",
+          "type": "string"
+        },
+        {
+          "filterable": true,
+          "layer": "gtfs",
+          "name": "stop_lat",
+          "type": "latitude"
+        },
+        {
+          "filterable": true,
+          "layer": "gtfs",
+          "name": "stop_lon",
+          "type": "longitude"
+        },
+        {
+          "filterable": true,
+          "layer": "gtfs",
+          "name": "zone_id",
+          "type": "id"
+        },
+        {
+          "filterable": false,
+          "layer": "gtfs",
+          "name": "stop_url",
+          "type": "string"
+        },
+        {
+          "filterable": true,
+          "layer": "gtfs",
+          "name": "location_type",
+          "type": "enum",
+          "values": {
+            "0": "Stop or platform",
+            "1": "Station",
+            "2": "Entrance or exit",
+            "3": "Generic node",
+            "4": "Boarding area"
+          }
+        },
+        {
+          "filterable": true,
+          "layer": "gtfs",
+          "name": "parent_station",
+          "ref": {
+            "types": ["stops"]
+          },
+          "type": "id"
+        },
+        {
+          "filterable": false,
+          "layer": "gtfs",
+          "name": "stop_timezone",
+          "type": "string"
+        },
+        {
+          "filterable": true,
+          "layer": "gtfs",
+          "name": "wheelchair_boarding",
+          "type": "enum",
+          "values": {
+            "0": "No information",
+            "1": "Possible",
+            "2": "Not possible"
+          }
+        },
+        {
+          "filterable": true,
+          "layer": "gtfs",
+          "name": "level_id",
+          "ref": {
+            "types": ["levels"]
+          },
+          "type": "id"
+        },
+        {
+          "filterable": true,
+          "layer": "gtfs",
+          "name": "platform_code",
+          "type": "string"
+        }
+      ],
+      "count": 168,
+      "key": ["stop_id"],
+      "layer": "gtfs",
+      "lenses": [
+        {
+          "layer": "gtfs",
+          "name": "departures",
+          "parameters": ["date"],
+          "title": "Departures"
+        }
+      ],
+      "name": "stops",
+      "nameFields": ["stop_name", "stop_code"],
+      "present": true,
+      "source": "stops.txt",
+      "title": "Stops"
+    },
+    {
+      "columns": [
+        {
+          "filterable": true,
+          "layer": "gtfs",
+          "name": "route_id",
+          "type": "id"
+        },
+        {
+          "filterable": true,
+          "layer": "gtfs",
+          "name": "agency_id",
+          "ref": {
+            "types": ["agency"]
+          },
+          "type": "id"
+        },
+        {
+          "filterable": true,
+          "layer": "gtfs",
+          "name": "route_short_name",
+          "type": "string"
+        },
+        {
+          "filterable": true,
+          "layer": "gtfs",
+          "name": "route_long_name",
+          "type": "string"
+        },
+        {
+          "filterable": false,
+          "layer": "gtfs",
+          "name": "route_desc",
+          "type": "string"
+        },
+        {
+          "filterable": true,
+          "layer": "gtfs",
+          "name": "route_type",
+          "type": "enum",
+          "values": {
+            "0": "Tram",
+            "1": "Metro",
+            "11": "Trolleybus",
+            "12": "Monorail",
+            "2": "Rail",
+            "3": "Bus",
+            "4": "Ferry",
+            "5": "Cable tram",
+            "6": "Aerial lift",
+            "7": "Funicular"
+          }
+        },
+        {
+          "filterable": false,
+          "layer": "gtfs",
+          "name": "route_url",
+          "type": "string"
+        },
+        {
+          "filterable": false,
+          "layer": "gtfs",
+          "name": "route_color",
+          "type": "string"
+        },
+        {
+          "filterable": false,
+          "layer": "gtfs",
+          "name": "route_text_color",
+          "type": "string"
+        },
+        {
+          "filterable": true,
+          "layer": "gtfs",
+          "name": "route_sort_order",
+          "type": "integer"
+        },
+        {
+          "filterable": false,
+          "layer": "gtfs",
+          "name": "continuous_pickup",
+          "type": "enum",
+          "values": {
+            "0": "Continuous",
+            "1": "None",
+            "2": "Phone the agency",
+            "3": "Ask the driver"
+          }
+        },
+        {
+          "filterable": false,
+          "layer": "gtfs",
+          "name": "continuous_drop_off",
+          "type": "enum",
+          "values": {
+            "0": "Continuous",
+            "1": "None",
+            "2": "Phone the agency",
+            "3": "Ask the driver"
+          }
+        },
+        {
+          "filterable": true,
+          "layer": "gtfs-fares-v2",
+          "name": "network_id",
+          "ref": {
+            "types": ["networks"]
+          },
+          "type": "id"
+        }
+      ],
+      "count": 6,
+      "key": ["route_id"],
+      "layer": "gtfs",
+      "lenses": [],
+      "name": "routes",
+      "nameFields": ["route_short_name", "route_long_name"],
+      "present": true,
+      "source": "routes.txt",
+      "title": "Routes"
+    },
+    {
+      "columns": [
+        {
+          "filterable": true,
+          "layer": "gtfs",
+          "name": "route_id",
+          "ref": {
+            "types": ["routes"]
+          },
+          "type": "id"
+        },
+        {
+          "filterable": true,
+          "layer": "gtfs",
+          "name": "service_id",
+          "ref": {
+            "types": ["calendar", "calendar_dates"]
+          },
+          "type": "id"
+        },
+        {
+          "filterable": true,
+          "layer": "gtfs",
+          "name": "trip_id",
+          "type": "id"
+        },
+        {
+          "filterable": true,
+          "layer": "gtfs",
+          "name": "trip_headsign",
+          "type": "string"
+        },
+        {
+          "filterable": true,
+          "layer": "gtfs",
+          "name": "trip_short_name",
+          "type": "string"
+        },
+        {
+          "filterable": true,
+          "layer": "gtfs",
+          "name": "direction_id",
+          "type": "enum",
+          "values": {
+            "0": "Outbound",
+            "1": "Inbound"
+          }
+        },
+        {
+          "filterable": true,
+          "layer": "gtfs",
+          "name": "block_id",
+          "type": "id"
+        },
+        {
+          "filterable": true,
+          "layer": "gtfs",
+          "name": "shape_id",
+          "ref": {
+            "types": ["shapes"]
+          },
+          "type": "id"
+        },
+        {
+          "filterable": true,
+          "layer": "gtfs",
+          "name": "wheelchair_accessible",
+          "type": "enum",
+          "values": {
+            "0": "No information",
+            "1": "Yes",
+            "2": "No"
+          }
+        },
+        {
+          "filterable": true,
+          "layer": "gtfs",
+          "name": "bikes_allowed",
+          "type": "enum",
+          "values": {
+            "0": "No information",
+            "1": "Yes",
+            "2": "No"
+          }
+        },
+        {
+          "filterable": false,
+          "layer": "gtfs",
+          "name": "cars_allowed",
+          "type": "enum",
+          "values": {
+            "0": "No information",
+            "1": "Yes",
+            "2": "No"
+          }
+        }
+      ],
+      "count": 30,
+      "key": ["trip_id"],
+      "layer": "gtfs",
+      "lenses": [
+        {
+          "layer": "gtfs",
+          "name": "stop-sequence",
+          "title": "Stop sequence"
+        }
+      ],
+      "name": "trips",
+      "nameFields": ["trip_headsign", "trip_short_name"],
+      "present": true,
+      "source": "trips.txt",
+      "title": "Trips"
+    },
+    {
+      "columns": [
+        {
+          "filterable": true,
+          "layer": "gtfs",
+          "name": "trip_id",
+          "ref": {
+            "types": ["trips"]
+          },
+          "type": "id"
+        },
+        {
+          "filterable": true,
+          "layer": "gtfs",
+          "name": "arrival_time",
+          "type": "time"
+        },
+        {
+          "filterable": true,
+          "layer": "gtfs",
+          "name": "departure_time",
+          "type": "time"
+        },
+        {
+          "filterable": true,
+          "layer": "gtfs",
+          "name": "stop_id",
+          "ref": {
+            "types": ["stops"]
+          },
+          "type": "id"
+        },
+        {
+          "filterable": true,
+          "layer": "gtfs",
+          "name": "stop_sequence",
+          "type": "integer"
+        },
+        {
+          "filterable": true,
+          "layer": "gtfs",
+          "name": "stop_headsign",
+          "type": "string"
+        },
+        {
+          "filterable": true,
+          "layer": "gtfs",
+          "name": "pickup_type",
+          "type": "enum",
+          "values": {
+            "0": "Regular",
+            "1": "None",
+            "2": "Phone the agency",
+            "3": "Ask the driver"
+          }
+        },
+        {
+          "filterable": true,
+          "layer": "gtfs",
+          "name": "drop_off_type",
+          "type": "enum",
+          "values": {
+            "0": "Regular",
+            "1": "None",
+            "2": "Phone the agency",
+            "3": "Ask the driver"
+          }
+        },
+        {
+          "filterable": false,
+          "layer": "gtfs",
+          "name": "continuous_pickup",
+          "type": "enum",
+          "values": {
+            "0": "Continuous",
+            "1": "None",
+            "2": "Phone the agency",
+            "3": "Ask the driver"
+          }
+        },
+        {
+          "filterable": false,
+          "layer": "gtfs",
+          "name": "continuous_drop_off",
+          "type": "enum",
+          "values": {
+            "0": "Continuous",
+            "1": "None",
+            "2": "Phone the agency",
+            "3": "Ask the driver"
+          }
+        },
+        {
+          "filterable": false,
+          "layer": "gtfs",
+          "name": "shape_dist_traveled",
+          "type": "number"
+        },
+        {
+          "filterable": false,
+          "layer": "gtfs",
+          "name": "timepoint",
+          "type": "enum",
+          "values": {
+            "0": "Approximate",
+            "1": "Exact"
+          }
+        }
+      ],
+      "count": 827,
+      "key": ["trip_id", "stop_sequence"],
+      "layer": "gtfs",
+      "lenses": [],
+      "name": "stop_times",
+      "nameFields": ["stop_headsign"],
+      "present": true,
+      "source": "stop_times.txt",
+      "title": "Stop times"
+    },
+    {
+      "columns": [
+        {
+          "filterable": true,
+          "layer": "gtfs",
+          "name": "service_id",
+          "type": "id"
+        },
+        {
+          "filterable": true,
+          "layer": "gtfs",
+          "name": "monday",
+          "type": "boolean"
+        },
+        {
+          "filterable": true,
+          "layer": "gtfs",
+          "name": "tuesday",
+          "type": "boolean"
+        },
+        {
+          "filterable": true,
+          "layer": "gtfs",
+          "name": "wednesday",
+          "type": "boolean"
+        },
+        {
+          "filterable": true,
+          "layer": "gtfs",
+          "name": "thursday",
+          "type": "boolean"
+        },
+        {
+          "filterable": true,
+          "layer": "gtfs",
+          "name": "friday",
+          "type": "boolean"
+        },
+        {
+          "filterable": true,
+          "layer": "gtfs",
+          "name": "saturday",
+          "type": "boolean"
+        },
+        {
+          "filterable": true,
+          "layer": "gtfs",
+          "name": "sunday",
+          "type": "boolean"
+        },
+        {
+          "filterable": true,
+          "layer": "gtfs",
+          "name": "start_date",
+          "type": "date"
+        },
+        {
+          "filterable": true,
+          "layer": "gtfs",
+          "name": "end_date",
+          "type": "date"
+        }
+      ],
+      "count": 16,
+      "key": ["service_id"],
+      "layer": "gtfs",
+      "lenses": [
+        {
+          "layer": "gtfs",
+          "name": "dates",
+          "title": "Service dates"
+        }
+      ],
+      "name": "calendar",
+      "nameFields": [],
+      "present": true,
+      "source": "calendar.txt",
+      "title": "Calendar"
+    },
+    {
+      "columns": [
+        {
+          "filterable": true,
+          "layer": "gtfs",
+          "name": "service_id",
+          "ref": {
+            "types": ["calendar"]
+          },
+          "type": "id"
+        },
+        {
+          "filterable": true,
+          "layer": "gtfs",
+          "name": "date",
+          "type": "date"
+        },
+        {
+          "filterable": true,
+          "layer": "gtfs",
+          "name": "exception_type",
+          "type": "enum",
+          "values": {
+            "1": "Added",
+            "2": "Removed"
+          }
+        }
+      ],
+      "count": 148,
+      "key": ["service_id", "date"],
+      "layer": "gtfs",
+      "lenses": [
+        {
+          "layer": "gtfs",
+          "name": "dates",
+          "title": "Service dates"
+        }
+      ],
+      "name": "calendar_dates",
+      "nameFields": [],
+      "present": true,
+      "source": "calendar_dates.txt",
+      "title": "Calendar dates"
+    },
+    {
+      "columns": [
+        {
+          "filterable": true,
+          "layer": "gtfs",
+          "name": "trip_id",
+          "ref": {
+            "types": ["trips"]
+          },
+          "type": "id"
+        },
+        {
+          "filterable": true,
+          "layer": "gtfs",
+          "name": "start_time",
+          "type": "time"
+        },
+        {
+          "filterable": true,
+          "layer": "gtfs",
+          "name": "end_time",
+          "type": "time"
+        },
+        {
+          "filterable": true,
+          "layer": "gtfs",
+          "name": "headway_secs",
+          "type": "integer"
+        },
+        {
+          "filterable": true,
+          "layer": "gtfs",
+          "name": "exact_times",
+          "type": "enum",
+          "values": {
+            "0": "Frequency-based",
+            "1": "Schedule-based"
+          }
+        }
+      ],
+      "count": 1,
+      "key": ["trip_id", "start_time"],
+      "layer": "gtfs",
+      "lenses": [],
+      "name": "frequencies",
+      "nameFields": [],
+      "present": true,
+      "source": "frequencies.txt",
+      "title": "Frequencies"
+    },
+    {
+      "columns": [
+        {
+          "filterable": true,
+          "layer": "gtfs",
+          "name": "_row",
+          "title": "line",
+          "type": "integer"
+        },
+        {
+          "filterable": true,
+          "layer": "gtfs",
+          "name": "from_stop_id",
+          "ref": {
+            "types": ["stops"]
+          },
+          "type": "id"
+        },
+        {
+          "filterable": true,
+          "layer": "gtfs",
+          "name": "to_stop_id",
+          "ref": {
+            "types": ["stops"]
+          },
+          "type": "id"
+        },
+        {
+          "filterable": true,
+          "layer": "gtfs",
+          "name": "from_route_id",
+          "ref": {
+            "types": ["routes"]
+          },
+          "type": "id"
+        },
+        {
+          "filterable": true,
+          "layer": "gtfs",
+          "name": "to_route_id",
+          "ref": {
+            "types": ["routes"]
+          },
+          "type": "id"
+        },
+        {
+          "filterable": true,
+          "layer": "gtfs",
+          "name": "from_trip_id",
+          "ref": {
+            "types": ["trips"]
+          },
+          "type": "id"
+        },
+        {
+          "filterable": true,
+          "layer": "gtfs",
+          "name": "to_trip_id",
+          "ref": {
+            "types": ["trips"]
+          },
+          "type": "id"
+        },
+        {
+          "filterable": true,
+          "layer": "gtfs",
+          "name": "transfer_type",
+          "type": "enum",
+          "values": {
+            "0": "Recommended",
+            "1": "Timed",
+            "2": "Minimum time",
+            "3": "Not possible",
+            "4": "In-seat",
+            "5": "Re-board"
+          }
+        },
+        {
+          "filterable": true,
+          "layer": "gtfs",
+          "name": "min_transfer_time",
+          "type": "integer"
+        }
+      ],
+      "count": 0,
+      "key": ["_row"],
+      "layer": "gtfs",
+      "lenses": [],
+      "name": "transfers",
+      "nameFields": [],
+      "present": false,
+      "source": "transfers.txt",
+      "title": "Transfers"
+    },
+    {
+      "columns": [
+        {
+          "filterable": true,
+          "layer": "gtfs",
+          "name": "pathway_id",
+          "type": "id"
+        },
+        {
+          "filterable": true,
+          "layer": "gtfs",
+          "name": "from_stop_id",
+          "ref": {
+            "types": ["stops"]
+          },
+          "type": "id"
+        },
+        {
+          "filterable": true,
+          "layer": "gtfs",
+          "name": "to_stop_id",
+          "ref": {
+            "types": ["stops"]
+          },
+          "type": "id"
+        },
+        {
+          "filterable": true,
+          "layer": "gtfs",
+          "name": "pathway_mode",
+          "type": "enum",
+          "values": {
+            "1": "Walkway",
+            "2": "Stairs",
+            "3": "Moving sidewalk",
+            "4": "Escalator",
+            "5": "Elevator",
+            "6": "Fare gate",
+            "7": "Exit gate"
+          }
+        },
+        {
+          "filterable": true,
+          "layer": "gtfs",
+          "name": "is_bidirectional",
+          "type": "enum",
+          "values": {
+            "0": "One way",
+            "1": "Both ways"
+          }
+        },
+        {
+          "filterable": false,
+          "layer": "gtfs",
+          "name": "length",
+          "type": "number"
+        },
+        {
+          "filterable": false,
+          "layer": "gtfs",
+          "name": "traversal_time",
+          "type": "integer"
+        },
+        {
+          "filterable": false,
+          "layer": "gtfs",
+          "name": "stair_count",
+          "type": "integer"
+        },
+        {
+          "filterable": false,
+          "layer": "gtfs",
+          "name": "max_slope",
+          "type": "number"
+        },
+        {
+          "filterable": false,
+          "layer": "gtfs",
+          "name": "min_width",
+          "type": "number"
+        },
+        {
+          "filterable": false,
+          "layer": "gtfs",
+          "name": "signposted_as",
+          "type": "string"
+        },
+        {
+          "filterable": false,
+          "layer": "gtfs",
+          "name": "reversed_signposted_as",
+          "type": "string"
+        }
+      ],
+      "count": 0,
+      "key": ["pathway_id"],
+      "layer": "gtfs",
+      "lenses": [],
+      "name": "pathways",
+      "nameFields": [],
+      "present": false,
+      "source": "pathways.txt",
+      "title": "Pathways"
+    },
+    {
+      "columns": [
+        {
+          "filterable": true,
+          "layer": "gtfs",
+          "name": "fare_id",
+          "type": "id"
+        },
+        {
+          "filterable": true,
+          "layer": "gtfs",
+          "name": "price",
+          "type": "number"
+        },
+        {
+          "filterable": true,
+          "layer": "gtfs",
+          "name": "currency_type",
+          "type": "string"
+        },
+        {
+          "filterable": true,
+          "layer": "gtfs",
+          "name": "payment_method",
+          "type": "enum",
+          "values": {
+            "0": "On board",
+            "1": "Before boarding"
+          }
+        },
+        {
+          "filterable": true,
+          "layer": "gtfs",
+          "name": "transfers",
+          "type": "enum",
+          "values": {
+            "0": "None",
+            "1": "One",
+            "2": "Two"
+          }
+        },
+        {
+          "filterable": true,
+          "layer": "gtfs",
+          "name": "agency_id",
+          "ref": {
+            "types": ["agency"]
+          },
+          "type": "id"
+        },
+        {
+          "filterable": false,
+          "layer": "gtfs",
+          "name": "transfer_duration",
+          "type": "integer"
+        }
+      ],
+      "count": 0,
+      "key": ["fare_id"],
+      "layer": "gtfs",
+      "lenses": [],
+      "name": "fare_attributes",
+      "nameFields": [],
+      "present": false,
+      "source": "fare_attributes.txt",
+      "title": "Fare attributes"
+    },
+    {
+      "columns": [
+        {
+          "filterable": true,
+          "layer": "gtfs",
+          "name": "_row",
+          "title": "line",
+          "type": "integer"
+        },
+        {
+          "filterable": true,
+          "layer": "gtfs",
+          "name": "fare_id",
+          "ref": {
+            "types": ["fare_attributes"]
+          },
+          "type": "id"
+        },
+        {
+          "filterable": true,
+          "layer": "gtfs",
+          "name": "route_id",
+          "ref": {
+            "types": ["routes"]
+          },
+          "type": "id"
+        },
+        {
+          "filterable": true,
+          "layer": "gtfs",
+          "name": "origin_id",
+          "type": "id"
+        },
+        {
+          "filterable": true,
+          "layer": "gtfs",
+          "name": "destination_id",
+          "type": "id"
+        },
+        {
+          "filterable": true,
+          "layer": "gtfs",
+          "name": "contains_id",
+          "type": "id"
+        }
+      ],
+      "count": 0,
+      "key": ["_row"],
+      "layer": "gtfs",
+      "lenses": [],
+      "name": "fare_rules",
+      "nameFields": [],
+      "present": false,
+      "source": "fare_rules.txt",
+      "title": "Fare rules"
+    },
+    {
+      "columns": [
+        {
+          "filterable": true,
+          "layer": "gtfs",
+          "name": "shape_id",
+          "type": "id"
+        },
+        {
+          "filterable": true,
+          "layer": "gtfs",
+          "name": "point_count",
+          "title": "points",
+          "type": "integer"
+        },
+        {
+          "filterable": false,
+          "layer": "gtfs",
+          "name": "geometry",
+          "type": "geometry"
+        }
+      ],
+      "count": 19,
+      "key": ["shape_id"],
+      "layer": "gtfs",
+      "lenses": [],
+      "name": "shapes",
+      "nameFields": [],
+      "present": true,
+      "source": "shapes.txt",
+      "title": "Shapes"
+    },
+    {
+      "columns": [
+        {
+          "filterable": true,
+          "layer": "gtfs",
+          "name": "_row",
+          "title": "line",
+          "type": "integer"
+        },
+        {
+          "filterable": true,
+          "layer": "gtfs",
+          "name": "table_name",
+          "type": "string"
+        },
+        {
+          "filterable": true,
+          "layer": "gtfs",
+          "name": "field_name",
+          "type": "string"
+        },
+        {
+          "filterable": true,
+          "layer": "gtfs",
+          "name": "language",
+          "type": "string"
+        },
+        {
+          "filterable": true,
+          "layer": "gtfs",
+          "name": "translation",
+          "type": "string"
+        },
+        {
+          "filterable": true,
+          "layer": "gtfs",
+          "name": "record_id",
+          "type": "id"
+        },
+        {
+          "filterable": true,
+          "layer": "gtfs",
+          "name": "record_sub_id",
+          "type": "id"
+        },
+        {
+          "filterable": true,
+          "layer": "gtfs",
+          "name": "field_value",
+          "type": "string"
+        }
+      ],
+      "count": 0,
+      "key": ["_row"],
+      "layer": "gtfs",
+      "lenses": [],
+      "name": "translations",
+      "nameFields": ["translation"],
+      "present": true,
+      "source": "translations.txt",
+      "title": "Translations"
+    },
+    {
+      "columns": [
+        {
+          "filterable": true,
+          "layer": "gtfs",
+          "name": "_row",
+          "title": "line",
+          "type": "integer"
+        },
+        {
+          "filterable": false,
+          "layer": "gtfs",
+          "name": "feed_publisher_name",
+          "type": "string"
+        },
+        {
+          "filterable": false,
+          "layer": "gtfs",
+          "name": "feed_publisher_url",
+          "type": "string"
+        },
+        {
+          "filterable": false,
+          "layer": "gtfs",
+          "name": "feed_lang",
+          "type": "string"
+        },
+        {
+          "filterable": false,
+          "layer": "gtfs",
+          "name": "default_lang",
+          "type": "string"
+        },
+        {
+          "filterable": false,
+          "layer": "gtfs",
+          "name": "feed_start_date",
+          "type": "date"
+        },
+        {
+          "filterable": false,
+          "layer": "gtfs",
+          "name": "feed_end_date",
+          "type": "date"
+        },
+        {
+          "filterable": false,
+          "layer": "gtfs",
+          "name": "feed_version",
+          "type": "string"
+        },
+        {
+          "filterable": false,
+          "layer": "gtfs",
+          "name": "feed_contact_email",
+          "type": "string"
+        },
+        {
+          "filterable": false,
+          "layer": "gtfs",
+          "name": "feed_contact_url",
+          "type": "string"
+        }
+      ],
+      "count": 0,
+      "key": ["_row"],
+      "layer": "gtfs",
+      "lenses": [],
+      "name": "feed_info",
+      "nameFields": [],
+      "present": false,
+      "source": "feed_info.txt",
+      "title": "Feed info"
+    },
+    {
+      "columns": [
+        {
+          "filterable": true,
+          "layer": "gtfs",
+          "name": "_row",
+          "title": "line",
+          "type": "integer"
+        },
+        {
+          "filterable": true,
+          "layer": "gtfs",
+          "name": "attribution_id",
+          "type": "id"
+        },
+        {
+          "filterable": true,
+          "layer": "gtfs",
+          "name": "agency_id",
+          "ref": {
+            "types": ["agency"]
+          },
+          "type": "id"
+        },
+        {
+          "filterable": true,
+          "layer": "gtfs",
+          "name": "route_id",
+          "ref": {
+            "types": ["routes"]
+          },
+          "type": "id"
+        },
+        {
+          "filterable": true,
+          "layer": "gtfs",
+          "name": "trip_id",
+          "ref": {
+            "types": ["trips"]
+          },
+          "type": "id"
+        },
+        {
+          "filterable": true,
+          "layer": "gtfs",
+          "name": "organization_name",
+          "type": "string"
+        },
+        {
+          "filterable": false,
+          "layer": "gtfs",
+          "name": "is_producer",
+          "type": "enum",
+          "values": {
+            "0": "No",
+            "1": "Yes"
+          }
+        },
+        {
+          "filterable": false,
+          "layer": "gtfs",
+          "name": "is_operator",
+          "type": "enum",
+          "values": {
+            "0": "No",
+            "1": "Yes"
+          }
+        },
+        {
+          "filterable": false,
+          "layer": "gtfs",
+          "name": "is_authority",
+          "type": "enum",
+          "values": {
+            "0": "No",
+            "1": "Yes"
+          }
+        },
+        {
+          "filterable": false,
+          "layer": "gtfs",
+          "name": "attribution_url",
+          "type": "string"
+        },
+        {
+          "filterable": false,
+          "layer": "gtfs",
+          "name": "attribution_email",
+          "type": "string"
+        },
+        {
+          "filterable": false,
+          "layer": "gtfs",
+          "name": "attribution_phone",
+          "type": "string"
+        }
+      ],
+      "count": 0,
+      "key": ["_row"],
+      "layer": "gtfs",
+      "lenses": [],
+      "name": "attributions",
+      "nameFields": ["organization_name"],
+      "present": false,
+      "source": "attributions.txt",
+      "title": "Attributions"
+    },
+    {
+      "columns": [
+        {
+          "filterable": true,
+          "layer": "gtfs-fares-v2",
+          "name": "area_id",
+          "type": "id"
+        },
+        {
+          "filterable": true,
+          "layer": "gtfs-fares-v2",
+          "name": "area_name",
+          "type": "string"
+        }
+      ],
+      "count": 0,
+      "key": ["area_id"],
+      "layer": "gtfs-fares-v2",
+      "lenses": [],
+      "name": "areas",
+      "nameFields": ["area_name"],
+      "present": false,
+      "source": "areas.txt",
+      "title": "Areas"
+    },
+    {
+      "columns": [
+        {
+          "filterable": true,
+          "layer": "gtfs-fares-v2",
+          "name": "area_id",
+          "ref": {
+            "types": ["areas"]
+          },
+          "type": "id"
+        },
+        {
+          "filterable": true,
+          "layer": "gtfs-fares-v2",
+          "name": "stop_id",
+          "ref": {
+            "types": ["stops"]
+          },
+          "type": "id"
+        }
+      ],
+      "count": 0,
+      "key": ["area_id", "stop_id"],
+      "layer": "gtfs-fares-v2",
+      "lenses": [],
+      "name": "stop_areas",
+      "nameFields": [],
+      "present": false,
+      "source": "stop_areas.txt",
+      "title": "Stop areas"
+    },
+    {
+      "columns": [
+        {
+          "filterable": true,
+          "layer": "gtfs-fares-v2",
+          "name": "network_id",
+          "type": "id"
+        },
+        {
+          "filterable": true,
+          "layer": "gtfs-fares-v2",
+          "name": "network_name",
+          "type": "string"
+        }
+      ],
+      "count": 0,
+      "key": ["network_id"],
+      "layer": "gtfs-fares-v2",
+      "lenses": [],
+      "name": "networks",
+      "nameFields": ["network_name"],
+      "present": false,
+      "source": "networks.txt",
+      "title": "Networks"
+    },
+    {
+      "columns": [
+        {
+          "filterable": true,
+          "layer": "gtfs-fares-v2",
+          "name": "network_id",
+          "ref": {
+            "types": ["networks"]
+          },
+          "type": "id"
+        },
+        {
+          "filterable": true,
+          "layer": "gtfs-fares-v2",
+          "name": "route_id",
+          "ref": {
+            "types": ["routes"]
+          },
+          "type": "id"
+        }
+      ],
+      "count": 0,
+      "key": ["route_id"],
+      "layer": "gtfs-fares-v2",
+      "lenses": [],
+      "name": "route_networks",
+      "nameFields": [],
+      "present": false,
+      "source": "route_networks.txt",
+      "title": "Route networks"
+    },
+    {
+      "columns": [
+        {
+          "filterable": true,
+          "layer": "gtfs-fares-v2",
+          "name": "_row",
+          "title": "line",
+          "type": "integer"
+        },
+        {
+          "filterable": true,
+          "layer": "gtfs-fares-v2",
+          "name": "timeframe_group_id",
+          "type": "id"
+        },
+        {
+          "filterable": true,
+          "layer": "gtfs-fares-v2",
+          "name": "start_time",
+          "type": "time"
+        },
+        {
+          "filterable": true,
+          "layer": "gtfs-fares-v2",
+          "name": "end_time",
+          "type": "time"
+        },
+        {
+          "filterable": true,
+          "layer": "gtfs-fares-v2",
+          "name": "service_id",
+          "ref": {
+            "types": ["calendar", "calendar_dates"]
+          },
+          "type": "id"
+        }
+      ],
+      "count": 0,
+      "key": ["_row"],
+      "layer": "gtfs-fares-v2",
+      "lenses": [],
+      "name": "timeframes",
+      "nameFields": [],
+      "present": false,
+      "source": "timeframes.txt",
+      "title": "Timeframes"
+    },
+    {
+      "columns": [
+        {
+          "filterable": true,
+          "layer": "gtfs-fares-v2",
+          "name": "rider_category_id",
+          "type": "id"
+        },
+        {
+          "filterable": true,
+          "layer": "gtfs-fares-v2",
+          "name": "rider_category_name",
+          "type": "string"
+        },
+        {
+          "filterable": true,
+          "layer": "gtfs-fares-v2",
+          "name": "is_default_fare_category",
+          "type": "enum",
+          "values": {
+            "0": "No",
+            "1": "Yes"
+          }
+        },
+        {
+          "filterable": false,
+          "layer": "gtfs-fares-v2",
+          "name": "eligibility_url",
+          "type": "string"
+        }
+      ],
+      "count": 0,
+      "key": ["rider_category_id"],
+      "layer": "gtfs-fares-v2",
+      "lenses": [],
+      "name": "rider_categories",
+      "nameFields": ["rider_category_name"],
+      "present": false,
+      "source": "rider_categories.txt",
+      "title": "Rider categories"
+    },
+    {
+      "columns": [
+        {
+          "filterable": true,
+          "layer": "gtfs-fares-v2",
+          "name": "fare_media_id",
+          "type": "id"
+        },
+        {
+          "filterable": true,
+          "layer": "gtfs-fares-v2",
+          "name": "fare_media_name",
+          "type": "string"
+        },
+        {
+          "filterable": true,
+          "layer": "gtfs-fares-v2",
+          "name": "fare_media_type",
+          "type": "enum",
+          "values": {
+            "0": "None",
+            "1": "Physical paper ticket",
+            "2": "Physical transit card",
+            "3": "cEMV",
+            "4": "Mobile app"
+          }
+        }
+      ],
+      "count": 0,
+      "key": ["fare_media_id"],
+      "layer": "gtfs-fares-v2",
+      "lenses": [],
+      "name": "fare_media",
+      "nameFields": ["fare_media_name"],
+      "present": false,
+      "source": "fare_media.txt",
+      "title": "Fare media"
+    },
+    {
+      "columns": [
+        {
+          "filterable": true,
+          "layer": "gtfs-fares-v2",
+          "name": "fare_product_id",
+          "type": "id"
+        },
+        {
+          "filterable": true,
+          "layer": "gtfs-fares-v2",
+          "name": "fare_product_name",
+          "type": "string"
+        },
+        {
+          "filterable": true,
+          "layer": "gtfs-fares-v2",
+          "name": "rider_category_id",
+          "ref": {
+            "types": ["rider_categories"]
+          },
+          "type": "id"
+        },
+        {
+          "filterable": true,
+          "layer": "gtfs-fares-v2",
+          "name": "fare_media_id",
+          "ref": {
+            "types": ["fare_media"]
+          },
+          "type": "id"
+        },
+        {
+          "filterable": true,
+          "layer": "gtfs-fares-v2",
+          "name": "amount",
+          "type": "number"
+        },
+        {
+          "filterable": true,
+          "layer": "gtfs-fares-v2",
+          "name": "currency",
+          "type": "string"
+        }
+      ],
+      "count": 0,
+      "key": ["fare_product_id", "rider_category_id", "fare_media_id"],
+      "layer": "gtfs-fares-v2",
+      "lenses": [],
+      "name": "fare_products",
+      "nameFields": ["fare_product_name"],
+      "present": false,
+      "source": "fare_products.txt",
+      "title": "Fare products"
+    },
+    {
+      "columns": [
+        {
+          "filterable": true,
+          "layer": "gtfs-fares-v2",
+          "name": "_row",
+          "title": "line",
+          "type": "integer"
+        },
+        {
+          "filterable": true,
+          "layer": "gtfs-fares-v2",
+          "name": "leg_group_id",
+          "type": "id"
+        },
+        {
+          "filterable": true,
+          "layer": "gtfs-fares-v2",
+          "name": "network_id",
+          "ref": {
+            "types": ["networks"]
+          },
+          "type": "id"
+        },
+        {
+          "filterable": true,
+          "layer": "gtfs-fares-v2",
+          "name": "from_area_id",
+          "ref": {
+            "types": ["areas"]
+          },
+          "type": "id"
+        },
+        {
+          "filterable": true,
+          "layer": "gtfs-fares-v2",
+          "name": "to_area_id",
+          "ref": {
+            "types": ["areas"]
+          },
+          "type": "id"
+        },
+        {
+          "filterable": true,
+          "layer": "gtfs-fares-v2",
+          "name": "from_timeframe_group_id",
+          "type": "id"
+        },
+        {
+          "filterable": true,
+          "layer": "gtfs-fares-v2",
+          "name": "to_timeframe_group_id",
+          "type": "id"
+        },
+        {
+          "filterable": true,
+          "layer": "gtfs-fares-v2",
+          "name": "fare_product_id",
+          "type": "id"
+        },
+        {
+          "filterable": true,
+          "layer": "gtfs-fares-v2",
+          "name": "rule_priority",
+          "type": "integer"
+        }
+      ],
+      "count": 0,
+      "key": ["_row"],
+      "layer": "gtfs-fares-v2",
+      "lenses": [],
+      "name": "fare_leg_rules",
+      "nameFields": [],
+      "present": false,
+      "source": "fare_leg_rules.txt",
+      "title": "Fare leg rules"
+    },
+    {
+      "columns": [
+        {
+          "filterable": true,
+          "layer": "gtfs-fares-v2",
+          "name": "_row",
+          "title": "line",
+          "type": "integer"
+        },
+        {
+          "filterable": true,
+          "layer": "gtfs-fares-v2",
+          "name": "from_network_id",
+          "ref": {
+            "types": ["networks"]
+          },
+          "type": "id"
+        },
+        {
+          "filterable": true,
+          "layer": "gtfs-fares-v2",
+          "name": "to_network_id",
+          "ref": {
+            "types": ["networks"]
+          },
+          "type": "id"
+        },
+        {
+          "filterable": true,
+          "layer": "gtfs-fares-v2",
+          "name": "from_stop_id",
+          "ref": {
+            "types": ["stops"]
+          },
+          "type": "id"
+        },
+        {
+          "filterable": true,
+          "layer": "gtfs-fares-v2",
+          "name": "to_stop_id",
+          "ref": {
+            "types": ["stops"]
+          },
+          "type": "id"
+        }
+      ],
+      "count": 0,
+      "key": ["_row"],
+      "layer": "gtfs-fares-v2",
+      "lenses": [],
+      "name": "fare_leg_join_rules",
+      "nameFields": [],
+      "present": false,
+      "source": "fare_leg_join_rules.txt",
+      "title": "Fare leg join rules"
+    },
+    {
+      "columns": [
+        {
+          "filterable": true,
+          "layer": "gtfs-fares-v2",
+          "name": "_row",
+          "title": "line",
+          "type": "integer"
+        },
+        {
+          "filterable": true,
+          "layer": "gtfs-fares-v2",
+          "name": "from_leg_group_id",
+          "type": "id"
+        },
+        {
+          "filterable": true,
+          "layer": "gtfs-fares-v2",
+          "name": "to_leg_group_id",
+          "type": "id"
+        },
+        {
+          "filterable": true,
+          "layer": "gtfs-fares-v2",
+          "name": "transfer_count",
+          "type": "integer"
+        },
+        {
+          "filterable": true,
+          "layer": "gtfs-fares-v2",
+          "name": "duration_limit",
+          "type": "integer"
+        },
+        {
+          "filterable": true,
+          "layer": "gtfs-fares-v2",
+          "name": "duration_limit_type",
+          "type": "enum",
+          "values": {
+            "0": "Departure to arrival",
+            "1": "Departure to departure",
+            "2": "Arrival to departure",
+            "3": "Arrival to arrival"
+          }
+        },
+        {
+          "filterable": true,
+          "layer": "gtfs-fares-v2",
+          "name": "fare_transfer_type",
+          "type": "enum",
+          "values": {
+            "0": "A plus AB",
+            "1": "A plus AB plus B",
+            "2": "AB"
+          }
+        },
+        {
+          "filterable": true,
+          "layer": "gtfs-fares-v2",
+          "name": "fare_product_id",
+          "type": "id"
+        }
+      ],
+      "count": 0,
+      "key": ["_row"],
+      "layer": "gtfs-fares-v2",
+      "lenses": [],
+      "name": "fare_transfer_rules",
+      "nameFields": [],
+      "present": false,
+      "source": "fare_transfer_rules.txt",
+      "title": "Fare transfer rules"
+    },
+    {
+      "columns": [
+        {
+          "filterable": true,
+          "name": "_row",
+          "title": "line",
+          "type": "integer"
+        },
+        {
+          "filterable": false,
+          "name": "note_id",
+          "type": "string"
+        },
+        {
+          "filterable": false,
+          "name": "note_text",
+          "type": "string"
+        }
+      ],
+      "count": 2,
+      "key": ["_row"],
+      "lenses": [],
+      "name": "operator_notes",
+      "nameFields": [],
+      "present": true,
+      "source": "operator_notes.txt",
+      "title": "operator_notes.txt"
+    }
+  ],
+  "version": "2026-11-27T00:06:12Z"
+}

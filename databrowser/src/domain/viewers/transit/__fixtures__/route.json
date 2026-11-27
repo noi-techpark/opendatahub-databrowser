@@ -1,0 +1,22 @@
+{
+  "id": "1-110-26a-1",
+  "name": "110",
+  "row": {
+    "_id": "1-110-26a-1",
+    "agency_id": null,
+    "continuous_drop_off": null,
+    "continuous_pickup": null,
+    "network_id": null,
+    "route_color": null,
+    "route_desc": null,
+    "route_id": "1-110-26a-1",
+    "route_long_name": null,
+    "route_short_name": "110",
+    "route_sort_order": null,
+    "route_text_color": null,
+    "route_type": "3",
+    "route_url": null
+  },
+  "type": "routes",
+  "version": "2026-11-27T00:06:12Z"
+}

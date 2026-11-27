@@ -1,0 +1,78 @@
+{
+  "distribution": "sta-public-transport.netex",
+  "standard": "netex",
+  "version": "2026-11-26T23:47:01Z",
+  "loadedAt": "2026-11-27T03:31:05Z",
+  "layers": [
+    {
+      "id": "netex",
+      "title": "NeTEx",
+      "version": "1.2",
+      "kind": "base",
+      "adds": "The frames and elements of the NeTEx base profile"
+    }
+  ],
+  "types": [
+    {
+      "name": "stop_place",
+      "title": "Stop places",
+      "source": "StopPlace",
+      "key": ["id"],
+      "nameFields": ["name"],
+      "layer": "netex",
+      "count": 1,
+      "present": true,
+      "lenses": [],
+      "columns": [
+        {
+          "name": "id",
+          "type": "id",
+          "filterable": true,
+          "layer": "netex"
+        },
+        {
+          "name": "name",
+          "type": "string",
+          "filterable": true,
+          "layer": "netex"
+        },
+        {
+          "name": "topographic_place",
+          "type": "id",
+          "filterable": true,
+          "layer": "netex",
+          "ref": {
+            "types": ["topographic_place"]
+          }
+        }
+      ]
+    },
+    {
+      "name": "topographic_place",
+      "title": "TopographicPlace",
+      "source": "TopographicPlace",
+      "key": ["id"],
+      "nameFields": [],
+      "count": 1,
+      "present": true,
+      "lenses": [],
+      "columns": [
+        {
+          "name": "id",
+          "type": "id",
+          "filterable": true
+        },
+        {
+          "name": "refs",
+          "type": "refs",
+          "filterable": true
+        },
+        {
+          "name": "xml",
+          "type": "xml",
+          "filterable": false
+        }
+      ]
+    }
+  ]
+}

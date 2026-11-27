@@ -273,12 +273,12 @@ describe('the catalog route', () => {
 
   it('reports an unsupported standard as a target error', async () => {
     api.fetchDistribution.mockResolvedValueOnce(
-      distribution('sta.gtfs', 'https://example.org/gtfs.zip', {
-        standard: { name: 'gtfs' },
+      distribution('sta.epip', 'https://example.org/epip.zip', {
+        standard: { name: 'netex-epip' },
         accessService: undefined,
       })
     );
-    const { store } = await setup('/catalog/distributions/sta.gtfs');
+    const { store } = await setup('/catalog/distributions/sta.epip');
     await vi.waitFor(() => expect(store.targetError).toBeDefined());
     expect(store.target).toBeUndefined();
     expect(store.isSettled).toBe(true);

@@ -75,6 +75,8 @@ export enum CellComponent {
   ToggleCell = 'ToggleCell',
   ToggleButtonCell = 'ToggleButtonCell',
   ToggleTriStateCell = 'ToggleTriStateCell',
+  TransitLensCell = 'TransitLensCell',
+  TransitValueCell = 'TransitValueCell',
   TypeBasedCell = 'TypeBasedCell',
   WebcamCell = 'WebcamCell',
   WebcamGalleryCell = 'WebcamGalleryCell',

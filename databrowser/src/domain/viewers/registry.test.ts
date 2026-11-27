@@ -177,8 +177,27 @@ describe('resolveViewer for the API families', () => {
 
   it('knows a standard it has no viewer for', () => {
     expect(
-      resolveViewer({ standard: { name: 'gtfs' }, nature: 'static' })
-    ).toEqual({ kind: 'unsupported-standard', standard: 'gtfs' });
+      resolveViewer({ standard: { name: 'netex-epip' }, nature: 'static' })
+    ).toEqual({ kind: 'unsupported-standard', standard: 'netex-epip' });
+  });
+
+  it.each(['gtfs', 'netex'])(
+    'opens a static %s archive with the transit viewer',
+    (name) => {
+      expect(
+        resolveViewer({ standard: { name }, nature: 'static' })
+      ).toMatchObject({ kind: 'viewer', viewer: { id: `transit-${name}` } });
+    }
+  );
+
+  it('does not open a transit archive of another nature yet', () => {
+    expect(
+      resolveViewer({ standard: { name: 'gtfs' }, nature: 'archive' })
+    ).toEqual({
+      kind: 'unsupported-nature',
+      standard: 'gtfs',
+      nature: 'archive',
+    });
   });
 
   it.each<CatalogNature>(['archive', 'derived'])(

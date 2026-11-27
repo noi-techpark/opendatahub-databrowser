@@ -37,7 +37,7 @@ import CheckboxCustom from '../../../../../components/checkbox/CheckboxCustom.vu
 import PopoverContent from '../../../../../components/popover/PopoverContent.vue';
 import IconSortAsc from '../../../../../components/svg/IconSortAsc.vue';
 import IconSortDesc from '../../../../../components/svg/IconSortDesc.vue';
-import { useTableSortForPropertyPath } from './useTableSort';
+import { useTableQueryBinding } from '../tableQueryBinding';
 
 const props = withDefaults(defineProps<{ propertyPath?: string }>(), {
   propertyPath: undefined,
@@ -46,5 +46,5 @@ const props = withDefaults(defineProps<{ propertyPath?: string }>(), {
 const { propertyPath } = toRefs(props);
 
 const { isCurrentSortAsc, isCurrentSortDesc, setSort } =
-  useTableSortForPropertyPath(propertyPath);
+  useTableQueryBinding().sortFor(propertyPath);
 </script>

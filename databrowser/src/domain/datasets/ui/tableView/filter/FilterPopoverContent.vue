@@ -22,7 +22,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
       class="flex min-w-[20em] items-center gap-2 p-2"
       :size="Size.xs"
       :variant="Variant.ghost"
-      @click="removeFilterByPropertyPath(propertyPath)"
+      @click="query.removeFilter(propertyPath)"
     >
       <IconDelete class="text-delete" /> Reset filter
     </ButtonCustom>
@@ -36,7 +36,7 @@ import { Size, Variant } from '../../../../../components/button/types';
 import PopoverContent from '../../../../../components/popover/PopoverContent.vue';
 import PopoverContentDivider from '../../../../../components/popover/PopoverContentDivider.vue';
 import IconDelete from '../../../../../components/svg/IconDelete.vue';
-import { useTableFilterStore } from './tableFilterStore';
+import { useTableQueryBinding } from '../tableQueryBinding';
 
 const emit = defineEmits(['addFilter', 'removeFilter']);
 
@@ -50,12 +50,12 @@ const props = withDefaults(
 
 const { title, propertyPath } = toRefs(props);
 
-const { addFilter, removeFilterByPropertyPath } = useTableFilterStore();
+const query = useTableQueryBinding();
 
-const isFilterActive = useTableFilterStore().isFilterActive(propertyPath);
+const isFilterActive = query.isFilterActive(propertyPath);
 
 const addFilterInternal = () => {
-  addFilter(title.value, propertyPath.value);
+  query.addFilter(title.value, propertyPath.value);
   emit('addFilter');
 };
 </script>

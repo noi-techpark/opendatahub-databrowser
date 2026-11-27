@@ -129,8 +129,7 @@ import IconStrokedArrowDown from '../../../../components/svg/IconStrokedArrowDow
 import { PropertyPath } from '../../../datasets/config/types';
 import FilterPopoverContent from './filter/FilterPopoverContent.vue';
 import SortPopoverContent from './sort/SortPopoverContent.vue';
-import { useTableSortForPropertyPath } from './sort/useTableSort';
-import { useTableFilterStore } from './filter/tableFilterStore';
+import { useTableQueryBinding } from './tableQueryBinding';
 import ButtonCustom from '../../../../components/button/ButtonCustom.vue';
 import ButtonExternalLink from '../../../../components/button/ButtonExternalLink.vue';
 import { useGoToReferenceAttributeDialogStore } from '../common/dialogs/goToReferenceAttributeDialog/goToReferenceAttributeDialogStore';
@@ -158,11 +157,13 @@ const props = withDefaults(
 
 const { title, propertyPath } = toRefs(props);
 
-const sort = useTableSortForPropertyPath(propertyPath);
+const query = useTableQueryBinding();
+
+const sort = query.sortFor(propertyPath);
 const { isCurrentSortAsc, isCurrentSortDesc } = sort;
 const canSort = computed(() => props.sortable && sort.canSort.value);
 
-const hasFilterPath = useTableFilterStore().canFilter(propertyPath);
+const hasFilterPath = query.canFilter(propertyPath);
 const canFilter = computed(() => props.filterable && hasFilterPath.value);
 
 const isReference = computed(() => {
@@ -174,7 +175,7 @@ const referenceName = computed(() => {
     ? props.referenceBasePath.split('/').at(-1) || ''
     : '';
 });
-const isFilterActive = useTableFilterStore().isFilterActive(propertyPath);
+const isFilterActive = query.isFilterActive(propertyPath);
 
 const onGoToReference = () => {
   goToReferenceAttributeDialogStore.referenceUrl = `${window.location.origin}/dataset/table${props.referenceBasePath}`;

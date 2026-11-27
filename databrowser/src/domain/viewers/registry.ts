@@ -8,6 +8,7 @@ import { realtimeEntity, viewerMediaType } from './distributionKind';
 import { gbfsViewer } from './gbfs';
 import { gtfsRtViewer, siriViewer } from './realtime';
 import { timeseriesSeriesViewer, timeseriesStationsViewer } from './timeseries';
+import { transitViewers } from './transit';
 import type { Viewer, ViewerDistribution, ViewerResolution } from './types';
 
 export const viewers: readonly Viewer[] = [
@@ -17,6 +18,7 @@ export const viewers: readonly Viewer[] = [
   gtfsRtViewer,
   siriViewer,
   gbfsViewer,
+  ...transitViewers,
 ];
 
 const unique = (values: string[]) => [...new Set(values)];

@@ -1,0 +1,151 @@
+{
+  "state": {
+    "loading": "Loading the graph of this distribution…",
+    "noGraph": "This distribution has no graph yet",
+    "noGraphHint": "Its tables appear once its format flow has loaded a version into the transit graph. Until then the archive can be downloaded from the catalog.",
+    "openInCatalog": "Open in the catalog",
+    "unavailable": "The transit graph is unavailable right now",
+    "unavailableHint": "The service is busy or cannot be reached. The distribution is fine; try again in a moment.",
+    "failed": "The transit graph could not answer this request",
+    "retry": "Try again",
+    "noTypes": "This version holds no entities.",
+    "search": {
+      "unnamed": "{type} have no name to search, so “{q}” finds none of them.",
+      "short": "A name search needs a word of at least {count} characters."
+    },
+    "noMatch": "No {type} match the search and the filters.",
+    "empty": "{source} of this version has no rows."
+  },
+  "version": {
+    "label": "Version",
+    "loaded": "loaded {at}",
+    "base": "Base layer",
+    "extension": "Extension layer",
+    "types": "{count} entity type in this archive | {count} entity types in this archive"
+  },
+  "tabs": {
+    "label": "Entity types",
+    "untyped": "untyped",
+    "untypedHint": "No layer describes these kinds: id, references and XML only"
+  },
+  "count": {
+    "estimated": "about {count}"
+  },
+  "value": {
+    "yes": "yes",
+    "no": "no",
+    "pastMidnight": "{time} ({clock}, +{days} d)",
+    "geometry": "{type}, {count} points",
+    "minutes": "{minutes} min",
+    "minutesSeconds": "{minutes} min {seconds} s"
+  },
+  "chips": {
+    "q": "name contains “{q}”",
+    "filter": "{column} {operator} {value}"
+  },
+  "operators": {
+    "eq": "=",
+    "neq": "≠",
+    "gt": ">",
+    "gte": "≥",
+    "lt": "<",
+    "lte": "≤",
+    "like": "contains",
+    "isnull": "is empty",
+    "isnotnull": "is not empty",
+    "has": "references"
+  },
+  "filters": {
+    "title": "Filters",
+    "legend": "Filter {n}",
+    "column": "Column",
+    "operator": "Operator",
+    "value": "Value",
+    "valuePlaceholder": "Value",
+    "choose": "Choose a value",
+    "remove": "Remove filter {n}"
+  },
+  "record": {
+    "navigation": "Entity views",
+    "resolving": "Looking for this id in the graph…",
+    "missing": "No {type} {id} in version {version}",
+    "unknown": "No entity {id} in version {version}",
+    "missingHint": "The link may come from an earlier version of the archive, or name an id this version does not hold."
+  },
+  "detail": {
+    "main": "Main",
+    "typed": "{title} (layer {layer})",
+    "untyped": "{title}, untyped: no layer describes this kind",
+    "references": "References",
+    "referencesHint": "What this entity references",
+    "referencedBy": "Referenced by",
+    "referencedByHint": "The entities of this version that reference it",
+    "referrer": "{type} by {column}",
+    "referrerCount": "{count} {type}",
+    "notInGraph": "not in this version",
+    "targetList": "{type} of {id}",
+    "noReferences": "This entity references no other.",
+    "noReferrers": "No entity of this version references it.",
+    "unread": "The transit graph could not answer this part; reload the page to try again.",
+    "lensHint": "Lens of the {layer} layer",
+    "xml": "XML",
+    "xmlHint": "No layer types this kind: the element as it came"
+  },
+  "lenses": {
+    "departures": {
+      "day": "Service day",
+      "summary": "{count} departure · {timezone} | {count} departures · {timezone}",
+      "station": "the station and its platform | the station and its {count} platforms",
+      "loading": "Loading departures…",
+      "none": "No departures on {date}.",
+      "time": "Time",
+      "route": "Route",
+      "headsign": "Headsign",
+      "platform": "Platform",
+      "trip": "Trip",
+      "nextDay": "+{days} d · {time}",
+      "run": "run from {start}",
+      "rules": "Times count from the service day: a time past 24:00 is shown on its calendar day (+1 d). Not departures: {lastStop} at the last stop of their trip, {noPickup} without pickup (pickup_type 1), {untimed} without a time. {notRunning} stop times belong to trips not running this day."
+    },
+    "stopSequence": {
+      "loading": "Loading the stop sequence…",
+      "summary": "{count} stop | {count} stops",
+      "repeats": "Repeats every {headway} from {start} until {end}",
+      "repeatsExactly": "Leaves exactly every {headway} from {start} until {end}",
+      "sequence": "#",
+      "stop": "Stop",
+      "arrival": "Arrival",
+      "departure": "Departure",
+      "boarding": "Boarding",
+      "nextDay": "{clock} +{days} d",
+      "pickup": "pickup: {label}",
+      "dropOff": "drop-off: {label}"
+    },
+    "dates": {
+      "loading": "Loading the service dates…",
+      "count": "{count} date | {count} dates",
+      "range": "{weekdays} from {start} to {end}",
+      "exceptions": "{removed} removed, {added} added by calendar dates",
+      "day": {
+        "runs": "{date}: runs",
+        "added": "{date}: added by calendar dates",
+        "removed": "{date}: removed by calendar dates",
+        "off": "{date}: does not run"
+      },
+      "legend": {
+        "runs": "runs",
+        "added": "added",
+        "removed": "removed"
+      }
+    }
+  },
+  "weekdays": {
+    "monday": "Mon",
+    "tuesday": "Tue",
+    "wednesday": "Wed",
+    "thursday": "Thu",
+    "friday": "Fri",
+    "saturday": "Sat",
+    "sunday": "Sun"
+  }
+}

@@ -99,4 +99,21 @@ describe('TableFooter', () => {
         .attributes('disabled')
     ).toBeDefined();
   });
+
+  it('steps a keyset list back and forth and ends its range at the rows of the page', () => {
+    const { wrapper } = render({ rowsOnPage: 7 });
+    expect(text(wrapper)).toContain('16 - 22 out of 120 are shown');
+    expect(
+      wrapper.find('[data-test="dataset-table-paginator-next-page"]').exists()
+    ).toBe(false);
+    expect(wrapper.find('[data-test="dataset-table-next-page"]').exists()).toBe(
+      true
+    );
+  });
+
+  it('says a total is an estimate', () => {
+    expect(text(render({ totalEstimated: true }).wrapper)).toContain(
+      '16 - 30 out of about 120 are shown'
+    );
+  });
 });

@@ -1,0 +1,84 @@
+{
+  "date": "2026-12-01",
+  "departures": [
+    {
+      "at": "2026-12-01T06:00:00+01:00",
+      "dayOffset": 0,
+      "headsign": "Bolzano Stazione",
+      "routeId": "1-111-26a-8",
+      "routeName": "111",
+      "stopId": "it:22021:2706:0:2319",
+      "stopName": "Laives Z.I., Capolinea",
+      "time": "06:00:00",
+      "tripId": "128.T0.1-111-26a-8.19.R",
+      "tripStart": "06:00:00"
+    },
+    {
+      "at": "2026-12-01T06:20:00+01:00",
+      "dayOffset": 0,
+      "headsign": "Bolzano Stazione",
+      "routeId": "1-111-26a-8",
+      "routeName": "111",
+      "stopId": "it:22021:2706:0:2319",
+      "stopName": "Laives Z.I., Capolinea",
+      "time": "06:20:00",
+      "tripId": "128.T0.1-111-26a-8.19.R",
+      "tripStart": "06:20:00"
+    },
+    {
+      "at": "2026-12-01T06:40:00+01:00",
+      "dayOffset": 0,
+      "headsign": "Bolzano Stazione",
+      "routeId": "1-111-26a-8",
+      "routeName": "111",
+      "stopId": "it:22021:2706:0:2319",
+      "stopName": "Laives Z.I., Capolinea",
+      "time": "06:40:00",
+      "tripId": "128.T0.1-111-26a-8.19.R",
+      "tripStart": "06:40:00"
+    },
+    {
+      "at": "2026-12-01T07:08:00+01:00",
+      "dayOffset": 0,
+      "headsign": "Bolzano Stazione",
+      "routeId": "1-111-26a-8",
+      "routeName": "111",
+      "stopId": "it:22021:2706:0:2319",
+      "stopName": "Laives Z.I., Capolinea",
+      "time": "07:08:00",
+      "tripId": "1.T0.1-111-26a-8.9.R"
+    },
+    {
+      "at": "2026-12-01T08:41:00+01:00",
+      "dayOffset": 0,
+      "headsign": "Bolzano Stazione",
+      "routeId": "1-111-26a-8",
+      "routeName": "111",
+      "stopId": "it:22021:2706:0:2319",
+      "stopName": "Laives Z.I., Capolinea",
+      "time": "08:41:00",
+      "tripId": "127.T0.1-111-26a-8.18.R"
+    },
+    {
+      "at": "2026-12-01T10:21:00+01:00",
+      "dayOffset": 0,
+      "headsign": "Bolzano Stazione",
+      "routeId": "1-111-26a-8",
+      "routeName": "111",
+      "stopId": "it:22021:2706:0:2319",
+      "stopName": "Laives Z.I., Capolinea",
+      "time": "10:21:00",
+      "tripId": "126.T0.1-111-26a-8.18.R"
+    }
+  ],
+  "skipped": {
+    "lastStop": 6,
+    "noPickup": 0,
+    "notRunning": 2,
+    "untimed": 0
+  },
+  "stop": "it:22021:2706:0:2319",
+  "stops": ["it:22021:2706:0:2319"],
+  "timezone": "Europe/Rome",
+  "version": "2026-11-27T00:06:12Z"
+}

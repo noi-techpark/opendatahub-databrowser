@@ -137,7 +137,7 @@ the viewers that have a `family`, so the coverage check never claims GTFS.
 `viewer.body.list` / `.record`. A sub-page is a record body: the series page is the record of a series,
 its id the series key. `/charts` is a top-level page of `src/domain/timeseries/`, fed by self-contained
 series keys in its URL and `timeseriesApi.ts`. It is not a viewer, and the contract imports none of its types.
-Archive tabs (GTFS tables) come later, with the transit service's contract.
+Archive tabs (GTFS and NeTEx tables) are the transit viewer's, below.
 
 **Data.** Each body owns its load composable (the series list's wraps `fetchLatest`), paging, area, errors and URL keys.
 The configured bodies keep TableView's loader. New list bodies render the existing `TableContent` and
@@ -218,6 +218,37 @@ a table beside a map selects through `selectedRecordId` and `select`, and the ma
 is a record with its own sub-bar. The alert texts are shown in a language of the feed (`lang`, Ladin
 included), chosen in the Filters panel. Ids stay raw: names would need the static timetable.
 
+### Transit archives: GTFS and NeTEx
+
+`transit/` opens a static `gtfs` or `netex` distribution through the transit-graph service
+(ADR 0041 of the catalog), whose contract is `transit-graph.openapi.yaml` of opendatahub-transit-graph.
+Its URL is `VITE_APP_TRANSIT_GRAPH_URL`, by default `/transit-graph` on the catalog's origin. The
+composed descriptor (`GET /{distribution}`) generates the configurations the content machinery
+renders: a list configuration per entity type (`listConfig.ts`, through `computeTableCols`,
+`TableContent` and `TableFooter`) and a detail configuration per entity (`detailConfig.ts`, through
+`MainAndSubCategories`). Values are `StringCell`s, references and XML excerpts `TransitValueCell`,
+lenses `TransitLensCell`.
+
+**List.** One tab per type the archive has (`present`), types no layer describes after a divider.
+The header's sort and filter popovers drive the body's own URL keys through a `TableQueryBinding`
+(`tableQueryBinding.ts`; the configured tables keep the dataset stores). Paging is keyset: the
+footer takes `rowsOnPage` and steps back and forth, its total the exact `matched`, or "about" when
+the service estimated it. The header search is a name search across types: `/search` counts the
+hits per type for the tabs, and a tab without hits gives way to the first with hits.
+A reference with one target type in the archive links there; one with several (`trips.service_id`:
+`calendar` or `calendar_dates`) links where `/refs` of one row per distinct value resolves it, else
+stays text. A target keyed by several columns opens its tab filtered by the first. The departures
+day defaults to today in the agency's timezone and is written into the URL.
+
+**Entity.** Main holds the typed values; References (`/refs`) use the in-app reference box,
+labelled by the target's name; Referenced by (`/referrers`) opens the referring tab filtered to the
+entity (`eq`, `has` through an untyped reference list); each lens the viewer knows (`departures`,
+`stop-sequence`, `dates`) is a category; a kind no layer types has an XML category. The category is
+the hash, so it is valid before the references load.
+
+**States.** A 404 on the descriptor is "no graph yet" with a link to the catalog; a 503 or no
+answer is "unavailable" with Try again; any other failure shows the service's detail.
+
 ## 3. The station table and its detail (timeseries/)
 
 **A. Sparkline cell** *(new)*. `viewers/timeseries/cells/TimeseriesSparklineCell.vue` is registered as
@@ -274,23 +305,25 @@ component, so the columns, JSON leaves (`ex`), row actions and "Add to chart" ba
 (`cellComponents/types.ts:49`) and their registration (`registerCellComponents.ts:49,208-209`) are
 removed.
 
-## 4. Adding GTFS
+## 4. Adding a format
+
+GTFS and NeTEx were added this way, as `transit/` (§2):
 
 ```
-src/domain/viewers/gtfs/
-  index.ts            export const gtfsViewer: Viewer = { id: 'gtfs', match: { standard: 'gtfs' }, … }
-  useGtfsRecords.ts   load composable: request, paging, area, errors
-  columns.ts          Column[] for TableContent, using registered cells
+src/domain/viewers/transit/
+  index.ts            the viewers, one per standard, with their match and capabilities
+  api/                the service's types and client
+  useTransitGraph.ts  useTransitList.ts   load composables: requests, paging, errors
+  listConfig.ts  detailConfig.ts          configurations generated from the descriptor
   urlState.ts         its keys
-  GtfsList.vue        TableContent + TableFooter fed by useGtfsRecords
-  GtfsRecord.vue      one record, DETAIL and JSON tabs from the shell
-  en.json
-  testdata/  *.test.ts
-src/domain/viewers/registry.ts   + import { gtfsViewer } and one entry in `viewers`
+  TransitList.vue  TransitRecord.vue      the bodies
+  cells/  lenses/  en.json  __fixtures__/  *.test.ts
+src/domain/viewers/registry.ts   + import { transitViewers } and one entry in `viewers`
 ```
 
-Nothing in `pages/`, `routes.ts`, the shell, the header, `adapters.ts` or another viewer changes. The
-"now" version (download, catalog facts, no table) is the same folder with a different `GtfsList.vue`.
+Nothing in `pages/`, `routes.ts`, the shell, the header, `adapters.ts` or another viewer changes. Its
+cells are registered in `registerCellComponents.ts` like every cell, and its table and footer seams
+(`tableQueryBinding.ts`, `rowsOnPage`, `totalEstimated`) serve any body that owns its query.
 
 ## 5. Migration
 

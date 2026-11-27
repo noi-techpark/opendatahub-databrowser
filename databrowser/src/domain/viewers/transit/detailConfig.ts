@@ -1,0 +1,248 @@
+// SPDX-FileCopyrightText: NOI Techpark <digital@noi.bz.it>
+//
+// SPDX-License-Identifier: AGPL-3.0-or-later
+
+import type { RouteLocationRaw } from 'vue-router';
+import { CellComponent } from '../../cellComponents/types';
+import type {
+  DetailElements,
+  PropertyConfig,
+} from '../../datasets/config/types';
+import type { DetailViewConfigWithType } from '../../datasets/view/types';
+import type { Entity, Reference, Referrer, TypeDescriptor } from './api/types';
+import { lensComponents } from './lenses/lensComponents';
+import { rowModel, type RowModel } from './listConfig';
+import { countText, type CellValue, type Translate } from './present';
+
+export interface RecordData extends RowModel {
+  row: Entity['row'];
+  refs: Record<string, CellValue>;
+  referrers: Record<string, CellValue>;
+  lens: { distribution: string; type: string; id: string };
+  none: { refs: string; referrers: string };
+}
+
+export interface DetailLinks {
+  titleOf: (type: string) => string;
+  // Same-origin URL of where a reference leads, which the reference box
+  // opens as a router link: an entity's page, or the filtered tab of a type
+  // keyed by several columns
+  target: (type: string, id: string) => { url: string; list: boolean };
+}
+
+const valueCell = (title: string, path: string): PropertyConfig => ({
+  title,
+  component: CellComponent.TransitValueCell,
+  objectMapping: { cell: path },
+});
+
+const noneProperty = (path: string): PropertyConfig => ({
+  title: '',
+  component: CellComponent.StringCell,
+  objectMapping: { text: path },
+});
+
+const columnTitle = (type: TypeDescriptor, name: string) =>
+  type.columns.find((c) => c.name === name)?.title ?? name;
+
+// The box's one link is the target itself, so it lists no Detail link
+const referenceProperty = (
+  t: Translate,
+  type: TypeDescriptor,
+  ref: Reference,
+  index: number,
+  links: DetailLinks
+): PropertyConfig => {
+  const property = valueCell(columnTitle(type, ref.column), `refs.r${index}`);
+  if (ref.type == null) return property;
+  const { url, list } = links.target(ref.type, ref.id);
+  return {
+    ...property,
+    referenceInfo: {
+      origin: '',
+      label: list
+        ? t('viewers.transit.detail.targetList', {
+            type: links.titleOf(ref.type),
+            id: ref.id,
+          })
+        : (ref.name ?? ref.id),
+      url,
+      referenceDetailViewUrls: [],
+    },
+  };
+};
+
+const category = (
+  name: string,
+  slug: string,
+  subcategory: string,
+  properties: PropertyConfig[]
+): DetailElements => ({
+  name,
+  slug,
+  subcategories: [{ name: subcategory, properties }],
+});
+
+// Main holds the typed values, References what the entity points to,
+// Referenced by what points to it, then one category per lens and, for a
+// kind no layer types, its XML. The categories depend on the type alone, so
+// a category in the URL stays valid while the references load
+export const detailConfig = (
+  t: Translate,
+  type: TypeDescriptor,
+  refs: Reference[],
+  referrers: Referrer[],
+  links: DetailLinks
+): DetailViewConfigWithType => {
+  const text = (key: string, named?: Record<string, string | number>) =>
+    t(`viewers.transit.detail.${key}`, named);
+  const values = type.columns.filter(
+    (c) => c.ref == null && c.type !== 'refs' && c.type !== 'xml'
+  );
+  const xml = type.columns.filter((c) => c.type === 'xml');
+  return {
+    type: 'detail',
+    elements: [
+      category(
+        text('main'),
+        'main',
+        type.layer == null
+          ? text('untyped', { title: type.title })
+          : text('typed', { title: type.title, layer: type.layer }),
+        values.map((c) => ({
+          title: c.title ?? c.name,
+          component: CellComponent.StringCell,
+          objectMapping: { text: `display.${c.name}` },
+        }))
+      ),
+      category(
+        text('references'),
+        'references',
+        text('referencesHint'),
+        refs.length === 0
+          ? [noneProperty('none.refs')]
+          : refs.map((ref, i) => referenceProperty(t, type, ref, i, links))
+      ),
+      category(
+        text('referencedBy'),
+        'referenced-by',
+        text('referencedByHint'),
+        referrers.length === 0
+          ? [noneProperty('none.referrers')]
+          : referrers.map((r, i) =>
+              valueCell(
+                text('referrer', {
+                  type: links.titleOf(r.type),
+                  column: r.column,
+                }),
+                `referrers.r${i}`
+              )
+            )
+      ),
+      ...type.lenses
+        .filter((lens) => lens.name in lensComponents)
+        .map((lens) =>
+          category(
+            lens.title,
+            lens.name,
+            text('lensHint', { layer: lens.layer }),
+            [
+              {
+                title: '',
+                component: CellComponent.TransitLensCell,
+                objectMapping: {
+                  distribution: 'lens.distribution',
+                  type: 'lens.type',
+                  id: 'lens.id',
+                },
+                params: { lens: lens.name },
+              },
+            ]
+          )
+        ),
+      ...(xml.length === 0
+        ? []
+        : [
+            category(
+              text('xml'),
+              'xml',
+              text('xmlHint'),
+              xml.map((c) => ({
+                title: c.title ?? c.name,
+                component: CellComponent.StringCell,
+                objectMapping: { text: `row.${c.name}` },
+                params: {
+                  textClasses:
+                    'block max-h-[60vh] overflow-auto rounded-sm border border-gray-300 bg-gray-50 p-3 font-mono text-xs whitespace-pre text-black',
+                },
+              }))
+            ),
+          ]),
+    ],
+  };
+};
+
+export interface RecordInput {
+  t: Translate;
+  locale: string;
+  distribution: string;
+  type: TypeDescriptor;
+  entity: Entity;
+  refs: Reference[];
+  referrers: Referrer[];
+  referrerLocation: (referrer: Referrer, id: string) => RouteLocationRaw;
+  titleOf: (type: string) => string;
+  // The references or the referrers could not be read
+  failed: { refs: boolean; referrers: boolean };
+}
+
+export const recordData = (input: RecordInput): RecordData => {
+  const { t, entity } = input;
+  // What a reference to the entity holds: its key, or for a type keyed by
+  // several columns the first, as service_id names calendar dates
+  const referencedAs = entity.row[input.type.key[0]] ?? entity.id;
+  return {
+    // References are links in their own category, not in Main
+    ...rowModel(t, input.type, entity.row, () => undefined),
+    row: entity.row,
+    refs: Object.fromEntries(
+      input.refs.map((ref, i) => [
+        `r${i}`,
+        {
+          text: ref.id,
+          mono: true,
+          hint:
+            ref.type == null
+              ? t('viewers.transit.detail.notInGraph')
+              : undefined,
+        },
+      ])
+    ),
+    referrers: Object.fromEntries(
+      input.referrers.map((r, i) => [
+        `r${i}`,
+        {
+          text: t('viewers.transit.detail.referrerCount', {
+            count: countText(t, input.locale, r.count, r.estimated),
+            type: input.titleOf(r.type),
+          }),
+          to: input.referrerLocation(r, referencedAs),
+        },
+      ])
+    ),
+    // The dates lens of calendar_dates takes the service id too
+    lens: {
+      distribution: input.distribution,
+      type: input.type.name,
+      id: referencedAs,
+    },
+    none: {
+      refs: input.failed.refs
+        ? t('viewers.transit.detail.unread')
+        : t('viewers.transit.detail.noReferences'),
+      referrers: input.failed.referrers
+        ? t('viewers.transit.detail.unread')
+        : t('viewers.transit.detail.noReferrers'),
+    },
+  };
+};

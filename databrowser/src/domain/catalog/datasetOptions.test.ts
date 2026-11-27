@@ -100,7 +100,7 @@ const distributions = [
     'supported',
     'archive'
   ),
-  distribution('sta.gtfs', 'sta', { name: 'gtfs' }),
+  distribution('sta.epip', 'sta', { name: 'netex-epip' }),
   distribution('old.thing', 'old', content('Accommodation'), 'retired'),
 ];
 

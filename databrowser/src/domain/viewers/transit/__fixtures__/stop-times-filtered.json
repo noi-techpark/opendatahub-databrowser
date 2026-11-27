@@ -1,0 +1,39 @@
+{
+  "estimated": false,
+  "items": [
+    {
+      "_id": "10.T0.80-231-26a-2.2.H~14",
+      "arrival_time": "12:49:00",
+      "continuous_drop_off": null,
+      "continuous_pickup": null,
+      "departure_time": "12:49:00",
+      "drop_off_type": "0",
+      "pickup_type": "1",
+      "shape_dist_traveled": "5882.8",
+      "stop_headsign": null,
+      "stop_id": "it:22021:2261:0:654",
+      "stop_sequence": "14",
+      "timepoint": null,
+      "trip_id": "10.T0.80-231-26a-2.2.H"
+    },
+    {
+      "_id": "10.T0.80-231-26a-2.2.H~15",
+      "arrival_time": "12:51:00",
+      "continuous_drop_off": null,
+      "continuous_pickup": null,
+      "departure_time": "12:51:00",
+      "drop_off_type": "0",
+      "pickup_type": "1",
+      "shape_dist_traveled": "6781.69",
+      "stop_headsign": null,
+      "stop_id": "it:22021:2015:0:645",
+      "stop_sequence": "15",
+      "timepoint": null,
+      "trip_id": "10.T0.80-231-26a-2.2.H"
+    }
+  ],
+  "matched": 12,
+  "next": "eyJrIjpbIjEwLlQwLjgwLTIzMS0yNmEtMi4yLkgiLCIxNSJdfQ",
+  "type": "stop_times",
+  "version": "2026-11-27T00:06:12Z"
+}

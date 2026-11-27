@@ -1,0 +1,179 @@
+<!--
+SPDX-FileCopyrightText: NOI Techpark <digital@noi.bz.it>
+
+SPDX-License-Identifier: AGPL-3.0-or-later
+-->
+
+<!-- The departures at a stop on a service day, with the stop times that did
+not count and why, so a missing departure can be explained -->
+<template>
+  <section class="flex flex-col gap-3" data-test="transit-departures">
+    <div class="flex flex-wrap items-end gap-3">
+      <label class="flex flex-col gap-1 text-sm">
+        <span class="font-semibold">{{ text('day') }}</span>
+        <input
+          type="date"
+          class="rounded-sm border-gray-400 text-sm"
+          :value="date"
+          data-test="transit-departures-date"
+          @change="setDate(($event.target as HTMLInputElement).value)"
+        />
+      </label>
+      <p v-if="lens.data.value" class="pb-2 text-sm text-gray-700">
+        {{
+          text('summary', {
+            count: lens.data.value.departures.length,
+            timezone: lens.data.value.timezone,
+          })
+        }}
+        <template v-if="lens.data.value.stops.length > 1">
+          · {{ text('station', { count: lens.data.value.stops.length - 1 }) }}
+        </template>
+      </p>
+    </div>
+
+    <p
+      v-if="lens.isPending.value"
+      role="status"
+      class="animate-pulse text-sm text-gray-700"
+    >
+      {{ text('loading') }}
+    </p>
+    <TransitFailure
+      v-else-if="lens.error.value"
+      :failure="failureOfError(lens.error.value)"
+      :message="lens.error.value.message"
+      @retry="lens.refetch()"
+    />
+    <template v-else-if="lens.data.value">
+      <p
+        v-if="lens.data.value.departures.length === 0"
+        class="text-sm"
+        data-test="transit-departures-none"
+      >
+        {{ text('none', { date }) }}
+      </p>
+      <div v-else class="overflow-x-auto">
+        <TableContent :rows="rows" :cols="cols" :show-detail="false" />
+      </div>
+      <p class="text-xs text-gray-700" data-test="transit-departures-rules">
+        {{ text('rules', { ...lens.data.value.skipped }) }}
+      </p>
+    </template>
+  </section>
+</template>
+
+<script setup lang="ts">
+import { useQuery } from '@tanstack/vue-query';
+import { computed, watch } from 'vue';
+import { useI18n } from 'vue-i18n';
+import TableContent from '../../../datasets/ui/tableView/TableContent.vue';
+import { computeRecordRows } from '../../../datasets/ui/tableView/load/tableRows';
+import { failureOfError, transitGraphApi } from '../api/transitGraphApi';
+import type { Departure } from '../api/types';
+import { clockOf } from '../present';
+import TransitFailure from '../TransitFailure.vue';
+import { useTransitLocations } from '../useTransitGraph';
+import { useTransitRecordUrl } from '../urlState';
+import { lensColumn } from './lensColumns';
+import { dayIn, useAgencyTimezone } from './serviceDay';
+
+const props = defineProps<{ distribution: string; type: string; id: string }>();
+
+const { t } = useI18n();
+const text = (key: string, named?: Record<string, string | number>) =>
+  t(`viewers.transit.lenses.departures.${key}`, named ?? {});
+
+const url = useTransitRecordUrl();
+const date = computed(() => url.state.value.date);
+
+const setDate = (value: string) => url.set({ date: value });
+
+// Today in the agency's timezone until a day is chosen, written into the
+// address so a shared link shows the same day
+const agency = useAgencyTimezone(computed(() => props.distribution));
+watch(
+  () => agency.settled.value && date.value === '',
+  (unset) => {
+    if (unset) {
+      url.set(
+        { date: dayIn(agency.timezone.value, new Date()) },
+        { history: 'replace' }
+      );
+    }
+  },
+  { immediate: true }
+);
+
+const lens = useQuery({
+  queryKey: computed(() => [
+    'transit-graph',
+    props.distribution,
+    'departures',
+    props.type,
+    props.id,
+    date.value,
+  ]),
+  queryFn: () =>
+    transitGraphApi.departures(
+      props.distribution,
+      props.type,
+      props.id,
+      date.value
+    ),
+  enabled: computed(() => date.value !== ''),
+  retry: false,
+});
+
+const { recordLocation } = useTransitLocations(
+  computed(() => props.distribution)
+);
+
+// A Platform column only when the stop is a station with platforms
+const cols = computed(() => [
+  lensColumn('time', text('time'), 128),
+  lensColumn('route', text('route'), 112),
+  lensColumn('headsign', text('headsign'), 224),
+  ...((lens.data.value?.stops.length ?? 0) > 1
+    ? [lensColumn('stop', text('platform'), 256)]
+    : []),
+  lensColumn('trip', text('trip'), 288),
+]);
+
+const timeCell = (d: Departure) => {
+  const { clock, dayOffset } = clockOf(d.time);
+  return {
+    text: clock,
+    mono: true,
+    hint:
+      dayOffset > 0
+        ? text('nextDay', { days: dayOffset, time: d.time.slice(0, 5) })
+        : undefined,
+  };
+};
+
+const rows = computed(() =>
+  computeRecordRows(
+    cols.value,
+    (lens.data.value?.departures ?? []).map((d, i) => ({
+      key: String(i),
+      cells: {
+        time: timeCell(d),
+        route: { text: d.routeName, to: recordLocation('routes', d.routeId) },
+        headsign: { text: d.headsign || '–' },
+        stop: { text: d.stopName, to: recordLocation('stops', d.stopId) },
+        trip: {
+          text: d.tripId,
+          mono: true,
+          to: recordLocation('trips', d.tripId),
+          hint:
+            d.tripStart == null
+              ? undefined
+              : text('run', { start: d.tripStart.slice(0, 5) }),
+        },
+      },
+    })),
+    (row) => row.key
+  )
+);
+</script>

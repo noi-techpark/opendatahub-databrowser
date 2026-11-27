@@ -1,0 +1,24 @@
+{
+  "id": "it:22021:2706:0:2319",
+  "name": "Laives Z.I., Capolinea",
+  "row": {
+    "_id": "it:22021:2706:0:2319",
+    "level_id": null,
+    "location_type": null,
+    "parent_station": null,
+    "platform_code": null,
+    "stop_code": null,
+    "stop_desc": null,
+    "stop_id": "it:22021:2706:0:2319",
+    "stop_lat": "46.41862001",
+    "stop_lon": "11.32835406",
+    "stop_name": "Laives Z.I., Capolinea",
+    "stop_timezone": null,
+    "stop_url": null,
+    "tts_stop_name": null,
+    "wheelchair_boarding": null,
+    "zone_id": null
+  },
+  "type": "stops",
+  "version": "2026-11-27T00:06:12Z"
+}

@@ -1,0 +1,18 @@
+{
+  "date": "2026-12-01",
+  "departures": [],
+  "skipped": {
+    "lastStop": 0,
+    "noPickup": 0,
+    "notRunning": 5,
+    "untimed": 0
+  },
+  "stop": "Parentit:22021:468",
+  "stops": [
+    "Parentit:22021:468",
+    "it:22021:468:54:31067",
+    "it:22021:468:54:31068"
+  ],
+  "timezone": "Europe/Rome",
+  "version": "2026-11-27T00:06:12Z"
+}
