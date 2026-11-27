@@ -13,7 +13,7 @@ import { ToolBoxSectionKey } from '../../datasets/ui/toolBox/types';
 import { minSearchLength, transitGraphApi } from './api/transitGraphApi';
 import type { Filter, ListQuery } from './api/types';
 import { draftFilter, isApplied } from './operators';
-import type { Translate } from './present';
+import { displayOf, type Translate } from './present';
 import { useDistributionId, useGraphVersion } from './useTransitGraph';
 import { useTransitListUrl, type TransitListState } from './urlState';
 
@@ -211,6 +211,13 @@ export const useTransitList = (t: Translate) => {
       update({ f: filters.value.filter((f) => f.column !== path) }),
   };
 
+  const chipValue = (f: Filter) => {
+    const column = columnOf(f.column);
+    return column?.type === 'enum'
+      ? (displayOf(t, column, f.value) ?? f.value)
+      : f.value;
+  };
+
   const chips = computed(() => [
     ...(state.value.q === ''
       ? []
@@ -225,7 +232,7 @@ export const useTransitList = (t: Translate) => {
               text: t('viewers.transit.chips.filter', {
                 column: columnOf(f.column)?.title ?? f.column,
                 operator: t(`viewers.transit.operators.${f.operator}`),
-                value: f.value,
+                value: chipValue(f),
               }).trim(),
             },
           ]

@@ -9,6 +9,7 @@ import { router } from '@/routes';
 import {
   closePage,
   headerControls,
+  headerButton,
   openPage,
   settle,
   text,
@@ -19,7 +20,7 @@ import {
 } from '../../../pages/__fixtures__/recordedHttp';
 import InputSearch from '@/components/input/InputSearch.vue';
 import { recorded, transit } from './__fixtures__/transitGraphHttp';
-import type { Entity, EntityPage, SearchResult } from './api/types';
+import type { DeparturesLens, Entity, EntityPage, SearchResult } from './api/types';
 
 // The transit bodies mounted through the real routes, the catalog recorded
 // and the transit graph answered from the golden responses of its own tests
@@ -226,7 +227,7 @@ describe('the list of an archive', () => {
       `/${gtfs}/stop_times?limit=2&filter=pickup_type.eq.1&sort=-arrival_time`
     );
     expect(text(w, '[data-test="filter-chips"] li')).toEqual([
-      'pickup_type = 1',
+      'pickup_type = None (1)',
     ]);
     expect(w.text().replace(/\s+/g, ' ')).toContain('1 - 2 out of 12');
   });
@@ -248,7 +249,7 @@ describe('the list of an archive', () => {
     };
     const w = await openPage(`${page}?tab=routes`);
     await settle(() => rows(w).length > 0);
-    expect(w.text().replace(/\s+/g, ' ')).toContain('1 - 3 out of about 61292');
+    expect(w.text().replace(/\s+/g, ' ')).toContain('1 - 3 out of about 61,292');
   });
 
   it('says that no entity matches the filters', async () => {
@@ -258,6 +259,24 @@ describe('the list of an archive', () => {
     expect(w.find('[data-test="transit-empty"]').text()).toBe(
       'No Shapes match the search and the filters.'
     );
+  });
+
+  it('opens the filters panel from the header', async () => {
+    answer('/routes', 'routes');
+    const w = await openPage(`${page}?tab=routes`);
+    await settle(() => rows(w).length > 0);
+    expect(w.find('[data-test="transit-filters"]').exists()).toBe(false);
+    await headerButton(w, 'Filters')!.trigger('click');
+    expect(w.find('[data-test="transit-filters"]').exists()).toBe(true);
+  });
+
+  it('shows the enum label in a filter chip', async () => {
+    answer('/trips', 'routes');
+    const w = await openPage(`${page}?tab=trips&f=direction_id.eq.1`);
+    await settle(() => rows(w).length > 0);
+    expect(text(w, '[data-test="filter-chips"] li')).toEqual([
+      'direction_id = Inbound (1)',
+    ]);
   });
 
   it('binds the header search and filters once the graph is read', async () => {
@@ -609,6 +628,30 @@ describe('the lenses', () => {
     `${page}/records/${encodeURIComponent(`${type}:${id}`)}${search}${hash}`;
   const departureRows = (w: Awaited<ReturnType<typeof openPage>>) =>
     w.findAll('[data-test="transit-departures"] tbody tr');
+
+  it('distinguishes station platforms by code, name, then ID', async () => {
+    const id = 'station';
+    const base = recorded<DeparturesLens>('departures');
+    const departure = base.departures[0];
+    transit.answers[`/${gtfs}/stops/${id}/departures`] = {
+      ...base, stop: id, stops: [id, 'p1', 'p2', 'p3'],
+      departures: [
+        { ...departure, stopId: 'p1', stopName: 'Station' },
+        { ...departure, stopId: 'p2', stopName: 'East' },
+        { ...departure, stopId: 'p3', stopName: 'Station' },
+      ],
+    };
+    for (const [key, name, code] of [
+      [id, 'Station', null], ['p1', 'Station', 'A'],
+      ['p2', 'East', null], ['p3', 'Station', null],
+    ]) {
+      const entity = entityOf('stops', key!, 'stop', 'stop_id');
+      answerEntity('stops', key!, { ...entity, row: { ...entity.row, stop_name: name, platform_code: code } });
+    }
+    const w = await openPage(lensPage('stops', id, '#departures', '?date=2026-12-01'));
+    await settle(() => text(w, '[data-test="transit-departures"] tbody tr td:nth-child(4)').includes('A'));
+    expect(text(w, '[data-test="transit-departures"] tbody tr td:nth-child(4)')).toEqual(['A', 'East', 'p3']);
+  });
 
   it('lists the departures of a stop on the day of the address', async () => {
     answerEntity('stops', stop, recorded('stop'));

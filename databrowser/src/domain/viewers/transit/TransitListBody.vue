@@ -78,7 +78,7 @@ body's own URL keys, keyset pages with the exact count of matches -->
 
       <ToolBox>
         <ToolBoxSection
-          :section-key="ToolBoxSectionKey.FILTERS"
+          :sectionKey="ToolBoxSectionKey.FILTERS"
           :title="t('viewers.transit.filters.title')"
           :icon-component="IconFilter"
         >
@@ -100,6 +100,7 @@ body's own URL keys, keyset pages with the exact count of matches -->
       :navigation="navigation"
       :rows-on-page="page.items.length"
       :total-estimated="page.estimated"
+      group-digits
     />
   </section>
 </template>
