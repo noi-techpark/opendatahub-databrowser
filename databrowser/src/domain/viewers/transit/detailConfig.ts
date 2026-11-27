@@ -11,7 +11,7 @@ import type {
 import type { DetailViewConfigWithType } from '../../datasets/view/types';
 import type { Entity, Reference, Referrer, TypeDescriptor } from './api/types';
 import { lensComponents } from './lenses/lensComponents';
-import { rowModel, type RowModel } from './listConfig';
+import { isNodeType, rowModel, type RowModel } from './listConfig';
 import { countText, type CellValue, type Translate } from './present';
 
 export interface RecordData extends RowModel {
@@ -107,9 +107,9 @@ export const detailConfig = (
       category(
         text('main'),
         'main',
-        type.layer == null
+        isNodeType(type)
           ? text('untyped', { title: type.title })
-          : text('typed', { title: type.title, layer: type.layer }),
+          : text('typed', { title: type.title, layer: type.layer ?? '' }),
         values.map((c) => ({
           title: c.title ?? c.name,
           component: CellComponent.StringCell,
