@@ -4,7 +4,6 @@
 
 import { computed, type Ref } from 'vue';
 import { useI18n } from 'vue-i18n';
-import { staleAfterMs } from '../../live/liveStyle';
 import { clockTime, dateTime } from '../../live/liveTime';
 import type { RealtimeEntity } from '../types';
 import { isActive, type Period, type RealtimeFeed } from './model';
@@ -126,8 +125,6 @@ export const useRealtimeRows = (
       .map((v) => ({
         ...v,
         seenAt: v.reportedAt == null ? undefined : v.reportedAt - offset.value,
-        stale:
-          v.reportedAt != null && readTime.value - v.reportedAt > staleAfterMs,
       }));
     if (state.value.sort === 'age')
       rows.sort((a, b) => (a.reportedAt ?? 0) - (b.reportedAt ?? 0));

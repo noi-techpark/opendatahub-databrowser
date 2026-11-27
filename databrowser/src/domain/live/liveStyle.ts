@@ -14,9 +14,13 @@ export const maxMapLabel = 6;
 export interface LiveStyleOptions {
   now?: () => number;
   staleAfterMs?: number;
+  /** Decides `stale` in place of the position's age, for a page that keeps its own clock. */
+  stale?: (feature: MapLayerFeature) => boolean;
 }
 
-function reportedAt(properties: Record<string, unknown>): number | undefined {
+export function reportedAt(
+  properties: Record<string, unknown>
+): number | undefined {
   const { timestamp, recorded_at: recorded } = properties;
   if (typeof timestamp === 'number') return timestamp * 1000;
   if (typeof recorded === 'string') {
@@ -35,6 +39,12 @@ function reportedAt(properties: Record<string, unknown>): number | undefined {
 export function liveFeatureStyle(options: LiveStyleOptions = {}) {
   const now = options.now ?? Date.now;
   const limit = options.staleAfterMs ?? staleAfterMs;
+  const isStale =
+    options.stale ??
+    ((feature: MapLayerFeature) => {
+      const at = reportedAt(feature.properties);
+      return at !== undefined && now() - at > limit;
+    });
   return (feature: MapLayerFeature): MapFeatureStyle | undefined => {
     const { properties } = feature;
     const style: MapFeatureStyle = {};
@@ -43,8 +53,7 @@ export function liveFeatureStyle(options: LiveStyleOptions = {}) {
     if (typeof properties.bearing === 'number') {
       style.bearing = properties.bearing;
     }
-    const at = reportedAt(properties);
-    if (at !== undefined && now() - at > limit) style.state = 'stale';
+    if (isStale(feature)) style.state = 'stale';
     return style;
   };
 }

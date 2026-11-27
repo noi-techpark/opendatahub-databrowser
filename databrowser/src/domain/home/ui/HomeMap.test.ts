@@ -2,7 +2,11 @@
 //
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
-import type { MapLayerSpec } from '@odh/design-system/map';
+import type {
+  MapFeatureStyle,
+  MapLayerFeature,
+  MapLayerSpec,
+} from '@odh/design-system/map';
 import {
   enableAutoUnmount,
   flushPromises,
@@ -43,6 +47,8 @@ const cardStub = defineComponent({
   setup: (props) => () =>
     h('section', { 'data-test': 'card' }, String(props.selection.title)),
 });
+
+type Style = (feature: MapLayerFeature) => MapFeatureStyle | undefined;
 
 const vehicles = 'sta-public-transport.gtfs-rt-vehicle-positions-json';
 
@@ -159,6 +165,42 @@ it('draws the live layer with callouts and keeps them through updates', async ()
       features: [{}, {}, {}],
     })
   );
+});
+
+it('dims a vehicle that crosses five minutes with no new read, and redraws only its pins', async () => {
+  vi.useFakeTimers({ toFake: ['Date'] });
+  vi.setSystemTime((gtfs.header.timestamp + 60) * 1000);
+  try {
+    const { map, layers } = await mountMap(`?layers=${vehicles}`);
+    await vi.waitFor(() =>
+      expect(layers().find(({ id }) => id === vehicles)?.source).toMatchObject({
+        features: [{}, {}, {}],
+      })
+    );
+    const [layersBefore, styleBefore] = [
+      layers(),
+      map().props('featureStyle') as Style,
+    ];
+    const stateOf = (id: string) =>
+      (map().props('featureStyle') as Style)({
+        layerId: vehicles,
+        id,
+        title: id,
+        properties: {},
+        geometry: { type: 'Point', coordinates: [11, 46] },
+      })?.state;
+    expect(stateOf('499')).toBeUndefined();
+    vi.setSystemTime(Date.now() + 30_000);
+    await new Promise((resolve) => setTimeout(resolve, 1100));
+    expect(map().props('featureStyle')).toBe(styleBefore);
+    vi.setSystemTime(Date.now() + 90_000);
+    await vi.waitFor(() => expect(stateOf('499')).toBe('stale'));
+    expect(stateOf('709')).toBeUndefined();
+    expect(map().props('featureStyle')).not.toBe(styleBefore);
+    expect(layers()).toBe(layersBefore);
+  } finally {
+    vi.useRealTimers();
+  }
 });
 
 it('shows where a selected vehicle is headed', async () => {

@@ -170,6 +170,7 @@ import ToolBoxSection from '../../datasets/ui/toolBox/ToolBoxSection.vue';
 import { ToolBoxSectionKey } from '../../datasets/ui/toolBox/types';
 import { provideLiveClock } from '../../live/liveClock';
 import { liveFeatureStyle } from '../../live/liveStyle';
+import { useStaleIds } from '../../live/useStale';
 import FeedPanel from '../../live/ui/FeedPanel.vue';
 import FilterChips from '../../live/ui/FilterChips.vue';
 import ListMapSwitch from '../../live/ui/ListMapSwitch.vue';
@@ -187,7 +188,7 @@ import { useRealtimeUrl } from './urlState';
 
 const props = defineProps<{ formatOf: FormatOf }>();
 
-provideLiveClock();
+const clock = provideLiveClock();
 
 const { t } = useI18n();
 const text = useRealtimeText();
@@ -292,8 +293,16 @@ const mapLayers = computed<MapLayerSpec[]>(() => [
   },
 ]);
 
-const vehicleStyle = liveFeatureStyle({
-  now: () => Date.now() + rows.offset.value,
+// A new style function only when a vehicle crosses the stale limit, so the
+// map redraws its pins then and layers and rows stay as they are
+const staleIds = useStaleIds(
+  computed(() => feed.value?.features ?? []),
+  rows.offset,
+  clock
+);
+const vehicleStyle = computed(() => {
+  const stale = staleIds.value;
+  return liveFeatureStyle({ stale: (feature) => stale.has(feature.id) });
 });
 
 const { distributionId } = storeToRefs(useCatalogContextStore());

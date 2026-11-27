@@ -25,8 +25,8 @@ judgement of the feed -->
 import { computed } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { useLiveClock } from '../liveClock';
-import { staleAfterMs } from '../liveStyle';
 import { age } from '../liveTime';
+import { useStale } from '../useStale';
 
 // When it was reported, on this device's clock
 const props = withDefaults(defineProps<{ at?: number }>(), { at: undefined });
@@ -39,7 +39,7 @@ const elapsed = computed(() =>
   props.at == null ? 0 : Math.max(0, now.value.getTime() - props.at)
 );
 
-const stale = computed(() => elapsed.value > staleAfterMs);
+const stale = useStale(() => props.at);
 
 const text = computed(() => age(elapsed.value / 1000));
 </script>
