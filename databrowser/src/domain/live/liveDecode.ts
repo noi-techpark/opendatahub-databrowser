@@ -4,6 +4,7 @@
 
 import type { MapFeatureInput } from '@odh/design-system/map';
 import { FeedError } from './liveFeed';
+import { liveLabel } from './liveLabel';
 
 type Scalar = string | number | boolean;
 
@@ -52,7 +53,8 @@ function unique(features: MapFeatureInput[]): MapFeatureInput[] {
 
 /**
  * The vehicles of a GTFS-RT VehiclePosition feed in its JSON form: one feature per entity that has
- * a position inside the world. A vehicle is named by its own id, else by the entity's.
+ * a position inside the world. A vehicle is known by its own id, else by the entity's, and titled
+ * by its label, else by that id; never by its route, which names no vehicle.
  */
 export function decodeGtfsRtJson(text: string): MapFeatureInput[] {
   let parsed: unknown;
@@ -86,21 +88,23 @@ export function decodeGtfsRtJson(text: string): MapFeatureInput[] {
     const speed = numeric(
       isObject(vehicle.position) ? vehicle.position.speed : undefined
     );
+    const properties = present({
+      id: key,
+      vehicle_label: scalar(descriptor.label),
+      route_id: scalar(trip.route_id),
+      trip_id: scalar(trip.trip_id),
+      bearing,
+      speed,
+      current_status: scalar(vehicle.current_status),
+      stop_id: scalar(vehicle.stop_id),
+      timestamp: numeric(vehicle.timestamp),
+    });
     return [
       {
         id: key,
         title: String(scalar(descriptor.label) ?? key),
         geometry: { type: 'Point', coordinates },
-        properties: present({
-          id: key,
-          route_id: scalar(trip.route_id),
-          trip_id: scalar(trip.trip_id),
-          bearing,
-          speed,
-          current_status: scalar(vehicle.current_status),
-          stop_id: scalar(vehicle.stop_id),
-          timestamp: numeric(vehicle.timestamp),
-        }),
+        properties,
       },
     ];
   });
@@ -154,19 +158,21 @@ export function decodeSiriVm(text: string): MapFeatureInput[] {
       childText(journey, 'VehicleRef') ??
       childText(journey, 'FramedVehicleJourneyRef', 'DatedVehicleJourneyRef');
     if (id === undefined) return [];
-    const lineRef = childText(journey, 'LineRef');
+    const properties = present({
+      id,
+      published_line_name: childText(journey, 'PublishedLineName'),
+      line_ref: childText(journey, 'LineRef'),
+      direction_ref: childText(journey, 'DirectionRef'),
+      direction_name: childText(journey, 'DirectionName'),
+      bearing: numeric(childText(journey, 'Bearing')),
+      recorded_at: childText(activity, 'RecordedAtTime'),
+    });
     return [
       {
         id,
-        title: childText(journey, 'PublishedLineName') ?? lineRef ?? id,
+        title: liveLabel(properties) ?? id,
         geometry: { type: 'Point', coordinates },
-        properties: present({
-          id,
-          line_ref: lineRef,
-          direction_ref: childText(journey, 'DirectionRef'),
-          bearing: numeric(childText(journey, 'Bearing')),
-          recorded_at: childText(activity, 'RecordedAtTime'),
-        }),
+        properties,
       },
     ];
   });

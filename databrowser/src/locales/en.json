@@ -965,6 +965,7 @@
     "selection": {
       "distribution": "Distribution",
       "dataset": "Dataset",
+      "destination": "Destination",
       "loading": "Loading the distribution…",
       "failed": "The catalog could not be read, so only the distribution page can be opened.",
       "openEntry": "Open entry",

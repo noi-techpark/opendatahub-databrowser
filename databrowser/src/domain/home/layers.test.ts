@@ -112,7 +112,7 @@ it('offers a live layer and feed for a vehicle feed', () => {
   );
   expect(
     layers.find((d) => d.id === 'sta-public-transport.siri-vm')?.source
-  ).toEqual({ type: 'live', features: [] });
+  ).toEqual({ type: 'live', marker: 'callout', features: [] });
 });
 
 it('derives each layer once', () => {

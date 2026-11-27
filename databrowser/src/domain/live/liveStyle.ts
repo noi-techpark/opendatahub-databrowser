@@ -3,15 +3,17 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
 import type { MapFeatureStyle, MapLayerFeature } from '@odh/design-system/map';
+import { liveLabel } from './liveLabel';
 
 /** A position older than this is drawn dimmed: the vehicle may have left the feed's coverage. */
 export const staleAfterMs = 5 * 60_000;
 
+/** The longest label drawn in a pill on the map; a longer one is shown only in the card. */
+export const maxMapLabel = 6;
+
 export interface LiveStyleOptions {
   now?: () => number;
   staleAfterMs?: number;
-  /** The short name of a route, from a loaded static distribution; the vehicle's own label otherwise. */
-  routeName?: (routeId: string) => string | undefined;
 }
 
 function reportedAt(properties: Record<string, unknown>): number | undefined {
@@ -25,8 +27,10 @@ function reportedAt(properties: Record<string, unknown>): number | undefined {
 }
 
 /**
- * What a live marker shows: the arrow of its bearing, its label, and `stale` when the feed has not
- * reported it for a while. The component draws it and knows no feed.
+ * What a live marker shows: its label when it is short enough for the map, and
+ * `stale` when the feed has not reported it for a while. The bearing is passed
+ * too, though the callout marker the home draws shows no arrow. The component
+ * draws it and knows no feed.
  */
 export function liveFeatureStyle(options: LiveStyleOptions = {}) {
   const now = options.now ?? Date.now;
@@ -34,10 +38,8 @@ export function liveFeatureStyle(options: LiveStyleOptions = {}) {
   return (feature: MapLayerFeature): MapFeatureStyle | undefined => {
     const { properties } = feature;
     const style: MapFeatureStyle = {};
-    const routeId = properties.route_id;
-    const named =
-      typeof routeId === 'string' ? options.routeName?.(routeId) : undefined;
-    style.label = named ?? feature.title;
+    const label = liveLabel(properties);
+    if (label !== undefined && label.length <= maxMapLabel) style.label = label;
     if (typeof properties.bearing === 'number') {
       style.bearing = properties.bearing;
     }
