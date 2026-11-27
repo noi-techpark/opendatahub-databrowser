@@ -51,6 +51,7 @@ const dataset = (id: string, title: string): DatasetSummary => ({
   hasLanguage: ['en'],
   tags: [],
   standards: [],
+  categories: [],
 });
 
 const tools: CatalogTool[] = [

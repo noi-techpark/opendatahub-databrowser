@@ -38,10 +38,18 @@ const toSearchParams = (params: QueryParams): URLSearchParams => {
   return search;
 };
 
-const get = async <T>(path: string, params: QueryParams = {}): Promise<T> => {
+export const catalogGet = async <T>(
+  path: string,
+  params: QueryParams = {},
+  options: { signal?: AbortSignal; token?: string } = {}
+): Promise<T> => {
   try {
     const response = await catalogClient.get<T>(path, {
       params: toSearchParams(params),
+      signal: options.signal,
+      headers: options.token
+        ? { Authorization: `Bearer ${options.token}` }
+        : undefined,
     });
     return response.data;
   } catch (err) {
@@ -57,7 +65,7 @@ const getAllPages = async <T>(
   let pagenumber = 1;
   let totalPages = 1;
   do {
-    const page: CatalogPage<T> = await get<CatalogPage<T>>(path, {
+    const page: CatalogPage<T> = await catalogGet<CatalogPage<T>>(path, {
       ...params,
       pagenumber,
       pagesize: PAGE_SIZE,
@@ -70,13 +78,13 @@ const getAllPages = async <T>(
 };
 
 export const fetchDistribution = (id: string) =>
-  get<Distribution>(`/distributions/${encodeURIComponent(id)}`);
+  catalogGet<Distribution>(`/distributions/${encodeURIComponent(id)}`);
 
 export const fetchDataService = (id: string) =>
-  get<DataService>(`/data-services/${encodeURIComponent(id)}`);
+  catalogGet<DataService>(`/data-services/${encodeURIComponent(id)}`);
 
 export const fetchTools = async () =>
-  (await get<{ items: CatalogTool[] }>('/tools')).items;
+  (await catalogGet<{ items: CatalogTool[] }>('/tools')).items;
 
 export const fetchDistributionSummaries = (params: QueryParams = {}) =>
   getAllPages<DistributionSummary>('/distributions', {
@@ -85,11 +93,19 @@ export const fetchDistributionSummaries = (params: QueryParams = {}) =>
     ...params,
   });
 
+export const fetchAllDistributionSummaries = () =>
+  getAllPages<DistributionSummary>('/distributions', {
+    lifecycle: listedLifecycles,
+  });
+
+export const fetchAllDatasetSummaries = () =>
+  getAllPages<DatasetSummary>('/datasets', {});
+
 export const fetchDatasetSummaries = () =>
   getAllPages<DatasetSummary>('/datasets', { standard: viewerStandards });
 
 export const fetchDataset = (id: string) =>
-  get<Dataset>(`/datasets/${encodeURIComponent(id)}`);
+  catalogGet<Dataset>(`/datasets/${encodeURIComponent(id)}`);
 
 let distributionSummaries: Promise<DistributionSummary[]> | undefined;
 

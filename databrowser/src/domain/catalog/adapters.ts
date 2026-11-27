@@ -35,6 +35,8 @@ export interface DistributionAdapter {
   csvExport: boolean;
   // Whether requests carry the bearer of a signed-in person
   auth: boolean;
+  // Whether the API reads one record at the distribution's path plus its id
+  recordPath: boolean;
   /**
    * Add the area filter of a bounding box to the API query of a table
    * request. Existing filters are kept.
@@ -72,6 +74,7 @@ export const adapters: readonly DistributionAdapter[] = [
     allRows: { pagesize: '1000000' },
     csvExport: true,
     auth: true,
+    recordPath: true,
     applyArea: (query, bbox) => ({ ...query, polygon: bboxToPolygon(bbox) }),
   },
   {
@@ -84,6 +87,7 @@ export const adapters: readonly DistributionAdapter[] = [
     allRows: { limit: '1000000' },
     csvExport: false,
     auth: false,
+    recordPath: false,
     applyArea: (query, bbox) => ({
       ...query,
       where:

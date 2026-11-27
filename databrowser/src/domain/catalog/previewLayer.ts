@@ -2,11 +2,23 @@
 //
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
-import type { MapLayerSpec } from '@odh/design-system/map';
-import type { Distribution } from './types';
+import type { MapLayerSpec, MapTilesSource } from '@odh/design-system/map';
+import type { CatalogPreview, Distribution } from './types';
 
 // geo-api clusters the points of a preview itself, so the map asks it for
 // clusters instead of clustering in the browser
+export const tileSource = (
+  preview: CatalogPreview,
+  url = preview.tiles
+): MapTilesSource => ({
+  type: 'tiles',
+  url,
+  layers: preview.layers,
+  minzoom: preview.minzoom,
+  maxzoom: preview.maxzoom,
+  serverClustering: true,
+});
+
 export const previewLayer = (
   distribution: Distribution,
   look: { title: string; color?: string; initial?: string }
@@ -21,13 +33,6 @@ export const previewLayer = (
     color: look.color,
     initial: look.initial,
     recordCount: distribution.enhancement?.recordCount,
-    source: {
-      type: 'tiles',
-      url: preview.tiles,
-      layers: preview.layers,
-      minzoom: preview.minzoom,
-      maxzoom: preview.maxzoom,
-      serverClustering: true,
-    },
+    source: tileSource(preview),
   };
 };

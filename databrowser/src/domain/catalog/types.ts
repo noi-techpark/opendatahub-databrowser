@@ -86,6 +86,8 @@ export interface Dataset {
   hasLanguage: string[];
   aliases?: string[];
   tags: string[];
+  categories: string[];
+  preview?: CatalogPreview;
 }
 
 export interface DatasetSummary {
@@ -94,6 +96,8 @@ export interface DatasetSummary {
   hasLanguage: string[];
   tags: string[];
   standards: string[];
+  categories: string[];
+  preview?: CatalogPreview;
 }
 
 export interface DataService {

@@ -1,0 +1,511 @@
+{
+  "items": [
+    {
+      "accessURL": "https://mobility.api.opendatahub.com/v2/flat/ParkingFacility",
+      "closed": false,
+      "datasetId": "parking-stations",
+      "health": "reachable",
+      "id": "parking-stations.facilities-inventory",
+      "lifecycle": "supported",
+      "mediaType": "application/json",
+      "modified": "2026-11-26T08:03:26Z",
+      "nature": "static",
+      "providers": [
+        {
+          "closed": false,
+          "license": "CC0-1.0",
+          "name": "STA",
+          "technicalProvider": "NOI Techpark"
+        }
+      ],
+      "standard": {
+        "entity": "ParkingFacility",
+        "name": "opendatahub-timeseries",
+        "version": "v2"
+      },
+      "title": {
+        "en": "Parking facilities, inventory"
+      }
+    },
+    {
+      "accessURL": "https://mobility.api.opendatahub.com/v2/flat/ParkingFacility/*/latest",
+      "closed": false,
+      "datasetId": "parking-stations",
+      "health": "reachable",
+      "id": "parking-stations.facilities-latest",
+      "lifecycle": "supported",
+      "mediaType": "application/json",
+      "modified": "2026-11-26T23:17:40Z",
+      "nature": "realtime",
+      "providers": [
+        {
+          "closed": false,
+          "license": "CC0-1.0",
+          "name": "STA",
+          "technicalProvider": "NOI Techpark"
+        }
+      ],
+      "standard": {
+        "entity": "ParkingFacility",
+        "name": "opendatahub-timeseries",
+        "version": "v2"
+      },
+      "title": {
+        "en": "Parking facilities, latest occupancy"
+      }
+    },
+    {
+      "accessURL": "https://mobility.api.opendatahub.com/v2/flat/ParkingStation",
+      "closed": false,
+      "datasetId": "parking-stations",
+      "health": "reachable",
+      "id": "parking-stations.inventory",
+      "lifecycle": "supported",
+      "mediaType": "application/json",
+      "modified": "2026-11-26T19:41:14Z",
+      "nature": "static",
+      "providers": [
+        {
+          "closed": false,
+          "license": "CC0-1.0",
+          "name": "Municipality of Bolzano",
+          "technicalProvider": "FAMAS"
+        },
+        {
+          "closed": false,
+          "license": "CC0-1.0",
+          "name": "Municipality of Merano",
+          "technicalProvider": "NOI Techpark"
+        },
+        {
+          "closed": false,
+          "license": "CC0-1.0",
+          "name": "Municipality of Trento",
+          "technicalProvider": "Fondazione Bruno Kessler"
+        },
+        {
+          "closed": false,
+          "license": "CC0-1.0",
+          "name": "Municipality of Rovereto",
+          "technicalProvider": "Fondazione Bruno Kessler"
+        },
+        {
+          "closed": false,
+          "license": "CC0-1.0",
+          "name": "A22",
+          "technicalProvider": "NOI Techpark"
+        },
+        {
+          "closed": false,
+          "license": "CC0-1.0",
+          "name": "STA",
+          "technicalProvider": "NOI Techpark"
+        },
+        {
+          "closed": false,
+          "license": "CC0-1.0",
+          "name": "DOLOMITES Val Gardena",
+          "technicalProvider": "NOI Techpark"
+        },
+        {
+          "closed": false,
+          "license": "CC-BY-4.0",
+          "name": "Swiss Federal Railways (SBB)",
+          "technicalProvider": "NOI Techpark"
+        },
+        {
+          "closed": false,
+          "license": "CC0-1.0",
+          "name": "SWARCO",
+          "technicalProvider": "NOI Techpark"
+        },
+        {
+          "closed": false,
+          "name": "Affluences",
+          "technicalProvider": "NOI Techpark"
+        },
+        {
+          "closed": false,
+          "license": "CC0-1.0",
+          "name": "NOI Techpark"
+        }
+      ],
+      "standard": {
+        "entity": "ParkingStation",
+        "name": "opendatahub-timeseries",
+        "version": "v2"
+      },
+      "title": {
+        "en": "Parking stations, inventory"
+      }
+    },
+    {
+      "accessURL": "https://mobility.api.opendatahub.com/v2/flat/ParkingStation/*/latest",
+      "closed": false,
+      "datasetId": "parking-stations",
+      "health": "reachable",
+      "id": "parking-stations.latest",
+      "lifecycle": "supported",
+      "mediaType": "application/json",
+      "modified": "2026-11-26T23:36:36Z",
+      "nature": "realtime",
+      "providers": [
+        {
+          "closed": false,
+          "license": "CC0-1.0",
+          "name": "Municipality of Bolzano",
+          "technicalProvider": "FAMAS"
+        },
+        {
+          "closed": false,
+          "license": "CC0-1.0",
+          "name": "Municipality of Merano",
+          "technicalProvider": "NOI Techpark"
+        },
+        {
+          "closed": false,
+          "license": "CC0-1.0",
+          "name": "Municipality of Trento",
+          "technicalProvider": "Fondazione Bruno Kessler"
+        },
+        {
+          "closed": false,
+          "license": "CC0-1.0",
+          "name": "Municipality of Rovereto",
+          "technicalProvider": "Fondazione Bruno Kessler"
+        },
+        {
+          "closed": false,
+          "license": "CC0-1.0",
+          "name": "STA",
+          "technicalProvider": "NOI Techpark"
+        },
+        {
+          "closed": false,
+          "license": "CC0-1.0",
+          "name": "DOLOMITES Val Gardena",
+          "technicalProvider": "NOI Techpark"
+        },
+        {
+          "closed": false,
+          "license": "CC-BY-4.0",
+          "name": "Swiss Federal Railways (SBB)",
+          "technicalProvider": "NOI Techpark"
+        },
+        {
+          "closed": false,
+          "license": "CC0-1.0",
+          "name": "SWARCO",
+          "technicalProvider": "NOI Techpark"
+        },
+        {
+          "closed": false,
+          "name": "Affluences",
+          "technicalProvider": "NOI Techpark"
+        }
+      ],
+      "standard": {
+        "entity": "ParkingStation",
+        "name": "opendatahub-timeseries",
+        "version": "v2"
+      },
+      "title": {
+        "en": "Parking stations, latest occupancy"
+      }
+    },
+    {
+      "accessURL": "https://gtfs.api.opendatahub.com/v1/realtime/sta-time-tables/service-alerts",
+      "closed": false,
+      "datasetId": "sta-public-transport",
+      "health": "reachable",
+      "id": "sta-public-transport.gtfs-rt-service-alerts-json",
+      "lifecycle": "supported",
+      "mediaType": "application/json",
+      "modified": "2026-11-26T23:17:40Z",
+      "nature": "realtime",
+      "providers": [
+        {
+          "closed": false,
+          "license": "CC0-1.0",
+          "name": "STA",
+          "technicalProvider": "NOI Techpark"
+        }
+      ],
+      "standard": {
+        "entity": "Alert",
+        "name": "gtfs-rt",
+        "version": "2.0"
+      },
+      "title": {
+        "en": "STA service alerts (GTFS-RT JSON)"
+      }
+    },
+    {
+      "accessURL": "https://gtfs.api.opendatahub.com/v1/realtime/sta-time-tables/service-alerts",
+      "closed": false,
+      "datasetId": "sta-public-transport",
+      "health": "reachable",
+      "id": "sta-public-transport.gtfs-rt-service-alerts-protobuf",
+      "lifecycle": "supported",
+      "mediaType": "application/x-protobuf",
+      "modified": "2026-11-26T23:17:40Z",
+      "nature": "realtime",
+      "providers": [
+        {
+          "closed": false,
+          "license": "CC0-1.0",
+          "name": "STA",
+          "technicalProvider": "NOI Techpark"
+        }
+      ],
+      "standard": {
+        "entity": "Alert",
+        "name": "gtfs-rt",
+        "version": "2.0"
+      },
+      "title": {
+        "en": "STA service alerts (GTFS-RT protobuf)"
+      }
+    },
+    {
+      "accessURL": "https://gtfs.api.opendatahub.com/v1/realtime/sta-time-tables/trip-updates",
+      "closed": false,
+      "datasetId": "sta-public-transport",
+      "health": "reachable",
+      "id": "sta-public-transport.gtfs-rt-trip-updates-json",
+      "lifecycle": "supported",
+      "mediaType": "application/json",
+      "modified": "2026-11-26T23:17:40Z",
+      "nature": "realtime",
+      "providers": [
+        {
+          "closed": false,
+          "license": "CC0-1.0",
+          "name": "STA",
+          "technicalProvider": "NOI Techpark"
+        }
+      ],
+      "standard": {
+        "entity": "TripUpdate",
+        "name": "gtfs-rt",
+        "version": "2.0"
+      },
+      "title": {
+        "en": "STA trip updates (GTFS-RT JSON)"
+      }
+    },
+    {
+      "accessURL": "https://gtfs.api.opendatahub.com/v1/realtime/sta-time-tables/trip-updates",
+      "closed": false,
+      "datasetId": "sta-public-transport",
+      "health": "reachable",
+      "id": "sta-public-transport.gtfs-rt-trip-updates-protobuf",
+      "lifecycle": "supported",
+      "mediaType": "application/x-protobuf",
+      "modified": "2026-11-26T23:54:51Z",
+      "nature": "realtime",
+      "providers": [
+        {
+          "closed": false,
+          "license": "CC0-1.0",
+          "name": "STA",
+          "technicalProvider": "NOI Techpark"
+        }
+      ],
+      "standard": {
+        "entity": "TripUpdate",
+        "name": "gtfs-rt",
+        "version": "2.0"
+      },
+      "title": {
+        "en": "STA trip updates (GTFS-RT protobuf)"
+      }
+    },
+    {
+      "accessURL": "https://gtfs.api.opendatahub.com/v1/realtime/sta-time-tables/vehicle-positions",
+      "closed": false,
+      "datasetId": "sta-public-transport",
+      "health": "reachable",
+      "id": "sta-public-transport.gtfs-rt-vehicle-positions-json",
+      "lifecycle": "supported",
+      "mediaType": "application/json",
+      "modified": "2026-11-26T23:18:21Z",
+      "nature": "realtime",
+      "providers": [
+        {
+          "closed": false,
+          "license": "CC0-1.0",
+          "name": "STA",
+          "technicalProvider": "NOI Techpark"
+        }
+      ],
+      "standard": {
+        "entity": "VehiclePosition",
+        "name": "gtfs-rt",
+        "version": "2.0"
+      },
+      "title": {
+        "en": "STA vehicle positions (GTFS-RT JSON)"
+      }
+    },
+    {
+      "accessURL": "https://gtfs.api.opendatahub.com/v1/realtime/sta-time-tables/vehicle-positions",
+      "closed": false,
+      "datasetId": "sta-public-transport",
+      "health": "reachable",
+      "id": "sta-public-transport.gtfs-rt-vehicle-positions-protobuf",
+      "lifecycle": "supported",
+      "mediaType": "application/x-protobuf",
+      "modified": "2026-11-26T23:18:21Z",
+      "nature": "realtime",
+      "providers": [
+        {
+          "closed": false,
+          "license": "CC0-1.0",
+          "name": "STA",
+          "technicalProvider": "NOI Techpark"
+        }
+      ],
+      "standard": {
+        "entity": "VehiclePosition",
+        "name": "gtfs-rt",
+        "version": "2.0"
+      },
+      "title": {
+        "en": "STA vehicle positions (GTFS-RT protobuf)"
+      }
+    },
+    {
+      "accessURL": "https://gtfs.api.opendatahub.com/v1/dataset/sta-time-tables/raw",
+      "closed": false,
+      "datasetId": "sta-public-transport",
+      "health": "reachable",
+      "id": "sta-public-transport.gtfs-static",
+      "lifecycle": "supported",
+      "mediaType": "application/zip",
+      "modified": "2026-11-26T13:24:12Z",
+      "nature": "static",
+      "providers": [
+        {
+          "closed": false,
+          "license": "CC0-1.0",
+          "name": "STA",
+          "technicalProvider": "NOI Techpark"
+        }
+      ],
+      "standard": {
+        "name": "gtfs"
+      },
+      "title": {
+        "en": "STA timetables (GTFS)"
+      }
+    },
+    {
+      "accessURL": "http://catalog.localhost:8800/opendatahub-served/netex/sta/latest.xml.zip",
+      "closed": false,
+      "datasetId": "sta-public-transport",
+      "health": "reachable",
+      "id": "sta-public-transport.netex",
+      "lifecycle": "beta",
+      "mediaType": "application/zip",
+      "modified": "2026-11-26T23:53:06Z",
+      "nature": "static",
+      "providers": [
+        {
+          "closed": false,
+          "license": "CC0-1.0",
+          "name": "STA",
+          "technicalProvider": "NOI Techpark"
+        }
+      ],
+      "standard": {
+        "name": "netex",
+        "version": "1.0"
+      },
+      "title": {
+        "en": "STA timetables (NeTEx Italian profile)"
+      }
+    },
+    {
+      "accessURL": "https://siri.api.opendatahub.com/v1/rest/et?datasetId=SAD-trains",
+      "closed": false,
+      "datasetId": "sta-public-transport",
+      "health": "reachable",
+      "id": "sta-public-transport.siri-et",
+      "lifecycle": "supported",
+      "mediaType": "application/xml",
+      "modified": "2026-11-26T23:36:35Z",
+      "nature": "realtime",
+      "providers": [
+        {
+          "closed": false,
+          "license": "CC0-1.0",
+          "name": "STA",
+          "technicalProvider": "NOI Techpark"
+        }
+      ],
+      "standard": {
+        "entity": "ET",
+        "name": "siri",
+        "version": "2.0"
+      },
+      "title": {
+        "en": "STA estimated timetables (SIRI ET)"
+      }
+    },
+    {
+      "accessURL": "https://siri.api.opendatahub.com/v1/rest/sx?datasetId=SAD-trains",
+      "closed": false,
+      "datasetId": "sta-public-transport",
+      "health": "reachable",
+      "id": "sta-public-transport.siri-sx",
+      "lifecycle": "supported",
+      "mediaType": "application/xml",
+      "modified": "2026-11-26T23:36:35Z",
+      "nature": "realtime",
+      "providers": [
+        {
+          "closed": false,
+          "license": "CC0-1.0",
+          "name": "STA",
+          "technicalProvider": "NOI Techpark"
+        }
+      ],
+      "standard": {
+        "entity": "SX",
+        "name": "siri",
+        "version": "2.0"
+      },
+      "title": {
+        "en": "STA situation exchange (SIRI SX)"
+      }
+    },
+    {
+      "accessURL": "https://siri.api.opendatahub.com/v1/rest/vm?datasetId=SAD-trains",
+      "closed": false,
+      "datasetId": "sta-public-transport",
+      "health": "reachable",
+      "id": "sta-public-transport.siri-vm",
+      "lifecycle": "supported",
+      "mediaType": "application/xml",
+      "modified": "2026-11-26T23:54:52Z",
+      "nature": "realtime",
+      "providers": [
+        {
+          "closed": false,
+          "license": "CC0-1.0",
+          "name": "STA",
+          "technicalProvider": "NOI Techpark"
+        }
+      ],
+      "standard": {
+        "entity": "VM",
+        "name": "siri",
+        "version": "2.0"
+      },
+      "title": {
+        "en": "STA vehicle monitoring (SIRI VM)"
+      }
+    }
+  ]
+}

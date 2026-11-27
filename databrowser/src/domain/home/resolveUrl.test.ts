@@ -1,0 +1,164 @@
+// SPDX-FileCopyrightText: NOI Techpark <digital@noi.bz.it>
+//
+// SPDX-License-Identifier: AGPL-3.0-or-later
+
+import { expect, it } from 'vitest';
+import catalog from '../catalog/__fixtures__/legacyUrls.catalog.json';
+import type { DistributionSummary } from '../catalog/types';
+import map from './__fixtures__/map-distributions.json';
+import { isPastedUrl, resolvePastedUrl } from './resolveUrl';
+
+const items = catalog.items as DistributionSummary[];
+
+const feeds = map.items as DistributionSummary[];
+
+it.each([
+  [
+    'https://tourism.api.opendatahub.com/v1/Accommodation?rawfilter=active.eq.true&pagesize=25',
+    'accommodation.accommodations',
+  ],
+  [
+    'https://mobility.api.opendatahub.com/v2/flat/ParkingStation',
+    'parking-stations.inventory',
+  ],
+  [
+    'https://mobility.api.opendatahub.com/v2/flat/ParkingStation/*/latest',
+    'parking-stations.latest',
+  ],
+])('resolves %s to its table', (url, id) => {
+  const result = resolvePastedUrl(url, items);
+  expect(result?.kind).toBe('match');
+  if (result?.kind === 'match') expect(result.distribution.id).toBe(id);
+});
+
+it.each([
+  [
+    'https://siri.api.opendatahub.com/v1/rest/vm?datasetId=SAD-trains',
+    'sta-public-transport.siri-vm',
+  ],
+  [
+    'https://gtfs.api.opendatahub.com/v1/realtime/sta-time-tables/vehicle-positions',
+    'sta-public-transport.gtfs-rt-vehicle-positions-json',
+  ],
+])('turns on the live layer of the seed feed %s', (url, id) => {
+  const result = resolvePastedUrl(url, feeds);
+  expect(result).toEqual({
+    kind: 'live',
+    distribution: feeds.find((d) => d.id === id),
+  });
+});
+
+it('keeps extra parameters of a live feed URL out of the result', () => {
+  const result = resolvePastedUrl(
+    'https://siri.api.opendatahub.com/v1/rest/vm?extra=yes&datasetId=SAD-trains',
+    feeds
+  );
+  expect(result).toMatchObject({
+    kind: 'live',
+    distribution: { id: 'sta-public-transport.siri-vm' },
+  });
+  expect(result).not.toHaveProperty('location');
+});
+
+it('offers both encodings of a feed the map cannot show', () => {
+  const result = resolvePastedUrl(
+    'https://gtfs.api.opendatahub.com/v1/realtime/sta-time-tables/trip-updates',
+    feeds
+  );
+  expect(result?.kind).toBe('chooser');
+  if (result?.kind === 'chooser')
+    expect(result.targets.map(({ distribution }) => distribution.id)).toEqual([
+      'sta-public-transport.gtfs-rt-trip-updates-json',
+      'sta-public-transport.gtfs-rt-trip-updates-protobuf',
+    ]);
+});
+
+it('opens the distribution page of a feed the map cannot show', () => {
+  const result = resolvePastedUrl(
+    'https://siri.api.opendatahub.com/v1/rest/et?datasetId=SAD-trains',
+    feeds
+  );
+  expect(result).toMatchObject({
+    kind: 'match',
+    distribution: { id: 'sta-public-transport.siri-et' },
+    location: { query: {} },
+  });
+});
+
+it('treats http and https of one host as the same API', () => {
+  const result = resolvePastedUrl(
+    'http://tourism.api.opendatahub.com/v1/Accommodation',
+    items
+  );
+  expect(result).toMatchObject({
+    kind: 'match',
+    distribution: { id: 'accommodation.accommodations' },
+  });
+});
+
+it('returns a chooser for equally specific distributions', () => {
+  const first = items.find((d) => d.id === 'accommodation.accommodations')!;
+  const result = resolvePastedUrl(first.accessURL, [
+    first,
+    { ...first, id: 'duplicate' },
+  ]);
+  expect(result?.kind).toBe('chooser');
+  if (result?.kind === 'chooser')
+    expect(result.targets.map(({ distribution }) => distribution.id)).toEqual([
+      'accommodation.accommodations',
+      'duplicate',
+    ]);
+});
+
+it('opens a content record at the path of its distribution', () => {
+  const result = resolvePastedUrl(
+    'https://tourism.api.opendatahub.com/v1/Accommodation/abc',
+    items
+  );
+  expect(result).toMatchObject({
+    kind: 'match',
+    distribution: { id: 'accommodation.accommodations' },
+    location: { params: { recordId: 'abc' } },
+  });
+});
+
+it('does not treat a timeseries child path as a record', () => {
+  expect(
+    resolvePastedUrl(
+      'https://mobility.api.opendatahub.com/v2/flat/ParkingStation/free',
+      items
+    )
+  ).toBeUndefined();
+});
+
+it('rejects a URL of an unknown host', () => {
+  expect(resolvePastedUrl('https://unknown.example/v1', items)).toBeUndefined();
+});
+
+it('rejects a malformed path', () => {
+  expect(
+    resolvePastedUrl('https://tourism.api.opendatahub.com/v1/%zz', items)
+  ).toBeUndefined();
+});
+
+it('preserves content user filters', () => {
+  const result = resolvePastedUrl(
+    'https://tourism.api.opendatahub.com/v1/Accommodation?rawfilter=active.eq.true&pagesize=25',
+    items
+  );
+  expect(result?.kind).toBe('match');
+  if (result?.kind === 'match')
+    expect(result.location.query).toMatchObject({
+      rawfilter: 'active.eq.true',
+      pagesize: '25',
+    });
+});
+
+it.each([
+  ['https://tourism.api.opendatahub.com/v1/Accommodation', true],
+  ['  http://example.org  ', true],
+  ['ftp://example.org/file', false],
+  ['parking bolzano', false],
+])('recognises %s as a pasted URL: %s', (text, expected) => {
+  expect(isPastedUrl(text)).toBe(expected);
+});

@@ -5,6 +5,7 @@
 import { describe, expect, it } from 'vitest';
 import {
   findDistributionForRoute,
+  findDistributionsForRoute,
   normalizeFilter,
   sameQueryValue,
 } from './distributionLookup';
@@ -95,6 +96,32 @@ describe('findDistributionForRoute', () => {
     expect(
       findDistributionForRoute(twins, 'tourism', ['v1', 'Thing'], {})
     ).toBeUndefined();
+  });
+});
+
+describe('findDistributionsForRoute', () => {
+  const ids = (candidates: DistributionSummary[], query: Query) =>
+    findDistributionsForRoute(
+      candidates,
+      'tourism',
+      ['v1', 'Thing'],
+      query
+    ).map(({ id }) => id);
+
+  it('returns every tied winner that fixes what the route sets', () => {
+    const twins = [
+      distribution('a.one', content, 'https://t.example/v1/Thing?tagfilter=x'),
+      distribution('b.two', content, 'https://t.example/v1/Thing?tagfilter=x'),
+    ];
+    expect(ids(twins, { tagfilter: 'x' })).toEqual(['a.one', 'b.two']);
+  });
+
+  it('drops tied winners that leave out a key the other one fixes', () => {
+    const tied = [
+      distribution('a.one', content, 'https://t.example/v1/Thing?tagfilter=x'),
+      distribution('b.two', content, 'https://t.example/v1/Thing?active=true'),
+    ];
+    expect(ids(tied, { tagfilter: 'x', active: 'true' })).toEqual([]);
   });
 });
 

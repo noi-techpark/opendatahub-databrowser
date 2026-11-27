@@ -42,12 +42,21 @@ export const useAuth = defineStore('auth', {
         return;
       }
 
+      try {
+        const claims = jwtDecode<{ sub?: string; preferred_username?: string }>(
+          accessToken
+        );
+        this.subject = claims.sub ?? claims.preferred_username ?? null;
+      } catch {
+        this.subject = null;
+      }
       this.isAuthenticated = true;
       this.accessToken = accessToken;
     },
     unauthenticate() {
       this.isAuthenticated = false;
       this.accessToken = null;
+      this.subject = null;
     },
   },
 });

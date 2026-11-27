@@ -4,7 +4,7 @@
 
 import { computeAccessLocation } from './accessLocation';
 import { adapterForDomain } from './adapters';
-import { DistributionSummary } from './types';
+import type { DistributionSummary } from './types';
 
 type RouteQuery = Record<string, string | null | (string | null)[]>;
 
@@ -78,41 +78,17 @@ export const sameQueryValue = (
   );
 };
 
-/**
- * Find the distribution a legacy path route (`/dataset/table/:domain/...`)
- * shows.
- *
- * A distribution matches when its `accessURL` path equals the route path and
- * every pair of its fixed query is part of the route query. The distribution
- * with the most fixed pairs wins. Two equally specific candidates are
- * ambiguous and match nothing: the route is never guessed.
- *
- * A parameter another distribution of the same path fixes, and the winner
- * does not, selects other records when the route sets it, and matches nothing.
- * The one exception is a filter-expression parameter of the API family (the
- * adapter's `combinableParameters`): there the route's value is an extra
- * condition of the user, kept in the route query and combined with the fixed
- * one at request time. It blocks the winner only when it is exactly another
- * distribution's fixed expression, because then the route asks for that
- * distribution. Expressions are never parsed, so a filter that merely
- * contains a fixed expression is the user's filter. The upstream call stays
- * the one the legacy route made, since a user value is only kept where the
- * winner fixes nothing.
- *
- * A route is also left alone when it spells a parameter the distributions fix
- * or combine in another letter case (the API reads it, the catalog would
- * not), or repeats a filter parameter with different values (only the first
- * would be applied).
- */
-export const findDistributionForRoute = (
+/** Every distribution a legacy route equally matches; see findDistributionForRoute. */
+export const findDistributionsForRoute = (
   distributions: DistributionSummary[],
   domain: string | undefined,
   pathSegments: string[],
-  routeQuery: RouteQuery
-): DistributionSummary | undefined => {
+  routeQuery: RouteQuery,
+  rejectTies = false
+): DistributionSummary[] => {
   const adapter = adapterForDomain(domain);
   if (adapter == null) {
-    return undefined;
+    return [];
   }
 
   const routePath = pathSegments.join('/');
@@ -147,7 +123,7 @@ export const findDistributionForRoute = (
     (key) => filterValuesOf(routeQuery[key]).length > 1
   );
   if (spelledOtherwise || repeatedFilter) {
-    return undefined;
+    return [];
   }
 
   const candidates = onPath.flatMap(({ distribution, access }) => {
@@ -160,26 +136,96 @@ export const findDistributionForRoute = (
 
   const best = Math.max(0, ...candidates.map(({ specificity }) => specificity));
   const winners = candidates.filter(({ specificity }) => specificity === best);
-  if (winners.length !== 1) {
-    return undefined;
-  }
-
-  const winner = winners[0].distribution;
-  const winnerFixed = computeAccessLocation(winner.accessURL).query;
-  const changesFixedKey = [...fixedKeys].some((key) => {
-    if (winnerFixed[key] != null) {
-      return false;
-    }
-    if (!filterKeys.includes(key)) {
-      return routeQuery[key] != null;
-    }
-    const requested = filterValuesOf(routeQuery[key]);
-    return onPath.some(({ access }) => {
-      const fixed = access.query[key];
-      return (
-        typeof fixed === 'string' && requested.includes(normalizeFilter(fixed))
-      );
+  if (rejectTies && winners.length > 1) return [];
+  return winners
+    .map(({ distribution }) => distribution)
+    .filter((winner) => {
+      const winnerFixed = computeAccessLocation(winner.accessURL).query;
+      const changesFixedKey = [...fixedKeys].some((key) => {
+        if (winnerFixed[key] != null) {
+          return false;
+        }
+        if (!filterKeys.includes(key)) {
+          return routeQuery[key] != null;
+        }
+        const requested = filterValuesOf(routeQuery[key]);
+        return onPath.some(({ access }) => {
+          const fixed = access.query[key];
+          return (
+            typeof fixed === 'string' &&
+            requested.includes(normalizeFilter(fixed))
+          );
+        });
+      });
+      return !changesFixedKey;
     });
-  });
-  return changesFixedKey ? undefined : winner;
+};
+
+/**
+ * Find the distribution a legacy path route (`/dataset/table/:domain/...`)
+ * shows.
+ *
+ * A distribution matches when its `accessURL` path equals the route path and
+ * every pair of its fixed query is part of the route query. The distribution
+ * with the most fixed pairs wins. Two equally specific candidates are
+ * ambiguous and match nothing: the route is never guessed.
+ *
+ * A parameter another distribution of the same path fixes, and the winner
+ * does not, selects other records when the route sets it, and matches nothing.
+ * The one exception is a filter-expression parameter of the API family (the
+ * adapter's `combinableParameters`): there the route's value is an extra
+ * condition of the user, kept in the route query and combined with the fixed
+ * one at request time. It blocks the winner only when it is exactly another
+ * distribution's fixed expression, because then the route asks for that
+ * distribution. Expressions are never parsed, so a filter that merely
+ * contains a fixed expression is the user's filter. The upstream call stays
+ * the one the legacy route made, since a user value is only kept where the
+ * winner fixes nothing.
+ *
+ * A route is also left alone when it spells a parameter the distributions fix
+ * or combine in another letter case (the API reads it, the catalog would
+ * not), or repeats a filter parameter with different values (only the first
+ * would be applied).
+ */
+export const findDistributionForRoute = (
+  distributions: DistributionSummary[],
+  domain: string | undefined,
+  pathSegments: string[],
+  routeQuery: RouteQuery
+): DistributionSummary | undefined => {
+  const winners = findDistributionsForRoute(
+    distributions,
+    domain,
+    pathSegments,
+    routeQuery,
+    true
+  );
+  return winners.length === 1 ? winners[0] : undefined;
+};
+
+// The fixed query belongs to the distribution, the catalog route does not
+// repeat it
+export const withoutFixedQuery = <Q extends RouteQuery>(
+  query: Q,
+  accessURL?: string,
+  filterKeys: readonly string[] = []
+): Q => {
+  if (accessURL == null) {
+    return query;
+  }
+  const rest = { ...query };
+  for (const [key, value] of Object.entries(
+    computeAccessLocation(accessURL).query
+  )) {
+    if (
+      sameQueryValue(
+        rest[key],
+        value,
+        filterKeys.includes(key) && !Array.isArray(value)
+      )
+    ) {
+      delete rest[key];
+    }
+  }
+  return rest;
 };
