@@ -1,0 +1,33 @@
+{
+  "referrers": [
+    {
+      "column": "service_journey_id",
+      "count": 4,
+      "estimated": false,
+      "filter": "service_journey_id.eq.it:apb:ServiceJourney:905003B-Holzer-5-1-85860:TA:",
+      "type": "timetabled_passing_time"
+    },
+    {
+      "column": "parent",
+      "count": 1,
+      "estimated": false,
+      "filter": "parent.eq.it:apb:ServiceJourney:905003B-Holzer-5-1-85860:TA:",
+      "type": "notice_assignment"
+    },
+    {
+      "column": "accounted_object_ref",
+      "count": 1,
+      "estimated": false,
+      "filter": "accounted_object_ref.eq.it:apb:ServiceJourney:905003B-Holzer-5-1-85860:TA:",
+      "type": "journey_accounting"
+    },
+    {
+      "column": "refs",
+      "count": 1,
+      "estimated": false,
+      "filter": "refs.has.service_journey~it:apb:ServiceJourney:905003B-Holzer-5-1-85860:TA:",
+      "type": "service_journey_interchange"
+    }
+  ],
+  "version": "2026-11-27T00:53:00Z"
+}

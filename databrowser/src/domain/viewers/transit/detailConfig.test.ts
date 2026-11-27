@@ -13,7 +13,7 @@ import type {
   ReferrerList,
   TypeDescriptor,
 } from './api/types';
-import { detailConfig, recordData } from './detailConfig';
+import { detailConfig, recordData, type RecordInput } from './detailConfig';
 
 const graph = recorded<GraphVersion>('graph');
 const netex = recorded<GraphVersion>('netex-graph');
@@ -55,6 +55,9 @@ describe('the detail configuration of a type', () => {
     expect(categories(typeOf('stops'))).toContain('departures');
     expect(categories(typeOf('trips'))).toContain('stop-sequence');
     expect(categories(typeOf('calendar'))).toContain('dates');
+    expect(categories(typeIn(netex, 'service_journey'))).toContain(
+      'passing-times'
+    );
   });
 
   it('keeps references out of Main', () => {
@@ -109,7 +112,7 @@ describe('the detail configuration of a type', () => {
     ]);
   });
 
-  it('shows the XML of a kind no layer types, and only there', () => {
+  it('shows the XML of a node type, and only there', () => {
     expect(categories(typeIn(netex, 'topographic_place'))).toEqual([
       'main',
       'references',
@@ -121,76 +124,92 @@ describe('the detail configuration of a type', () => {
 });
 
 describe('the record of an entity', () => {
-  const data = (referrers: ReferrerList['referrers']) =>
-    recordData({
-      t,
-      locale: 'en',
-      distribution: graph.distribution,
-      type: typeOf('routes'),
-      entity: recorded<Entity>('route'),
-      refs: [],
-      referrers,
-      referrerLocation: (r, id) => `${r.type}?f=${r.column}.eq.${id}`,
-      titleOf,
-      failed: { refs: false, referrers: false },
-    });
+  const input = (overrides: Partial<RecordInput> = {}): RecordInput => ({
+    t,
+    locale: 'en',
+    distribution: graph.distribution,
+    type: typeOf('routes'),
+    entity: recorded<Entity>('route'),
+    refs: [],
+    referrers: [],
+    referrerLocation: (r) => `${r.type}?f=${r.filter}`,
+    entityLocation: (type, id) => `${type}/${id}`,
+    titleOf: (name) =>
+      [...graph.types, ...netex.types].find((x) => x.name === name)?.title ??
+      name,
+    failed: { refs: false, referrers: false },
+    ...overrides,
+  });
 
-  it('counts its referrers and opens their tab filtered to it', () => {
-    expect(
-      data(recorded<ReferrerList>('route-referrers').referrers).referrers.r0
-    ).toEqual({ text: '5 Trips', to: 'trips?f=route_id.eq.1-110-26a-1' });
+  it('counts its referrers and opens them with the filter the service names', () => {
+    const { referrers } = recorded<ReferrerList>('route-referrers');
+    expect(recordData(input({ referrers })).referrers.r0).toEqual({
+      text: '5 Trips',
+      to: 'trips?f=route_id.eq.1-110-26a-1',
+    });
   });
 
   it('says a count is estimated', () => {
     const [referrer] = recorded<ReferrerList>('route-referrers').referrers;
-    expect(
-      data([{ ...referrer, count: 61292, estimated: true }]).referrers.r0.text
-    ).toBe('about 61,292 Trips');
+    const referrers = [{ ...referrer, count: 61292, estimated: true }];
+    expect(recordData(input({ referrers })).referrers.r0.text).toBe(
+      'about 61,292 Trips'
+    );
   });
 
   it('gives a lens of a type keyed by several columns its first key', () => {
     const id = 'T0#20~20251225';
-    const record = recordData({
-      t,
-      locale: 'en',
-      distribution: graph.distribution,
-      type: typeOf('calendar_dates'),
-      entity: {
-        version: graph.version,
-        type: 'calendar_dates',
-        id,
-        row: { _id: id, service_id: 'T0#20', date: '20251225' },
-      },
-      refs: [],
-      referrers: [],
-      referrerLocation: () => '',
-      titleOf,
-      failed: { refs: false, referrers: false },
-    });
+    const record = recordData(
+      input({
+        type: typeOf('calendar_dates'),
+        entity: {
+          version: graph.version,
+          type: 'calendar_dates',
+          id,
+          row: { _id: id, service_id: 'T0#20', date: '20251225' },
+        },
+      })
+    );
     expect(record.lens.id).toBe('T0#20');
   });
 
-  it('filters the referrers of a type keyed by several columns by its first key', () => {
-    const id = 'T0#20~20251225';
-    const record = recordData({
-      t,
-      locale: 'en',
-      distribution: graph.distribution,
-      type: typeOf('calendar_dates'),
-      entity: {
-        version: graph.version,
-        type: 'calendar_dates',
-        id,
-        row: { _id: id, service_id: 'T0#20', date: '20251225' },
-      },
-      refs: [],
-      referrers: [
-        { type: 'trips', column: 'service_id', count: 3, estimated: false },
+  it('marks an ambiguous reference and links each type it may name', () => {
+    const refs = recorded<ReferenceList>('netex-interchange-refs').refs;
+    const record = recordData(
+      input({
+        type: typeIn(netex, 'service_journey_interchange'),
+        entity: { ...recorded<Entity>('netex-tariff-zone'), type: 'x' },
+        refs,
+      })
+    );
+    const index = refs.findIndex((r) => r.candidates != null);
+    expect(record.refs[`r${index}`]).toEqual({
+      text: 'it:apb:Authority:apb:',
+      mono: true,
+      hint: 'ambiguous: 3 types have this id, so it may name any of them:',
+      links: [
+        { text: 'Authorities', to: 'authority/it:apb:Authority:apb:' },
+        {
+          text: 'Responsibility role assignments',
+          to: 'responsibility_role_assignment/it:apb:Authority:apb:',
+        },
+        {
+          text: 'Responsibility sets',
+          to: 'responsibility_set/it:apb:Authority:apb:',
+        },
       ],
-      referrerLocation: (r, value) => `${r.type}?f=${r.column}.eq.${value}`,
-      titleOf,
-      failed: { refs: false, referrers: false },
     });
-    expect(record.referrers.r0.to).toBe('trips?f=service_id.eq.T0#20');
+  });
+
+  it('says when the service cut the XML of a node', () => {
+    const zone = recorded<Entity>('netex-tariff-zone');
+    const type = typeIn(netex, 'tariff_zone');
+    expect(recordData(input({ type, entity: zone })).notes.truncated).toBe(
+      'The service cut this XML at its size bound; the archive holds the rest.'
+    );
+    const whole = { ...zone, row: { ...zone.row, truncated: '0' } };
+    expect(
+      recordData(input({ type, entity: whole })).notes.truncated
+    ).toBeUndefined();
   });
 });

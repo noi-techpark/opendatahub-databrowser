@@ -1,0 +1,28 @@
+{
+  "estimated": false,
+  "items": [
+    {
+      "_id": "test:NoticeAssignment:twice",
+      "id": "test:NoticeAssignment:twice",
+      "name": null,
+      "parent": "test:ServiceJourneyInterchange:1",
+      "refs": "NoticeRef it:apb:Notice:TZL-O:",
+      "truncated": "0",
+      "version": null,
+      "xml": "\u003cNoticeAssignment id=\"test:NoticeAssignment:twice\" order=\"1\"\u003e\n  \u003cNoticeRef ref=\"it:apb:Notice:TZL-O:\"/\u003e\n\u003c/NoticeAssignment\u003e"
+    },
+    {
+      "_id": "test:NoticeAssignment:twice@2",
+      "id": "test:NoticeAssignment:twice@2",
+      "name": null,
+      "parent": "test:ServiceJourneyInterchange:1",
+      "refs": "NoticeRef test:Notice:general",
+      "truncated": "0",
+      "version": null,
+      "xml": "\u003cNoticeAssignment id=\"test:NoticeAssignment:twice\" order=\"2\"\u003e\n  \u003cNoticeRef ref=\"test:Notice:general\"/\u003e\n\u003c/NoticeAssignment\u003e"
+    }
+  ],
+  "matched": 2,
+  "type": "notice_assignment",
+  "version": "2026-11-27T00:53:00Z"
+}

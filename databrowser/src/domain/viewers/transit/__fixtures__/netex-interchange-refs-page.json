@@ -1,0 +1,27 @@
+{
+  "next": "6",
+  "refs": [
+    {
+      "candidates": [
+        "authority",
+        "responsibility_role_assignment",
+        "responsibility_set"
+      ],
+      "column": "OrganisationRef",
+      "id": "it:apb:Authority:apb:"
+    },
+    {
+      "column": "OrganisationRef",
+      "id": "it:apb:Authority:apb:",
+      "name": "apb · apb",
+      "type": "authority"
+    },
+    {
+      "column": "FlexibleLineRef",
+      "id": "it:apb:Line:90500B.26a:~3",
+      "name": "B500 · B500 old",
+      "type": "line"
+    }
+  ],
+  "version": "2026-11-27T00:53:00Z"
+}

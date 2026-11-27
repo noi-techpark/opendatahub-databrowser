@@ -62,6 +62,9 @@ export interface TypeDescriptor {
   layer?: string;
   count: number;
   present: boolean;
+  // An id of the first key column alone resolves to an entity, as a NeTEx
+  // line's id to its version valid now
+  partialKey?: boolean;
 }
 
 export interface GraphVersion {
@@ -94,6 +97,9 @@ export interface Entity {
 }
 
 export interface Reference {
+  // A NeTEx node's reference to an id several types have: all of them, and
+  // no type
+  candidates?: string[];
   column: string;
   type?: string;
   id: string;
@@ -103,11 +109,15 @@ export interface Reference {
 export interface ReferenceList {
   version: string;
   refs: Reference[];
+  // The cursor of the next page of a node's references
+  next?: string;
 }
 
 export interface Referrer {
   type: string;
   column: string;
+  // The list filter of the referring type that lists the entities counted
+  filter: string;
   count: number;
   estimated: boolean;
 }
@@ -193,6 +203,35 @@ export interface StopSequenceLens {
   trip: string;
   items: StopSequenceItem[];
   frequencies: Frequency[];
+}
+
+export interface PassingTime {
+  order?: number;
+  passingTimeId: string;
+  stopPointId?: string;
+  scheduledStopPointId?: string;
+  stopName?: string;
+  quayId?: string;
+  quayName?: string;
+  stopPlaceId?: string;
+  stopPlaceName?: string;
+  arrival?: string;
+  arrivalDayOffset: number;
+  departure?: string;
+  departureDayOffset: number;
+  forBoarding?: boolean;
+  forAlighting?: boolean;
+  requestStop?: boolean;
+  destination?: string;
+}
+
+export interface PassingTimesLens {
+  version: string;
+  serviceJourney: string;
+  journeyPattern?: string;
+  departureTime?: string;
+  dayType?: string;
+  items: PassingTime[];
 }
 
 export const filterOperators = [

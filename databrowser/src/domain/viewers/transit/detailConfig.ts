@@ -20,6 +20,7 @@ export interface RecordData extends RowModel {
   referrers: Record<string, CellValue>;
   lens: { distribution: string; type: string; id: string };
   none: { refs: string; referrers: string };
+  notes: { truncated?: string };
 }
 
 export interface DetailLinks {
@@ -163,11 +164,8 @@ export const detailConfig = (
       ...(xml.length === 0
         ? []
         : [
-            category(
-              text('xml'),
-              'xml',
-              text('xmlHint'),
-              xml.map((c) => ({
+            category(text('xml'), 'xml', text('xmlHint'), [
+              ...xml.map((c) => ({
                 title: c.title ?? c.name,
                 component: CellComponent.StringCell,
                 objectMapping: { text: `row.${c.name}` },
@@ -175,8 +173,14 @@ export const detailConfig = (
                   textClasses:
                     'block max-h-[60vh] overflow-auto rounded-sm border border-gray-300 bg-gray-50 p-3 font-mono text-xs whitespace-pre text-black',
                 },
-              }))
-            ),
+              })),
+              // Empty, and so left out, unless the service cut the XML
+              {
+                title: '',
+                component: CellComponent.StringCell,
+                objectMapping: { text: 'notes.truncated' },
+              },
+            ]),
           ]),
     ],
   };
@@ -190,33 +194,45 @@ export interface RecordInput {
   entity: Entity;
   refs: Reference[];
   referrers: Referrer[];
-  referrerLocation: (referrer: Referrer, id: string) => RouteLocationRaw;
+  referrerLocation: (referrer: Referrer) => RouteLocationRaw | undefined;
+  entityLocation: (type: string, id: string) => RouteLocationRaw;
   titleOf: (type: string) => string;
   // The references or the referrers could not be read
   failed: { refs: boolean; referrers: boolean };
 }
 
+// A reference several types could resolve to says so and links each
+const referenceCell = (input: RecordInput, ref: Reference): CellValue => {
+  const { t } = input;
+  const candidates = ref.candidates ?? [];
+  if (candidates.length > 0) {
+    return {
+      text: ref.id,
+      mono: true,
+      hint: t('viewers.transit.detail.ambiguous', { count: candidates.length }),
+      links: candidates.map((type) => ({
+        text: input.titleOf(type),
+        to: input.entityLocation(type, ref.id),
+      })),
+    };
+  }
+  return {
+    text: ref.id,
+    mono: true,
+    hint: ref.type == null ? t('viewers.transit.detail.notInGraph') : undefined,
+  };
+};
+
 export const recordData = (input: RecordInput): RecordData => {
   const { t, entity } = input;
-  // What a reference to the entity holds: its key, or for a type keyed by
-  // several columns the first, as service_id names calendar dates
-  const referencedAs = entity.row[input.type.key[0]] ?? entity.id;
+  // The dates lens of calendar_dates takes the service id, its first key
+  const lensId = entity.row[input.type.key[0]] ?? entity.id;
   return {
     // References are links in their own category, not in Main
     ...rowModel(t, input.type, entity.row, () => undefined),
     row: entity.row,
     refs: Object.fromEntries(
-      input.refs.map((ref, i) => [
-        `r${i}`,
-        {
-          text: ref.id,
-          mono: true,
-          hint:
-            ref.type == null
-              ? t('viewers.transit.detail.notInGraph')
-              : undefined,
-        },
-      ])
+      input.refs.map((ref, i) => [`r${i}`, referenceCell(input, ref)])
     ),
     referrers: Object.fromEntries(
       input.referrers.map((r, i) => [
@@ -226,15 +242,20 @@ export const recordData = (input: RecordInput): RecordData => {
             count: countText(t, input.locale, r.count, r.estimated),
             type: input.titleOf(r.type),
           }),
-          to: input.referrerLocation(r, referencedAs),
+          to: input.referrerLocation(r),
         },
       ])
     ),
-    // The dates lens of calendar_dates takes the service id too
     lens: {
       distribution: input.distribution,
       type: input.type.name,
-      id: referencedAs,
+      id: lensId,
+    },
+    notes: {
+      truncated:
+        entity.row.truncated === '1'
+          ? t('viewers.transit.detail.truncated')
+          : undefined,
     },
     none: {
       refs: input.failed.refs

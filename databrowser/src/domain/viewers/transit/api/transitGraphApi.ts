@@ -11,6 +11,7 @@ import type {
   Filter,
   GraphVersion,
   ListQuery,
+  PassingTimesLens,
   ReferenceList,
   ReferrerList,
   SearchResult,
@@ -102,8 +103,11 @@ export const transitGraphApi = {
     get<EntityPage>(paths.list(d, type), listParams(query)),
   entity: (d: string, type: string, id: string) =>
     get<Entity>(paths.entity(d, type, id)),
-  refs: (d: string, type: string, id: string) =>
-    get<ReferenceList>(paths.below(d, type, id, 'refs')),
+  refs: (d: string, type: string, id: string, cursor?: string) =>
+    get<ReferenceList>(
+      paths.below(d, type, id, 'refs'),
+      cursor == null ? undefined : new URLSearchParams({ cursor })
+    ),
   referrers: (d: string, type: string, id: string) =>
     get<ReferrerList>(paths.below(d, type, id, 'referrers')),
   search: (d: string, q: string, limit: number) =>
@@ -118,6 +122,8 @@ export const transitGraphApi = {
     ),
   stopSequence: (d: string, type: string, id: string) =>
     get<StopSequenceLens>(paths.below(d, type, id, 'stop-sequence')),
+  passingTimes: (d: string, type: string, id: string) =>
+    get<PassingTimesLens>(paths.below(d, type, id, 'passing-times')),
   serviceDates: (d: string, type: string, id: string) =>
     get<ServiceDatesLens>(paths.below(d, type, id, 'dates')),
 };

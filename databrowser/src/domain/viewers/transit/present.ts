@@ -17,6 +17,8 @@ export interface CellValue {
   hint?: string;
   to?: RouteLocationRaw;
   mono?: boolean;
+  // Where else it may lead, as the candidates of an ambiguous reference
+  links?: { text: string; to: RouteLocationRaw }[];
 }
 
 // A count the service took too long to make exact is its planner's estimate

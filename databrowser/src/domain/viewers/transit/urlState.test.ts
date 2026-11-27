@@ -60,11 +60,10 @@ describe('the keys of a distribution page', () => {
 });
 
 describe('the keys of an entity page', () => {
-  it('keep the raw view and the service day', () => {
-    expect(transitRecordSchema.read('raw=1&date=2026-12-01')).toEqual({
-      raw: true,
-      date: '2026-12-01',
-    });
+  it('keep the raw view, the service day and the reference pages', () => {
+    expect(
+      transitRecordSchema.read('raw=1&date=2026-12-01&refpages=3')
+    ).toEqual({ raw: true, date: '2026-12-01', refpages: 3 });
     expect(transitRecordSchema.read('date=1.12.2026').date).toBe('');
   });
 });

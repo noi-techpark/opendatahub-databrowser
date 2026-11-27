@@ -1,0 +1,16 @@
+{
+  "refs": [
+    {
+      "column": "line_ref",
+      "id": "it:apb:Line:90500B.26a:~2",
+      "name": "B500 · B500 now",
+      "type": "line"
+    },
+    {
+      "column": "direction_ref",
+      "id": "it:apb:Direction:R:",
+      "type": "direction"
+    }
+  ],
+  "version": "2026-11-27T00:53:00Z"
+}

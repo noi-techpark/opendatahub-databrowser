@@ -5,7 +5,7 @@
 import { skipToken, useQuery } from '@tanstack/vue-query';
 import { computed, type Ref } from 'vue';
 import { transitGraphApi } from './api/transitGraphApi';
-import type { EntityPage, TypeDescriptor } from './api/types';
+import type { ColumnDescriptor, EntityPage, TypeDescriptor } from './api/types';
 import { targetsOf, type TargetLocation } from './listConfig';
 import { useTransitLocations } from './useTransitGraph';
 
@@ -20,7 +20,7 @@ interface Sample {
   row: string;
 }
 
-// The type each sampled value resolves to; a failed or unresolved read
+// The entity each sampled value resolves to; a failed or unresolved read
 // leaves its value out
 const resolveTargets = async (
   distribution: string,
@@ -30,22 +30,26 @@ const resolveTargets = async (
   const answers = await Promise.allSettled(
     samples.map((s) => transitGraphApi.refs(distribution, type, s.row))
   );
-  const targets = new Map<string, string>();
+  const targets = new Map<string, { type: string; id: string }>();
   answers.forEach((answer, i) => {
     const { column, value } = samples[i];
     const ref =
       answer.status === 'fulfilled'
         ? answer.value.refs.find((r) => r.column === column)
         : undefined;
-    if (ref?.type != null) targets.set(keyOf(column, value), ref.type);
+    if (ref?.type != null) {
+      targets.set(keyOf(column, value), { type: ref.type, id: ref.id });
+    }
   });
   return targets;
 };
 
 // Where the references of a page lead. A column with one target type in the
-// archive leads there. A column with several (trips.service_id: calendar or
-// calendar_dates) leads where the service resolves it: the references of
-// one row per distinct value, since the target depends on the value alone
+// archive leads there by its value. The service resolves the others, through
+// the references of one row per distinct value, since the target depends on
+// the value alone: a column with several target types (trips.service_id:
+// calendar or calendar_dates), and one whose target resolves a partial key
+// (a NeTEx line_ref names its version only through /refs)
 export const useReferenceTargets = (
   distribution: Ref<string>,
   types: Ref<TypeDescriptor[]>,
@@ -53,13 +57,19 @@ export const useReferenceTargets = (
   type: Ref<TypeDescriptor | undefined>,
   page: Ref<EntityPage | undefined>
 ) => {
-  const { entityLocation } = useTransitLocations(distribution);
+  const { entityLocation, valueLocation } = useTransitLocations(distribution);
 
-  // One row per distinct value of a column with several targets
-  const samples = computed(() => {
-    const ambiguous = (type.value?.columns ?? []).filter(
-      (c) => targetsOf(c, present.value).length > 1
+  const needsService = (column: ColumnDescriptor) => {
+    const targets = targetsOf(column, present.value);
+    return (
+      targets.length > 1 ||
+      present.value.some((x) => x.name === targets[0] && x.partialKey)
     );
+  };
+
+  // One row per distinct value of a column the service resolves
+  const samples = computed(() => {
+    const ambiguous = (type.value?.columns ?? []).filter(needsService);
     const rows = new Map<string, Sample>();
     (page.value?.items ?? []).forEach((row) =>
       ambiguous.forEach((c) => {
@@ -94,13 +104,17 @@ export const useReferenceTargets = (
     };
   });
 
-  const targetLocation = computed<TargetLocation>(() => (column, id) => {
+  // A value the service could not resolve keeps its one target type, else
+  // stays text
+  const targetLocation = computed<TargetLocation>(() => (column, value) => {
+    const resolvedTo = resolved.data.value?.get(keyOf(column.name, value));
+    if (resolvedTo != null) {
+      return entityLocation(types.value, resolvedTo.type, resolvedTo.id);
+    }
     const targets = targetsOf(column, present.value);
-    const target =
-      targets.length === 1
-        ? targets[0]
-        : resolved.data.value?.get(keyOf(column.name, id));
-    return target == null ? undefined : entityLocation(types.value, target, id);
+    return targets.length === 1
+      ? valueLocation(types.value, targets[0], value)
+      : undefined;
   });
 
   return { targetLocation };

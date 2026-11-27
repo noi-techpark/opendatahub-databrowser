@@ -1,0 +1,23 @@
+{
+  "id": "it:apb:ServiceJourney:905003B-Holzer-5-1-85860:TA:",
+  "row": {
+    "_id": "it:apb:ServiceJourney:905003B-Holzer-5-1-85860:TA:",
+    "day_type_ref": "it:apb:DayType:TA_6:",
+    "departure_day_offset": null,
+    "departure_time": "23:51:00",
+    "distance": null,
+    "id": "it:apb:ServiceJourney:905003B-Holzer-5-1-85860:TA:",
+    "journey_pattern_ref": "it:apb:ServiceJourneyPattern:90500B.26a100104:",
+    "line_ref": null,
+    "name": null,
+    "operator_ref": null,
+    "responsibility_set_ref": "it:apb:ResponsibilitySet:1_Holzer:",
+    "train_number_ref": null,
+    "transport_mode": "bus",
+    "transport_submode": null,
+    "vehicle_type_ref": "it:apb:VehicleType:12/2/LE:",
+    "version": "1"
+  },
+  "type": "service_journey",
+  "version": "2026-11-27T00:53:00Z"
+}
