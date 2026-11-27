@@ -9,7 +9,7 @@ vi.mock('axios', () => ({
   default: { create: () => ({ get }), isAxiosError: () => false },
 }));
 
-import { fetchDatasetSummaries } from './catalogApi';
+import { catalogGet, fetchDatasetSummaries } from './catalogApi';
 
 describe('fetchDatasetSummaries', () => {
   it('reads every page with pagenumber and pagesize', async () => {
@@ -33,4 +33,14 @@ describe('fetchDatasetSummaries', () => {
     expect(sent[1]).toContain('pagenumber=2');
     expect(sent.join('&')).not.toMatch(/limit=|cursor=/);
   });
+});
+
+it('sends an entry bearer only when supplied', async () => {
+  get.mockResolvedValue({ data: { items: [] } });
+  await catalogGet('/entries', { q: '103' }, { token: 'editor-token' });
+  expect(get.mock.lastCall?.[1].headers).toEqual({
+    Authorization: 'Bearer editor-token',
+  });
+  await catalogGet('/entries', { q: '103' });
+  expect(get.mock.lastCall?.[1].headers).toBeUndefined();
 });

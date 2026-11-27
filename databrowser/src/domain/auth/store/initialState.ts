@@ -6,10 +6,12 @@ export interface AuthState {
   ready: boolean;
   isAuthenticated: boolean;
   accessToken: string | null;
+  subject: string | null;
 }
 
 export const initialState: AuthState = {
   ready: false,
   isAuthenticated: false,
   accessToken: null,
+  subject: null,
 };

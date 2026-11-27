@@ -1,0 +1,78 @@
+{
+  "header": {
+    "gtfs_realtime_version": "2.0",
+    "incrementality": "FULL_DATASET",
+    "timestamp": 1795737420
+  },
+  "entity": [
+    {
+      "id": "709",
+      "vehicle": {
+        "trip": {
+          "trip_id": "3.TA.80-136-26a-1.1.R",
+          "route_id": "80-136-26a-1",
+          "direction_id": 1,
+          "start_date": "20261126",
+          "schedule_relationship": "SCHEDULED"
+        },
+        "vehicle": {
+          "id": "709",
+          "label": "136"
+        },
+        "position": {
+          "latitude": 46.372,
+          "longitude": 11.2523
+        },
+        "stop_id": "it:22021:780:0:9042",
+        "current_status": "IN_TRANSIT_TO",
+        "timestamp": 1795737381
+      }
+    },
+    {
+      "id": "499",
+      "vehicle": {
+        "trip": {
+          "trip_id": "14.TA.1-B35-N-26a-2.1.H",
+          "route_id": "1-B35-N-26a-2",
+          "direction_id": 0,
+          "start_date": "20261126",
+          "schedule_relationship": "SCHEDULED"
+        },
+        "vehicle": {
+          "id": "499",
+          "label": "N35"
+        },
+        "position": {
+          "latitude": 46.4919,
+          "longitude": 11.3412
+        },
+        "stop_id": "it:22021:2138:0:5212",
+        "current_status": "STOPPED_AT",
+        "timestamp": 1795737220
+      }
+    },
+    {
+      "id": "524",
+      "vehicle": {
+        "trip": {
+          "trip_id": "346.TA.1-201-26a-5.14.R",
+          "route_id": "1-201-26a-5",
+          "direction_id": 1,
+          "start_date": "20261126",
+          "schedule_relationship": "SCHEDULED"
+        },
+        "vehicle": {
+          "id": "524",
+          "label": "201"
+        },
+        "position": {
+          "latitude": 46.6102,
+          "longitude": 11.1669
+        },
+        "stop_id": "it:22021:2350:0:486",
+        "current_status": "IN_TRANSIT_TO",
+        "timestamp": 1795737381
+      }
+    }
+  ]
+}

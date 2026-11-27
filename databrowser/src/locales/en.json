@@ -828,5 +828,14 @@
       "min": "{count} min",
       "s": "{count} s"
     }
+  },
+  "home": {
+    "categories": {
+      "environment": "Environment",
+      "mobility": "Mobility",
+      "tourism": "Tourism",
+      "agriculture": "Agriculture",
+      "municipality": "Municipality"
+    }
   }
 }

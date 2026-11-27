@@ -5,14 +5,16 @@
 import { NavigationGuard, RouteLocationNormalized } from 'vue-router';
 import { computeRouteDomain } from '../datasets/location/routeDomain';
 import { computeRoutePath } from '../datasets/location/routePath';
-import { computeAccessLocation } from './accessLocation';
 import { adapterForDomain } from './adapters';
 import { loadDistributionSummaries } from './catalogApi';
 import {
   computeCatalogRecordLocation,
   computeCatalogTableLocation,
 } from './catalogLocation';
-import { findDistributionForRoute, sameQueryValue } from './distributionLookup';
+import {
+  findDistributionForRoute,
+  withoutFixedQuery,
+} from './distributionLookup';
 import { distributionIdQueryKey } from './routeKeys';
 
 export interface LegacyRouteNames {
@@ -21,35 +23,6 @@ export interface LegacyRouteNames {
   // Path routes that stay path routes and carry the distribution in their query
   others: ReadonlySet<string>;
 }
-
-type Query = RouteLocationNormalized['query'];
-
-// The fixed query belongs to the distribution, the catalog route does not
-// repeat it
-const withoutFixedQuery = (
-  query: Query,
-  accessURL?: string,
-  filterKeys: readonly string[] = []
-): Query => {
-  if (accessURL == null) {
-    return query;
-  }
-  const rest = { ...query };
-  for (const [key, value] of Object.entries(
-    computeAccessLocation(accessURL).query
-  )) {
-    if (
-      sameQueryValue(
-        rest[key],
-        value,
-        filterKeys.includes(key) && !Array.isArray(value)
-      )
-    ) {
-      delete rest[key];
-    }
-  }
-  return rest;
-};
 
 /**
  * Bring a legacy path route (`/dataset/table/tourism/v1/...`) to the catalog
