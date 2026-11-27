@@ -22,6 +22,10 @@ SPDX-License-Identifier: AGPL-3.0-or-later
       >
         {{ selection.title }}
       </h2>
+      <dl v-if="destination" class="flex gap-2 pt-1 text-sm">
+        <dt class="text-gray-600">{{ t('home.selection.destination') }}</dt>
+        <dd data-test="selection-destination">{{ destination }}</dd>
+      </dl>
     </header>
 
     <p v-if="summaries.isPending.value" class="pt-3 text-sm">
@@ -113,7 +117,11 @@ const { t } = useI18n();
 
 const router = useRouter();
 
-const props = defineProps<{ selection: HomeSelection }>();
+const props = defineProps<{
+  selection: HomeSelection;
+  /** Where a vehicle is headed, as its feed names it. */
+  destination?: string;
+}>();
 
 const titleId = useId();
 

@@ -94,10 +94,10 @@ beforeEach(async () => {
 
 afterEach(() => wrapper.unmount());
 
-const render = async (selection: HomeSelection) => {
+const render = async (selection: HomeSelection, destination?: string) => {
   wrapper = mount(SelectionCard, {
     attachTo: document.body,
-    props: { selection },
+    props: { selection, destination },
     global: {
       plugins: [
         router,
@@ -220,6 +220,14 @@ it('opens the feed page of a live vehicle', async () => {
   expect(href('selection-openFeed')).toBe(
     '/catalog/distributions/sta-public-transport.siri-vm'
   );
+});
+
+it('shows where a vehicle is headed, and no destination without one', async () => {
+  await render(vehicle, 'Fortezza');
+  expect(find('selection-destination').text()).toBe('Fortezza');
+  wrapper.unmount();
+  await render(station);
+  expect(find('selection-destination').exists()).toBe(false);
 });
 
 it('offers no record page and no charts for a live vehicle', async () => {

@@ -66,6 +66,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
       <SelectionCard
         v-if="selection.current.value"
         :selection="{ ...selection.current.value, title: record.title }"
+        :destination="destinationOf(record)"
       />
     </template>
     <template #empty>{{ t('home.map.empty') }}</template>
@@ -76,6 +77,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 import type {
   LayerFilter,
   MapErrorEvent,
+  MapLayerFeature,
   MapLayerSpec,
   Position,
 } from '@odh/design-system/map';
@@ -166,6 +168,11 @@ const live = useLiveFeed(
 
 const liveStyle = liveFeatureStyle();
 
+const destinationOf = ({ properties }: MapLayerFeature) =>
+  typeof properties.direction_name === 'string'
+    ? properties.direction_name
+    : undefined;
+
 const liveLayer = computed(() =>
   props.home.drawn.value.layers.find(
     (layer) => layer.id === props.home.drawn.value.live?.layerId
@@ -179,8 +186,11 @@ const hasTiles = computed(() =>
 const shown = computed<MapLayerSpec[]>(() => [
   ...filteredLayers(
     props.home.drawn.value.layers.map((layer) =>
-      layer === liveLayer.value
-        ? { ...layer, source: { type: 'live', features: live.features.value } }
+      layer === liveLayer.value && layer.source?.type === 'live'
+        ? {
+            ...layer,
+            source: { ...layer.source, features: live.features.value },
+          }
         : layer
     ),
     filter.value,

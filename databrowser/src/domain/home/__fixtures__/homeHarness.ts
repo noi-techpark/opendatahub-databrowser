@@ -17,6 +17,29 @@ import mapDistributions from './map-distributions.json';
 // The home's mounted tests run without WebGL: the map and the filter panel
 // are stand-ins that show their slots and take their props
 
+interface StubLayer {
+  id: string;
+  source?: {
+    features?: { id: string; properties?: Record<string, unknown> }[];
+  };
+}
+
+// A drawn feature's properties come with it; its title names the selection
+const recordOf = (layers: unknown[], selected: string) => {
+  const found = (layers as StubLayer[])
+    .flatMap((layer) =>
+      (layer.source?.features ?? []).map((f) => ({
+        key: `${layer.id}:${f.id}`,
+        f,
+      }))
+    )
+    .find(({ key }) => key === selected);
+  return {
+    title: `title of ${selected}`,
+    properties: found?.f.properties ?? {},
+  };
+};
+
 export const mapViewStub = defineComponent({
   name: 'MapView',
   props: {
@@ -33,7 +56,7 @@ export const mapViewStub = defineComponent({
         props.selected
           ? slots.detail?.({
               close: () => emit('update:selected', undefined),
-              record: { title: `title of ${props.selected}` },
+              record: recordOf(props.layers, props.selected),
             })
           : null,
         props.layers.length ? null : slots.empty?.(),

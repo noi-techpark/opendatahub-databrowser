@@ -16,6 +16,37 @@ describe('decodeGtfsRtJson', () => {
     expect(decodeGtfsRtJson(recordedGtfs)).toHaveLength(3);
   });
 
+  it('keeps the vehicle label and the route, and titles a vehicle by its label', () => {
+    const vehicles = decodeGtfsRtJson(recordedGtfs);
+    expect(
+      vehicles.map(({ title, properties }) => [
+        title,
+        properties!.vehicle_label,
+        properties!.route_id,
+      ])
+    ).toEqual([
+      ['136', '136', '80-136-26a-1'],
+      ['N35', 'N35', '1-B35-N-26a-2'],
+      ['201', '201', '1-201-26a-5'],
+    ]);
+  });
+
+  it('titles a vehicle without a label by its id, never by its route', () => {
+    const [only] = decodeGtfsRtJson(
+      feed([
+        {
+          id: 'e1',
+          vehicle: {
+            trip: { route_id: 'R7' },
+            position: { latitude: 46, longitude: 11 },
+          },
+        },
+      ])
+    );
+    expect(only).toMatchObject({ id: 'e1', title: 'e1' });
+    expect(only!.properties).toMatchObject({ route_id: 'R7' });
+  });
+
   it('decodes a recorded feed without entities as no vehicles', () => {
     expect(decodeGtfsRtJson(recordedEmpty)).toEqual([]);
   });
@@ -95,6 +126,26 @@ describe('decodeSiriVm', () => {
 
   it('decodes the vehicles of a recorded answer', () => {
     expect(decodeSiriVm(recordedSiri)).toHaveLength(3);
+  });
+
+  it('keeps the published line name, the line and the destination of a recorded answer', () => {
+    expect(
+      decodeSiriVm(recordedSiri).map(({ title, properties }) => [
+        title,
+        properties!.published_line_name,
+        properties!.line_ref,
+        properties!.direction_name,
+      ])
+    ).toEqual([
+      ['1868', '1868', 'it:apb:Line:03400S.26a', 'Fortezza'],
+      ['7040', '7040', 'it:apb:Line:03250S.26a', 'Laces'],
+      ['17178', '17178', 'it:apb:Line:03102T.26a', 'Brennero'],
+    ]);
+  });
+
+  it('leaves the destination out when the journey names none', () => {
+    const [only] = decodeSiriVm(siri(`<VehicleRef>V1</VehicleRef>${place}`));
+    expect(only!.properties).not.toHaveProperty('direction_name');
   });
 
   it('falls back to the journey reference for the id and to the line for the title', () => {

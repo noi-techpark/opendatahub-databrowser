@@ -4,6 +4,7 @@
 
 import type { MapLayerFeature } from '@odh/design-system/map';
 import { describe, expect, it } from 'vitest';
+import { liveLabel } from './liveLabel';
 import { liveFeatureStyle, staleAfterMs } from './liveStyle';
 
 const feature = (properties: Record<string, unknown>): MapLayerFeature => ({
@@ -19,20 +20,46 @@ const now = Date.parse('2026-11-25T12:00:00Z');
 describe('liveFeatureStyle', () => {
   const style = liveFeatureStyle({ now: () => now });
 
-  it('labels a vehicle with its title and points it along its bearing', () => {
-    expect(style(feature({ bearing: 45 }))).toEqual({
-      label: '421',
+  it('labels a vehicle from its feed and points it along its bearing', () => {
+    expect(style(feature({ vehicle_label: '10A', bearing: 45 }))).toEqual({
+      label: '10A',
       bearing: 45,
     });
   });
 
-  it('takes the label from the route when the route is known', () => {
-    const named = liveFeatureStyle({
-      now: () => now,
-      routeName: (id) => (id === 'r1' ? 'Line 1' : undefined),
-    });
-    expect(named(feature({ route_id: 'r1' }))?.label).toBe('Line 1');
-    expect(named(feature({ route_id: 'r2' }))?.label).toBe('421');
+  it.each([
+    [
+      'the GTFS-RT vehicle label',
+      { vehicle_label: 'N35', route_id: 'r' },
+      'N35',
+    ],
+    ['the GTFS-RT route without a label', { route_id: '201' }, '201'],
+    ['a label written as a number', { vehicle_label: 136 }, '136'],
+    [
+      'the SIRI published line name',
+      { published_line_name: '1868', line_ref: 'L' },
+      '1868',
+    ],
+    ['the SIRI line without a published name', { line_ref: 'R2' }, 'R2'],
+    [
+      'nothing without those fields',
+      { id: 'v', direction_name: 'Bolzano' },
+      undefined,
+    ],
+    ['nothing for an empty label', { vehicle_label: '' }, undefined],
+  ])('names a vehicle by %s', (_, properties, label) => {
+    expect(liveLabel(properties)).toBe(label);
+    expect(style(feature(properties))?.label).toBe(label);
+  });
+
+  it('never takes the title, which may be the vehicle id, as the label', () => {
+    expect(style(feature({}))?.label).toBeUndefined();
+  });
+
+  it('draws a label of up to six characters and leaves a longer one to the card', () => {
+    expect(style(feature({ vehicle_label: 'ABCDEF' }))?.label).toBe('ABCDEF');
+    expect(style(feature({ route_id: '1-201-26a-5' }))?.label).toBeUndefined();
+    expect(liveLabel({ route_id: '1-201-26a-5' })).toBe('1-201-26a-5');
   });
 
   it('dims a vehicle the feed stopped reporting, as seconds or as a date', () => {

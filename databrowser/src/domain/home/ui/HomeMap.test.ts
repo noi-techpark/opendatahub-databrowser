@@ -13,6 +13,7 @@ import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 import { defineComponent, h, nextTick } from 'vue';
 import type { Router } from 'vue-router';
 import gtfs from '../../live/__fixtures__/gtfs.json';
+import siriAnswer from '../../live/__fixtures__/siri.xml?raw';
 import entries103 from '../__fixtures__/entries-103.json';
 import {
   homePlugins,
@@ -35,7 +36,10 @@ vi.mock('@odh/design-system/map', async (importOriginal) => ({
 
 const cardStub = defineComponent({
   name: 'SelectionCard',
-  props: { selection: { type: Object, required: true } },
+  props: {
+    selection: { type: Object, required: true },
+    destination: { type: String, default: undefined },
+  },
   setup: (props) => () =>
     h('section', { 'data-test': 'card' }, String(props.selection.title)),
 });
@@ -143,6 +147,27 @@ it('says which feed a new one replaced', async () => {
   await flushPromises();
   expect(wrapper.find('[data-test="home-live-notice"]').text()).toContain(
     'replaced STA vehicle positions (GTFS-RT JSON)'
+  );
+});
+
+it('draws the live layer with callouts and keeps them through updates', async () => {
+  const { layers } = await mountMap(`?layers=${vehicles}`);
+  await vi.waitFor(() =>
+    expect(layers().find(({ id }) => id === vehicles)?.source).toMatchObject({
+      type: 'live',
+      marker: 'callout',
+      features: [{}, {}, {}],
+    })
+  );
+});
+
+it('shows where a selected vehicle is headed', async () => {
+  fetcher.mockImplementation(() => Promise.resolve(new Response(siriAnswer)));
+  const { wrapper } = await mountMap(`?layers=${siri}&sel=${siri}:7040`);
+  await vi.waitFor(() =>
+    expect(
+      wrapper.findComponent({ name: 'SelectionCard' }).props('destination')
+    ).toBe('Laces')
   );
 });
 

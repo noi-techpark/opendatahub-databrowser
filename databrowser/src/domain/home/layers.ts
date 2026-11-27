@@ -132,7 +132,7 @@ function liveLayers(
       id: d.id,
       title: distributionTitle(d, lang),
       kind: d.id,
-      source: { type: 'live', features: [] },
+      source: { type: 'live', marker: 'callout', features: [] },
       meta: distributionMeta(d),
     });
     live.push({ layerId: d.id, ...feed });
