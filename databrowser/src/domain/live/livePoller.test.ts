@@ -9,7 +9,6 @@ import {
   createLivePoller,
   maxBackoff,
   retryAfterDelay,
-  updateAge,
   type LiveStatus,
 } from './livePoller';
 
@@ -63,7 +62,7 @@ it('keeps the age of the last good read through a hidden tab and a failure', asy
   listeners.dispatchEvent(new Event('visibilitychange'));
   await vi.advanceTimersByTimeAsync(0);
   expect(statuses.at(-1)?.state).toBe('error');
-  expect(updateAge(statuses.at(-1)!, Date.now())).toBe(40_000);
+  expect(Date.now() - statuses.at(-1)!.updatedAt!).toBe(40_000);
   expect(positions).toHaveBeenCalledTimes(1);
   await vi.advanceTimersByTimeAsync(20_000);
   expect(fetcher).toHaveBeenCalledTimes(3);
@@ -74,7 +73,7 @@ it('refuses oversized bodies', async () => {
   const status = vi.fn();
   const positions = vi.fn();
   const poller = createLivePoller({
-    maxBytes: 10,
+    maxBytes: () => 10,
     fetch: vi.fn().mockResolvedValue(response()),
     onStatus: status,
     onFeatures: positions,
@@ -106,11 +105,11 @@ it('keeps the age of the last good read through a timeout', async () => {
   await vi.advanceTimersByTimeAsync(0);
   await vi.advanceTimersByTimeAsync(20_000);
   expect(status.mock.lastCall?.[1].state).toBe('loading');
-  expect(updateAge(status.mock.lastCall![1])).toBe(20_000);
+  expect(Date.now() - status.mock.lastCall![1].updatedAt).toBe(20_000);
   await vi.advanceTimersByTimeAsync(15_000);
   expect(signal?.aborted).toBe(true);
   expect(status.mock.lastCall?.[1].error.reason).toBe('timeout');
-  expect(updateAge(status.mock.lastCall![1])).toBe(35_000);
+  expect(Date.now() - status.mock.lastCall![1].updatedAt).toBe(35_000);
   expect(features).toHaveBeenCalledTimes(1);
   poller.stop();
 });
@@ -474,4 +473,35 @@ it.each([
   [null, undefined],
 ])('reads Retry-After %s as %s ms', (value, delay) => {
   expect(retryAfterDelay(value, 100_000)).toBe(delay);
+});
+
+it('takes the size cap in force at each request', async () => {
+  const status = vi.fn();
+  let cap = 10;
+  const poller = createLivePoller({
+    maxBytes: () => cap,
+    fetch: vi.fn().mockImplementation(() => Promise.resolve(response())),
+    onStatus: status,
+    onFeatures: vi.fn(),
+  });
+  poller.setFeed(feed);
+  await vi.advanceTimersByTimeAsync(0);
+  expect(status.mock.lastCall?.[1].state).toBe('too-large');
+  cap = 3_000_000;
+  await vi.advanceTimersByTimeAsync(pollInterval);
+  expect(status.mock.lastCall?.[1].state).toBe('ok');
+  poller.stop();
+});
+
+it('tells a feed it could not reach from one that answered with an error', async () => {
+  const status = vi.fn();
+  const poller = createLivePoller({
+    fetch: vi.fn().mockRejectedValue(new TypeError('Failed to fetch')),
+    onStatus: status,
+    onFeatures: vi.fn(),
+  });
+  poller.setFeed(feed);
+  await vi.advanceTimersByTimeAsync(0);
+  expect(status.mock.lastCall?.[1].error.reason).toBe('network');
+  poller.stop();
 });

@@ -2,12 +2,8 @@
 //
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
-import { describe, expect, it } from 'vitest';
-import { previewLayer } from './previewLayer';
-import type { Distribution } from './types';
-
-const distribution = (enhancement: Distribution['enhancement']) =>
-  ({ id: 'parking-stations.inventory', enhancement }) as Distribution;
+import { expect, it } from 'vitest';
+import { tileSource } from './previewLayer';
 
 const preview = {
   tiles:
@@ -17,33 +13,17 @@ const preview = {
   maxzoom: 16,
 };
 
-describe('previewLayer', () => {
-  it('turns the preview into a tile layer the server clusters', () => {
-    expect(
-      previewLayer(distribution({ recordCount: 42, preview }), {
-        title: 'Parking',
-        color: 'map-kind-1',
-      })
-    ).toEqual({
-      id: 'parking-stations.inventory',
-      title: 'Parking',
-      color: 'map-kind-1',
-      initial: undefined,
-      recordCount: 42,
-      source: {
-        type: 'tiles',
-        url: preview.tiles,
-        layers: ['stations'],
-        minzoom: 4,
-        maxzoom: 16,
-        serverClustering: true,
-      },
-    });
+it('turns a preview into a tile source the server clusters', () => {
+  expect(tileSource(preview)).toMatchObject({
+    type: 'tiles',
+    url: preview.tiles,
+    layers: ['stations'],
+    minzoom: 4,
+    maxzoom: 16,
+    serverClustering: true,
   });
+});
 
-  it('gives no layer for a distribution without a preview', () => {
-    expect(
-      previewLayer(distribution({ recordCount: 3 }), { title: 'Live' })
-    ).toBeUndefined();
-  });
+it('keys the records of a preview by their own id', () => {
+  expect(tileSource(preview).recordIdProperty).toBe('id');
 });

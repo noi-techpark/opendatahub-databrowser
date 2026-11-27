@@ -33,8 +33,7 @@ export const getSchema = (
 
   // Check if the path for a 200 (ok) response exists in the OpenAPI document
   const responseOk = doc?.paths?.[path]?.get?.responses?.['200'] as
-    | OpenAPIV3.ResponseObject
-    | undefined;
+    OpenAPIV3.ResponseObject | undefined;
 
   // Get the schema for the 'application/json' media type which should cover most of the cases
   const schemaBase = responseOk?.content?.['application/json']

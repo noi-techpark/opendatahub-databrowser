@@ -15,9 +15,7 @@
 export const stringifyQueryValue = (
   value: string | null | (string | null)[] | undefined,
   arraySerializer:
-    | 'commaDelimited'
-    | 'spaceDelimited'
-    | 'pipeDelimited' = 'commaDelimited'
+    'commaDelimited' | 'spaceDelimited' | 'pipeDelimited' = 'commaDelimited'
 ): string | null | undefined => {
   if (value == null) {
     return value;

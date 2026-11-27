@@ -2,11 +2,13 @@
 //
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
-import type { MapLayerSpec, MapTilesSource } from '@odh/design-system/map';
-import type { CatalogPreview, Distribution } from './types';
+import type { MapTilesSource } from '@odh/design-system/map';
+import type { CatalogPreview } from './types';
 
 // geo-api clusters the points of a preview itself, so the map asks it for
-// clusters instead of clustering in the browser
+// clusters instead of clustering in the browser. Its feature ids may carry a
+// suffix (`<id>/track/1`); the record's own id is the `id` of the feature's
+// data, so the map keys records by it, as links and record pages do
 export const tileSource = (
   preview: CatalogPreview,
   url = preview.tiles
@@ -17,22 +19,5 @@ export const tileSource = (
   minzoom: preview.minzoom,
   maxzoom: preview.maxzoom,
   serverClustering: true,
+  recordIdProperty: 'id',
 });
-
-export const previewLayer = (
-  distribution: Distribution,
-  look: { title: string; color?: string; initial?: string }
-): MapLayerSpec | undefined => {
-  const preview = distribution.enhancement?.preview;
-  if (preview == null) {
-    return undefined;
-  }
-  return {
-    id: distribution.id,
-    title: look.title,
-    color: look.color,
-    initial: look.initial,
-    recordCount: distribution.enhancement?.recordCount,
-    source: tileSource(preview),
-  };
-};

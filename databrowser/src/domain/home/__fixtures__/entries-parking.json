@@ -1,0 +1,34 @@
+{
+  "items": [
+    {
+      "closed": false,
+      "code": "parking-a22:2",
+      "datasetId": "parking-stations",
+      "distributionId": "parking-stations.inventory",
+      "distributionIds": ["parking-stations.inventory"],
+      "id": "parking-a22:2",
+      "kind": "ParkingStation",
+      "match": "codePrefix",
+      "point": [11.50247366, 46.99679503],
+      "title": "BRENNERO NORD",
+      "url": "https://mobility.api.opendatahub.com/v2/flat/ParkingStation?where=scode.eq.%22parking-a22%3A2%22"
+    },
+    {
+      "closed": false,
+      "code": "parking-a22:25",
+      "datasetId": "parking-stations",
+      "distributionId": "parking-stations.inventory",
+      "distributionIds": ["parking-stations.inventory"],
+      "id": "parking-a22:25",
+      "kind": "ParkingStation",
+      "match": "codePrefix",
+      "point": [11.08691411, 46.1417444],
+      "title": "PAGANELLA OVEST",
+      "url": "https://mobility.api.opendatahub.com/v2/flat/ParkingStation?where=scode.eq.%22parking-a22%3A25%22"
+    }
+  ],
+  "pagenumber": 1,
+  "pagesize": 20,
+  "total": 2,
+  "totalPages": 1
+}

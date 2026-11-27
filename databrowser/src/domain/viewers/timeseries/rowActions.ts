@@ -24,12 +24,14 @@ const stationOf = (row: unknown): { stype: string; scode: string } => {
   return { stype, scode };
 };
 
-export const stationChartsLocation = async (stype: string, scode: string) => {
-  const placed = (await fetchStationLatest(stype, scode)).flatMap(
+// The series of a station the charts can draw: its number and text series
+export const stationChartSeries = async (stype: string, scode: string) =>
+  (await fetchStationLatest(stype, scode)).flatMap(
     (summary) => toPlaced(seriesInfo(summary.ref, summary)) ?? []
   );
-  return chartsLocation(placed);
-};
+
+export const stationChartsLocation = async (stype: string, scode: string) =>
+  chartsLocation(await stationChartSeries(stype, scode));
 
 // Every number and text series of the station; the charts take the first ones
 export const showStationInCharts: RowAction = {

@@ -140,8 +140,7 @@ const useResponseErrors = (mutateError: Ref<Error | null>) => {
       // type fields contain true error messages. Those need to be returned
 
       const responseErrors = responseData.errors as
-        | Record<string, string | string[]>
-        | undefined;
+        Record<string, string | string[]> | undefined;
 
       if (responseErrors == null) {
         return {

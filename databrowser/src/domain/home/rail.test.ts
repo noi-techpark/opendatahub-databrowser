@@ -13,6 +13,7 @@ import {
   categoryLabelKey,
   datasetToggleState,
   datasetsInCategory,
+  keepOneFeed,
   mappableDistributions,
   toggleDataset,
 } from './rail';
@@ -67,4 +68,44 @@ it('toggles every distribution of a dataset and keeps the others', () => {
 
 it('names the label key of a category', () => {
   expect(categoryLabelKey('agriculture')).toBe('home.categories.agriculture');
+});
+
+const feeds = new Set(['bus', 'train']);
+
+it('replaces the live feed on the map by the one switched on', () => {
+  expect(
+    keepOneFeed(
+      new Set(['parking', 'bus', 'train']),
+      new Set(['parking', 'bus']),
+      feeds
+    )
+  ).toEqual({
+    enabled: new Set(['parking', 'train']),
+    replaced: 'bus',
+    refused: false,
+  });
+});
+
+it('switches on only the first feed of a dataset turned on as a whole', () => {
+  expect(keepOneFeed(new Set(['bus', 'train']), new Set(), feeds)).toEqual({
+    enabled: new Set(['bus']),
+    replaced: undefined,
+    refused: true,
+  });
+});
+
+it('keeps the first of two feeds a link names', () => {
+  const link = new Set(['train', 'bus']);
+  expect(keepOneFeed(link, link, feeds)).toEqual({
+    enabled: new Set(['train']),
+    replaced: 'bus',
+    refused: false,
+  });
+});
+
+it('leaves a single feed alone', () => {
+  expect(keepOneFeed(new Set(['parking', 'bus']), new Set(), feeds)).toEqual({
+    enabled: new Set(['parking', 'bus']),
+    refused: false,
+  });
 });

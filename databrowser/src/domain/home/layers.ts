@@ -2,7 +2,7 @@
 //
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
-import type { MapLayerSpec } from '@odh/design-system/map';
+import type { LayerFilter, MapLayerSpec } from '@odh/design-system/map';
 import { pickLocalized } from '../catalog/localized';
 import { tileSource } from '../catalog/previewLayer';
 import type {
@@ -184,5 +184,49 @@ export function paintLayers(layers: MapLayerSpec[]): MapLayerSpec[] {
       initial: initialOf(layer.title),
       children,
     };
+  });
+}
+
+/**
+ * The layers of the enabled distributions, painted in their order: a
+ * dataset's merged layer when all its tiled distributions are on, single
+ * layers otherwise, and the first enabled live feed.
+ */
+export function enabledLayers(
+  all: ReturnType<typeof distributionLayers>,
+  enabled: ReadonlySet<string>
+): { layers: MapLayerSpec[]; live?: LiveFeedSpec } {
+  const byId = new Map(all.layers.map((layer) => [layer.id, layer]));
+  const picked: MapLayerSpec[] = [];
+  for (const dataset of all.datasetLayers) {
+    const ids = dataset.children!.map((child) => child.id);
+    if (ids.every((id) => enabled.has(id))) picked.push(dataset);
+    else
+      picked.push(
+        ...ids.filter((id) => enabled.has(id)).map((id) => byId.get(id)!)
+      );
+  }
+  const live = all.live.find((feed) => enabled.has(feed.layerId));
+  if (live) picked.push(byId.get(live.layerId)!);
+  return { layers: paintLayers(picked), live };
+}
+
+/**
+ * The layers with the filter each takes. While anything is chosen, a tiles
+ * layer whose filters are not known yet is held back rather than drawn
+ * unfiltered.
+ */
+export function filteredLayers(
+  layers: MapLayerSpec[],
+  chosen: LayerFilter,
+  applied: Record<string, LayerFilter>,
+  pending: readonly string[]
+): MapLayerSpec[] {
+  const filtering = Object.keys(chosen).length > 0;
+  return layers.flatMap((layer) => {
+    if (layer.source?.type !== 'tiles') return [layer];
+    const filter = applied[layer.id];
+    if (pending.includes(layer.id) || (filtering && !filter)) return [];
+    return [filter ? { ...layer, source: { ...layer.source, filter } } : layer];
   });
 }

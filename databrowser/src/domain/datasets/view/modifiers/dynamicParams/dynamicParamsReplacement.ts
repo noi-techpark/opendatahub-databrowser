@@ -118,9 +118,7 @@ const applyReplacementsToTableView = (
 
 const applyReplacementsToSingleRecordView = <
   T extends
-    | DetailViewConfigWithType
-    | NewViewConfigWithType
-    | EditViewConfigWithType,
+    DetailViewConfigWithType | NewViewConfigWithType | EditViewConfigWithType,
 >(
   view: T,
   stringReplacer: StringReplacer,

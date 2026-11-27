@@ -36,7 +36,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
         <CardActions>
           <ButtonLink
             :size="Size.md"
-            :to="{ name: 'StartPage' }"
+            :to="{ name: HomePageName }"
             class="flex w-full items-center justify-center py-6 text-3xl md:w-fit"
             data-test="show-all-datasets"
           >
@@ -150,4 +150,5 @@ import { Size, Variant } from '../components/button/types';
 import IconMail from '../components/svg/IconMail.vue';
 import IconExternal from '../components/svg/IconExternal.vue';
 import PageGridContent from '../components/content/PageGridContent.vue';
+import { HomePageName } from '../domain/home/homeRoute';
 </script>

@@ -1,0 +1,62 @@
+{
+  "parking-stations": {
+    "id": "parking-stations",
+    "detail": {
+      "de": {
+        "description": "Parkh\u00e4user und Parkpl\u00e4tze in S\u00fcdtirol, im Trentino und in der Schweiz mit Kapazit\u00e4t und aktueller Belegung sowie die Parkanlagen, die mehrere Parkpl\u00e4tze zusammenfassen.",
+        "title": "Parkpl\u00e4tze"
+      },
+      "en": {
+        "description": "Car parks and parking areas in South Tyrol, Trentino and Switzerland with their capacity and current occupancy, and the parking facilities that group several car parks.",
+        "title": "Parking stations"
+      },
+      "it": {
+        "description": "Parcheggi in Alto Adige, Trentino e Svizzera con capacit\u00e0 e occupazione attuale, e le strutture di parcheggio che raggruppano pi\u00f9 parcheggi.",
+        "title": "Parcheggi"
+      }
+    },
+    "hasLanguage": ["en", "it", "de"],
+    "tags": ["transport", "mobility"],
+    "categories": ["mobility"]
+  },
+  "sta-public-transport": {
+    "id": "sta-public-transport",
+    "detail": {
+      "de": {
+        "description": "Fahrpl\u00e4ne und Echtzeitdaten des \u00f6ffentlichen Verkehrs in S\u00fcdtirol (Bus, Zug, Seilbahn) von STA, als GTFS, GTFS-RT, NeTEx italienisches Profil und SIRI.",
+        "title": "\u00d6ffentlicher Verkehr STA"
+      },
+      "en": {
+        "description": "Timetables and realtime data of public transport in South Tyrol (bus, train, cable car) from STA, as GTFS, GTFS-RT, NeTEx Italian profile and SIRI.",
+        "title": "STA public transport"
+      },
+      "it": {
+        "description": "Orari e dati in tempo reale del trasporto pubblico in Alto Adige (autobus, treno, funivia) di STA, in GTFS, GTFS-RT, NeTEx profilo italiano e SIRI.",
+        "title": "Trasporto pubblico STA"
+      }
+    },
+    "hasLanguage": ["en", "it", "de"],
+    "tags": ["transport", "mobility"],
+    "categories": ["mobility"]
+  },
+  "accommodation": {
+    "id": "accommodation",
+    "detail": {
+      "de": {
+        "description": "Hotels, Pensionen, Bed and Breakfasts, Bauernh\u00f6fe, Campingpl\u00e4tze, Ferienwohnungen, Jugendherbergen und H\u00fctten in S\u00fcdtirol und der Schweiz, mit Zimmern, Ausstattung und Kategorien.",
+        "title": "Unterk\u00fcnfte"
+      },
+      "en": {
+        "description": "Hotels, pensions, bed and breakfasts, farmhouses, campsites, apartments, youth hostels and mountain huts in South Tyrol and Switzerland, with their rooms, features and categories.",
+        "title": "Accommodation"
+      },
+      "it": {
+        "description": "Hotel, pensioni, bed and breakfast, agriturismi, campeggi, appartamenti, ostelli e rifugi in Alto Adige e in Svizzera, con camere, servizi e categorie.",
+        "title": "Alloggi"
+      }
+    },
+    "hasLanguage": ["en", "it", "de"],
+    "tags": ["tourism", "accommodation"],
+    "categories": ["tourism"]
+  }
+}

@@ -272,11 +272,9 @@ const schemaFromEndpointMethod = (
     // At this point, we know that the domain is tourism
 
     const responseOk = endpointMethod.responses?.[200] as
-      | OpenApi.ResponseObject
-      | undefined;
+      OpenApi.ResponseObject | undefined;
     const schema = responseOk?.content?.['application/json']?.schema as
-      | OpenApi.SchemaObject
-      | undefined;
+      OpenApi.SchemaObject | undefined;
 
     // In tourism API, there are two different shapes of the response schema:
     // 1. A paginated response, which has a specific shape (with properties like
@@ -309,11 +307,9 @@ const schemaFromEndpointMethod = (
 
   if (operation === 'create' || operation === 'update') {
     const requestBody = endpointMethod.requestBody as
-      | OpenApi.RequestBodyObject
-      | undefined;
+      OpenApi.RequestBodyObject | undefined;
     return requestBody?.content['application/json']?.schema as
-      | OpenApi.SchemaObject
-      | undefined;
+      OpenApi.SchemaObject | undefined;
   }
 };
 

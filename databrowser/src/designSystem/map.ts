@@ -2,9 +2,9 @@
 //
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
-// The map core with its stylesheet. The stylesheet is global: once a page
-// that imports this has loaded, its `.maplibregl-*` rules also restyle the
-// controls of the app's other maps
-import '@odh/design-system/map.css';
+// MapLibre's own stylesheet is global; the core's rules are scoped to its
+// maps, so the app's other maps keep their controls
+import 'maplibre-gl/dist/maplibre-gl.css';
+import '@odh/design-system/map-core.css';
 
 export { MapView } from '@odh/design-system/map';
