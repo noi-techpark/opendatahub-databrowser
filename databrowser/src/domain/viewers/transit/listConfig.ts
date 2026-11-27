@@ -38,7 +38,11 @@ const titleRoom = (column: ColumnDescriptor) =>
   (column.title ?? column.name).length * 10 + (column.filterable ? 90 : 40);
 
 const usesValueCell = (column: ColumnDescriptor) =>
-  column.ref != null || column.type === 'xml';
+  column.ref != null || column.type === 'xml' || column.type === 'id';
+
+// Untyped archive files and NeTEx nodes have no typed model.
+export const isNodeType = (type: TypeDescriptor) =>
+  type.layer == null || type.columns.some((column) => column.type === 'xml');
 
 // The types of the archive; a type of the descriptor whose file the archive
 // lacks has no entity

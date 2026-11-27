@@ -17,7 +17,9 @@ is on, the count of its hits, and types without hits fade -->
       <ContentAlignmentX class="flex items-center gap-1">
         <template v-for="(type, index) in types" :key="type.name">
           <span
-            v-if="type.layer == null && types[index - 1]?.layer != null"
+            v-if="
+              isNodeType(type) && (index === 0 || !isNodeType(types[index - 1]))
+            "
             class="mr-1 ml-3 border-l border-gray-300 pl-3 text-xs text-gray-700"
             :title="t('viewers.transit.tabs.untypedHint')"
             >{{ t('viewers.transit.tabs.untyped') }}</span
@@ -29,7 +31,7 @@ is on, the count of its hits, and types without hits fade -->
             :aria-current="type.name === active ? 'page' : undefined"
             :class="{
               'opacity-50': search != null && !(search.counts[type.name] > 0),
-              italic: type.layer == null,
+              italic: isNodeType(type),
             }"
             :data-test="`transit-tab-${type.name}`"
           />
@@ -49,6 +51,7 @@ import ContentDivider from '@/components/content/ContentDivider.vue';
 import TabLink from '@/components/tab/TabLink.vue';
 import type { SearchResult, TypeDescriptor } from './api/types';
 import { countText } from './present';
+import { isNodeType } from './listConfig';
 
 const props = defineProps<{
   types: TypeDescriptor[];

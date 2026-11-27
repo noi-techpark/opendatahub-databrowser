@@ -10,7 +10,8 @@ a link to each -->
 <template>
   <span
     v-if="cell != null"
-    class="inline-flex flex-wrap items-baseline gap-x-1.5"
+    class="inline-flex max-w-full flex-wrap items-baseline gap-x-1.5"
+    :title="cell.text"
   >
     <InternalLink
       v-if="cell.to"

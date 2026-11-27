@@ -7,6 +7,7 @@ import { recorded } from './__fixtures__/transitGraphHttp';
 import { t } from './__fixtures__/transitText';
 import type { EntityPage, GraphVersion, TypeDescriptor } from './api/types';
 import {
+  isNodeType,
   presentTypes,
   rowModel,
   tableConfig,
@@ -164,5 +165,17 @@ describe('a row of the list', () => {
       start_date: '2025-12-14',
       end_date: undefined,
     });
+  });
+});
+
+describe('NeTEx node types', () => {
+  it('recognizes nodes even when the service assigns them a layer', () => {
+    const netex = recorded<GraphVersion>('netex-graph');
+    expect(
+      isNodeType(netex.types.find((type) => type.name === 'codespace')!)
+    ).toBe(true);
+    expect(
+      isNodeType(netex.types.find((type) => type.name === 'service_journey')!)
+    ).toBe(false);
   });
 });
