@@ -43,9 +43,7 @@ export interface RawViewConfigWithType extends RawViewConfig, WithViewKey {
 }
 
 export type SingleRecordViewConfigWithType =
-  | DetailViewConfigWithType
-  | EditViewConfigWithType
-  | NewViewConfigWithType;
+  DetailViewConfigWithType | EditViewConfigWithType | NewViewConfigWithType;
 
 export type ViewConfigWithType =
   | ListViewConfigWithType

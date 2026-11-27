@@ -9,7 +9,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
       <component
         v-if="iconComponent"
         :is="iconComponent"
-        class="text-primary h-4 w-4 shrink-0 text-green-400"
+        class="h-4 w-4 shrink-0 text-green-400 text-primary"
       />
       <span class="text-lg font-semibold">{{ title }}</span>
       <component v-if="infoComponent" :is="infoComponent" />

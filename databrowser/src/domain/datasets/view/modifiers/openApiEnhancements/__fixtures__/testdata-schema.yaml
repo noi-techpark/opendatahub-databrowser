@@ -26,7 +26,7 @@ properties:
   # Deprecated FirstLevelNesting
   FooDeprecated:
     deprecated: true
-    description: "Obsolete, use Foo"
+    description: 'Obsolete, use Foo'
     $ref: '#/components/schemas/FirstLevelNesting'
 
   # Array of FirstLevelNesting (3 levels deep)
@@ -39,7 +39,7 @@ properties:
   LoreIpsumDeprecated:
     type: array
     deprecated: true
-    description: "Obsolete, use LoreIpsum"
+    description: 'Obsolete, use LoreIpsum'
     items:
       $ref: '#/components/schemas/FirstLevelNesting'
 
@@ -58,7 +58,7 @@ components:
         Deprecated:
           type: array
           deprecated: true
-          description: "Obsolete use Valid"
+          description: 'Obsolete use Valid'
           items:
             $ref: '#/components/schemas/DeprecatedStruct'
 
@@ -71,7 +71,7 @@ components:
         DeprecatedLeaf:
           type: string
           deprecated: true
-          description: "Obsolete use ValidSource"
+          description: 'Obsolete use ValidSource'
 
         NestedDetail:
           type: object
@@ -89,7 +89,7 @@ components:
         DeprecatedSource:
           type: string
           deprecated: true
-          description: "Obsolete"
+          description: 'Obsolete'
 
         NestedDeprecatedDetail:
           type: object

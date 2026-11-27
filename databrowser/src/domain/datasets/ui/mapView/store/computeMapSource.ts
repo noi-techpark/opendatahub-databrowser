@@ -154,8 +154,7 @@ const computeMapSourceFromGeoData = (
 
     // Access GeoData field dynamically
     const geoData = record[geoDataField] as
-      | Record<string, GeoDataEntry>
-      | undefined;
+      Record<string, GeoDataEntry> | undefined;
     if (!geoData) return [];
 
     // Find the appropriate entry

@@ -9,7 +9,13 @@ import datasets from './__fixtures__/datasets.json';
 import distributions from './__fixtures__/distributions.json';
 import mapDatasets from './__fixtures__/map-datasets.json';
 import mapDistributions from './__fixtures__/map-distributions.json';
-import { distributionLayers, paintLayers, singleTileUrl } from './layers';
+import {
+  distributionLayers,
+  enabledLayers,
+  filteredLayers,
+  paintLayers,
+  singleTileUrl,
+} from './layers';
 
 const ds = datasets.items as DatasetSummary[];
 
@@ -170,4 +176,107 @@ it('gives a dataset layer the colour of its first child', () => {
     'map-kind-1',
     'map-kind-2',
   ]);
+});
+
+const mapAll = distributionLayers(
+  { datasets: mapDs, distributions: mapItems },
+  'en'
+);
+
+it('draws a whole dataset as its merged layer', () => {
+  const { layers } = enabledLayers(
+    mapAll,
+    new Set([
+      'parking-stations.inventory',
+      'parking-stations.facilities-inventory',
+    ])
+  );
+  expect(layers.map(({ id }) => id)).toEqual(['parking-stations']);
+});
+
+it('draws a partly enabled dataset as single layers', () => {
+  const { layers } = enabledLayers(
+    mapAll,
+    new Set(['parking-stations.inventory', 'sta-public-transport.netex'])
+  );
+  expect(layers.map(({ id }) => id)).toEqual([
+    'parking-stations.inventory',
+    'sta-public-transport.netex',
+  ]);
+  expect(layers.map(({ color }) => color)).toEqual([
+    'map-kind-1',
+    'map-kind-2',
+  ]);
+});
+
+it('draws only the first enabled live feed', () => {
+  const { layers, live } = enabledLayers(
+    mapAll,
+    new Set([
+      'sta-public-transport.siri-vm',
+      'sta-public-transport.gtfs-rt-vehicle-positions-json',
+    ])
+  );
+  expect(layers).toHaveLength(1);
+  expect(live?.layerId).toBe(layers[0].id);
+});
+
+it('draws nothing when nothing is enabled', () => {
+  expect(enabledLayers(mapAll, new Set())).toEqual({
+    layers: [],
+    live: undefined,
+  });
+});
+
+it('filters each tiles layer by its own filter', () => {
+  const { layers } = enabledLayers(
+    mapAll,
+    new Set(['parking-stations.inventory', 'sta-public-transport.netex'])
+  );
+  const filtered = filteredLayers(
+    layers,
+    { active: ['true'] },
+    {
+      'parking-stations.inventory': { active: ['true'] },
+      'sta-public-transport.netex': {},
+    },
+    []
+  );
+  expect(filtered.map((layer) => layer.source)).toEqual([
+    expect.objectContaining({ filter: { active: ['true'] } }),
+    expect.objectContaining({ filter: {} }),
+  ]);
+});
+
+it('holds back a layer whose filters are pending', () => {
+  const { layers } = enabledLayers(
+    mapAll,
+    new Set(['parking-stations.inventory', 'sta-public-transport.netex'])
+  );
+  expect(
+    filteredLayers(
+      layers,
+      { active: ['true'] },
+      { 'sta-public-transport.netex': {} },
+      ['parking-stations.inventory']
+    ).map(({ id }) => id)
+  ).toEqual(['sta-public-transport.netex']);
+});
+
+it('holds back a tiles layer the filters have not reached while one is set', () => {
+  const { layers } = enabledLayers(
+    mapAll,
+    new Set(['parking-stations.inventory', 'sta-public-transport.siri-vm'])
+  );
+  expect(
+    filteredLayers(layers, { active: ['true'] }, {}, []).map(({ id }) => id)
+  ).toEqual(['sta-public-transport.siri-vm']);
+});
+
+it('draws every layer unfiltered while nothing is chosen', () => {
+  const { layers } = enabledLayers(
+    mapAll,
+    new Set(['parking-stations.inventory'])
+  );
+  expect(filteredLayers(layers, {}, {}, [])).toEqual(layers);
 });

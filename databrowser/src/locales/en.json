@@ -679,7 +679,6 @@
   "catalog": {
     "picker": {
       "title": "Choose a dataset",
-      "intro": "Datasets of the OpenDataHub catalog that the databrowser can show as a table.",
       "button": "Datasets",
       "search": "Search datasets",
       "datasets": "Datasets",
@@ -830,12 +829,157 @@
     }
   },
   "home": {
+    "title": "Open Data Hub map",
+    "rail": {
+      "title": "Datasets",
+      "category": "Category",
+      "allCategories": "All categories",
+      "noDataset": "No dataset of this category has a map.",
+      "loading": "Loading datasets",
+      "error": "The datasets could not be loaded from the catalog.",
+      "distributions": "{count} distribution | {count} distributions",
+      "onMap": "{count} on the map",
+      "showDataset": "Show all of {title} on the map",
+      "live": "Live",
+      "openPage": "Open page",
+      "openPageOf": "Open the page of {title}",
+      "summary": "Nothing on the map yet | {count} layer on the map | {count} layers on the map"
+    },
     "categories": {
       "environment": "Environment",
       "mobility": "Mobility",
       "tourism": "Tourism",
       "agriculture": "Agriculture",
       "municipality": "Municipality"
+    },
+    "filters": {
+      "open": "Filters",
+      "title": "Map filters",
+      "close": "Close",
+      "labels": {
+        "title": "Filters",
+        "active": "{count} set",
+        "all": "All",
+        "yes": "Yes",
+        "no": "No",
+        "search": "Search {name}",
+        "noMatches": "No value matches.",
+        "onlyFor": "Only {layers}",
+        "other": "{count} more with other values",
+        "clear": "Clear filters",
+        "loading": "Loading filters",
+        "failed": "Some filters could not be loaded; those layers are shown unfiltered.",
+        "failedBadge": "Error",
+        "retry": "Try again",
+        "tooMany": "No more values can be chosen."
+      },
+      "names": {
+        "active": "Active",
+        "origin": "Origin",
+        "source": "Source",
+        "route_short_name": "Line"
+      }
+    },
+    "map": {
+      "empty": "Switch on a dataset to see it here.",
+      "labels": {
+        "map": "Map",
+        "list": "Features in view",
+        "cluster": "{count} places",
+        "close": "Close details",
+        "loading": "Loading map",
+        "loadError": "The map could not be loaded.",
+        "keyboard": "Places on the map. Use the arrow keys to move between them, Enter to choose (Shift+Enter opens the places of a cluster), Escape to clear.",
+        "search": "Search places",
+        "inView": "{shown} of {total} places in view",
+        "matches": "{shown} of {total} places match",
+        "noneInView": "No places in view. Zoom out.",
+        "noMatches": "No place matches.",
+        "zoomIn": "Zoom in",
+        "back": "Back to the list",
+        "showMore": "Show more",
+        "clusterPartial": "This list shows only some of the places. Zoom in to see them all.",
+        "chosen": "{label} selected",
+        "inClusters": "and {count} more in clusters: zoom in",
+        "nothingOn": "Nothing is switched on.",
+        "noneInArea": "No places in this area.",
+        "noLongerReported": "No longer reported",
+        "groupHere": "{count} places here",
+        "zoomed": "Zoomed to {count} places",
+        "zoomTo": "Zoom in to see {layer}",
+        "perLayer": "Places per layer",
+        "showPlaces": "Show {count} places"
+      }
+    },
+    "live": {
+      "pause": "Pause",
+      "resume": "Resume",
+      "paused": "paused",
+      "loading": "loading",
+      "vehicles": "{count} vehicle | {count} vehicles",
+      "empty": "the feed is reachable but reports no vehicle",
+      "age": "updated {seconds} s ago",
+      "withAge": "{state}, {age}",
+      "replaced": "Only one live feed at a time: {current} replaced {previous}.",
+      "dismiss": "Dismiss",
+      "error": {
+        "status": "the feed answered with an error {status}",
+        "size": "the feed is too large to read on this device",
+        "format": "the feed could not be read",
+        "url": "the feed address is not valid",
+        "timeout": "the feed did not answer in time",
+        "network": "the feed could not be reached"
+      },
+      "refused": "Only one live feed at a time: {current} is shown.",
+      "on": "{title} is live on the map.",
+      "pausedOf": "{title} is paused."
+    },
+    "search": {
+      "label": "Search entries and datasets, or paste an API URL",
+      "placeholder": "Search or paste a URL",
+      "clear": "Clear the search",
+      "results": "Search results",
+      "count": "No results | One result | {n} results",
+      "groups": {
+        "url": "Pasted URL",
+        "entries": "Entries",
+        "datasets": "Datasets"
+      },
+      "url": {
+        "loading": "Looking up the URL in the catalog…",
+        "unknown": "No distribution of the catalog serves this URL.",
+        "failed": "The catalog could not be read, so the URL cannot be looked up.",
+        "table": "Opens the table of its distribution.",
+        "record": "Opens the record in its distribution.",
+        "live": "Shows its vehicles live on the map.",
+        "chooser": "More than one distribution serves this URL: choose one."
+      },
+      "entriesBusy": "The entry search is busy.",
+      "retry": "Try again",
+      "entriesFailed": "Entries could not be searched.",
+      "datasetsFailed": "Datasets could not be searched.",
+      "loading": "Searching…",
+      "empty": "No entries or datasets match “{query}”.",
+      "tooLong": "The text is too long to search: at most {max} characters."
+    },
+    "selection": {
+      "distribution": "Distribution",
+      "dataset": "Dataset",
+      "loading": "Loading the distribution…",
+      "failed": "The catalog could not be read, so only the distribution page can be opened.",
+      "openEntry": "Open entry",
+      "openFeed": "Open feed",
+      "openDistribution": "Open distribution",
+      "showInCharts": "Show in charts",
+      "chartsFailed": "The series of this station could not be read.",
+      "chartsEmpty": "This station has no number or text series to chart.",
+      "unavailable": "The selected entry cannot be shown on the map.",
+      "clear": "Clear the selection"
+    },
+    "viewSwitch": {
+      "label": "View",
+      "map": "Map",
+      "charts": "Charts"
     }
   }
 }

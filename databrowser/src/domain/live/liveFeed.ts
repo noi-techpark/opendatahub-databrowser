@@ -8,6 +8,9 @@ export const pollInterval = 20_000;
 
 export const maxFeedBytes = 3_000_000;
 
+// A phone on a metered connection pays for every poll
+export const maxPhoneFeedBytes = 1_000_000;
+
 export type LiveKind = 'gtfs-rt-json' | 'siri-vm-xml';
 
 export interface LiveFeed {
@@ -47,7 +50,8 @@ export function liveFeed(
   return undefined;
 }
 
-export type FeedFailure = 'status' | 'size' | 'format' | 'url' | 'timeout';
+export type FeedFailure =
+  'status' | 'size' | 'format' | 'url' | 'timeout' | 'network';
 
 export class FeedError extends Error {
   constructor(

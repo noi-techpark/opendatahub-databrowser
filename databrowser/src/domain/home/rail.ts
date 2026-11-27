@@ -59,3 +59,26 @@ export function toggleDataset(
 
 export const categoryLabelKey = (category: string) =>
   `home.categories.${category}`;
+
+/**
+ * One live feed at a time: of the feeds in `next`, the first one newly
+ * switched on stays. The page is told which feed it displaced, or that a feed
+ * asked for with it was left off.
+ */
+export function keepOneFeed(
+  next: ReadonlySet<string>,
+  previous: ReadonlySet<string>,
+  live: ReadonlySet<string>
+): { enabled: Set<string>; replaced?: string; refused: boolean } {
+  const feeds = [...next].filter((id) => live.has(id));
+  if (feeds.length < 2) return { enabled: new Set(next), refused: false };
+  const kept = feeds.find((id) => !previous.has(id)) ?? feeds[0];
+  const enabled = new Set(
+    [...next].filter((id) => !live.has(id) || id === kept)
+  );
+  return {
+    enabled,
+    replaced: feeds.find((id) => id !== kept && previous.has(id)),
+    refused: feeds.some((id) => id !== kept && !previous.has(id)),
+  };
+}

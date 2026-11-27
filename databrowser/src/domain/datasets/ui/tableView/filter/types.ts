@@ -49,8 +49,7 @@ export type MobilityFilterOption = SelectOption & {
 };
 
 export type FilterOperator = (
-  | TourismFilterOperator
-  | MobilityFilterOperator
+  TourismFilterOperator | MobilityFilterOperator
 )[number];
 
 export type FilterOption = TourismFilterOption | MobilityFilterOption;

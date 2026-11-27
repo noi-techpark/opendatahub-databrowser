@@ -45,10 +45,16 @@ export function entriesProblem(
 const isUnauthorized = (error: unknown) =>
   error instanceof AxiosError && error.response?.status === 401;
 
+/** How many entries to ask for, and the one distribution to search in. */
+export interface EntryScope {
+  pagesize?: number;
+  distributionId?: string;
+}
+
 export const searchEntries = async (
   q: string,
   lang: string,
-  pagesize = 20,
+  { pagesize = 20, distributionId }: EntryScope = {},
   signal?: AbortSignal,
   token?: string
 ) => {
@@ -56,7 +62,7 @@ export const searchEntries = async (
     throw new RangeError('Entry search queries cannot exceed 100 characters');
   return catalogGet<CatalogPage<Entry>>(
     '/entries',
-    { q, lang, pagesize },
+    { q, lang, pagesize, ...(distributionId && { distributionId }) },
     { signal, token }
   );
 };
@@ -76,16 +82,25 @@ export const searchDatasets = (
 export const entrySearchKey = (
   q: string,
   lang: string,
-  pagesize: number,
+  scope: EntryScope,
   authenticated: boolean,
   subject: string | null
-) => ['catalog', 'entries', q, lang, pagesize, authenticated, subject];
+) => [
+  'catalog',
+  'entries',
+  q,
+  lang,
+  scope.pagesize ?? 20,
+  scope.distributionId ?? null,
+  authenticated,
+  subject,
+];
 
 export function useEntrySearch(
   q: MaybeRef<string>,
   lang: MaybeRef<string>,
   enabled: MaybeRef<boolean>,
-  pagesize = 20
+  scope: MaybeRef<EntryScope> = {}
 ) {
   const auth = useAuth();
   // A token the catalog refused searches anonymously, under the anonymous
@@ -101,7 +116,7 @@ export function useEntrySearch(
       entrySearchKey(
         toValue(q),
         toValue(lang),
-        pagesize,
+        toValue(scope),
         token.value != null,
         token.value != null ? auth.subject : null
       )
@@ -112,7 +127,7 @@ export function useEntrySearch(
         return await searchEntries(
           toValue(q),
           toValue(lang),
-          pagesize,
+          toValue(scope),
           signal,
           sent
         );

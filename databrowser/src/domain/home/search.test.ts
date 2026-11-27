@@ -94,11 +94,28 @@ afterEach(() => {
 });
 
 it('sends the bearer with an entry search', async () => {
-  await searchEntries('103', 'it', 5, undefined, 'token');
+  await searchEntries('103', 'it', { pagesize: 5 }, undefined, 'token');
   expect(get).toHaveBeenCalledWith(
     '/entries',
     { q: '103', lang: 'it', pagesize: 5 },
     { signal: undefined, token: 'token' }
+  );
+});
+
+it('searches the entries of one distribution', async () => {
+  await searchEntries('103', 'en', {
+    pagesize: 5,
+    distributionId: 'parking-stations.inventory',
+  });
+  expect(get).toHaveBeenCalledWith(
+    '/entries',
+    {
+      q: '103',
+      lang: 'en',
+      pagesize: 5,
+      distributionId: 'parking-stations.inventory',
+    },
+    { signal: undefined, token: undefined }
   );
 });
 
@@ -147,11 +164,11 @@ it('combines results with a resolved pasted URL', () => {
 });
 
 it('partitions the entry key by sign-in and subject', () => {
-  expect(entrySearchKey('103', 'en', 20, false, null)).not.toEqual(
-    entrySearchKey('103', 'en', 20, true, 'editor')
+  expect(entrySearchKey('103', 'en', {}, false, null)).not.toEqual(
+    entrySearchKey('103', 'en', {}, true, 'editor')
   );
-  expect(entrySearchKey('103', 'en', 20, false, null)).toEqual(
-    entrySearchKey('103', 'en', 20, false, null)
+  expect(entrySearchKey('103', 'en', {}, false, null)).toEqual(
+    entrySearchKey('103', 'en', {}, false, null)
   );
 });
 
@@ -211,8 +228,8 @@ it('refetches entries only when the signed-in subject changes', async () => {
 it('caches the anonymous answer after a refused token under the anonymous key only', async () => {
   const auth = useAuth();
   auth.authenticate(token('editor-1', 'expired'));
-  const signedIn = entrySearchKey('103', 'en', 20, true, 'editor-1');
-  const anonymous = entrySearchKey('103', 'en', 20, false, null);
+  const signedIn = entrySearchKey('103', 'en', {}, true, 'editor-1');
+  const anonymous = entrySearchKey('103', 'en', {}, false, null);
   const page = { items: [{ id: 'public' }] };
   get.mockRejectedValueOnce(failure(401)).mockResolvedValueOnce(page);
   const { result, client } = mount(() => useEntrySearch('103', 'en', true));

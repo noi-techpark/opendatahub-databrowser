@@ -1,0 +1,47 @@
+{
+  "items": [
+    {
+      "closed": false,
+      "code": "103",
+      "datasetId": "parking-stations",
+      "distributionId": "parking-stations.inventory",
+      "distributionIds": ["parking-stations.inventory"],
+      "id": "103",
+      "kind": "ParkingStation",
+      "match": "code",
+      "point": [11.355115, 46.497805],
+      "title": "P03 - Piazza Walther",
+      "url": "https://mobility.api.opendatahub.com/v2/flat/ParkingStation?where=scode.eq.%22103%22"
+    },
+    {
+      "closed": false,
+      "code": "1032",
+      "datasetId": "e-charging-stations",
+      "distributionId": "e-charging-stations.inventory",
+      "distributionIds": ["e-charging-stations.inventory"],
+      "id": "1032",
+      "kind": "EChargingStation",
+      "match": "codePrefix",
+      "point": [14.502962, 48.513264],
+      "title": "Chargingstation 1032_1",
+      "url": "https://mobility.api.opendatahub.com/v2/flat/EChargingStation?where=scode.eq.%221032%22"
+    },
+    {
+      "closed": false,
+      "code": "CH*EPO:CH*EPO*E0001809",
+      "datasetId": "e-charging-stations",
+      "distributionId": "e-charging-stations.inventory",
+      "distributionIds": ["e-charging-stations.inventory"],
+      "id": "CH*EPO:CH*EPO*E0001809",
+      "kind": "EChargingStation",
+      "match": "title",
+      "point": [7.879024, 46.670946],
+      "title": "PP 103",
+      "url": "https://mobility.api.opendatahub.com/v2/flat/EChargingStation?where=scode.eq.%22CH%2AEPO%3ACH%2AEPO%2AE0001809%22"
+    }
+  ],
+  "pagenumber": 1,
+  "pagesize": 20,
+  "total": 3,
+  "totalPages": 1
+}

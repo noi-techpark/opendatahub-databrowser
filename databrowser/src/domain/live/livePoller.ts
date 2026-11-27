@@ -32,19 +32,11 @@ export type LiveStatus =
   | { state: 'ok' | 'empty'; updatedAt: number; count: number }
   | { state: 'too-large' | 'error'; error: FeedError; updatedAt?: number };
 
-export function updateAge(
-  status: LiveStatus,
-  now = Date.now()
-): number | undefined {
-  return status.updatedAt == null
-    ? undefined
-    : Math.max(0, now - status.updatedAt);
-}
-
 export interface LivePollerOptions {
   onFeatures: (id: string, features: MapFeatureInput[]) => void;
   onStatus: (id: string, status: LiveStatus) => void;
-  maxBytes?: number;
+  /** Read before every request, so a page that turns narrow takes the smaller cap from its next read. */
+  maxBytes?: () => number;
   fetch?: typeof fetch;
   now?: () => number;
   page?: Pick<Document, 'hidden' | 'addEventListener' | 'removeEventListener'>;
@@ -98,7 +90,7 @@ export function createLivePoller(options: LivePollerOptions) {
         }
         const text = await readCapped(
           response,
-          options.maxBytes ?? maxFeedBytes
+          options.maxBytes?.() ?? maxFeedBytes
         );
         return feed.kind === 'gtfs-rt-json'
           ? decodeGtfsRtJson(text)
@@ -129,7 +121,9 @@ export function createLivePoller(options: LivePollerOptions) {
       )
         return;
       failures += 1;
-      const error = err instanceof FeedError ? err : new FeedError('status');
+      // fetch rejects, rather than answering, when the browser is offline or
+      // the feed refuses the page's origin
+      const error = err instanceof FeedError ? err : new FeedError('network');
       options.onStatus(feed.layerId, {
         state: error.reason === 'size' ? 'too-large' : 'error',
         error,

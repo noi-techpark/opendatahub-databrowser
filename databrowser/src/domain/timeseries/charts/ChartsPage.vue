@@ -7,6 +7,9 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 <template>
   <AppLayout :show-app-footer="false">
     <ContentDivider />
+    <div class="flex border-b border-gray-300 px-3 py-2 md:px-4">
+      <ViewSwitch current="charts" />
+    </div>
     <div class="flex flex-1 flex-col md:flex-row" data-test="charts-page">
       <aside
         class="border-b border-gray-300 md:w-72 md:shrink-0 md:border-r md:border-b-0"
@@ -164,6 +167,7 @@ import ToggleCustom from '@/components/toggle/ToggleCustom.vue';
 import IconStrokedArrowDown from '@/components/svg/IconStrokedArrowDown.vue';
 import AppLayout from '@/layouts/AppLayout.vue';
 import { computeCatalogRecordLocation } from '../../catalog/catalogLocation';
+import ViewSwitch from '../../home/ui/ViewSwitch.vue';
 import { MAX_PER_PANEL, MAX_SERIES } from '../chartsUrlState';
 import RangePicker from '../ui/RangePicker.vue';
 import ChartsPanel from './ChartsPanel.vue';

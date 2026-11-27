@@ -7,6 +7,7 @@ import { catalogDatasetUrl } from './domain/catalog/catalogApi';
 import { createLegacyRouteGuard } from './domain/catalog/legacyRouteGuard';
 import { CatalogPage } from './domain/catalog/routeNames';
 import { ViewKey } from './domain/datasets/config/types';
+import { HomePageName } from './domain/home/homeRoute';
 import { ChartsPageName } from './domain/timeseries/chartsRoute';
 
 export const DatasetPage: Record<Uppercase<ViewKey>, string> = {
@@ -70,17 +71,12 @@ export const router = createRouter({
     },
     {
       path: '/',
-      component: () => import('./pages/StartPage.vue'),
-      name: 'StartPage',
+      component: () => import('./pages/HomePage.vue'),
+      name: HomePageName,
     },
     // Fake data and fixed strings: it must not reach a production build
     ...(import.meta.env.DEV
       ? [
-          {
-            path: '/home-preview',
-            component: () => import('./pages/HomePreviewPage.vue'),
-            name: 'HomePreviewPage',
-          },
           {
             path: '/chart-preview',
             component: () => import('./pages/ChartPreviewPage.vue'),
@@ -96,7 +92,7 @@ export const router = createRouter({
         window.location.assign(catalogDatasetUrl(String(to.params.id)));
         return false;
       },
-      component: () => import('./pages/StartPage.vue'),
+      component: () => import('./pages/HomePage.vue'),
     },
     {
       path: '/:pathMatch(.*)*',
