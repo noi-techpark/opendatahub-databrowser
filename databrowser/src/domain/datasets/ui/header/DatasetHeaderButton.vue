@@ -11,7 +11,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
       variant="ghost"
       :disabled="disabled"
       :unavailable="unavailable"
-      :aria-label="ariaLabel ?? undefined"
+      :aria-label="ariaLabel ?? (narrow ? label : undefined)"
       :aria-describedby="description ? descriptionId : undefined"
       :active="active"
       :href="href ?? undefined"
@@ -37,6 +37,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 <script setup lang="ts">
 import { useId, type Component } from 'vue';
 import ButtonCustom from '@/components/button/ButtonCustom.vue';
+import { useNarrowScreen } from '@/domain/home/useNarrowScreen';
 
 withDefaults(
   defineProps<{
@@ -66,6 +67,9 @@ withDefaults(
 );
 
 const descriptionId = useId();
+
+// Below md the label is hidden, so a phone's screen reader hears it this way
+const narrow = useNarrowScreen();
 
 const emit = defineEmits<{
   (e: 'click'): void;

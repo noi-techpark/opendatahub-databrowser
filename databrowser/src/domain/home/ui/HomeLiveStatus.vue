@@ -39,14 +39,32 @@ SPDX-License-Identifier: AGPL-3.0-or-later
     >
       {{ paused ? t('home.live.resume') : t('home.live.pause') }}
     </button>
+    <button
+      v-if="large && choice === 'manual'"
+      type="button"
+      class="min-h-9 shrink-0 rounded-sm px-2 font-semibold text-green-500 hover:bg-green-400/10"
+      data-test="home-live-refresh"
+      @click="emit('refresh')"
+    >
+      {{ t('live.bar.readNow') }}
+    </button>
   </div>
+  <LargeFeedNotice
+    v-if="large"
+    class="pointer-events-auto max-w-full rounded-sm border border-gray-300 bg-white px-3 py-1.5"
+    :bytes="large.bytes"
+    :choice="choice"
+    @choose="emit('choose', $event)"
+  />
 </template>
 
 <script setup lang="ts">
 import { useIntervalFn, useNow } from '@vueuse/core';
 import { computed, nextTick, onMounted, ref } from 'vue';
 import { useI18n } from 'vue-i18n';
-import type { LiveStatus } from '../../live/livePoller';
+import type { LargeFeedChoice } from '../../live/liveFeed';
+import type { LiveSize, LiveStatus } from '../../live/livePoller';
+import LargeFeedNotice from '../../live/ui/LargeFeedNotice.vue';
 import type { LiveNotice } from '../useHome';
 
 const props = withDefaults(
@@ -56,11 +74,22 @@ const props = withDefaults(
     updatedAt?: number;
     /** Why a feed asked for is not shown; `replaced` holds its title. */
     notice?: LiveNotice;
+    size?: LiveSize;
+    choice: LargeFeedChoice;
   }>(),
-  { status: undefined, updatedAt: undefined, notice: undefined }
+  {
+    status: undefined,
+    updatedAt: undefined,
+    notice: undefined,
+    size: undefined,
+  }
 );
 
-const emit = defineEmits<{ dismiss: [] }>();
+const emit = defineEmits<{
+  dismiss: [];
+  refresh: [];
+  choose: [LargeFeedChoice];
+}>();
 
 const paused = defineModel<boolean>('paused', { required: true });
 
@@ -80,10 +109,12 @@ const age = computed(() =>
       })
 );
 
+const large = computed(() => (props.size?.large ? props.size : undefined));
+
 const failure = computed(() => {
   const status = props.status;
-  return status?.state === 'error' || status?.state === 'too-large'
-    ? t(`home.live.error.${status.error.reason}`, {
+  return status?.state === 'error'
+    ? t(`live.error.${status.error.reason}`, {
         status: status.error.status ?? '',
       })
     : undefined;

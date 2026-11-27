@@ -1,0 +1,279 @@
+{
+  "last_updated": 1795771578,
+  "ttl": 0,
+  "version": "2.1",
+  "data": {
+    "bikes": [
+      {
+        "bike_id": "1021591541",
+        "lat": 46.67243223284922,
+        "lon": 11.159045917650577,
+        "is_reserved": true,
+        "is_disabled": false,
+        "vehicle_type_id": "bike",
+        "station_id": "1269278439"
+      },
+      {
+        "bike_id": "1041071595",
+        "lat": 46.668247,
+        "lon": 11.159412,
+        "is_reserved": true,
+        "is_disabled": false,
+        "vehicle_type_id": "bike",
+        "station_id": "1371339801"
+      },
+      {
+        "bike_id": "1048632756",
+        "lat": 46.672564490019724,
+        "lon": 11.150384659854952,
+        "is_reserved": true,
+        "is_disabled": false,
+        "vehicle_type_id": "bike",
+        "station_id": "304968321"
+      },
+      {
+        "bike_id": "1063205539",
+        "lat": 46.67786896959226,
+        "lon": 11.15129499195684,
+        "is_reserved": true,
+        "is_disabled": false,
+        "vehicle_type_id": "bike",
+        "station_id": "unknown"
+      },
+      {
+        "bike_id": "1108091915",
+        "lat": 46.668247,
+        "lon": 11.159412,
+        "is_reserved": true,
+        "is_disabled": false,
+        "vehicle_type_id": "bike",
+        "station_id": "1371339801"
+      },
+      {
+        "bike_id": "1112277873",
+        "lat": 46.673749,
+        "lon": 11.148922,
+        "is_reserved": true,
+        "is_disabled": false,
+        "vehicle_type_id": "bike",
+        "station_id": "1034990009"
+      },
+      {
+        "bike_id": "1128009659",
+        "lat": 46.65615523637572,
+        "lon": 11.148548058862211,
+        "is_reserved": true,
+        "is_disabled": false,
+        "vehicle_type_id": "bike",
+        "station_id": "770559437"
+      },
+      {
+        "bike_id": "119860741",
+        "lat": 46.65615523637572,
+        "lon": 11.148548058862211,
+        "is_reserved": true,
+        "is_disabled": false,
+        "vehicle_type_id": "bike",
+        "station_id": "770559437"
+      },
+      {
+        "bike_id": "1207849776",
+        "lat": 46.673749,
+        "lon": 11.148922,
+        "is_reserved": true,
+        "is_disabled": false,
+        "vehicle_type_id": "bike",
+        "station_id": "1034990009"
+      },
+      {
+        "bike_id": "1281821998",
+        "lat": 46.669995545214924,
+        "lon": 11.165031091236884,
+        "is_reserved": true,
+        "is_disabled": false,
+        "vehicle_type_id": "bike",
+        "station_id": "135754129"
+      },
+      {
+        "bike_id": "1302357886",
+        "lat": 46.67243223284922,
+        "lon": 11.159045917650577,
+        "is_reserved": true,
+        "is_disabled": false,
+        "vehicle_type_id": "bike",
+        "station_id": "1269278439"
+      },
+      {
+        "bike_id": "1359037427",
+        "lat": 46.668247,
+        "lon": 11.159412,
+        "is_reserved": true,
+        "is_disabled": false,
+        "vehicle_type_id": "bike",
+        "station_id": "1371339801"
+      },
+      {
+        "bike_id": "1406153788",
+        "lat": 46.67243223284922,
+        "lon": 11.159045917650577,
+        "is_reserved": true,
+        "is_disabled": false,
+        "vehicle_type_id": "bike",
+        "station_id": "1269278439"
+      },
+      {
+        "bike_id": "1516382296",
+        "lat": 46.65615523637572,
+        "lon": 11.148548058862211,
+        "is_reserved": true,
+        "is_disabled": false,
+        "vehicle_type_id": "bike",
+        "station_id": "770559437"
+      },
+      {
+        "bike_id": "1524760848",
+        "lat": 46.67243223284922,
+        "lon": 11.159045917650577,
+        "is_reserved": true,
+        "is_disabled": false,
+        "vehicle_type_id": "bike",
+        "station_id": "1269278439"
+      },
+      {
+        "bike_id": "153499966",
+        "lat": 46.668247,
+        "lon": 11.159412,
+        "is_reserved": true,
+        "is_disabled": false,
+        "vehicle_type_id": "bike",
+        "station_id": "1371339801"
+      },
+      {
+        "bike_id": "1549688608",
+        "lat": 46.672564490019724,
+        "lon": 11.150384659854952,
+        "is_reserved": true,
+        "is_disabled": false,
+        "vehicle_type_id": "bike",
+        "station_id": "304968321"
+      },
+      {
+        "bike_id": "1601645294",
+        "lat": 46.67786896959226,
+        "lon": 11.15129499195684,
+        "is_reserved": true,
+        "is_disabled": false,
+        "vehicle_type_id": "bike",
+        "station_id": "unknown"
+      },
+      {
+        "bike_id": "1610831303",
+        "lat": 46.672564490019724,
+        "lon": 11.150384659854952,
+        "is_reserved": true,
+        "is_disabled": false,
+        "vehicle_type_id": "bike",
+        "station_id": "304968321"
+      },
+      {
+        "bike_id": "1620182844",
+        "lat": 46.65615523637572,
+        "lon": 11.148548058862211,
+        "is_reserved": true,
+        "is_disabled": false,
+        "vehicle_type_id": "bike",
+        "station_id": "770559437"
+      },
+      {
+        "bike_id": "1631287731",
+        "lat": 46.668247,
+        "lon": 11.159412,
+        "is_reserved": true,
+        "is_disabled": false,
+        "vehicle_type_id": "bike",
+        "station_id": "1371339801"
+      },
+      {
+        "bike_id": "1683478213",
+        "lat": 46.67786896959226,
+        "lon": 11.15129499195684,
+        "is_reserved": true,
+        "is_disabled": false,
+        "vehicle_type_id": "bike",
+        "station_id": "unknown"
+      },
+      {
+        "bike_id": "1711801370",
+        "lat": 46.67243223284922,
+        "lon": 11.159045917650577,
+        "is_reserved": true,
+        "is_disabled": false,
+        "vehicle_type_id": "bike",
+        "station_id": "1269278439"
+      },
+      {
+        "bike_id": "174456788",
+        "lat": 46.669995545214924,
+        "lon": 11.165031091236884,
+        "is_reserved": true,
+        "is_disabled": false,
+        "vehicle_type_id": "bike",
+        "station_id": "135754129"
+      },
+      {
+        "bike_id": "1804321953",
+        "lat": 46.673749,
+        "lon": 11.148922,
+        "is_reserved": true,
+        "is_disabled": false,
+        "vehicle_type_id": "bike",
+        "station_id": "1034990009"
+      },
+      {
+        "bike_id": "1851966409",
+        "lat": 46.668247,
+        "lon": 11.159412,
+        "is_reserved": true,
+        "is_disabled": false,
+        "vehicle_type_id": "bike",
+        "station_id": "1371339801"
+      },
+      {
+        "bike_id": "1859289626",
+        "lat": 46.67243223284922,
+        "lon": 11.159045917650577,
+        "is_reserved": true,
+        "is_disabled": false,
+        "vehicle_type_id": "bike",
+        "station_id": "1269278439"
+      },
+      {
+        "bike_id": "1886942532",
+        "lat": 46.67786896959226,
+        "lon": 11.15129499195684,
+        "is_reserved": true,
+        "is_disabled": false,
+        "vehicle_type_id": "bike",
+        "station_id": "unknown"
+      },
+      {
+        "bike_id": "1891943972",
+        "lat": 46.673749,
+        "lon": 11.148922,
+        "is_reserved": true,
+        "is_disabled": false,
+        "vehicle_type_id": "bike",
+        "station_id": "1034990009"
+      },
+      {
+        "bike_id": "194765756",
+        "lat": 46.668247,
+        "lon": 11.159412,
+        "is_reserved": true,
+        "is_disabled": false,
+        "vehicle_type_id": "bike",
+        "station_id": "1371339801"
+      }
+    ]
+  }
+}

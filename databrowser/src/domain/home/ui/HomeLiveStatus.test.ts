@@ -8,7 +8,8 @@ import { nextTick } from 'vue';
 import { createI18n } from 'vue-i18n';
 import en from '@/locales/en.json';
 import { FeedError } from '../../live/liveFeed';
-import type { LiveStatus } from '../../live/livePoller';
+import type { LargeFeedChoice } from '../../live/liveFeed';
+import type { LiveSize, LiveStatus } from '../../live/livePoller';
 import type { LiveNotice } from '../useHome';
 import HomeLiveStatus from './HomeLiveStatus.vue';
 
@@ -29,10 +30,18 @@ const mountStatus = (
     paused = false,
     updatedAt,
     notice,
-  }: { paused?: boolean; updatedAt?: number; notice?: LiveNotice } = {}
+    size,
+    choice = 'live',
+  }: {
+    paused?: boolean;
+    updatedAt?: number;
+    notice?: LiveNotice;
+    size?: LiveSize;
+    choice?: LargeFeedChoice;
+  } = {}
 ) =>
   mount(HomeLiveStatus, {
-    props: { title: 'Buses', status, updatedAt, paused, notice },
+    props: { title: 'Buses', status, updatedAt, paused, notice, size, choice },
     global: {
       plugins: [createI18n({ legacy: false, locale: 'en', messages: { en } })],
     },
@@ -40,7 +49,12 @@ const mountStatus = (
 
 it('counts the vehicles and says how old the positions are', () => {
   const status = mountStatus(
-    { state: 'ok', count: 12, updatedAt: now - 5000 },
+    {
+      state: 'ok',
+      count: 12,
+      updatedAt: now - 5000,
+      size: { bytes: 900, large: false },
+    },
     { updatedAt: now - 5000 }
   );
   expect(status.text()).toContain('Buses · 12 vehicles, updated 5 s ago');
@@ -48,7 +62,12 @@ it('counts the vehicles and says how old the positions are', () => {
 
 it('says a reachable feed without vehicles is empty', () => {
   expect(
-    mountStatus({ state: 'empty', count: 0, updatedAt: now }).text()
+    mountStatus({
+      state: 'empty',
+      count: 0,
+      updatedAt: now,
+      size: { bytes: 90, large: false },
+    }).text()
   ).toContain('the feed is reachable but reports no vehicle');
 });
 
@@ -58,10 +77,37 @@ it('names the error of a feed that failed', () => {
   ).toContain('the feed answered with an error 503');
 });
 
-it('says a feed is too large for the device', () => {
+it('offers how to refresh a large feed', async () => {
+  const size = { bytes: 4_200_000, large: true };
+  const status = mountStatus(
+    { state: 'ok', count: 3, updatedAt: now, size },
+    { size, choice: 'once' }
+  );
+  expect(status.text()).toContain('This feed is 4.2 MB per refresh.');
   expect(
-    mountStatus({ state: 'too-large', error: new FeedError('size') }).text()
-  ).toContain('the feed is too large to read on this device');
+    status.get('[data-test="live-large-once"]').attributes('aria-pressed')
+  ).toBe('true');
+  await status.get('[data-test="live-large-live"]').trigger('click');
+  expect(status.emitted('choose')).toEqual([['live']]);
+});
+
+it('offers to read a large feed refreshed manually', async () => {
+  const size = { bytes: 4_200_000, large: true };
+  const status = mountStatus(
+    { state: 'ok', count: 3, updatedAt: now, size },
+    { size, choice: 'manual' }
+  );
+  await status.get('[data-test="home-live-refresh"]').trigger('click');
+  expect(status.emitted('refresh')).toHaveLength(1);
+});
+
+it('says nothing of size for a feed below the threshold', () => {
+  const size = { bytes: 40_000, large: false };
+  expect(
+    mountStatus({ state: 'ok', count: 3, updatedAt: now, size }, { size })
+      .find('[data-test="live-large"]')
+      .exists()
+  ).toBe(false);
 });
 
 it('keeps the age of the last positions after a failure', () => {
@@ -70,7 +116,7 @@ it('keeps the age of the last positions after a failure', () => {
       { state: 'error', error: new FeedError('timeout') },
       { updatedAt: now - 30_000 }
     ).text()
-  ).toContain('the feed did not answer in time, updated 30 s ago');
+  ).toContain('the feed sent nothing for 15 s, updated 30 s ago');
 });
 
 it('says it is loading before the first read', () => {
@@ -129,14 +175,24 @@ it('announces a feed on the map once, not every read', async () => {
   const status = mountStatus({ state: 'loading' });
   await nextTick();
   await status.setProps({
-    status: { state: 'ok', count: 12, updatedAt: now },
+    status: {
+      state: 'ok',
+      count: 12,
+      updatedAt: now,
+      size: { bytes: 900, large: false },
+    },
     updatedAt: now,
   });
   expect(announced(status)).toBe('Buses is live on the map.');
 });
 
 it('announces an empty feed', async () => {
-  const status = mountStatus({ state: 'empty', count: 0, updatedAt: now });
+  const status = mountStatus({
+    state: 'empty',
+    count: 0,
+    updatedAt: now,
+    size: { bytes: 90, large: false },
+  });
   await nextTick();
   await nextTick();
   expect(announced(status)).toBe(
@@ -151,12 +207,17 @@ it('announces a failed feed', async () => {
   });
   await nextTick();
   await nextTick();
-  expect(announced(status)).toBe('the feed did not answer in time');
+  expect(announced(status)).toBe('the feed sent nothing for 15 s');
 });
 
 it('keeps the ticking age out of the announcement', async () => {
   const status = mountStatus(
-    { state: 'ok', count: 3, updatedAt: now },
+    {
+      state: 'ok',
+      count: 3,
+      updatedAt: now,
+      size: { bytes: 900, large: false },
+    },
     { updatedAt: now }
   );
   await vi.advanceTimersByTimeAsync(5000);

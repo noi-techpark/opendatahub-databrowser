@@ -58,7 +58,11 @@ SPDX-License-Identifier: AGPL-3.0-or-later
         v-if="liveStatus"
         v-model:paused="live.paused.value"
         v-bind="liveStatus"
+        :size="live.size.value"
+        :choice="policy.large"
         @dismiss="home.dismissNotice"
+        @refresh="live.refresh"
+        @choose="refresh = $event"
       />
     </template>
     <!-- The record as the map draws it names the place; a link alone holds only its id -->
@@ -91,7 +95,7 @@ import InternalLink from '@/components/link/InternalLink.vue';
 import IconClose from '@/components/svg/IconClose.vue';
 import { MapView } from '@/designSystem/map';
 import { pickLocalized } from '../../catalog/localized';
-import { maxFeedBytes, maxPhoneFeedBytes } from '../../live/liveFeed';
+import { livePolicy, pollInterval } from '../../live/liveFeed';
 import { liveFeatureStyle } from '../../live/liveStyle';
 import { useLiveFeed } from '../../live/useLiveFeed';
 import { homeMapFields } from '../homeUrlState';
@@ -161,9 +165,15 @@ const onApply = (filters: Record<string, LayerFilter>, held: string[]) => {
   pending.value = held;
 };
 
+const refresh = props.home.url.model('refresh');
+
+const policy = computed(() =>
+  livePolicy(pollInterval, props.phone, refresh.value)
+);
+
 const live = useLiveFeed(
   computed(() => props.home.drawn.value.live),
-  { maxBytes: () => (props.phone ? maxPhoneFeedBytes : maxFeedBytes) }
+  { policy: () => policy.value }
 );
 
 const liveStyle = liveFeatureStyle();

@@ -1,0 +1,561 @@
+{
+  "Siri": {
+    "ServiceDelivery": {
+      "ResponseTimestamp": "2026-11-27T12:16:10.244365928+01:00",
+      "ProducerRef": {
+        "value": "ENT"
+      },
+      "MoreData": false,
+      "SituationExchangeDelivery": [
+        {
+          "Situations": {
+            "PtSituationElement": [
+              {
+                "Progress": "open",
+                "ValidityPeriod": [
+                  {
+                    "StartTime": "2026-11-16T05:00:00+01:00",
+                    "EndTime": "2026-12-23T22:31:00+01:00"
+                  }
+                ],
+                "UndefinedReason": "null",
+                "Severity": "normal",
+                "ReportType": "incident",
+                "Language": "en",
+                "Summary": [
+                  {
+                    "value": "Køyrer ikkje via Heiane storsenter"
+                  }
+                ],
+                "Description": [
+                  {
+                    "value": "Det er omkøyring for fleire linjevariantar på grunn av vegarbeid. Haldeplass Heiane storsenter er innstilt inntil vidare. Alternativt stopp for fleire av linjevariantane, er Heiane på E39 Turar til Hornelandsvågen og fra Kårevik stoppar på haldeplass Langeland. Turar frå Hornelandsvågen og turar til Kårevik stoppar ikkje på Langeland, og køyrer via E39. "
+                  }
+                ],
+                "Affects": {
+                  "Networks": {
+                    "AffectedNetwork": [
+                      {
+                        "NetworkRef": {
+                          "value": "SKY:Network:1"
+                        },
+                        "AffectedLine": [
+                          {
+                            "LineRef": {
+                              "value": "SKY:Line:676"
+                            },
+                            "Routes": {
+                              "AffectedRoute": [
+                                {
+                                  "StopPoints": {
+                                    "AffectedOnly": true,
+                                    "affectedStopPointsAndLinkProjectionToNextStopPoints": [
+                                      {
+                                        "AffectedStopPoint": {
+                                          "StopPointRef": {
+                                            "value": "NSR:Quay:51821"
+                                          }
+                                        }
+                                      },
+                                      {
+                                        "AffectedStopPoint": {
+                                          "StopPointRef": {
+                                            "value": "NSR:Quay:51840"
+                                          }
+                                        }
+                                      },
+                                      {
+                                        "AffectedStopPoint": {
+                                          "StopPointRef": {
+                                            "value": "NSR:Quay:51822"
+                                          }
+                                        }
+                                      },
+                                      {
+                                        "AffectedStopPoint": {
+                                          "StopPointRef": {
+                                            "value": "NSR:Quay:51841"
+                                          }
+                                        }
+                                      }
+                                    ]
+                                  }
+                                }
+                              ]
+                            }
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                },
+                "CreationTime": "2026-11-16T17:44:38.26+01:00",
+                "ParticipantRef": {
+                  "value": "SKY"
+                },
+                "SituationNumber": {
+                  "value": "SKY:SituationNumber:TX1259871"
+                },
+                "Source": {
+                  "SourceType": "directReport"
+                }
+              },
+              {
+                "Progress": "open",
+                "ValidityPeriod": [
+                  {
+                    "StartTime": "2026-11-27T15:55:00+01:00",
+                    "EndTime": "2026-11-29T18:00:00+01:00"
+                  }
+                ],
+                "UndefinedReason": "null",
+                "Severity": "normal",
+                "ReportType": "incident",
+                "Language": "en",
+                "Summary": [
+                  {
+                    "value": "Langebruvegen stengd frå kl. 16.00 fredag"
+                  }
+                ],
+                "Description": [
+                  {
+                    "value": "Langebruvegen i Førde er stengd frå kl. 16.00 fredag til kl. 18.00 søndag på grunn av arrangement. Når vegen er stengd blir ikkje haldeplass Langebruvegen brukt. Alternativ haldeplass Hafstadhagen eller Førde rutebilstasjon."
+                  }
+                ],
+                "Affects": {
+                  "Networks": {
+                    "AffectedNetwork": [
+                      {
+                        "NetworkRef": {
+                          "value": "SKY:Network:1"
+                        },
+                        "AffectedLine": [
+                          {
+                            "LineRef": {
+                              "value": "SKY:Line:100"
+                            },
+                            "Routes": {
+                              "AffectedRoute": [
+                                {
+                                  "StopPoints": {
+                                    "AffectedOnly": true,
+                                    "affectedStopPointsAndLinkProjectionToNextStopPoints": [
+                                      {
+                                        "AffectedStopPoint": {
+                                          "StopPointRef": {
+                                            "value": "NSR:Quay:62658"
+                                          }
+                                        }
+                                      },
+                                      {
+                                        "AffectedStopPoint": {
+                                          "StopPointRef": {
+                                            "value": "NSR:Quay:58925"
+                                          }
+                                        }
+                                      }
+                                    ]
+                                  }
+                                }
+                              ]
+                            }
+                          }
+                        ]
+                      },
+                      {
+                        "NetworkRef": {
+                          "value": "SKY:Network:1"
+                        },
+                        "AffectedLine": [
+                          {
+                            "LineRef": {
+                              "value": "SKY:Line:110"
+                            },
+                            "Routes": {
+                              "AffectedRoute": [
+                                {
+                                  "StopPoints": {
+                                    "AffectedOnly": true,
+                                    "affectedStopPointsAndLinkProjectionToNextStopPoints": [
+                                      {
+                                        "AffectedStopPoint": {
+                                          "StopPointRef": {
+                                            "value": "NSR:Quay:62658"
+                                          }
+                                        }
+                                      },
+                                      {
+                                        "AffectedStopPoint": {
+                                          "StopPointRef": {
+                                            "value": "NSR:Quay:58925"
+                                          }
+                                        }
+                                      }
+                                    ]
+                                  }
+                                }
+                              ]
+                            }
+                          }
+                        ]
+                      },
+                      {
+                        "NetworkRef": {
+                          "value": "SKY:Network:1"
+                        },
+                        "AffectedLine": [
+                          {
+                            "LineRef": {
+                              "value": "SKY:Line:201"
+                            },
+                            "Routes": {
+                              "AffectedRoute": [
+                                {
+                                  "StopPoints": {
+                                    "AffectedOnly": true,
+                                    "affectedStopPointsAndLinkProjectionToNextStopPoints": [
+                                      {
+                                        "AffectedStopPoint": {
+                                          "StopPointRef": {
+                                            "value": "NSR:Quay:62658"
+                                          }
+                                        }
+                                      },
+                                      {
+                                        "AffectedStopPoint": {
+                                          "StopPointRef": {
+                                            "value": "NSR:Quay:58925"
+                                          }
+                                        }
+                                      }
+                                    ]
+                                  }
+                                }
+                              ]
+                            }
+                          }
+                        ]
+                      },
+                      {
+                        "NetworkRef": {
+                          "value": "SKY:Network:1"
+                        },
+                        "AffectedLine": [
+                          {
+                            "LineRef": {
+                              "value": "SKY:Line:202"
+                            },
+                            "Routes": {
+                              "AffectedRoute": [
+                                {
+                                  "StopPoints": {
+                                    "AffectedOnly": true,
+                                    "affectedStopPointsAndLinkProjectionToNextStopPoints": [
+                                      {
+                                        "AffectedStopPoint": {
+                                          "StopPointRef": {
+                                            "value": "NSR:Quay:62658"
+                                          }
+                                        }
+                                      },
+                                      {
+                                        "AffectedStopPoint": {
+                                          "StopPointRef": {
+                                            "value": "NSR:Quay:58925"
+                                          }
+                                        }
+                                      }
+                                    ]
+                                  }
+                                }
+                              ]
+                            }
+                          }
+                        ]
+                      },
+                      {
+                        "NetworkRef": {
+                          "value": "SKY:Network:1"
+                        },
+                        "AffectedLine": [
+                          {
+                            "LineRef": {
+                              "value": "SKY:Line:204"
+                            },
+                            "Routes": {
+                              "AffectedRoute": [
+                                {
+                                  "StopPoints": {
+                                    "AffectedOnly": true,
+                                    "affectedStopPointsAndLinkProjectionToNextStopPoints": [
+                                      {
+                                        "AffectedStopPoint": {
+                                          "StopPointRef": {
+                                            "value": "NSR:Quay:62658"
+                                          }
+                                        }
+                                      },
+                                      {
+                                        "AffectedStopPoint": {
+                                          "StopPointRef": {
+                                            "value": "NSR:Quay:58925"
+                                          }
+                                        }
+                                      }
+                                    ]
+                                  }
+                                }
+                              ]
+                            }
+                          }
+                        ]
+                      },
+                      {
+                        "NetworkRef": {
+                          "value": "SKY:Network:1"
+                        },
+                        "AffectedLine": [
+                          {
+                            "LineRef": {
+                              "value": "SKY:Line:206"
+                            },
+                            "Routes": {
+                              "AffectedRoute": [
+                                {
+                                  "StopPoints": {
+                                    "AffectedOnly": true,
+                                    "affectedStopPointsAndLinkProjectionToNextStopPoints": [
+                                      {
+                                        "AffectedStopPoint": {
+                                          "StopPointRef": {
+                                            "value": "NSR:Quay:62658"
+                                          }
+                                        }
+                                      },
+                                      {
+                                        "AffectedStopPoint": {
+                                          "StopPointRef": {
+                                            "value": "NSR:Quay:58925"
+                                          }
+                                        }
+                                      }
+                                    ]
+                                  }
+                                }
+                              ]
+                            }
+                          }
+                        ]
+                      },
+                      {
+                        "NetworkRef": {
+                          "value": "SKY:Network:1"
+                        },
+                        "AffectedLine": [
+                          {
+                            "LineRef": {
+                              "value": "SKY:Line:211"
+                            },
+                            "Routes": {
+                              "AffectedRoute": [
+                                {
+                                  "StopPoints": {
+                                    "AffectedOnly": true,
+                                    "affectedStopPointsAndLinkProjectionToNextStopPoints": [
+                                      {
+                                        "AffectedStopPoint": {
+                                          "StopPointRef": {
+                                            "value": "NSR:Quay:62658"
+                                          }
+                                        }
+                                      },
+                                      {
+                                        "AffectedStopPoint": {
+                                          "StopPointRef": {
+                                            "value": "NSR:Quay:58925"
+                                          }
+                                        }
+                                      }
+                                    ]
+                                  }
+                                }
+                              ]
+                            }
+                          }
+                        ]
+                      },
+                      {
+                        "NetworkRef": {
+                          "value": "SKY:Network:1"
+                        },
+                        "AffectedLine": [
+                          {
+                            "LineRef": {
+                              "value": "SKY:Line:250"
+                            },
+                            "Routes": {
+                              "AffectedRoute": [
+                                {
+                                  "StopPoints": {
+                                    "AffectedOnly": true,
+                                    "affectedStopPointsAndLinkProjectionToNextStopPoints": [
+                                      {
+                                        "AffectedStopPoint": {
+                                          "StopPointRef": {
+                                            "value": "NSR:Quay:58925"
+                                          }
+                                        }
+                                      }
+                                    ]
+                                  }
+                                }
+                              ]
+                            }
+                          }
+                        ]
+                      },
+                      {
+                        "NetworkRef": {
+                          "value": "SKY:Network:1"
+                        },
+                        "AffectedLine": [
+                          {
+                            "LineRef": {
+                              "value": "SKY:Line:272"
+                            },
+                            "Routes": {
+                              "AffectedRoute": [
+                                {
+                                  "StopPoints": {
+                                    "AffectedOnly": true,
+                                    "affectedStopPointsAndLinkProjectionToNextStopPoints": [
+                                      {
+                                        "AffectedStopPoint": {
+                                          "StopPointRef": {
+                                            "value": "NSR:Quay:62658"
+                                          }
+                                        }
+                                      },
+                                      {
+                                        "AffectedStopPoint": {
+                                          "StopPointRef": {
+                                            "value": "NSR:Quay:58925"
+                                          }
+                                        }
+                                      }
+                                    ]
+                                  }
+                                }
+                              ]
+                            }
+                          }
+                        ]
+                      },
+                      {
+                        "NetworkRef": {
+                          "value": "SKY:Network:1"
+                        },
+                        "AffectedLine": [
+                          {
+                            "LineRef": {
+                              "value": "SKY:Line:FB59"
+                            },
+                            "Routes": {
+                              "AffectedRoute": [
+                                {
+                                  "StopPoints": {
+                                    "AffectedOnly": true,
+                                    "affectedStopPointsAndLinkProjectionToNextStopPoints": [
+                                      {
+                                        "AffectedStopPoint": {
+                                          "StopPointRef": {
+                                            "value": "NSR:Quay:62658"
+                                          }
+                                        }
+                                      },
+                                      {
+                                        "AffectedStopPoint": {
+                                          "StopPointRef": {
+                                            "value": "NSR:Quay:58925"
+                                          }
+                                        }
+                                      }
+                                    ]
+                                  }
+                                }
+                              ]
+                            }
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                },
+                "CreationTime": "2026-11-25T11:22:54.3+01:00",
+                "ParticipantRef": {
+                  "value": "SKY"
+                },
+                "SituationNumber": {
+                  "value": "SKY:SituationNumber:TX1261037"
+                },
+                "Source": {
+                  "SourceType": "directReport"
+                }
+              },
+              {
+                "Progress": "open",
+                "ValidityPeriod": [
+                  {
+                    "StartTime": "2026-11-26T18:32:23+01:00",
+                    "EndTime": "2026-11-27T18:32:23+01:00"
+                  }
+                ],
+                "Severity": "noImpact",
+                "Audience": "public",
+                "ReportType": "general",
+                "Summary": [
+                  {
+                    "value": "Trafikkmelding"
+                  }
+                ],
+                "Description": [
+                  {
+                    "value": "Det vert kun avganger merket A og B frå kl 20:00. Frå kl 21:00 blir det normal drift i sambandet."
+                  }
+                ],
+                "Affects": {
+                  "Networks": {
+                    "AffectedNetwork": [
+                      {
+                        "AffectedLine": [
+                          {
+                            "LineRef": {
+                              "value": "SKY:Line:1045"
+                            }
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                },
+                "CreationTime": "2026-11-27T08:11:12.519013156+01:00",
+                "ParticipantRef": {
+                  "value": "SKY"
+                },
+                "SituationNumber": {
+                  "value": "GCO:SituationNumber:mrf_24808134_normal_330"
+                },
+                "Source": {
+                  "SourceType": "directReport"
+                }
+              }
+            ]
+          },
+          "ResponseTimestamp": "2026-11-27T12:16:10.244369323+01:00",
+          "version": "2.0"
+        }
+      ]
+    },
+    "version": "2.0"
+  }
+}

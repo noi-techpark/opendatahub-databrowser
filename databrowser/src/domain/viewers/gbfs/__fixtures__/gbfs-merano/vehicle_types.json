@@ -1,0 +1,22 @@
+{
+  "last_updated": 1795771578,
+  "ttl": 0,
+  "version": "2.1",
+  "data": {
+    "vehicle_types": [
+      {
+        "vehicle_type_id": "bike",
+        "form_factor": "bicycle",
+        "propulsion_type": "human",
+        "name": "Bicycle"
+      },
+      {
+        "vehicle_type_id": "e-bike",
+        "form_factor": "bicycle",
+        "propulsion_type": "electric_assist",
+        "name": "E-Bike",
+        "max_range_meters": 20000
+      }
+    ]
+  }
+}

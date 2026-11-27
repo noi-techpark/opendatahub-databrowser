@@ -1,0 +1,13 @@
+{
+  "last_updated": 1795771578,
+  "ttl": 0,
+  "version": "2.1",
+  "data": {
+    "system_id": "odh_bikesharing_bz",
+    "language": "it",
+    "name": "Bikesharing  Bolzano",
+    "timezone": "Europe/Rome",
+    "url": "https://bolzano.ecospazio.it/",
+    "purchase_url": "https://bolzano.ecospazio.it/"
+  }
+}

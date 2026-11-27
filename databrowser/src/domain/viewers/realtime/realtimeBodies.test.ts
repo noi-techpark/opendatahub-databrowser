@@ -1,0 +1,308 @@
+// SPDX-FileCopyrightText: NOI Techpark <digital@noi.bz.it>
+//
+// SPDX-License-Identifier: AGPL-3.0-or-later
+
+import { readFileSync } from 'node:fs';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { router } from '@/routes';
+import TableContent from '../../datasets/ui/tableView/TableContent.vue';
+import {
+  closePage,
+  headerButton,
+  headerControls,
+  openPage,
+  settle,
+  text,
+} from '../../../pages/__fixtures__/catalogPages';
+import {
+  http,
+  type RecordedDistribution,
+} from '../../../pages/__fixtures__/recordedHttp';
+
+// The realtime bodies mounted through the real routes, the catalog recorded
+// and every feed answered from the recorded samples of this folder
+
+vi.mock('axios', async (importOriginal) => {
+  const actual = await importOriginal<typeof import('axios')>();
+  const { recordedAdapter } =
+    await import('../../../pages/__fixtures__/recordedHttp');
+  actual.default.defaults.adapter = recordedAdapter(actual.AxiosError);
+  return actual;
+});
+
+vi.mock('@/domain/auth/keycloak', () => ({
+  keycloak: { createAccountUrl: () => '' },
+}));
+
+vi.mock('swagger-client', () => ({
+  default: async () => ({ spec: { openapi: '3.0.1', paths: {} } }),
+}));
+
+vi.mock('@/designSystem/map', async () => ({
+  MapView: (await import('../../home/__fixtures__/homeHarness')).mapViewStub,
+}));
+
+vi.setConfig({ testTimeout: 20000 });
+
+const gtfsRt = 'https://gtfs.api.opendatahub.com/v1/realtime/sta-time-tables';
+const siri = 'https://siri.api.opendatahub.com/v1/rest';
+
+const distribution = (
+  id: string,
+  name: string,
+  entity: string,
+  mediaType: string,
+  accessURL: string
+): RecordedDistribution =>
+  ({
+    id: `sta-public-transport.${id}`,
+    datasetId: 'sta-public-transport',
+    detail: { en: { title: id } },
+    hasLanguage: ['en'],
+    standard: { name, entity, version: '2.0' },
+    mediaType,
+    nature: 'realtime',
+    lifecycle: 'supported',
+    accessURL,
+    providers: [],
+  }) as RecordedDistribution;
+
+const distributions = [
+  distribution(
+    'vehicles',
+    'gtfs-rt',
+    'VehiclePosition',
+    'application/json',
+    `${gtfsRt}/vehicle-positions`
+  ),
+  distribution(
+    'trips',
+    'gtfs-rt',
+    'TripUpdate',
+    'application/json',
+    `${gtfsRt}/trip-updates`
+  ),
+  distribution(
+    'trips-pb',
+    'gtfs-rt',
+    'TripUpdate',
+    'application/x-protobuf',
+    `${gtfsRt}/trip-updates`
+  ),
+  distribution(
+    'alerts',
+    'gtfs-rt',
+    'Alert',
+    'application/json',
+    `${gtfsRt}/service-alerts`
+  ),
+  distribution('siri-vm', 'siri', 'VM', 'application/xml', `${siri}/vm`),
+  distribution('siri-et', 'siri', 'ET', 'application/xml', `${siri}/et`),
+  distribution('siri-sx-json', 'siri', 'SX', 'application/json', `${siri}/sx`),
+];
+
+const recorded = (name: string) =>
+  readFileSync(`src/domain/viewers/realtime/__fixtures__/${name}`);
+
+// The sample each feed answers with, by URL and the type asked for
+const samples: Record<string, string> = {
+  [`${gtfsRt}/vehicle-positions application/json`]:
+    'sta-gtfs-rt-vehicle-positions.json',
+  [`${gtfsRt}/trip-updates application/json`]: 'sta-gtfs-rt-trip-updates.json',
+  [`${gtfsRt}/trip-updates application/x-protobuf`]:
+    'sta-gtfs-rt-trip-updates.pb',
+  [`${gtfsRt}/service-alerts application/json`]:
+    'sta-gtfs-rt-service-alerts.json',
+  [`${siri}/vm application/xml, text/xml`]: 'sta-siri-vm.xml',
+  [`${siri}/et application/xml, text/xml`]: 'sta-siri-et-empty.xml',
+  [`${siri}/sx application/json`]: 'entur-siri-sx.json',
+};
+
+const feed = vi.fn(async (url: string, init: RequestInit) => {
+  const accept = (init.headers as Record<string, string>).Accept;
+  const sample = samples[`${url} ${accept}`];
+  return sample == null
+    ? new Response('', { status: 503 })
+    : new Response(recorded(sample));
+});
+
+const open = (id: string, path = '') =>
+  openPage(`/catalog/distributions/sta-public-transport.${id}${path}`);
+
+const rows = (w: Awaited<ReturnType<typeof openPage>>) => w.findAll('tbody tr');
+
+const query = () => router.currentRoute.value.query;
+
+beforeEach(() => {
+  vi.useFakeTimers({ toFake: ['Date'] });
+  vi.setSystemTime(Date.UTC(2026, 10, 27, 9, 35));
+  http.reset();
+  http.distributions = [...http.distributions, ...distributions];
+  http.answers['/v1/datasets/sta-public-transport'] = {
+    id: 'sta-public-transport',
+    detail: { en: { title: 'STA public transport' } },
+    hasLanguage: ['en'],
+    tags: [],
+    categories: ['mobility'],
+  };
+  vi.stubGlobal('fetch', feed);
+  feed.mockClear();
+  vi.spyOn(console, 'warn').mockImplementation(() => undefined);
+  vi.spyOn(console, 'debug').mockImplementation(() => undefined);
+  localStorage.clear();
+});
+
+afterEach(() => {
+  vi.useRealTimers();
+  vi.unstubAllGlobals();
+  closePage();
+});
+
+describe('the GTFS-RT body', () => {
+  it('selects the pin of a vehicle row chosen in the table', async () => {
+    const w = await open('vehicles');
+    await settle(() => rows(w).length > 0);
+    expect(rows(w)).toHaveLength(68);
+    expect(text(w, 'thead th')).toEqual([
+      'Vehicle',
+      'Last report',
+      'Route',
+      'Trip',
+    ]);
+    await rows(w)[0].trigger('click');
+    await settle(() => query().sel != null);
+    expect(query().sel).toBe('vehicles:2110');
+  });
+
+  it('ticks the ages without rebuilding the rows or the map layers', async () => {
+    const w = await open('vehicles');
+    await settle(() => rows(w).length > 0);
+    const table = w.findComponent(TableContent);
+    const map = w.findComponent({ name: 'MapView' });
+    const [rowsBefore, layersBefore] = [
+      table.props('rows'),
+      map.props('layers'),
+    ];
+    const ageBefore = text(w, 'tbody tr td:nth-child(2)')[0];
+    vi.setSystemTime(Date.now() + 60_000);
+    await new Promise((resolve) => setTimeout(resolve, 1100));
+    expect(text(w, 'tbody tr td:nth-child(2)')[0]).not.toBe(ageBefore);
+    expect(table.props('rows')).toBe(rowsBefore);
+    expect(map.props('layers')).toBe(layersBefore);
+  });
+
+  it('says no vehicle matches a filter that leaves none', async () => {
+    const w = await open('vehicles', '?line=nowhere');
+    await settle(() => w.find('[data-test="no-match"]').exists());
+    expect(w.find('[data-test="no-match"]').text()).toBe(
+      'No vehicles match the filters; the feed holds 68.'
+    );
+  });
+
+  it('shows the delay filter of the address as a chip', async () => {
+    const w = await open('trips', '?delay=5');
+    await settle(() => rows(w).length > 0);
+    expect(text(w, '[data-test="filter-chips"] li')).toEqual(['Delay ≥ 5 min']);
+  });
+
+  it('orders trips by their largest delay', async () => {
+    const w = await open('trips', '?delay=5&sort=delay');
+    await settle(() => rows(w).length > 0);
+    const delays = text(w, 'tbody tr td:nth-child(2)');
+    expect(delays[0]).toBe('+17 min');
+    expect(delays.every((delay) => /^\+\d+ min$/.test(delay))).toBe(true);
+  });
+
+  it('reads protobuf when the catalog registers it', async () => {
+    const w = await open('trips-pb');
+    await settle(() => rows(w).length > 0);
+    expect(feed.mock.calls[0][1]).toMatchObject({
+      headers: { Accept: 'application/x-protobuf' },
+    });
+    expect(rows(w)).toHaveLength(2);
+  });
+
+  it('shows the alert texts in the language chosen in the address', async () => {
+    const w = await open('alerts', '?lang=de');
+    await settle(() => rows(w).length > 0);
+    expect(text(w, 'tbody tr td:nth-child(3)')[0]).toBe('Markt');
+  });
+
+  it('offers the languages the feed has, Ladin included', async () => {
+    const w = await open('alerts');
+    await settle(() => rows(w).length > 0);
+    expect(headerControls(w).language).toBe(false);
+    await headerButton(w, 'Filters')!.trigger('click');
+    await settle(() => w.find('[data-test="filter-lang"]').exists());
+    expect(
+      w.findAll('[data-test="filter-lang"] option').map((o) => o.text())
+    ).toEqual(['de', 'en', 'it', 'lld']);
+  });
+
+  const tripId =
+    '271126_RAI_2502_1562559041681753354_it:apb:ServiceJourney:062502B-SAD_Bahn-51-24-33780:16970';
+
+  it('opens a trip with its stop updates', async () => {
+    const w = await open('trips', `/records/${encodeURIComponent(tripId)}`);
+    await settle(() =>
+      w.find('[data-test="realtime-record"] tbody tr').exists()
+    );
+    expect(w.find('h2').text()).toBe('Route 6-250-B-26a-24');
+  });
+
+  it('leads from a trip back to the list', async () => {
+    const w = await open('trips', `/records/${encodeURIComponent(tripId)}`);
+    await settle(() => w.find('[data-test="record-back"]').exists());
+    expect(w.find('[data-test="record-back"]').attributes('href')).toBe(
+      '/catalog/distributions/sta-public-transport.trips'
+    );
+  });
+
+  it('shows the decoded answer in the Feed view', async () => {
+    const w = await open('vehicles', '?tab=feed');
+    await settle(() => w.find('[data-test="feed-tree"]').exists());
+    expect(w.find('[data-test="feed-request"]').text()).toBe(
+      `GET ${gtfsRt}/vehicle-positions`
+    );
+    expect(w.find('[data-test="feed-facts"]').text()).toContain('GTFS-RT JSON');
+  });
+});
+
+describe('the SIRI body', () => {
+  it('lists vehicle activities with their delay', async () => {
+    const w = await open('siri-vm');
+    await settle(() => rows(w).length > 0);
+    expect(text(w, 'thead th')).toEqual([
+      'Vehicle',
+      'Last report',
+      'Delay',
+      'Line',
+      'Journey',
+    ]);
+    expect(text(w, 'tbody tr td:nth-child(3)')[0]).toBe('+2 min');
+  });
+
+  it('says plainly that a feed holds nothing right now', async () => {
+    const w = await open('siri-et');
+    await settle(() => w.find('[data-test="live-empty"]').exists());
+    expect(w.find('[data-test="live-empty"]').text()).toBe(
+      'The feed holds no trips right now'
+    );
+  });
+
+  it('reads SIRI Lite JSON when the catalog registers it', async () => {
+    const w = await open('siri-sx-json');
+    await settle(() => rows(w).length > 0);
+    expect(rows(w)).toHaveLength(3);
+    expect(text(w, 'thead th')[0]).toBe('Severity');
+  });
+
+  it('names the error of a feed it could not read, with its address', async () => {
+    feed.mockImplementation(async () => new Response('', { status: 503 }));
+    const w = await open('siri-vm');
+    await settle(() => w.find('[data-test="live-copy-url"]').exists());
+    expect(w.text()).toContain(
+      'The feed could not be read: the feed answered with an error 503'
+    );
+  });
+});

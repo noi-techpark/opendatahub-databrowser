@@ -1,0 +1,12 @@
+{
+  "last_updated": 1795771578,
+  "ttl": 0,
+  "version": "2.1",
+  "data": {
+    "regions": [
+      { "region_id": "BZ", "name": "Bolzano - Bozen" },
+      { "region_id": "ME", "name": "Merano - Meran" },
+      { "region_id": "PAPIN", "name": "Papin - Rent a bike" }
+    ]
+  }
+}

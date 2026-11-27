@@ -3,29 +3,17 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
 import type { MapFeatureInput } from '@odh/design-system/map';
+import { at, collect, isObject, num, text } from './feedTree';
 import { FeedError } from './liveFeed';
 import { liveLabel } from './liveLabel';
+import { readJsonStream, readXmlStream } from './liveStream';
 
 type Scalar = string | number | boolean;
-
-const isObject = (value: unknown): value is Record<string, unknown> =>
-  typeof value === 'object' && value !== null && !Array.isArray(value);
 
 function scalar(value: unknown): Scalar | undefined {
   if (typeof value === 'string') return value === '' ? undefined : value;
   if (typeof value === 'boolean') return value;
   if (typeof value === 'number' && Number.isFinite(value)) return value;
-  return undefined;
-}
-
-/** A number, or a numeric string such as the 64-bit timestamps JSON feeds write as text. */
-function numeric(value: unknown): number | undefined {
-  if (typeof value === 'number')
-    return Number.isFinite(value) ? value : undefined;
-  if (typeof value === 'string' && value.trim() !== '') {
-    const parsed = Number(value);
-    return Number.isFinite(parsed) ? parsed : undefined;
-  }
   return undefined;
 }
 
@@ -52,129 +40,96 @@ function unique(features: MapFeatureInput[]): MapFeatureInput[] {
 }
 
 /**
- * The vehicles of a GTFS-RT VehiclePosition feed in its JSON form: one feature per entity that has
- * a position inside the world. A vehicle is known by its own id, else by the entity's, and titled
- * by its label, else by that id; never by its route, which names no vehicle.
+ * The vehicle of one GTFS-RT entity, when it has a position inside the world. A vehicle is known by
+ * its own id, else by the entity's, and titled by its label, else by that id; never by its route,
+ * which names no vehicle.
  */
-export function decodeGtfsRtJson(text: string): MapFeatureInput[] {
-  let parsed: unknown;
-  try {
-    parsed = JSON.parse(text);
-  } catch {
-    throw new FeedError('format');
-  }
-  const entities = isObject(parsed) ? parsed.entity : undefined;
-  if (isObject(parsed) && isObject(parsed.header) && entities == null)
-    return [];
+export function gtfsRtVehicle(entity: unknown): MapFeatureInput | undefined {
+  if (!isObject(entity) || !isObject(entity.vehicle)) return undefined;
+  const vehicle = entity.vehicle;
+  const place = isObject(vehicle.position) ? vehicle.position : {};
+  const coordinates = position(num(place.longitude), num(place.latitude));
+  if (!coordinates) return undefined;
+  const descriptor = isObject(vehicle.vehicle) ? vehicle.vehicle : {};
+  const trip = isObject(vehicle.trip) ? vehicle.trip : {};
+  const id = scalar(descriptor.id) ?? scalar(entity.id);
+  if (id === undefined) return undefined;
+  const key = String(id);
+  const properties = present({
+    id: key,
+    vehicle_label: scalar(descriptor.label),
+    route_id: scalar(trip.route_id),
+    trip_id: scalar(trip.trip_id),
+    bearing: num(place.bearing),
+    speed: num(place.speed),
+    current_status: scalar(vehicle.current_status),
+    stop_id: scalar(vehicle.stop_id),
+    timestamp: num(vehicle.timestamp),
+  });
+  return {
+    id: key,
+    title: String(scalar(descriptor.label) ?? key),
+    geometry: { type: 'Point', coordinates },
+    properties,
+  };
+}
+
+/** The vehicles of a decoded GTFS-RT feed, JSON or protobuf: one feature per entity with a position. */
+export function gtfsRtVehicles(feed: unknown): MapFeatureInput[] {
+  const entities = isObject(feed) ? feed.entity : undefined;
+  if (isObject(feed) && isObject(feed.header) && entities == null) return [];
   if (!Array.isArray(entities)) throw new FeedError('format');
-  const features = entities.flatMap((entity): MapFeatureInput[] => {
-    if (!isObject(entity) || !isObject(entity.vehicle)) return [];
-    const vehicle = entity.vehicle;
-    const coordinates = isObject(vehicle.position)
-      ? position(
-          numeric(vehicle.position.longitude),
-          numeric(vehicle.position.latitude)
-        )
-      : undefined;
-    if (!coordinates) return [];
-    const descriptor = isObject(vehicle.vehicle) ? vehicle.vehicle : {};
-    const trip = isObject(vehicle.trip) ? vehicle.trip : {};
-    const id = scalar(descriptor.id) ?? scalar(entity.id);
-    if (id === undefined) return [];
-    const key = String(id);
-    const bearing = numeric(
-      isObject(vehicle.position) ? vehicle.position.bearing : undefined
-    );
-    const speed = numeric(
-      isObject(vehicle.position) ? vehicle.position.speed : undefined
-    );
-    const properties = present({
-      id: key,
-      vehicle_label: scalar(descriptor.label),
-      route_id: scalar(trip.route_id),
-      trip_id: scalar(trip.trip_id),
-      bearing,
-      speed,
-      current_status: scalar(vehicle.current_status),
-      stop_id: scalar(vehicle.stop_id),
-      timestamp: numeric(vehicle.timestamp),
-    });
-    return [
-      {
-        id: key,
-        title: String(scalar(descriptor.label) ?? key),
-        geometry: { type: 'Point', coordinates },
-        properties,
-      },
-    ];
-  });
-  return unique(features);
+  return unique(entities.flatMap((entity) => gtfsRtVehicle(entity) ?? []));
 }
 
-function childText(
-  parent: Element | null,
-  ...path: string[]
-): string | undefined {
-  let node: Element | null = parent;
-  for (const name of path) {
-    if (!node) return undefined;
-    node = [...node.children].find((child) => child.localName === name) ?? null;
-  }
-  const text = node?.textContent?.trim();
-  return text ? text : undefined;
-}
+export const decodeGtfsRtJson = async (body: ReadableStream<Uint8Array>) =>
+  gtfsRtVehicles(await readJsonStream(body, ['entity']));
 
-/**
- * The vehicles of a SIRI vehicle-monitoring answer: one feature per VehicleActivity. The text is
- * parsed as XML and read through the DOM, never inserted into the page.
- */
-export function decodeSiriVm(text: string): MapFeatureInput[] {
-  // A SIRI answer declares no document type. A browser expands the entities one declares, which is
-  // how a small answer becomes a large one, so such an answer is refused unread.
-  if (/<!(?:DOCTYPE|ENTITY)/i.test(text)) throw new FeedError('format');
-  const document = new DOMParser().parseFromString(text, 'text/xml');
-  if (document.getElementsByTagName('parsererror').length > 0) {
-    throw new FeedError('format');
-  }
-  if (document.documentElement.localName !== 'Siri') {
-    throw new FeedError('format');
-  }
-  // Matched by local name, so a prefixed or default namespace reads the same.
-  const activities = [...document.getElementsByTagName('*')].filter(
-    (element) => element.localName === 'VehicleActivity'
+/** The vehicle of one SIRI VehicleActivity, read from XML or JSON alike. */
+export function siriVehicle(activity: unknown): MapFeatureInput | undefined {
+  const journey = at(activity, 'MonitoredVehicleJourney');
+  const coordinates = position(
+    num(journey, 'VehicleLocation', 'Longitude'),
+    num(journey, 'VehicleLocation', 'Latitude')
   );
-  const features = activities.flatMap((activity): MapFeatureInput[] => {
-    const journey =
-      [...activity.children].find(
-        (child) => child.localName === 'MonitoredVehicleJourney'
-      ) ?? null;
-    if (!journey) return [];
-    const coordinates = position(
-      numeric(childText(journey, 'VehicleLocation', 'Longitude')),
-      numeric(childText(journey, 'VehicleLocation', 'Latitude'))
-    );
-    if (!coordinates) return [];
-    const id =
-      childText(journey, 'VehicleRef') ??
-      childText(journey, 'FramedVehicleJourneyRef', 'DatedVehicleJourneyRef');
-    if (id === undefined) return [];
-    const properties = present({
-      id,
-      published_line_name: childText(journey, 'PublishedLineName'),
-      line_ref: childText(journey, 'LineRef'),
-      direction_ref: childText(journey, 'DirectionRef'),
-      direction_name: childText(journey, 'DirectionName'),
-      bearing: numeric(childText(journey, 'Bearing')),
-      recorded_at: childText(activity, 'RecordedAtTime'),
-    });
-    return [
-      {
-        id,
-        title: liveLabel(properties) ?? id,
-        geometry: { type: 'Point', coordinates },
-        properties,
-      },
-    ];
+  if (!coordinates) return undefined;
+  const id =
+    text(journey, 'VehicleRef') ??
+    text(journey, 'FramedVehicleJourneyRef', 'DatedVehicleJourneyRef');
+  if (id === undefined) return undefined;
+  const properties = present({
+    id,
+    published_line_name: text(journey, 'PublishedLineName'),
+    line_ref: text(journey, 'LineRef'),
+    direction_ref: text(journey, 'DirectionRef'),
+    direction_name: text(journey, 'DirectionName'),
+    journey_ref: text(
+      journey,
+      'FramedVehicleJourneyRef',
+      'DatedVehicleJourneyRef'
+    ),
+    delay: text(journey, 'Delay'),
+    bearing: num(journey, 'Bearing'),
+    recorded_at: text(activity, 'RecordedAtTime'),
   });
-  return unique(features);
+  return {
+    id,
+    title: liveLabel(properties) ?? id,
+    geometry: { type: 'Point', coordinates },
+    properties,
+  };
 }
+
+/** The vehicles of a decoded SIRI answer: one feature per VehicleActivity with a position. */
+export function siriVehicles(document: unknown): MapFeatureInput[] {
+  if (!isObject(document) || !isObject(document.Siri))
+    throw new FeedError('format');
+  return unique(
+    collect(document.Siri, 'VehicleActivity').flatMap(
+      (activity) => siriVehicle(activity) ?? []
+    )
+  );
+}
+
+export const decodeSiriVm = async (body: ReadableStream<Uint8Array>) =>
+  siriVehicles(await readXmlStream(body, ['VehicleActivity']));

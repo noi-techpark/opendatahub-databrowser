@@ -1,0 +1,196 @@
+{
+  "Siri": {
+    "ServiceDelivery": {
+      "ResponseTimestamp": "2026-11-27T11:16:04.229743984Z",
+      "ProducerRef": {
+        "value": "ENT"
+      },
+      "MoreData": false,
+      "VehicleMonitoringDelivery": [
+        {
+          "VehicleActivity": [
+            {
+              "ValidUntilTime": "2026-11-27T15:07:28Z",
+              "MonitoredVehicleJourney": {
+                "LineRef": {
+                  "value": "it:apb:Line:03400S.26a"
+                },
+                "DirectionRef": {
+                  "value": "outbound"
+                },
+                "FramedVehicleJourneyRef": {
+                  "DataFrameRef": {
+                    "value": "2026-11-26"
+                  },
+                  "DatedVehicleJourneyRef": "it:apb:ServiceJourney:034008S-SAD_Bahn-41-12-48780:14734"
+                },
+                "PublishedLineName": [
+                  {
+                    "value": "1868"
+                  }
+                ],
+                "DirectionName": [
+                  {
+                    "value": "Fortezza"
+                  }
+                ],
+                "OperatorRef": {
+                  "value": "it:apb:Operator:050"
+                },
+                "ProductCategoryRef": {
+                  "value": "unknown"
+                },
+                "Monitored": true,
+                "InCongestion": false,
+                "VehicleLocation": {
+                  "Longitude": 11.625935,
+                  "Latitude": 46.77727
+                },
+                "Delay": "PT2M",
+                "VehicleRef": {
+                  "value": "1868"
+                }
+              },
+              "RecordedAtTime": "2026-11-26T15:07:28Z"
+            },
+            {
+              "ValidUntilTime": "2026-11-27T15:08:15Z",
+              "MonitoredVehicleJourney": {
+                "LineRef": {
+                  "value": "it:apb:Line:03250S.26a"
+                },
+                "DirectionRef": {
+                  "value": "outbound"
+                },
+                "FramedVehicleJourneyRef": {
+                  "DataFrameRef": {
+                    "value": "2026-11-26"
+                  },
+                  "DatedVehicleJourneyRef": "it:apb:ServiceJourney:032508S-SAD_Bahn-14-5-55200:14733"
+                },
+                "PublishedLineName": [
+                  {
+                    "value": "7040"
+                  }
+                ],
+                "DirectionName": [
+                  {
+                    "value": "Laces"
+                  }
+                ],
+                "OperatorRef": {
+                  "value": "it:apb:Operator:050"
+                },
+                "ProductCategoryRef": {
+                  "value": "unknown"
+                },
+                "Monitored": true,
+                "InCongestion": false,
+                "VehicleLocation": {
+                  "Longitude": 10.860832,
+                  "Latitude": 46.619736
+                },
+                "Delay": "PT1M",
+                "VehicleRef": {
+                  "value": "7040"
+                }
+              },
+              "RecordedAtTime": "2026-11-26T15:08:15Z"
+            },
+            {
+              "ValidUntilTime": "2026-11-27T16:24:55Z",
+              "MonitoredVehicleJourney": {
+                "LineRef": {
+                  "value": "it:apb:Line:03102T.26a"
+                },
+                "DirectionRef": {
+                  "value": "inbound"
+                },
+                "FramedVehicleJourneyRef": {
+                  "DataFrameRef": {
+                    "value": "2026-11-26"
+                  },
+                  "DatedVehicleJourneyRef": "it:apb:ServiceJourney:031021T-TI-24-10-54960:15158"
+                },
+                "PublishedLineName": [
+                  {
+                    "value": "17178"
+                  }
+                ],
+                "DirectionName": [
+                  {
+                    "value": "Brennero"
+                  }
+                ],
+                "OperatorRef": {
+                  "value": "it:apb:Operator:099"
+                },
+                "ProductCategoryRef": {
+                  "value": "unknown"
+                },
+                "Monitored": true,
+                "InCongestion": false,
+                "VehicleLocation": {
+                  "Longitude": 11.505359,
+                  "Latitude": 47.0023
+                },
+                "Delay": "PT2M",
+                "VehicleRef": {
+                  "value": "17178"
+                }
+              },
+              "RecordedAtTime": "2026-11-26T16:24:55Z"
+            },
+            {
+              "ValidUntilTime": "2026-11-27T17:11:01Z",
+              "MonitoredVehicleJourney": {
+                "LineRef": {
+                  "value": "it:apb:Line:03250S.26a"
+                },
+                "DirectionRef": {
+                  "value": "outbound"
+                },
+                "FramedVehicleJourneyRef": {
+                  "DataFrameRef": {
+                    "value": "2026-11-26"
+                  },
+                  "DatedVehicleJourneyRef": "it:apb:ServiceJourney:032508S-SAD_Bahn-16-5-62400:14733"
+                },
+                "PublishedLineName": [
+                  {
+                    "value": "7048"
+                  }
+                ],
+                "DirectionName": [
+                  {
+                    "value": "Laces"
+                  }
+                ],
+                "OperatorRef": {
+                  "value": "it:apb:Operator:050"
+                },
+                "ProductCategoryRef": {
+                  "value": "unknown"
+                },
+                "Monitored": true,
+                "InCongestion": false,
+                "VehicleLocation": {
+                  "Longitude": 10.860792,
+                  "Latitude": 46.619736
+                },
+                "Delay": "PT1M",
+                "VehicleRef": {
+                  "value": "7048"
+                }
+              },
+              "RecordedAtTime": "2026-11-26T17:11:01Z"
+            }
+          ],
+          "ResponseTimestamp": "2026-11-27T11:16:04.229747924Z",
+          "version": "2.0"
+        }
+      ]
+    },
+    "version": "2.0"
+  }
+}

@@ -72,6 +72,13 @@ import UrlCell from '../components/cells/UrlCell/UrlCell.vue';
 import VenueRoomDetailsCell from '../components/cells/venueRoomDetailsCell/VenueRoomDetailsCell.vue';
 import WebcamCell from '../components/cells/webcamCell/WebcamCell.vue';
 
+import LiveAgeCell from '../../live/cells/LiveAgeCell.vue';
+import LiveNameCell from '../../live/cells/LiveNameCell.vue';
+import GbfsAvailabilityCell from '../../viewers/gbfs/cells/GbfsAvailabilityCell.vue';
+import GbfsStateCell from '../../viewers/gbfs/cells/GbfsStateCell.vue';
+import RealtimeDelayCell from '../../viewers/realtime/cells/RealtimeDelayCell.vue';
+import RealtimePeriodCell from '../../viewers/realtime/cells/RealtimePeriodCell.vue';
+import RealtimeRefsCell from '../../viewers/realtime/cells/RealtimeRefsCell.vue';
 import SeriesDataTypeCell from '../../viewers/timeseries/cells/SeriesDataTypeCell.vue';
 import SeriesStationCell from '../../viewers/timeseries/cells/SeriesStationCell.vue';
 import SeriesTableCell from '../../viewers/timeseries/cells/SeriesTableCell.vue';
@@ -229,6 +236,29 @@ export const registeredComponents: readonly RegisteredComponent[] = [
     SelectWithOptionsCell,
     { supportsTableView: true },
   ],
+  [CellComponent.LiveAgeCell, LiveAgeCell, { supportsTableView: false }],
+  [CellComponent.LiveNameCell, LiveNameCell, { supportsTableView: false }],
+  [
+    CellComponent.RealtimeDelayCell,
+    RealtimeDelayCell,
+    { supportsTableView: false },
+  ],
+  [
+    CellComponent.RealtimePeriodCell,
+    RealtimePeriodCell,
+    { supportsTableView: false },
+  ],
+  [
+    CellComponent.RealtimeRefsCell,
+    RealtimeRefsCell,
+    { supportsTableView: false },
+  ],
+  [
+    CellComponent.GbfsAvailabilityCell,
+    GbfsAvailabilityCell,
+    { supportsTableView: false },
+  ],
+  [CellComponent.GbfsStateCell, GbfsStateCell, { supportsTableView: false }],
   [
     CellComponent.SeriesDataTypeCell,
     SeriesDataTypeCell,

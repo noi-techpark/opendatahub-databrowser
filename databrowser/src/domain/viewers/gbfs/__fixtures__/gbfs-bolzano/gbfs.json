@@ -1,0 +1,39 @@
+{
+  "last_updated": 1795771578,
+  "ttl": 0,
+  "version": "2.1",
+  "data": {
+    "en": {
+      "feeds": [
+        {
+          "name": "system_information",
+          "url": "https://gbfs.otp.opendatahub.com/bz/2.1/system_information.json"
+        },
+        {
+          "name": "station_information",
+          "url": "https://gbfs.otp.opendatahub.com/bz/2.1/station_information.json"
+        },
+        {
+          "name": "station_status",
+          "url": "https://gbfs.otp.opendatahub.com/bz/2.1/station_status.json"
+        },
+        {
+          "name": "system_regions",
+          "url": "https://gbfs.otp.opendatahub.com/bz/2.1/system_regions.json"
+        },
+        {
+          "name": "system_hours",
+          "url": "https://gbfs.otp.opendatahub.com/bz/2.1/system_hours.json"
+        },
+        {
+          "name": "gbfs_versions",
+          "url": "https://gbfs.otp.opendatahub.com/bz/2.1/gbfs_versions.json"
+        },
+        {
+          "name": "vehicle_types",
+          "url": "https://gbfs.otp.opendatahub.com/bz/2.1/vehicle_types.json"
+        }
+      ]
+    }
+  }
+}

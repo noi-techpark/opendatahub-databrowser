@@ -719,6 +719,7 @@
       "error": "The catalog could not be reached",
       "unsupported": "The databrowser does not show {standard} distributions",
       "unsupportedNature": "The databrowser does not show {nature} {standard} distributions yet",
+      "unsupportedFormat": "This kind of {standard} feed has no view in the databrowser yet",
       "unsupportedHint": "The catalog describes this distribution, and may list other tools that open it.",
       "backToDatasets": "Choose another dataset"
     },
@@ -922,14 +923,6 @@
       "withAge": "{state}, {age}",
       "replaced": "Only one live feed at a time: {current} replaced {previous}.",
       "dismiss": "Dismiss",
-      "error": {
-        "status": "the feed answered with an error {status}",
-        "size": "the feed is too large to read on this device",
-        "format": "the feed could not be read",
-        "url": "the feed address is not valid",
-        "timeout": "the feed did not answer in time",
-        "network": "the feed could not be reached"
-      },
       "refused": "Only one live feed at a time: {current} is shown.",
       "on": "{title} is live on the map.",
       "pausedOf": "{title} is paused."
@@ -981,6 +974,79 @@
       "label": "View",
       "map": "Map",
       "charts": "Charts"
+    }
+  },
+  "live": {
+    "age": {
+      "seconds": "{s} s",
+      "minutes": "{m} min {s} s",
+      "hours": "{h} h {m} min"
+    },
+    "ago": "{age} ago",
+    "stale": "older than 5 min",
+    "bytes": {
+      "mb": "{n} MB",
+      "kb": "{n} kB"
+    },
+    "large": {
+      "label": "How this feed is refreshed",
+      "size": "This feed is {size} per refresh.",
+      "choices": {
+        "live": "Keep live",
+        "once": "Load once",
+        "manual": "Refresh manually"
+      }
+    },
+    "bar": {
+      "pause": "Pause",
+      "resume": "Resume",
+      "readNow": "Read now",
+      "reading": "Reading the feed…",
+      "paused": "Paused",
+      "failed": "Last read failed",
+      "read": "read {age} ago",
+      "retry": "retry in {seconds} s",
+      "next": "next in {seconds} s",
+      "once": "loaded once",
+      "manual": "read on request"
+    },
+    "state": {
+      "empty": "The feed holds no {noun} right now",
+      "emptyHint": "It answered at {at} with a valid, empty {format}. Feeds are empty at night and when the operator sends nothing; the page keeps reading every {seconds} s.",
+      "error": "The feed could not be read: {reason}",
+      "errorHint": "The page tries again with a growing pause, up to 5 minutes. The last good read stays visible when there was one.",
+      "stale": "The last read failed; this is the read of {at}."
+    },
+    "error": {
+      "status": "the feed answered with an error {status}",
+      "format": "the feed could not be read",
+      "encoding": "the feed is in a text encoding other than UTF-8, which the page does not read",
+      "url": "the feed address is not valid",
+      "timeout": "the feed sent nothing for 15 s",
+      "network": "the feed could not be reached"
+    },
+    "feed": {
+      "request": "Request",
+      "answer": "Answer",
+      "decoded": "Decoded",
+      "copyUrl": "Copy URL",
+      "copyJson": "Copy JSON",
+      "copied": "Copied",
+      "open": "Open",
+      "nothing": "Nothing decoded yet.",
+      "more": "… {count} more, in Copy JSON"
+    },
+    "facts": {
+      "bytes": "Read per refresh",
+      "large": "Large above, on this device"
+    },
+    "chips": {
+      "remove": "Remove {chip}"
+    },
+    "mode": {
+      "label": "Show",
+      "list": "List",
+      "map": "Map"
     }
   }
 }

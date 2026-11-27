@@ -1,3 +1,9 @@
+<!--
+SPDX-FileCopyrightText: NOI Techpark <digital@noi.bz.it>
+
+SPDX-License-Identifier: AGPL-3.0-or-later
+-->
+
 # Distribution viewers
 
 A catalog distribution opens one page: the shell (`DatasetBaseLayout`: dataset header, toolbox,
@@ -71,10 +77,20 @@ export interface Capabilities {
   charts: boolean;    // its records are series the charts page draws and inspects
 }
 
+export type RealtimeEntity = 'vehicles' | 'trips' | 'alerts';
+
+// Omitted lists take every value
+export interface ViewerMatch {
+  standard: string;
+  natures?: readonly CatalogNature[];
+  mediaTypes?: readonly string[];         // without parameters, in lower case
+  entities?: readonly RealtimeEntity[];
+}
+
 export interface Viewer {
   id: string;                         // kebab; also the i18n namespace viewers.<id>
   family?: DistributionAdapter['id']; // set for the configured bodies (TableView, DetailView)
-  match: { standard: string; natures?: readonly CatalogNature[] }; // omitted natures: every nature
+  match: ViewerMatch;
   body: { list: Lazy; record?: Lazy };
   // The record body brings its own record sub-bar for this record: the shell renders no
   // DatasetNavigation and the header loads no configured record. Decided from the route alone,
@@ -86,7 +102,8 @@ export interface Viewer {
 export type ViewerResolution =
   | { kind: 'viewer'; viewer: Viewer }
   | { kind: 'unsupported-standard'; standard: string }
-  | { kind: 'unsupported-nature'; standard: string; nature: CatalogNature }; // e.g. archive, derived
+  | { kind: 'unsupported-nature'; standard: string; nature: CatalogNature } // e.g. archive, derived
+  | { kind: 'unsupported-format'; standard: string }; // a media type or an entity no viewer reads
 
 /** Bindings a body hands the header; `provideBodyHeader()` in the body, `useBodyHeader()` in the header. */
 export interface BodyHeader {
@@ -96,8 +113,13 @@ export interface BodyHeader {
 }
 ```
 
-**Matching.** `resolveViewer(distribution): ViewerResolution` *(new)* in `registry.ts` is the only place
-that compares a standard or a nature to pick a body. The one exception is the family module's legacy
+**Matching.** `resolveViewer(distribution): ViewerResolution` in `registry.ts` is the only place
+that compares a standard, a nature, a media type or an entity to pick a body. The media type is the
+distribution's, without parameters. The realtime entity comes from `distributionKind.ts`: the catalog's
+`standard.entity` (`VehiclePosition`, `TripUpdate`, `Alert`; `VM`, `ET`, `SX`), else the last path
+segment of the access URL (`vehicle-positions`, `vm`, …). A viewer that lists `mediaTypes` or
+`entities` takes a distribution only when it has one of them; a nature a viewer takes in another media
+type or of another entity is `unsupported-format`, "this kind of feed has no view yet". The one exception is the family module's legacy
 lookup (`distributionLookup.ts:121`), which maps an old path route to its distribution. Matches must not
 overlap (a test). A supported standard with a nature no viewer takes (`archive`, `derived`) is
 `unsupported-nature`: the picker lists it, and opening it shows "not supported yet" in the gate.
@@ -164,6 +186,37 @@ is a series only when `parseSeriesKey` reads it and its station type is the dist
 `standard.entity` (`seriesOfRecord`); any other id renders the station detail, so old
 `.latest/records/<scode>` links keep working. The series viewer's `ownsRecordNavigation` is the same
 test: the series page renders its own Chart/JSON sub-bar.
+
+### Live feeds: GTFS-RT, SIRI and GBFS
+
+Three viewers read their feed in the browser, `gtfs-rt` and `siri` in `realtime/` and `gbfs` in `gbfs/`.
+They match `entities` and `mediaTypes`: GTFS-RT as `application/json` or `application/x-protobuf`, SIRI as
+XML or SIRI Lite JSON, GBFS on its standard alone, whatever its nature. The distribution's media type
+decides the `Accept` header the page sends and the decoder; the protobuf decoder, with the vendored
+`gtfs-realtime.proto`, is a chunk of its own that only a protobuf page loads. `protobufjs` builds its
+decoders with `Function()`: a Content-Security-Policy without `'unsafe-eval'` breaks protobuf pages.
+
+**One rule for every live page** (`src/domain/live/`). `createLiveReader` reads one feed again and again:
+the first read always happens and is never cut short, bodies are decoded as they stream
+(`liveStream.ts`: the elements of named JSON arrays or XML elements one by one, so the raw text held is
+one entity), a read that receives nothing for 15 s times out, failures back off to five minutes and
+honour Retry-After, a hidden tab reads nothing. A read above `largeFeedBytes` (3 MB, 1 MB on a phone,
+measured by Content-Length, else by the bytes streamed) makes the feed large: the page says what it costs
+per refresh and offers Keep live, Load once and Refresh manually, kept in the URL as `refresh`. A phone
+polls three times slower and loads a large feed once unless told otherwise. A link with `pause=1` still
+shows one read. Ages tick in their cells from one clock per page (`liveClock.ts`), so rows and map layers
+change with the reads and the address only. The home's live layer
+(`createLivePoller`, map features) and the viewers' document mode (`useLiveDocument`, the whole decoded
+feed) are both built on it.
+
+**Bodies.** One distribution is one page: the sub-bar (`live/ui/LiveBar.vue`) holds the views of the feed
+as tabs (Vehicles, Trips or Alerts, and Feed; GBFS: Stations, Free vehicles, System, Feeds), the read
+state, Pause and Read now. Tables are `TableContent` with registered cells (`LiveNameCell`, `LiveAgeCell`,
+`RealtimeDelayCell`, `RealtimePeriodCell`, `RealtimeRefsCell`, `GbfsAvailabilityCell`, `GbfsStateCell`);
+a table beside a map selects through `selectedRecordId` and `select`, and the map's selection is the URL's
+`sel`. Vehicle maps draw `marker: 'callout'` with `liveFeatureStyle`, as the home does. A trip or an alert
+is a record with its own sub-bar. The alert texts are shown in a language of the feed (`lang`, Ladin
+included), chosen in the Filters panel. Ids stay raw: names would need the static timetable.
 
 ## 3. The station table and its detail (timeseries/)
 

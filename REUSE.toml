@@ -18,3 +18,15 @@ path = "databrowser/src/cookieconsent/cookieconsent.css"
 precedence = "aggregate"
 SPDX-FileCopyrightText = "(c) 2020-2023 Orest Bida"
 SPDX-License-Identifier = "MIT"
+
+[[annotations]]
+path = ["databrowser/src/domain/live/__fixtures__/*.xml", "databrowser/src/domain/viewers/realtime/__fixtures__/sta-*"]
+precedence = "aggregate"
+SPDX-FileCopyrightText = "(c) NOI Techpark <digital@noi.bz.it>"
+SPDX-License-Identifier = "CC0-1.0"
+
+[[annotations]]
+path = "databrowser/src/domain/viewers/realtime/__fixtures__/entur-*"
+precedence = "override"
+SPDX-FileCopyrightText = "(c) Entur AS"
+SPDX-License-Identifier = "NLOD-2.0"

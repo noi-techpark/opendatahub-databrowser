@@ -1,0 +1,108 @@
+{
+  "nouns": {
+    "stations": "stations"
+  },
+  "tabs": {
+    "stations": "Stations {count}",
+    "vehicles": "Free vehicles {count}",
+    "system": "System",
+    "feeds": "Feeds"
+  },
+  "noStations": "The system lists no stations ({file}). Its other parts are in System and Feeds.",
+  "notListed": "no {name} listed",
+  "columns": {
+    "station": "Station",
+    "available": "Available",
+    "lastReported": "Last reported",
+    "state": "State",
+    "capacity": "Capacity",
+    "vehicle": "Vehicle",
+    "atStation": "At station",
+    "range": "Range"
+  },
+  "vehicle": {
+    "reserved": "reserved",
+    "free": "free",
+    "disabled": "out of order",
+    "unlisted": "{id} (not a listed station)"
+  },
+  "km": "{km} km",
+  "seconds": "{s} s",
+  "layers": {
+    "stations": "Stations",
+    "vehicles": "Free vehicles"
+  },
+  "filters": {
+    "title": "Filters",
+    "region": "Region",
+    "all": "All",
+    "renting": "Renting now"
+  },
+  "chips": {
+    "region": "Region {region}"
+  },
+  "availability": {
+    "none": "no status",
+    "label": "{bikes} bikes available, {docks} docks free",
+    "bikes": "{count} bikes",
+    "disabled": "{count} out of order",
+    "docks": "{count} docks"
+  },
+  "state": {
+    "installed": "installed",
+    "notInstalled": "not installed",
+    "renting": "renting",
+    "notRenting": "not renting",
+    "returning": "returns",
+    "notReturning": "no returns",
+    "virtual": "virtual"
+  },
+  "feeds": {
+    "count": "{count} feed | {count} feeds",
+    "title": "Feeds of the discovery file",
+    "summary": "GBFS {version}, language {language}, updated {updated}, ttl {ttl} s · {read} read per refresh, large above {threshold} on this device. Choose a feed to see its answer.",
+    "columns": {
+      "feed": "Feed",
+      "read": "Read",
+      "updated": "Updated",
+      "ttl": "TTL",
+      "size": "Size"
+    },
+    "states": {
+      "ok": "read",
+      "failed": "failed",
+      "unread": "listed, not shown"
+    },
+    "failedWith": "failed: {reason}"
+  },
+  "system": {
+    "title": "System information",
+    "none": "Not published: the system lists no {file}.",
+    "vehicleTypes": "Vehicle types",
+    "pricing": "Pricing",
+    "noPricing": "Not published: the system lists no system_pricing_plans. Prices are on the operator's web site.",
+    "hours": "Rental hours",
+    "hoursOf": "{days}: {start}–{end} ({users})",
+    "regions": "Regions",
+    "notPublished": "Not published.",
+    "facts": {
+      "name": "Name",
+      "operator": "Operator",
+      "systemId": "System id",
+      "language": "Language",
+      "timezone": "Time zone",
+      "phone": "Phone",
+      "email": "Email",
+      "url": "Web site",
+      "purchaseUrl": "Rent at",
+      "rentalApps": "Rental apps"
+    },
+    "types": {
+      "type": "Type",
+      "name": "Name",
+      "form": "Form",
+      "propulsion": "Propulsion",
+      "range": "Range"
+    }
+  }
+}

@@ -51,8 +51,24 @@ SPDX-License-Identifier: AGPL-3.0-or-later
       <template v-for="(row, rowIndex) in rows" :key="row.recordId ?? rowIndex">
         <tr
           class="hover:bg-green-400/10"
-          :class="{ 'bg-green-400/10': rowIndex === selectedRowIndex }"
-          @click="rowClicked(rowIndex)"
+          :class="{
+            'bg-green-400/10':
+              selectedRecordId === undefined
+                ? rowIndex === selectedRowIndex
+                : row.recordId === selectedRecordId,
+            'cursor-pointer focus-visible:ring-2 focus-visible:ring-green-500 focus-visible:outline-hidden focus-visible:ring-inset':
+              selectedRecordId !== undefined,
+          }"
+          :tabindex="selectedRecordId === undefined ? undefined : 0"
+          :aria-current="
+            selectedRecordId !== undefined && row.recordId === selectedRecordId
+              ? 'true'
+              : undefined
+          "
+          @click="selectRow(rowIndex, row.recordId)"
+          @keydown.enter.space.self.prevent="
+            selectedRecordId !== undefined && selectRow(rowIndex, row.recordId)
+          "
           @dblclick="rowDblClicked(row.recordId)"
         >
           <TableCell v-if="!!slots['row-start']">
@@ -142,6 +158,9 @@ const props = withDefaults(
     rowActions?: RowAction[];
     // The links of a row stack on a phone, so the sticky column stays narrow
     compactLinks?: boolean;
+    // A row selected from outside, such as a pin on a map beside the table;
+    // null is no selection, undefined leaves the selection to the table
+    selectedRecordId?: RecordId | null;
   }>(),
   {
     recordLocation: undefined,
@@ -152,6 +171,7 @@ const props = withDefaults(
     canForceSync: () => false,
     rowActions: () => [],
     compactLinks: false,
+    selectedRecordId: undefined,
   }
 );
 
@@ -162,6 +182,7 @@ const emit = defineEmits<{
   duplicate: [row: RecordActionsData];
   push: [row: RecordActionsData];
   sync: [row: RecordActionsData];
+  select: [recordId: string];
 }>();
 
 defineSlots<{
@@ -181,6 +202,11 @@ const { selectedRowIndex, rowClicked, rowDblClicked } = useTableRowSelection(
   rows,
   recordLocation
 );
+
+const selectRow = (rowIndex: number, recordId: RecordId) => {
+  rowClicked(rowIndex);
+  if (recordId != null) emit('select', recordId);
+};
 
 const showLinkColumn = computed(() => props.showDetail || props.showEdit);
 

@@ -19,7 +19,9 @@ SPDX-License-Identifier: AGPL-3.0-or-later
             :title="
               problem.kind === 'unsupported-nature'
                 ? t('catalog.page.unsupportedNature', problem)
-                : t('catalog.page.unsupported', problem)
+                : problem.kind === 'unsupported-format'
+                  ? t('catalog.page.unsupportedFormat', problem)
+                  : t('catalog.page.unsupported', problem)
             "
           >
             {{ t('catalog.page.unsupportedHint') }}

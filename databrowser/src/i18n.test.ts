@@ -38,7 +38,11 @@ describe('loadLocaleMessages', () => {
       unknown
     >;
     expect(messages.datasets).toBeDefined();
-    expect(Object.keys(messages.viewers as object)).toEqual(['timeseries']);
+    expect(Object.keys(messages.viewers as object)).toEqual([
+      'gbfs',
+      'realtime',
+      'timeseries',
+    ]);
     expect(messages.viewers).toMatchObject({
       timeseries: { series: { addToChart: 'Add to chart' } },
     });
