@@ -62,20 +62,20 @@ describe('the detail configuration of a type', () => {
 
   it('keeps references out of Main', () => {
     expect(properties(typeOf('trips'), 'main').map((p) => p.title)).toEqual([
-      'trip_id',
-      'trip_headsign',
-      'trip_short_name',
-      'direction_id',
-      'block_id',
-      'wheelchair_accessible',
-      'bikes_allowed',
-      'cars_allowed',
+      'Trip ID',
+      'Trip headsign',
+      'Trip short name',
+      'Direction ID',
+      'Block ID',
+      'Wheelchair accessible',
+      'Bikes allowed',
+      'Cars allowed',
     ]);
   });
 
   it('gives a resolved reference the in-app reference box, labelled by its target', () => {
     const [route] = properties(typeOf('trips'), 'references', { refs });
-    expect(route.title).toBe('route_id');
+    expect(route.title).toBe('Route ID');
     expect(route.referenceInfo).toEqual({
       origin: '',
       label: '110',
@@ -133,7 +133,7 @@ describe('the record of an entity', () => {
     refs: [],
     referrers: [],
     referrerLocation: (r) => `${r.type}?f=${r.filter}`,
-    entityLocation: (type, id) => `${type}/${id}`,
+    candidateLocation: (type, id) => `${type}/${id}`,
     titleOf: (name) =>
       [...graph.types, ...netex.types].find((x) => x.name === name)?.title ??
       name,

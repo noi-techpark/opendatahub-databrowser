@@ -32,36 +32,36 @@ describe('the list configuration of a type', () => {
 
   it('has one column per descriptor column, in order', () => {
     expect(routes.elements.map((e) => e.title)).toEqual(
-      typeOf('routes').columns.map((c) => c.name)
+      typeOf('routes').columns.map((c) => c.title ?? c.name)
     );
   });
 
   it('sorts and filters only the columns the descriptor marks filterable', () => {
-    expect(element('route_type')).toMatchObject({
+    expect(element('Route type')).toMatchObject({
       sortable: true,
       filterable: true,
       params: { filterPath: 'route_type' },
     });
-    expect(element('route_desc')).toMatchObject({
+    expect(element('Route description')).toMatchObject({
       sortable: false,
       filterable: false,
     });
-    expect(element('route_desc').params).toBeUndefined();
+    expect(element('Route description').params).toBeUndefined();
   });
 
   it('renders values with the string cell and references with the link cell', () => {
-    expect(element('route_short_name')).toMatchObject({
+    expect(element('Route short name')).toMatchObject({
       component: 'StringCell',
       objectMapping: { text: 'display.route_short_name' },
     });
-    expect(element('agency_id')).toMatchObject({
+    expect(element('Agency ID')).toMatchObject({
       component: 'TransitValueCell',
       objectMapping: { cell: 'cells.agency_id' },
     });
   });
 
   it('takes the title the descriptor gives a column', () => {
-    expect(tableConfig(typeOf('shapes')).elements[1].title).toBe('points');
+    expect(tableConfig(typeOf('shapes')).elements[1].title).toBe('Points');
   });
 });
 

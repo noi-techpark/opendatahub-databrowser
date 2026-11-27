@@ -230,7 +230,7 @@ describe('the list of an archive', () => {
       `/${gtfs}/stop_times?limit=2&filter=pickup_type.eq.1&sort=-arrival_time`
     );
     expect(text(w, '[data-test="filter-chips"] li')).toEqual([
-      'pickup_type = None (1)',
+      'Pickup type = None (1)',
     ]);
     expect(w.text().replace(/\s+/g, ' ')).toContain('1 - 2 out of 12');
   });
@@ -280,7 +280,7 @@ describe('the list of an archive', () => {
     const w = await openPage(`${page}?tab=trips&f=direction_id.eq.1`);
     await settle(() => rows(w).length > 0);
     expect(text(w, '[data-test="filter-chips"] li')).toEqual([
-      'direction_id = Inbound (1)',
+      'Direction ID = Inbound (1)',
     ]);
   });
 
@@ -531,12 +531,12 @@ describe('an entity', () => {
     answerEntity('trips', trip, recorded('trip'));
     const w = await openPage(record('trips', trip));
     await settle(() =>
-      w.find('[data-test="subcategory-item-trip_headsign"]').exists()
+      w.find('[data-test="subcategory-item-trip-headsign"]').exists()
     );
     expect(
-      w.find('[data-test="subcategory-item-trip_headsign"]').text()
+      w.find('[data-test="subcategory-item-trip-headsign"]').text()
     ).toContain('Bronzolo Raif');
-    expect(w.find('[data-test="subcategory-item-route_id"]').exists()).toBe(
+    expect(w.find('[data-test="subcategory-item-route-id"]').exists()).toBe(
       false
     );
     expect(w.find('[data-test="record-back"]').text()).toBe('Trips');
@@ -547,9 +547,9 @@ describe('an entity', () => {
     answer(`/trips/${trip}/refs`, 'trip-refs');
     const w = await openPage(record('trips', trip, '#references'));
     await settle(() =>
-      w.find('[data-test="subcategory-item-route_id"]').exists()
+      w.find('[data-test="subcategory-item-route-id"]').exists()
     );
-    const box = w.find('[data-test="subcategory-item-route_id"]');
+    const box = w.find('[data-test="subcategory-item-route-id"]');
     expect(box.text()).toContain('This field references: 110');
     expect(box.find('a').attributes('href')).toBe(
       `${page}/records/routes:1-110-26a-1`
@@ -857,7 +857,7 @@ describe('a NeTEx archive', () => {
     answerNode('line', line, recorded('netex-line-now'));
     const w = await openPage(recordOf('line', line));
     await settle(() =>
-      w.find('[data-test="subcategory-item-public_code"]').exists()
+      w.find('[data-test="subcategory-item-public-code"]').exists()
     );
     expect(transit.served).toContain(`/${netex}/line/${line}`);
     expect(w.find('[data-test="subcategory-item-version"]').text()).toContain(
@@ -917,6 +917,85 @@ describe('a NeTEx archive', () => {
     expect(
       text(w, '[data-test="transit-passing-times"] tbody tr td:nth-child(2)')
     ).toEqual(['Bus']);
+  });
+
+  const listLink = (w: Awaited<ReturnType<typeof openPage>>, text: string) =>
+    w
+      .findAll('[data-test="transit-list"] tbody tr a')
+      .find((a) => a.text() === text);
+
+  it('opens a node from a reference value as the document has it', async () => {
+    transit.answers[`/${netex}/stop_place`] = {
+      version: 'v',
+      type: 'stop_place',
+      items: [
+        { _id: 's1', id: 's1', topographic_place_ref: 'x@2' },
+        { _id: 's2', id: 's2', topographic_place_ref: 'a%b' },
+      ],
+      matched: 2,
+      estimated: false,
+    };
+    const node = recorded<Entity>('netex-tariff-zone');
+    answerNode('topographic_place', 'x%402', {
+      ...node,
+      type: 'topographic_place',
+      id: 'x%402',
+      row: { ...node.row, _id: 'x%402' },
+    });
+    const w = await openPage(`${netexPage}?tab=stop_place`);
+    await settle(() => listLink(w, 'a%b') != null);
+    expect(decodeURIComponent(listLink(w, 'a%b')!.attributes('href')!)).toBe(
+      `${netexPage}/records/topographic_place:a%25b`
+    );
+    await router.push(listLink(w, 'x@2')!.attributes('href')!);
+    await settle(() =>
+      transit.served.includes(`/${netex}/topographic_place/x%402`)
+    );
+    await settle(() => w.find('[data-test="transit-detail"]').exists());
+  });
+
+  it('opens the parent of a repeat by the id it is served by', async () => {
+    const parent = 'it:apb:ResponsibilitySet:1_Holzer:@2';
+    transit.answers[`/${netex}/responsibility_role_assignment`] = {
+      version: 'v',
+      type: 'responsibility_role_assignment',
+      items: [{ _id: 'r1', id: 'r1', parent }],
+      matched: 1,
+      estimated: false,
+    };
+    const w = await openPage(`${netexPage}?tab=responsibility_role_assignment`);
+    await settle(() => listLink(w, parent) != null);
+    expect(decodeURIComponent(listLink(w, parent)!.attributes('href')!)).toBe(
+      `${netexPage}/records/responsibility_set:${parent}`
+    );
+  });
+
+  it('opens a candidate node by its escaped id, a typed candidate as it is', async () => {
+    const all = recorded<ReferenceList>('netex-interchange-refs');
+    const id = 'it:apb:Authority:apb@x';
+    answerNode(
+      'service_journey_interchange',
+      interchange,
+      recorded('netex-interchange'),
+      {
+        ...all,
+        refs: all.refs.map((r) => (r.candidates == null ? r : { ...r, id })),
+      }
+    );
+    const w = await openPage(
+      recordOf('service_journey_interchange', interchange, '#references')
+    );
+    const candidate = (title: string) =>
+      w
+        .findAll('[data-test="transit-detail"] a')
+        .find((a) => a.text() === title);
+    await settle(() => candidate('Responsibility sets') != null);
+    expect(
+      decodeURIComponent(candidate('Responsibility sets')!.attributes('href')!)
+    ).toBe(`${netexPage}/records/responsibility_set:it:apb:Authority:apb%40x`);
+    expect(
+      decodeURIComponent(candidate('Authorities')!.attributes('href')!)
+    ).toBe(`${netexPage}/records/authority:${id}`);
   });
 
   // A route list of one row whose line_ref names the line by its id alone

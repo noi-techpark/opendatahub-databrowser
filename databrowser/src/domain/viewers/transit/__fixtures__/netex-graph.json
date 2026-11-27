@@ -16,7 +16,7 @@
       "version": "Profilo NeTEx Italia livello 2"
     }
   ],
-  "loadedAt":"…",
+  "loadedAt": "2026-11-27T03:12:40Z",
   "standard": "netex",
   "types": [
     {
@@ -25,19 +25,21 @@
           "filterable": true,
           "layer": "netex",
           "name": "id",
+          "title": "ID",
           "type": "id"
         },
         {
           "filterable": false,
           "layer": "netex",
           "name": "version",
+          "title": "Version",
           "type": "string"
         },
         {
           "filterable": true,
           "layer": "netex",
           "name": "frame_type",
-          "title": "element",
+          "title": "Element",
           "type": "string"
         },
         {
@@ -45,39 +47,35 @@
           "layer": "netex",
           "name": "parent_id",
           "ref": {
-            "types": [
-              "frame"
-            ]
+            "types": ["frame"]
           },
-          "title": "composite frame",
+          "title": "Composite frame",
           "type": "id"
         },
         {
           "filterable": true,
           "layer": "netex",
           "name": "type_of_frame_ref",
-          "title": "type of frame",
+          "title": "Type of frame",
           "type": "string"
         },
         {
           "filterable": true,
           "layer": "netex",
           "name": "valid_between_from",
-          "title": "valid from",
+          "title": "Valid from",
           "type": "datetime"
         },
         {
           "filterable": true,
           "layer": "netex",
           "name": "valid_between_to",
-          "title": "valid to",
+          "title": "Valid to",
           "type": "datetime"
         }
       ],
       "count": 8,
-      "key": [
-        "id"
-      ],
+      "key": ["id"],
       "layer": "netex",
       "lenses": [],
       "name": "frame",
@@ -92,43 +90,49 @@
           "filterable": true,
           "layer": "netex",
           "name": "id",
+          "title": "ID",
           "type": "id"
         },
         {
           "filterable": false,
           "layer": "netex",
           "name": "version",
+          "title": "Version",
           "type": "string"
         },
         {
           "filterable": true,
           "layer": "netex",
           "name": "name",
+          "title": "Name",
           "type": "string"
         },
         {
           "filterable": false,
           "layer": "netex",
           "name": "name_lang",
-          "title": "name language",
+          "title": "Name language",
           "type": "string"
         },
         {
           "filterable": true,
           "layer": "netex",
           "name": "short_name",
+          "title": "Short name",
           "type": "string"
         },
         {
           "filterable": true,
           "layer": "netex",
           "name": "public_code",
+          "title": "Public code",
           "type": "string"
         },
         {
           "filterable": true,
           "layer": "netex",
           "name": "organisation_type",
+          "title": "Organisation type",
           "type": "string"
         },
         {
@@ -139,16 +143,11 @@
         }
       ],
       "count": 1,
-      "key": [
-        "id"
-      ],
+      "key": ["id"],
       "layer": "netex",
       "lenses": [],
       "name": "authority",
-      "nameFields": [
-        "name",
-        "short_name"
-      ],
+      "nameFields": ["name", "short_name"],
       "present": true,
       "source": "Authority",
       "title": "Authorities"
@@ -159,73 +158,84 @@
           "filterable": true,
           "layer": "netex",
           "name": "id",
+          "title": "ID",
           "type": "id"
         },
         {
           "filterable": false,
           "layer": "netex",
           "name": "version",
+          "title": "Version",
           "type": "string"
         },
         {
           "filterable": true,
           "layer": "netex",
           "name": "name",
+          "title": "Name",
           "type": "string"
         },
         {
           "filterable": false,
           "layer": "netex",
           "name": "name_lang",
-          "title": "name language",
+          "title": "Name language",
           "type": "string"
         },
         {
           "filterable": true,
           "layer": "netex",
           "name": "short_name",
+          "title": "Short name",
           "type": "string"
         },
         {
           "filterable": true,
           "layer": "netex",
           "name": "legal_name",
+          "title": "Legal name",
           "type": "string"
         },
         {
           "filterable": true,
           "layer": "netex",
           "name": "organisation_type",
+          "title": "Organisation type",
           "type": "string"
         },
         {
           "filterable": true,
           "layer": "it-l2",
           "name": "trading_name",
+          "title": "Trading name",
           "type": "string"
         },
         {
           "filterable": true,
           "layer": "it-l2",
           "name": "company_number",
+          "title": "Company number",
           "type": "string"
         },
         {
           "filterable": true,
           "layer": "it-l2",
           "name": "private_code",
+          "title": "Private code",
           "type": "string"
         },
         {
           "filterable": false,
           "layer": "it-l2",
           "name": "description",
+          "title": "Description",
           "type": "string"
         },
         {
           "filterable": true,
           "layer": "it-l2",
           "name": "primary_mode",
+          "title": "Primary mode",
           "type": "string"
         },
         {
@@ -236,18 +246,11 @@
         }
       ],
       "count": 1,
-      "key": [
-        "id"
-      ],
+      "key": ["id"],
       "layer": "netex",
       "lenses": [],
       "name": "operator",
-      "nameFields": [
-        "name",
-        "short_name",
-        "legal_name",
-        "trading_name"
-      ],
+      "nameFields": ["name", "short_name", "legal_name", "trading_name"],
       "present": true,
       "source": "Operator",
       "title": "Operators"
@@ -258,79 +261,86 @@
           "filterable": true,
           "layer": "netex",
           "name": "id",
+          "title": "ID",
           "type": "id"
         },
         {
           "filterable": false,
           "layer": "netex",
           "name": "version",
+          "title": "Version",
           "type": "string"
         },
         {
           "filterable": true,
           "layer": "netex",
           "name": "low_floor",
+          "title": "Low floor",
           "type": "boolean"
         },
         {
           "filterable": true,
           "layer": "netex",
           "name": "has_lift_or_ramp",
+          "title": "Has lift or ramp",
           "type": "boolean"
         },
         {
           "filterable": true,
           "layer": "netex",
           "name": "has_hoist",
+          "title": "Has hoist",
           "type": "boolean"
         },
         {
           "filterable": true,
           "layer": "netex",
           "name": "length",
+          "title": "Length",
           "type": "number"
         },
         {
           "filterable": true,
           "layer": "it-l2",
           "name": "name",
+          "title": "Name",
           "type": "string"
         },
         {
           "filterable": false,
           "layer": "it-l2",
           "name": "description",
+          "title": "Description",
           "type": "string"
         },
         {
           "filterable": true,
           "layer": "it-l2",
           "name": "private_code",
+          "title": "Private code",
           "type": "string"
         },
         {
           "filterable": true,
           "layer": "it-l2",
           "name": "fuel_type",
+          "title": "Fuel type",
           "type": "string"
         },
         {
           "filterable": true,
           "layer": "it-l2",
           "name": "euro_class",
+          "title": "Euro class",
           "type": "string"
         }
       ],
       "count": 1,
-      "key": [
-        "id"
-      ],
+      "key": ["id"],
       "layer": "netex",
       "lenses": [],
       "name": "vehicle_type",
-      "nameFields": [
-        "name"
-      ],
+      "nameFields": ["name"],
       "present": true,
       "source": "VehicleType",
       "title": "Vehicle types"
@@ -341,61 +351,70 @@
           "filterable": true,
           "layer": "netex",
           "name": "id",
+          "title": "ID",
           "type": "id"
         },
         {
           "filterable": false,
           "layer": "netex",
           "name": "version",
+          "title": "Version",
           "type": "string"
         },
         {
           "filterable": true,
           "layer": "netex",
           "name": "name",
+          "title": "Name",
           "type": "string"
         },
         {
           "filterable": false,
           "layer": "netex",
           "name": "name_lang",
-          "title": "name language",
+          "title": "Name language",
           "type": "string"
         },
         {
           "filterable": true,
           "layer": "netex",
           "name": "short_name",
+          "title": "Short name",
           "type": "string"
         },
         {
           "filterable": true,
           "layer": "netex",
           "name": "private_code",
+          "title": "Private code",
           "type": "string"
         },
         {
           "filterable": true,
           "layer": "netex",
           "name": "latitude",
+          "title": "Latitude",
           "type": "latitude"
         },
         {
           "filterable": true,
           "layer": "netex",
           "name": "longitude",
+          "title": "Longitude",
           "type": "longitude"
         },
         {
           "filterable": true,
           "layer": "netex",
           "name": "transport_mode",
+          "title": "Transport mode",
           "type": "string"
         },
         {
           "filterable": true,
           "layer": "netex",
           "name": "stop_place_type",
+          "title": "Stop place type",
           "type": "string"
         },
         {
@@ -403,11 +422,9 @@
           "layer": "netex",
           "name": "topographic_place_ref",
           "ref": {
-            "types": [
-              "topographic_place"
-            ]
+            "types": ["topographic_place"]
           },
-          "title": "topographic place",
+          "title": "Topographic place",
           "type": "id"
         },
         {
@@ -415,25 +432,23 @@
           "layer": "netex",
           "name": "parent_site_ref",
           "ref": {
-            "types": [
-              "stop_place"
-            ]
+            "types": ["stop_place"]
           },
-          "title": "parent site",
+          "title": "Parent site",
           "type": "id"
         },
         {
           "filterable": true,
           "layer": "netex",
           "name": "valid_between_from",
-          "title": "valid from",
+          "title": "Valid from",
           "type": "datetime"
         },
         {
           "filterable": true,
           "layer": "netex",
           "name": "valid_between_to",
-          "title": "valid to",
+          "title": "Valid to",
           "type": "datetime"
         },
         {
@@ -480,17 +495,11 @@
         }
       ],
       "count": 4,
-      "key": [
-        "id"
-      ],
+      "key": ["id"],
       "layer": "netex",
       "lenses": [],
       "name": "stop_place",
-      "nameFields": [
-        "name",
-        "short_name",
-        "private_code"
-      ],
+      "nameFields": ["name", "short_name", "private_code"],
       "present": true,
       "source": "StopPlace",
       "title": "Stop places"
@@ -501,12 +510,14 @@
           "filterable": true,
           "layer": "netex",
           "name": "id",
+          "title": "ID",
           "type": "id"
         },
         {
           "filterable": false,
           "layer": "netex",
           "name": "version",
+          "title": "Version",
           "type": "string"
         },
         {
@@ -514,60 +525,65 @@
           "layer": "netex",
           "name": "stop_place_id",
           "ref": {
-            "types": [
-              "stop_place"
-            ]
+            "types": ["stop_place"]
           },
-          "title": "stop place",
+          "title": "Stop place",
           "type": "id"
         },
         {
           "filterable": true,
           "layer": "netex",
           "name": "name",
+          "title": "Name",
           "type": "string"
         },
         {
           "filterable": false,
           "layer": "netex",
           "name": "name_lang",
-          "title": "name language",
+          "title": "Name language",
           "type": "string"
         },
         {
           "filterable": true,
           "layer": "netex",
           "name": "short_name",
+          "title": "Short name",
           "type": "string"
         },
         {
           "filterable": true,
           "layer": "netex",
           "name": "private_code",
+          "title": "Private code",
           "type": "string"
         },
         {
           "filterable": true,
           "layer": "netex",
           "name": "public_code",
+          "title": "Public code",
           "type": "string"
         },
         {
           "filterable": true,
           "layer": "netex",
           "name": "latitude",
+          "title": "Latitude",
           "type": "latitude"
         },
         {
           "filterable": true,
           "layer": "netex",
           "name": "longitude",
+          "title": "Longitude",
           "type": "longitude"
         },
         {
           "filterable": true,
           "layer": "netex",
           "name": "quay_type",
+          "title": "Quay type",
           "type": "string"
         },
         {
@@ -575,11 +591,9 @@
           "layer": "netex",
           "name": "parent_quay_ref",
           "ref": {
-            "types": [
-              "quay"
-            ]
+            "types": ["quay"]
           },
-          "title": "parent quay",
+          "title": "Parent quay",
           "type": "id"
         },
         {
@@ -596,17 +610,11 @@
         }
       ],
       "count": 14,
-      "key": [
-        "id"
-      ],
+      "key": ["id"],
       "layer": "netex",
       "lenses": [],
       "name": "quay",
-      "nameFields": [
-        "name",
-        "short_name",
-        "public_code"
-      ],
+      "nameFields": ["name", "short_name", "public_code"],
       "present": true,
       "source": "Quay",
       "title": "Quays"
@@ -617,100 +625,107 @@
           "filterable": true,
           "layer": "netex",
           "name": "id",
+          "title": "ID",
           "type": "id"
         },
         {
           "filterable": false,
           "layer": "netex",
           "name": "version",
+          "title": "Version",
           "type": "string"
         },
         {
           "filterable": true,
           "layer": "netex",
           "name": "name",
+          "title": "Name",
           "type": "string"
         },
         {
           "filterable": false,
           "layer": "netex",
           "name": "name_lang",
-          "title": "name language",
+          "title": "Name language",
           "type": "string"
         },
         {
           "filterable": true,
           "layer": "netex",
           "name": "short_name",
+          "title": "Short name",
           "type": "string"
         },
         {
           "filterable": true,
           "layer": "netex",
           "name": "private_code",
+          "title": "Private code",
           "type": "string"
         },
         {
           "filterable": true,
           "layer": "netex",
           "name": "public_code",
+          "title": "Public code",
           "type": "string"
         },
         {
           "filterable": true,
           "layer": "netex",
           "name": "latitude",
+          "title": "Latitude",
           "type": "latitude"
         },
         {
           "filterable": true,
           "layer": "netex",
           "name": "longitude",
+          "title": "Longitude",
           "type": "longitude"
         },
         {
           "filterable": true,
           "layer": "netex",
           "name": "parking_type",
+          "title": "Parking type",
           "type": "string"
         },
         {
           "filterable": false,
           "layer": "netex",
           "name": "parking_vehicle_types",
+          "title": "Parking vehicle types",
           "type": "string"
         },
         {
           "filterable": true,
           "layer": "netex",
           "name": "parking_layout",
+          "title": "Parking layout",
           "type": "string"
         },
         {
           "filterable": true,
           "layer": "netex",
           "name": "total_capacity",
+          "title": "Total capacity",
           "type": "integer"
         },
         {
           "filterable": false,
           "layer": "netex",
           "name": "principal_capacity",
+          "title": "Principal capacity",
           "type": "integer"
         }
       ],
       "count": 0,
-      "key": [
-        "id"
-      ],
+      "key": ["id"],
       "layer": "netex",
       "lenses": [],
       "name": "parking",
-      "nameFields": [
-        "name",
-        "short_name",
-        "public_code"
-      ],
+      "nameFields": ["name", "short_name", "public_code"],
       "present": false,
       "source": "Parking",
       "title": "Parkings"
@@ -721,43 +736,49 @@
           "filterable": true,
           "layer": "netex",
           "name": "id",
+          "title": "ID",
           "type": "id"
         },
         {
           "filterable": false,
           "layer": "netex",
           "name": "version",
+          "title": "Version",
           "type": "string"
         },
         {
           "filterable": true,
           "layer": "netex",
           "name": "name",
+          "title": "Name",
           "type": "string"
         },
         {
           "filterable": false,
           "layer": "netex",
           "name": "name_lang",
-          "title": "name language",
+          "title": "Name language",
           "type": "string"
         },
         {
           "filterable": true,
           "layer": "netex",
           "name": "short_name",
+          "title": "Short name",
           "type": "string"
         },
         {
           "filterable": true,
           "layer": "netex",
           "name": "latitude",
+          "title": "Latitude",
           "type": "latitude"
         },
         {
           "filterable": true,
           "layer": "netex",
           "name": "longitude",
+          "title": "Longitude",
           "type": "longitude"
         },
         {
@@ -768,16 +789,11 @@
         }
       ],
       "count": 6,
-      "key": [
-        "id"
-      ],
+      "key": ["id"],
       "layer": "netex",
       "lenses": [],
       "name": "scheduled_stop_point",
-      "nameFields": [
-        "name",
-        "short_name"
-      ],
+      "nameFields": ["name", "short_name"],
       "present": true,
       "source": "ScheduledStopPoint",
       "title": "Scheduled stop points"
@@ -788,18 +804,21 @@
           "filterable": true,
           "layer": "netex",
           "name": "id",
+          "title": "ID",
           "type": "id"
         },
         {
           "filterable": false,
           "layer": "netex",
           "name": "version",
+          "title": "Version",
           "type": "string"
         },
         {
           "filterable": true,
           "layer": "netex",
           "name": "order",
+          "title": "Order",
           "type": "integer"
         },
         {
@@ -807,11 +826,9 @@
           "layer": "netex",
           "name": "scheduled_stop_point_ref",
           "ref": {
-            "types": [
-              "scheduled_stop_point"
-            ]
+            "types": ["scheduled_stop_point"]
           },
-          "title": "scheduled stop point",
+          "title": "Scheduled stop point",
           "type": "id"
         },
         {
@@ -819,11 +836,9 @@
           "layer": "netex",
           "name": "stop_place_ref",
           "ref": {
-            "types": [
-              "stop_place"
-            ]
+            "types": ["stop_place"]
           },
-          "title": "stop place",
+          "title": "Stop place",
           "type": "id"
         },
         {
@@ -831,18 +846,14 @@
           "layer": "netex",
           "name": "quay_ref",
           "ref": {
-            "types": [
-              "quay"
-            ]
+            "types": ["quay"]
           },
-          "title": "quay",
+          "title": "Quay",
           "type": "id"
         }
       ],
       "count": 6,
-      "key": [
-        "id"
-      ],
+      "key": ["id"],
       "layer": "netex",
       "lenses": [],
       "name": "passenger_stop_assignment",
@@ -857,25 +868,28 @@
           "filterable": true,
           "layer": "netex",
           "name": "id",
+          "title": "ID",
           "type": "id"
         },
         {
           "filterable": false,
           "layer": "netex",
           "name": "version",
+          "title": "Version",
           "type": "string"
         },
         {
           "filterable": false,
           "layer": "netex",
           "name": "default_duration",
-          "title": "walking time",
+          "title": "Walking time",
           "type": "string"
         },
         {
           "filterable": true,
           "layer": "netex",
           "name": "both_ways",
+          "title": "Both ways",
           "type": "boolean"
         },
         {
@@ -883,11 +897,9 @@
           "layer": "netex",
           "name": "from_stop_place_ref",
           "ref": {
-            "types": [
-              "stop_place"
-            ]
+            "types": ["stop_place"]
           },
-          "title": "from stop place",
+          "title": "From stop place",
           "type": "id"
         },
         {
@@ -895,11 +907,9 @@
           "layer": "netex",
           "name": "from_quay_ref",
           "ref": {
-            "types": [
-              "quay"
-            ]
+            "types": ["quay"]
           },
-          "title": "from quay",
+          "title": "From quay",
           "type": "id"
         },
         {
@@ -907,11 +917,9 @@
           "layer": "netex",
           "name": "to_stop_place_ref",
           "ref": {
-            "types": [
-              "stop_place"
-            ]
+            "types": ["stop_place"]
           },
-          "title": "to stop place",
+          "title": "To stop place",
           "type": "id"
         },
         {
@@ -919,18 +927,14 @@
           "layer": "netex",
           "name": "to_quay_ref",
           "ref": {
-            "types": [
-              "quay"
-            ]
+            "types": ["quay"]
           },
-          "title": "to quay",
+          "title": "To quay",
           "type": "id"
         }
       ],
       "count": 2,
-      "key": [
-        "id"
-      ],
+      "key": ["id"],
       "layer": "netex",
       "lenses": [],
       "name": "site_connection",
@@ -945,25 +949,26 @@
           "filterable": true,
           "layer": "netex",
           "name": "id",
+          "title": "ID",
           "type": "id"
         },
         {
           "filterable": false,
           "layer": "netex",
           "name": "version",
+          "title": "Version",
           "type": "string"
         },
         {
           "filterable": true,
           "layer": "netex",
           "name": "direction_type",
+          "title": "Direction type",
           "type": "string"
         }
       ],
       "count": 2,
-      "key": [
-        "id"
-      ],
+      "key": ["id"],
       "layer": "netex",
       "lenses": [],
       "name": "direction",
@@ -978,67 +983,77 @@
           "filterable": true,
           "layer": "netex",
           "name": "id",
+          "title": "ID",
           "type": "id"
         },
         {
           "filterable": false,
           "layer": "netex",
           "name": "version",
+          "title": "Version",
           "type": "string"
         },
         {
           "filterable": true,
           "layer": "netex",
           "name": "name",
+          "title": "Name",
           "type": "string"
         },
         {
           "filterable": false,
           "layer": "netex",
           "name": "name_lang",
-          "title": "name language",
+          "title": "Name language",
           "type": "string"
         },
         {
           "filterable": true,
           "layer": "netex",
           "name": "short_name",
+          "title": "Short name",
           "type": "string"
         },
         {
           "filterable": true,
           "layer": "netex",
           "name": "public_code",
+          "title": "Public code",
           "type": "string"
         },
         {
           "filterable": true,
           "layer": "netex",
           "name": "private_code",
+          "title": "Private code",
           "type": "string"
         },
         {
           "filterable": false,
           "layer": "netex",
           "name": "description",
+          "title": "Description",
           "type": "string"
         },
         {
           "filterable": true,
           "layer": "netex",
           "name": "transport_mode",
+          "title": "Transport mode",
           "type": "string"
         },
         {
           "filterable": true,
           "layer": "netex",
           "name": "transport_submode",
+          "title": "Transport submode",
           "type": "string"
         },
         {
           "filterable": false,
           "layer": "netex",
           "name": "url",
+          "title": "URL",
           "type": "string"
         },
         {
@@ -1046,11 +1061,9 @@
           "layer": "netex",
           "name": "operator_ref",
           "ref": {
-            "types": [
-              "operator"
-            ]
+            "types": ["operator"]
           },
-          "title": "operator",
+          "title": "Operator",
           "type": "id"
         },
         {
@@ -1058,11 +1071,9 @@
           "layer": "netex",
           "name": "authority_ref",
           "ref": {
-            "types": [
-              "authority"
-            ]
+            "types": ["authority"]
           },
-          "title": "authority",
+          "title": "Authority",
           "type": "id"
         },
         {
@@ -1070,54 +1081,46 @@
           "layer": "netex",
           "name": "responsibility_set_ref",
           "ref": {
-            "types": [
-              "responsibility_set"
-            ]
+            "types": ["responsibility_set"]
           },
-          "title": "responsibility set",
+          "title": "Responsibility set",
           "type": "id"
         },
         {
           "filterable": true,
           "layer": "netex",
           "name": "type_of_line_ref",
-          "title": "type of line",
+          "title": "Type of line",
           "type": "string"
         },
         {
           "filterable": true,
           "layer": "netex",
           "name": "monitored",
+          "title": "Monitored",
           "type": "boolean"
         },
         {
           "filterable": true,
           "layer": "netex",
           "name": "valid_between_from",
-          "title": "valid from",
+          "title": "Valid from",
           "type": "datetime"
         },
         {
           "filterable": true,
           "layer": "netex",
           "name": "valid_between_to",
-          "title": "valid to",
+          "title": "Valid to",
           "type": "datetime"
         }
       ],
       "count": 3,
-      "key": [
-        "id",
-        "version"
-      ],
+      "key": ["id", "version"],
       "layer": "netex",
       "lenses": [],
       "name": "line",
-      "nameFields": [
-        "public_code",
-        "name",
-        "short_name"
-      ],
+      "nameFields": ["public_code", "name", "short_name"],
       "partialKey": true,
       "present": true,
       "source": "Line",
@@ -1129,24 +1132,28 @@
           "filterable": true,
           "layer": "netex",
           "name": "id",
+          "title": "ID",
           "type": "id"
         },
         {
           "filterable": false,
           "layer": "netex",
           "name": "version",
+          "title": "Version",
           "type": "string"
         },
         {
           "filterable": true,
           "layer": "netex",
           "name": "name",
+          "title": "Name",
           "type": "string"
         },
         {
           "filterable": true,
           "layer": "netex",
           "name": "distance",
+          "title": "Distance",
           "type": "number"
         },
         {
@@ -1154,17 +1161,16 @@
           "layer": "netex",
           "name": "line_ref",
           "ref": {
-            "types": [
-              "line"
-            ]
+            "types": ["line"]
           },
-          "title": "line",
+          "title": "Line",
           "type": "id"
         },
         {
           "filterable": true,
           "layer": "netex",
           "name": "direction_type",
+          "title": "Direction type",
           "type": "string"
         },
         {
@@ -1172,11 +1178,9 @@
           "layer": "netex",
           "name": "direction_ref",
           "ref": {
-            "types": [
-              "direction"
-            ]
+            "types": ["direction"]
           },
-          "title": "direction",
+          "title": "Direction",
           "type": "id"
         },
         {
@@ -1184,24 +1188,18 @@
           "layer": "netex",
           "name": "inverse_route_ref",
           "ref": {
-            "types": [
-              "route"
-            ]
+            "types": ["route"]
           },
-          "title": "inverse route",
+          "title": "Inverse route",
           "type": "id"
         }
       ],
       "count": 4,
-      "key": [
-        "id"
-      ],
+      "key": ["id"],
       "layer": "netex",
       "lenses": [],
       "name": "route",
-      "nameFields": [
-        "name"
-      ],
+      "nameFields": ["name"],
       "present": true,
       "source": "Route",
       "title": "Routes"
@@ -1212,12 +1210,14 @@
           "filterable": true,
           "layer": "netex",
           "name": "id",
+          "title": "ID",
           "type": "id"
         },
         {
           "filterable": false,
           "layer": "netex",
           "name": "version",
+          "title": "Version",
           "type": "string"
         },
         {
@@ -1225,17 +1225,16 @@
           "layer": "netex",
           "name": "route_id",
           "ref": {
-            "types": [
-              "route"
-            ]
+            "types": ["route"]
           },
-          "title": "route",
+          "title": "Route",
           "type": "id"
         },
         {
           "filterable": true,
           "layer": "netex",
           "name": "order",
+          "title": "Order",
           "type": "integer"
         },
         {
@@ -1243,18 +1242,14 @@
           "layer": "netex",
           "name": "scheduled_stop_point_ref",
           "ref": {
-            "types": [
-              "scheduled_stop_point"
-            ]
+            "types": ["scheduled_stop_point"]
           },
-          "title": "scheduled stop point",
+          "title": "Scheduled stop point",
           "type": "id"
         }
       ],
       "count": 12,
-      "key": [
-        "id"
-      ],
+      "key": ["id"],
       "layer": "netex",
       "lenses": [],
       "name": "point_on_route",
@@ -1269,38 +1264,37 @@
           "filterable": true,
           "layer": "netex",
           "name": "id",
+          "title": "ID",
           "type": "id"
         },
         {
           "filterable": false,
           "layer": "netex",
           "name": "version",
+          "title": "Version",
           "type": "string"
         },
         {
           "filterable": true,
           "layer": "netex",
           "name": "front_text",
+          "title": "Front text",
           "type": "string"
         },
         {
           "filterable": true,
           "layer": "netex",
           "name": "side_text",
+          "title": "Side text",
           "type": "string"
         }
       ],
       "count": 4,
-      "key": [
-        "id"
-      ],
+      "key": ["id"],
       "layer": "netex",
       "lenses": [],
       "name": "destination_display",
-      "nameFields": [
-        "front_text",
-        "side_text"
-      ],
+      "nameFields": ["front_text", "side_text"],
       "present": true,
       "source": "DestinationDisplay",
       "title": "Destination displays"
@@ -1311,18 +1305,21 @@
           "filterable": true,
           "layer": "netex",
           "name": "id",
+          "title": "ID",
           "type": "id"
         },
         {
           "filterable": false,
           "layer": "netex",
           "name": "version",
+          "title": "Version",
           "type": "string"
         },
         {
           "filterable": true,
           "layer": "netex",
           "name": "name",
+          "title": "Name",
           "type": "string"
         },
         {
@@ -1330,18 +1327,14 @@
           "layer": "netex",
           "name": "route_ref",
           "ref": {
-            "types": [
-              "route"
-            ]
+            "types": ["route"]
           },
-          "title": "route",
+          "title": "Route",
           "type": "id"
         }
       ],
       "count": 4,
-      "key": [
-        "id"
-      ],
+      "key": ["id"],
       "layer": "netex",
       "lenses": [],
       "name": "service_journey_pattern",
@@ -1356,12 +1349,14 @@
           "filterable": true,
           "layer": "netex",
           "name": "id",
+          "title": "ID",
           "type": "id"
         },
         {
           "filterable": false,
           "layer": "netex",
           "name": "version",
+          "title": "Version",
           "type": "string"
         },
         {
@@ -1369,17 +1364,16 @@
           "layer": "netex",
           "name": "journey_pattern_id",
           "ref": {
-            "types": [
-              "service_journey_pattern"
-            ]
+            "types": ["service_journey_pattern"]
           },
-          "title": "journey pattern",
+          "title": "Journey pattern",
           "type": "id"
         },
         {
           "filterable": true,
           "layer": "netex",
           "name": "order",
+          "title": "Order",
           "type": "integer"
         },
         {
@@ -1387,23 +1381,23 @@
           "layer": "netex",
           "name": "scheduled_stop_point_ref",
           "ref": {
-            "types": [
-              "scheduled_stop_point"
-            ]
+            "types": ["scheduled_stop_point"]
           },
-          "title": "scheduled stop point",
+          "title": "Scheduled stop point",
           "type": "id"
         },
         {
           "filterable": true,
           "layer": "netex",
           "name": "for_alighting",
+          "title": "For alighting",
           "type": "boolean"
         },
         {
           "filterable": true,
           "layer": "netex",
           "name": "for_boarding",
+          "title": "For boarding",
           "type": "boolean"
         },
         {
@@ -1411,30 +1405,28 @@
           "layer": "netex",
           "name": "destination_display_ref",
           "ref": {
-            "types": [
-              "destination_display"
-            ]
+            "types": ["destination_display"]
           },
-          "title": "destination display",
+          "title": "Destination display",
           "type": "id"
         },
         {
           "filterable": true,
           "layer": "netex",
           "name": "request_stop",
+          "title": "Request stop",
           "type": "boolean"
         },
         {
           "filterable": true,
           "layer": "netex",
           "name": "stop_use",
+          "title": "Stop use",
           "type": "string"
         }
       ],
       "count": 12,
-      "key": [
-        "id"
-      ],
+      "key": ["id"],
       "layer": "netex",
       "lenses": [],
       "name": "stop_point_in_journey_pattern",
@@ -1449,18 +1441,21 @@
           "filterable": true,
           "layer": "netex",
           "name": "id",
+          "title": "ID",
           "type": "id"
         },
         {
           "filterable": false,
           "layer": "netex",
           "name": "version",
+          "title": "Version",
           "type": "string"
         },
         {
           "filterable": true,
           "layer": "netex",
           "name": "distance",
+          "title": "Distance",
           "type": "number"
         },
         {
@@ -1468,11 +1463,9 @@
           "layer": "netex",
           "name": "from_point_ref",
           "ref": {
-            "types": [
-              "scheduled_stop_point"
-            ]
+            "types": ["scheduled_stop_point"]
           },
-          "title": "from",
+          "title": "From",
           "type": "id"
         },
         {
@@ -1480,11 +1473,9 @@
           "layer": "netex",
           "name": "to_point_ref",
           "ref": {
-            "types": [
-              "scheduled_stop_point"
-            ]
+            "types": ["scheduled_stop_point"]
           },
-          "title": "to",
+          "title": "To",
           "type": "id"
         },
         {
@@ -1505,21 +1496,19 @@
           "filterable": false,
           "layer": "netex",
           "name": "geometry_axis_labels",
-          "title": "axis labels",
+          "title": "Axis labels",
           "type": "string"
         },
         {
           "filterable": false,
           "layer": "netex",
           "name": "geometry_pos_list",
-          "title": "positions",
+          "title": "Positions",
           "type": "string"
         }
       ],
       "count": 3,
-      "key": [
-        "id"
-      ],
+      "key": ["id"],
       "layer": "netex",
       "lenses": [],
       "name": "service_link",
@@ -1534,38 +1523,37 @@
           "filterable": true,
           "layer": "netex",
           "name": "id",
+          "title": "ID",
           "type": "id"
         },
         {
           "filterable": false,
           "layer": "netex",
           "name": "version",
+          "title": "Version",
           "type": "string"
         },
         {
           "filterable": true,
           "layer": "netex",
           "name": "text",
+          "title": "Text",
           "type": "string"
         },
         {
           "filterable": false,
           "layer": "netex",
           "name": "text_lang",
-          "title": "text language",
+          "title": "Text language",
           "type": "string"
         }
       ],
       "count": 2,
-      "key": [
-        "id"
-      ],
+      "key": ["id"],
       "layer": "netex",
       "lenses": [],
       "name": "notice",
-      "nameFields": [
-        "text"
-      ],
+      "nameFields": ["text"],
       "present": true,
       "source": "Notice",
       "title": "Notices"
@@ -1576,57 +1564,58 @@
           "filterable": true,
           "layer": "netex",
           "name": "id",
+          "title": "ID",
           "type": "id"
         },
         {
           "filterable": false,
           "layer": "netex",
           "name": "version",
+          "title": "Version",
           "type": "string"
         },
         {
           "filterable": true,
           "layer": "netex",
           "name": "name",
+          "title": "Name",
           "type": "string"
         },
         {
           "filterable": false,
           "layer": "netex",
           "name": "name_lang",
-          "title": "name language",
+          "title": "Name language",
           "type": "string"
         },
         {
           "filterable": true,
           "layer": "it-l2",
           "name": "short_name",
+          "title": "Short name",
           "type": "string"
         },
         {
           "filterable": false,
           "layer": "it-l2",
           "name": "description",
+          "title": "Description",
           "type": "string"
         },
         {
           "filterable": true,
           "layer": "it-l2",
           "name": "private_code",
+          "title": "Private code",
           "type": "string"
         }
       ],
       "count": 1,
-      "key": [
-        "id"
-      ],
+      "key": ["id"],
       "layer": "netex",
       "lenses": [],
       "name": "day_type",
-      "nameFields": [
-        "name",
-        "short_name"
-      ],
+      "nameFields": ["name", "short_name"],
       "present": true,
       "source": "DayType",
       "title": "Day types"
@@ -1637,40 +1626,40 @@
           "filterable": true,
           "layer": "netex",
           "name": "id",
+          "title": "ID",
           "type": "id"
         },
         {
           "filterable": false,
           "layer": "netex",
           "name": "version",
+          "title": "Version",
           "type": "string"
         },
         {
           "filterable": true,
           "layer": "netex",
           "name": "from_date",
-          "title": "from",
+          "title": "From",
           "type": "datetime"
         },
         {
           "filterable": true,
           "layer": "netex",
           "name": "to_date",
-          "title": "to",
+          "title": "To",
           "type": "datetime"
         },
         {
           "filterable": false,
           "layer": "netex",
           "name": "valid_day_bits",
-          "title": "valid days",
+          "title": "Valid days",
           "type": "string"
         }
       ],
       "count": 1,
-      "key": [
-        "id"
-      ],
+      "key": ["id"],
       "layer": "netex",
       "lenses": [],
       "name": "uic_operating_period",
@@ -1685,18 +1674,21 @@
           "filterable": true,
           "layer": "netex",
           "name": "id",
+          "title": "ID",
           "type": "id"
         },
         {
           "filterable": false,
           "layer": "netex",
           "name": "version",
+          "title": "Version",
           "type": "string"
         },
         {
           "filterable": true,
           "layer": "netex",
           "name": "order",
+          "title": "Order",
           "type": "integer"
         },
         {
@@ -1704,11 +1696,9 @@
           "layer": "netex",
           "name": "operating_period_ref",
           "ref": {
-            "types": [
-              "uic_operating_period"
-            ]
+            "types": ["uic_operating_period"]
           },
-          "title": "operating period",
+          "title": "Operating period",
           "type": "id"
         },
         {
@@ -1716,18 +1706,14 @@
           "layer": "netex",
           "name": "day_type_ref",
           "ref": {
-            "types": [
-              "day_type"
-            ]
+            "types": ["day_type"]
           },
-          "title": "day type",
+          "title": "Day type",
           "type": "id"
         }
       ],
       "count": 1,
-      "key": [
-        "id"
-      ],
+      "key": ["id"],
       "layer": "netex",
       "lenses": [],
       "name": "day_type_assignment",
@@ -1742,32 +1728,30 @@
           "filterable": true,
           "layer": "netex",
           "name": "id",
+          "title": "ID",
           "type": "id"
         },
         {
           "filterable": false,
           "layer": "netex",
           "name": "version",
+          "title": "Version",
           "type": "string"
         },
         {
           "filterable": true,
           "layer": "netex",
           "name": "for_advertisement",
-          "title": "advertised number",
+          "title": "Advertised number",
           "type": "string"
         }
       ],
       "count": 0,
-      "key": [
-        "id"
-      ],
+      "key": ["id"],
       "layer": "netex",
       "lenses": [],
       "name": "train_number",
-      "nameFields": [
-        "for_advertisement"
-      ],
+      "nameFields": ["for_advertisement"],
       "present": false,
       "source": "TrainNumber",
       "title": "Train numbers"
@@ -1778,49 +1762,56 @@
           "filterable": true,
           "layer": "netex",
           "name": "id",
+          "title": "ID",
           "type": "id"
         },
         {
           "filterable": false,
           "layer": "netex",
           "name": "version",
+          "title": "Version",
           "type": "string"
         },
         {
           "filterable": true,
           "layer": "netex",
           "name": "name",
+          "title": "Name",
           "type": "string"
         },
         {
           "filterable": false,
           "layer": "netex",
           "name": "distance",
+          "title": "Distance",
           "type": "number"
         },
         {
           "filterable": true,
           "layer": "netex",
           "name": "transport_mode",
+          "title": "Transport mode",
           "type": "string"
         },
         {
           "filterable": true,
           "layer": "netex",
           "name": "transport_submode",
+          "title": "Transport submode",
           "type": "string"
         },
         {
           "filterable": true,
           "layer": "netex",
           "name": "departure_time",
+          "title": "Departure time",
           "type": "time"
         },
         {
           "filterable": true,
           "layer": "netex",
           "name": "departure_day_offset",
-          "title": "departure day offset",
+          "title": "Departure day offset",
           "type": "integer"
         },
         {
@@ -1828,11 +1819,9 @@
           "layer": "netex",
           "name": "day_type_ref",
           "ref": {
-            "types": [
-              "day_type"
-            ]
+            "types": ["day_type"]
           },
-          "title": "day type",
+          "title": "Day type",
           "type": "id"
         },
         {
@@ -1840,11 +1829,9 @@
           "layer": "netex",
           "name": "journey_pattern_ref",
           "ref": {
-            "types": [
-              "service_journey_pattern"
-            ]
+            "types": ["service_journey_pattern"]
           },
-          "title": "journey pattern",
+          "title": "Journey pattern",
           "type": "id"
         },
         {
@@ -1852,11 +1839,9 @@
           "layer": "netex",
           "name": "vehicle_type_ref",
           "ref": {
-            "types": [
-              "vehicle_type"
-            ]
+            "types": ["vehicle_type"]
           },
-          "title": "vehicle type",
+          "title": "Vehicle type",
           "type": "id"
         },
         {
@@ -1864,11 +1849,9 @@
           "layer": "netex",
           "name": "operator_ref",
           "ref": {
-            "types": [
-              "operator"
-            ]
+            "types": ["operator"]
           },
-          "title": "operator",
+          "title": "Operator",
           "type": "id"
         },
         {
@@ -1876,11 +1859,9 @@
           "layer": "netex",
           "name": "line_ref",
           "ref": {
-            "types": [
-              "line"
-            ]
+            "types": ["line"]
           },
-          "title": "line",
+          "title": "Line",
           "type": "id"
         },
         {
@@ -1888,11 +1869,9 @@
           "layer": "netex",
           "name": "train_number_ref",
           "ref": {
-            "types": [
-              "train_number"
-            ]
+            "types": ["train_number"]
           },
-          "title": "train number",
+          "title": "Train number",
           "type": "id"
         },
         {
@@ -1900,18 +1879,14 @@
           "layer": "netex",
           "name": "responsibility_set_ref",
           "ref": {
-            "types": [
-              "responsibility_set"
-            ]
+            "types": ["responsibility_set"]
           },
-          "title": "responsibility set",
+          "title": "Responsibility set",
           "type": "id"
         }
       ],
       "count": 4,
-      "key": [
-        "id"
-      ],
+      "key": ["id"],
       "layer": "netex",
       "lenses": [
         {
@@ -1921,9 +1896,7 @@
         }
       ],
       "name": "service_journey",
-      "nameFields": [
-        "name"
-      ],
+      "nameFields": ["name"],
       "present": true,
       "source": "ServiceJourney",
       "title": "Service journeys"
@@ -1934,12 +1907,14 @@
           "filterable": true,
           "layer": "netex",
           "name": "id",
+          "title": "ID",
           "type": "id"
         },
         {
           "filterable": false,
           "layer": "netex",
           "name": "version",
+          "title": "Version",
           "type": "string"
         },
         {
@@ -1947,11 +1922,9 @@
           "layer": "netex",
           "name": "service_journey_id",
           "ref": {
-            "types": [
-              "service_journey"
-            ]
+            "types": ["service_journey"]
           },
-          "title": "service journey",
+          "title": "Service journey",
           "type": "id"
         },
         {
@@ -1959,48 +1932,49 @@
           "layer": "netex",
           "name": "stop_point_in_jp_ref",
           "ref": {
-            "types": [
-              "stop_point_in_journey_pattern"
-            ]
+            "types": ["stop_point_in_journey_pattern"]
           },
-          "title": "stop point in journey pattern",
+          "title": "Stop point in journey pattern",
           "type": "id"
         },
         {
           "filterable": true,
           "layer": "netex",
           "name": "order",
+          "title": "Order",
           "type": "integer"
         },
         {
           "filterable": true,
           "layer": "netex",
           "name": "arrival_time",
+          "title": "Arrival time",
           "type": "time"
         },
         {
           "filterable": true,
           "layer": "netex",
           "name": "departure_time",
+          "title": "Departure time",
           "type": "time"
         },
         {
           "filterable": true,
           "layer": "netex",
           "name": "arrival_day_offset",
+          "title": "Arrival day offset",
           "type": "integer"
         },
         {
           "filterable": true,
           "layer": "netex",
           "name": "departure_day_offset",
+          "title": "Departure day offset",
           "type": "integer"
         }
       ],
       "count": 14,
-      "key": [
-        "id"
-      ],
+      "key": ["id"],
       "layer": "netex",
       "lenses": [],
       "name": "timetabled_passing_time",
@@ -2015,12 +1989,14 @@
           "filterable": true,
           "layer": "netex",
           "name": "id",
+          "title": "ID",
           "type": "id"
         },
         {
           "filterable": false,
           "layer": "netex",
           "name": "version",
+          "title": "Version",
           "type": "string"
         },
         {
@@ -2028,24 +2004,23 @@
           "layer": "netex",
           "name": "parent",
           "ref": {
-            "types": [
-              "frame"
-            ]
+            "types": ["frame"]
           },
-          "title": "parent",
+          "title": "Parent",
           "type": "id"
         },
         {
           "filterable": true,
           "layer": "netex",
           "name": "name",
+          "title": "Name",
           "type": "string"
         },
         {
           "filterable": true,
           "layer": "netex",
           "name": "refs",
-          "title": "references",
+          "title": "References",
           "type": "refs"
         },
         {
@@ -2064,15 +2039,11 @@
         }
       ],
       "count": 1,
-      "key": [
-        "id"
-      ],
+      "key": ["id"],
       "layer": "netex",
       "lenses": [],
       "name": "codespace",
-      "nameFields": [
-        "name"
-      ],
+      "nameFields": ["name"],
       "present": true,
       "source": "Codespace",
       "title": "Codespaces"
@@ -2083,12 +2054,14 @@
           "filterable": true,
           "layer": "netex",
           "name": "id",
+          "title": "ID",
           "type": "id"
         },
         {
           "filterable": false,
           "layer": "netex",
           "name": "version",
+          "title": "Version",
           "type": "string"
         },
         {
@@ -2096,24 +2069,23 @@
           "layer": "netex",
           "name": "parent",
           "ref": {
-            "types": [
-              "authority"
-            ]
+            "types": ["authority"]
           },
-          "title": "parent",
+          "title": "Parent",
           "type": "id"
         },
         {
           "filterable": true,
           "layer": "netex",
           "name": "name",
+          "title": "Name",
           "type": "string"
         },
         {
           "filterable": true,
           "layer": "netex",
           "name": "refs",
-          "title": "references",
+          "title": "References",
           "type": "refs"
         },
         {
@@ -2132,15 +2104,11 @@
         }
       ],
       "count": 1,
-      "key": [
-        "id"
-      ],
+      "key": ["id"],
       "layer": "netex",
       "lenses": [],
       "name": "address",
-      "nameFields": [
-        "name"
-      ],
+      "nameFields": ["name"],
       "present": true,
       "source": "Address",
       "title": "Addresses"
@@ -2151,12 +2119,14 @@
           "filterable": true,
           "layer": "netex",
           "name": "id",
+          "title": "ID",
           "type": "id"
         },
         {
           "filterable": false,
           "layer": "netex",
           "name": "version",
+          "title": "Version",
           "type": "string"
         },
         {
@@ -2164,24 +2134,23 @@
           "layer": "netex",
           "name": "parent",
           "ref": {
-            "types": [
-              "frame"
-            ]
+            "types": ["frame"]
           },
-          "title": "parent",
+          "title": "Parent",
           "type": "id"
         },
         {
           "filterable": true,
           "layer": "netex",
           "name": "name",
+          "title": "Name",
           "type": "string"
         },
         {
           "filterable": true,
           "layer": "netex",
           "name": "refs",
-          "title": "references",
+          "title": "References",
           "type": "refs"
         },
         {
@@ -2200,15 +2169,11 @@
         }
       ],
       "count": 2,
-      "key": [
-        "id"
-      ],
+      "key": ["id"],
       "layer": "netex",
       "lenses": [],
       "name": "responsibility_set",
-      "nameFields": [
-        "name"
-      ],
+      "nameFields": ["name"],
       "present": true,
       "source": "ResponsibilitySet",
       "title": "Responsibility sets"
@@ -2219,12 +2184,14 @@
           "filterable": true,
           "layer": "netex",
           "name": "id",
+          "title": "ID",
           "type": "id"
         },
         {
           "filterable": false,
           "layer": "netex",
           "name": "version",
+          "title": "Version",
           "type": "string"
         },
         {
@@ -2232,24 +2199,23 @@
           "layer": "netex",
           "name": "parent",
           "ref": {
-            "types": [
-              "responsibility_set"
-            ]
+            "types": ["responsibility_set"]
           },
-          "title": "parent",
+          "title": "Parent",
           "type": "id"
         },
         {
           "filterable": true,
           "layer": "netex",
           "name": "name",
+          "title": "Name",
           "type": "string"
         },
         {
           "filterable": true,
           "layer": "netex",
           "name": "refs",
-          "title": "references",
+          "title": "References",
           "type": "refs"
         },
         {
@@ -2268,15 +2234,11 @@
         }
       ],
       "count": 3,
-      "key": [
-        "id"
-      ],
+      "key": ["id"],
       "layer": "netex",
       "lenses": [],
       "name": "responsibility_role_assignment",
-      "nameFields": [
-        "name"
-      ],
+      "nameFields": ["name"],
       "present": true,
       "source": "ResponsibilityRoleAssignment",
       "title": "Responsibility role assignments"
@@ -2287,12 +2249,14 @@
           "filterable": true,
           "layer": "netex",
           "name": "id",
+          "title": "ID",
           "type": "id"
         },
         {
           "filterable": false,
           "layer": "netex",
           "name": "version",
+          "title": "Version",
           "type": "string"
         },
         {
@@ -2300,24 +2264,23 @@
           "layer": "netex",
           "name": "parent",
           "ref": {
-            "types": [
-              "frame"
-            ]
+            "types": ["frame"]
           },
-          "title": "parent",
+          "title": "Parent",
           "type": "id"
         },
         {
           "filterable": true,
           "layer": "netex",
           "name": "name",
+          "title": "Name",
           "type": "string"
         },
         {
           "filterable": true,
           "layer": "netex",
           "name": "refs",
-          "title": "references",
+          "title": "References",
           "type": "refs"
         },
         {
@@ -2336,15 +2299,11 @@
         }
       ],
       "count": 3,
-      "key": [
-        "id"
-      ],
+      "key": ["id"],
       "layer": "netex",
       "lenses": [],
       "name": "topographic_place",
-      "nameFields": [
-        "name"
-      ],
+      "nameFields": ["name"],
       "present": true,
       "source": "TopographicPlace",
       "title": "Topographic places"
@@ -2355,12 +2314,14 @@
           "filterable": true,
           "layer": "netex",
           "name": "id",
+          "title": "ID",
           "type": "id"
         },
         {
           "filterable": false,
           "layer": "netex",
           "name": "version",
+          "title": "Version",
           "type": "string"
         },
         {
@@ -2368,24 +2329,23 @@
           "layer": "netex",
           "name": "parent",
           "ref": {
-            "types": [
-              "stop_place"
-            ]
+            "types": ["stop_place"]
           },
-          "title": "parent",
+          "title": "Parent",
           "type": "id"
         },
         {
           "filterable": true,
           "layer": "netex",
           "name": "name",
+          "title": "Name",
           "type": "string"
         },
         {
           "filterable": true,
           "layer": "netex",
           "name": "refs",
-          "title": "references",
+          "title": "References",
           "type": "refs"
         },
         {
@@ -2404,15 +2364,11 @@
         }
       ],
       "count": 4,
-      "key": [
-        "id"
-      ],
+      "key": ["id"],
       "layer": "netex",
       "lenses": [],
       "name": "stop_place_entrance",
-      "nameFields": [
-        "name"
-      ],
+      "nameFields": ["name"],
       "present": true,
       "source": "StopPlaceEntrance",
       "title": "Stop place entrances"
@@ -2423,12 +2379,14 @@
           "filterable": true,
           "layer": "netex",
           "name": "id",
+          "title": "ID",
           "type": "id"
         },
         {
           "filterable": false,
           "layer": "netex",
           "name": "version",
+          "title": "Version",
           "type": "string"
         },
         {
@@ -2436,24 +2394,23 @@
           "layer": "netex",
           "name": "parent",
           "ref": {
-            "types": [
-              "service_link"
-            ]
+            "types": ["service_link"]
           },
-          "title": "parent",
+          "title": "Parent",
           "type": "id"
         },
         {
           "filterable": true,
           "layer": "netex",
           "name": "name",
+          "title": "Name",
           "type": "string"
         },
         {
           "filterable": true,
           "layer": "netex",
           "name": "refs",
-          "title": "references",
+          "title": "References",
           "type": "refs"
         },
         {
@@ -2472,15 +2429,11 @@
         }
       ],
       "count": 3,
-      "key": [
-        "id"
-      ],
+      "key": ["id"],
       "layer": "netex",
       "lenses": [],
       "name": "line_string",
-      "nameFields": [
-        "name"
-      ],
+      "nameFields": ["name"],
       "present": true,
       "source": "LineString",
       "title": "Line strings"
@@ -2491,12 +2444,14 @@
           "filterable": true,
           "layer": "netex",
           "name": "id",
+          "title": "ID",
           "type": "id"
         },
         {
           "filterable": false,
           "layer": "netex",
           "name": "version",
+          "title": "Version",
           "type": "string"
         },
         {
@@ -2504,24 +2459,23 @@
           "layer": "netex",
           "name": "parent",
           "ref": {
-            "types": [
-              "frame"
-            ]
+            "types": ["frame"]
           },
-          "title": "parent",
+          "title": "Parent",
           "type": "id"
         },
         {
           "filterable": true,
           "layer": "netex",
           "name": "name",
+          "title": "Name",
           "type": "string"
         },
         {
           "filterable": true,
           "layer": "netex",
           "name": "refs",
-          "title": "references",
+          "title": "References",
           "type": "refs"
         },
         {
@@ -2540,15 +2494,11 @@
         }
       ],
       "count": 1,
-      "key": [
-        "id"
-      ],
+      "key": ["id"],
       "layer": "netex",
       "lenses": [],
       "name": "service_calendar",
-      "nameFields": [
-        "name"
-      ],
+      "nameFields": ["name"],
       "present": true,
       "source": "ServiceCalendar",
       "title": "Service calendars"
@@ -2559,12 +2509,14 @@
           "filterable": true,
           "layer": "netex",
           "name": "id",
+          "title": "ID",
           "type": "id"
         },
         {
           "filterable": false,
           "layer": "netex",
           "name": "version",
+          "title": "Version",
           "type": "string"
         },
         {
@@ -2572,25 +2524,23 @@
           "layer": "netex",
           "name": "parent",
           "ref": {
-            "types": [
-              "service_journey",
-              "service_journey_interchange"
-            ]
+            "types": ["service_journey", "service_journey_interchange"]
           },
-          "title": "parent",
+          "title": "Parent",
           "type": "id"
         },
         {
           "filterable": true,
           "layer": "netex",
           "name": "name",
+          "title": "Name",
           "type": "string"
         },
         {
           "filterable": true,
           "layer": "netex",
           "name": "refs",
-          "title": "references",
+          "title": "References",
           "type": "refs"
         },
         {
@@ -2609,15 +2559,11 @@
         }
       ],
       "count": 6,
-      "key": [
-        "id"
-      ],
+      "key": ["id"],
       "layer": "netex",
       "lenses": [],
       "name": "notice_assignment",
-      "nameFields": [
-        "name"
-      ],
+      "nameFields": ["name"],
       "present": true,
       "source": "NoticeAssignment",
       "title": "Notice assignments"
@@ -2628,24 +2574,28 @@
           "filterable": true,
           "layer": "it-l2",
           "name": "id",
+          "title": "ID",
           "type": "id"
         },
         {
           "filterable": false,
           "layer": "it-l2",
           "name": "version",
+          "title": "Version",
           "type": "string"
         },
         {
           "filterable": true,
           "layer": "it-l2",
           "name": "name",
+          "title": "Name",
           "type": "string"
         },
         {
           "filterable": false,
           "layer": "it-l2",
           "name": "description",
+          "title": "Description",
           "type": "string"
         },
         {
@@ -2653,12 +2603,9 @@
           "layer": "it-l2",
           "name": "accounted_object_ref",
           "ref": {
-            "types": [
-              "service_journey",
-              "line"
-            ]
+            "types": ["service_journey", "line"]
           },
-          "title": "accounted object",
+          "title": "Accounted object",
           "type": "id"
         },
         {
@@ -2666,64 +2613,60 @@
           "layer": "it-l2",
           "name": "organisation_ref",
           "ref": {
-            "types": [
-              "operator",
-              "authority",
-              "group_of_operators"
-            ]
+            "types": ["operator", "authority", "group_of_operators"]
           },
-          "title": "organisation",
+          "title": "Organisation",
           "type": "id"
         },
         {
           "filterable": true,
           "layer": "it-l2",
           "name": "supply_contract_ref",
-          "title": "supply contract",
+          "title": "Supply contract",
           "type": "string"
         },
         {
           "filterable": true,
           "layer": "it-l2",
           "name": "accounting_code",
+          "title": "Accounting code",
           "type": "string"
         },
         {
           "filterable": true,
           "layer": "it-l2",
           "name": "accounting_type",
+          "title": "Accounting type",
           "type": "string"
         },
         {
           "filterable": true,
           "layer": "it-l2",
           "name": "partial",
+          "title": "Partial",
           "type": "boolean"
         },
         {
           "filterable": false,
           "layer": "it-l2",
           "name": "distance",
+          "title": "Distance",
           "type": "number"
         },
         {
           "filterable": false,
           "layer": "it-l2",
           "name": "duration",
+          "title": "Duration",
           "type": "string"
         }
       ],
       "count": 1,
-      "key": [
-        "id"
-      ],
+      "key": ["id"],
       "layer": "it-l2",
       "lenses": [],
       "name": "journey_accounting",
-      "nameFields": [
-        "name",
-        "accounting_code"
-      ],
+      "nameFields": ["name", "accounting_code"],
       "present": true,
       "source": "JourneyAccounting",
       "title": "Journey accounting"
@@ -2734,50 +2677,51 @@
           "filterable": true,
           "layer": "it-l2",
           "name": "id",
+          "title": "ID",
           "type": "id"
         },
         {
           "filterable": false,
           "layer": "it-l2",
           "name": "version",
+          "title": "Version",
           "type": "string"
         },
         {
           "filterable": true,
           "layer": "it-l2",
           "name": "name",
+          "title": "Name",
           "type": "string"
         },
         {
           "filterable": true,
           "layer": "it-l2",
           "name": "short_name",
+          "title": "Short name",
           "type": "string"
         },
         {
           "filterable": false,
           "layer": "it-l2",
           "name": "description",
+          "title": "Description",
           "type": "string"
         },
         {
           "filterable": true,
           "layer": "it-l2",
           "name": "private_code",
+          "title": "Private code",
           "type": "string"
         }
       ],
       "count": 0,
-      "key": [
-        "id"
-      ],
+      "key": ["id"],
       "layer": "it-l2",
       "lenses": [],
       "name": "group_of_operators",
-      "nameFields": [
-        "name",
-        "short_name"
-      ],
+      "nameFields": ["name", "short_name"],
       "present": false,
       "source": "GroupOfOperators",
       "title": "Groups of operators"
@@ -2787,33 +2731,34 @@
         {
           "filterable": true,
           "name": "id",
+          "title": "ID",
           "type": "id"
         },
         {
           "filterable": false,
           "name": "version",
+          "title": "Version",
           "type": "string"
         },
         {
           "filterable": true,
           "name": "parent",
           "ref": {
-            "types": [
-              "frame"
-            ]
+            "types": ["frame"]
           },
-          "title": "parent",
+          "title": "Parent",
           "type": "id"
         },
         {
           "filterable": true,
           "name": "name",
+          "title": "Name",
           "type": "string"
         },
         {
           "filterable": true,
           "name": "refs",
-          "title": "references",
+          "title": "References",
           "type": "refs"
         },
         {
@@ -2830,14 +2775,10 @@
         }
       ],
       "count": 1,
-      "key": [
-        "id"
-      ],
+      "key": ["id"],
       "lenses": [],
       "name": "service_journey_interchange",
-      "nameFields": [
-        "name"
-      ],
+      "nameFields": ["name"],
       "present": true,
       "source": "ServiceJourneyInterchange",
       "title": "ServiceJourneyInterchange"
@@ -2847,33 +2788,34 @@
         {
           "filterable": true,
           "name": "id",
+          "title": "ID",
           "type": "id"
         },
         {
           "filterable": false,
           "name": "version",
+          "title": "Version",
           "type": "string"
         },
         {
           "filterable": true,
           "name": "parent",
           "ref": {
-            "types": [
-              "frame"
-            ]
+            "types": ["frame"]
           },
-          "title": "parent",
+          "title": "Parent",
           "type": "id"
         },
         {
           "filterable": true,
           "name": "name",
+          "title": "Name",
           "type": "string"
         },
         {
           "filterable": true,
           "name": "refs",
-          "title": "references",
+          "title": "References",
           "type": "refs"
         },
         {
@@ -2890,14 +2832,10 @@
         }
       ],
       "count": 1,
-      "key": [
-        "id"
-      ],
+      "key": ["id"],
       "lenses": [],
       "name": "tariff_zone",
-      "nameFields": [
-        "name"
-      ],
+      "nameFields": ["name"],
       "present": true,
       "source": "TariffZone",
       "title": "TariffZone"

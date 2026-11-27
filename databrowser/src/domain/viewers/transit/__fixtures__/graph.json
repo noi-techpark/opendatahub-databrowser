@@ -25,48 +25,56 @@
           "filterable": true,
           "layer": "gtfs",
           "name": "agency_id",
+          "title": "Agency ID",
           "type": "id"
         },
         {
           "filterable": true,
           "layer": "gtfs",
           "name": "agency_name",
+          "title": "Agency name",
           "type": "string"
         },
         {
           "filterable": false,
           "layer": "gtfs",
           "name": "agency_url",
+          "title": "Agency URL",
           "type": "string"
         },
         {
           "filterable": true,
           "layer": "gtfs",
           "name": "agency_timezone",
+          "title": "Agency timezone",
           "type": "string"
         },
         {
           "filterable": true,
           "layer": "gtfs",
           "name": "agency_lang",
+          "title": "Agency language",
           "type": "string"
         },
         {
           "filterable": false,
           "layer": "gtfs",
           "name": "agency_phone",
+          "title": "Agency phone",
           "type": "string"
         },
         {
           "filterable": false,
           "layer": "gtfs",
           "name": "agency_fare_url",
+          "title": "Agency fare URL",
           "type": "string"
         },
         {
           "filterable": false,
           "layer": "gtfs",
           "name": "agency_email",
+          "title": "Agency email",
           "type": "string"
         }
       ],
@@ -86,18 +94,21 @@
           "filterable": true,
           "layer": "gtfs",
           "name": "level_id",
+          "title": "Level ID",
           "type": "id"
         },
         {
           "filterable": true,
           "layer": "gtfs",
           "name": "level_index",
+          "title": "Level index",
           "type": "number"
         },
         {
           "filterable": true,
           "layer": "gtfs",
           "name": "level_name",
+          "title": "Level name",
           "type": "string"
         }
       ],
@@ -117,60 +128,70 @@
           "filterable": true,
           "layer": "gtfs",
           "name": "stop_id",
+          "title": "Stop ID",
           "type": "id"
         },
         {
           "filterable": true,
           "layer": "gtfs",
           "name": "stop_code",
+          "title": "Stop code",
           "type": "string"
         },
         {
           "filterable": true,
           "layer": "gtfs",
           "name": "stop_name",
+          "title": "Stop name",
           "type": "string"
         },
         {
           "filterable": false,
           "layer": "gtfs",
           "name": "tts_stop_name",
+          "title": "Text-to-speech stop name",
           "type": "string"
         },
         {
           "filterable": false,
           "layer": "gtfs",
           "name": "stop_desc",
+          "title": "Stop description",
           "type": "string"
         },
         {
           "filterable": true,
           "layer": "gtfs",
           "name": "stop_lat",
+          "title": "Latitude",
           "type": "latitude"
         },
         {
           "filterable": true,
           "layer": "gtfs",
           "name": "stop_lon",
+          "title": "Longitude",
           "type": "longitude"
         },
         {
           "filterable": true,
           "layer": "gtfs",
           "name": "zone_id",
+          "title": "Zone ID",
           "type": "id"
         },
         {
           "filterable": false,
           "layer": "gtfs",
           "name": "stop_url",
+          "title": "Stop URL",
           "type": "string"
         },
         {
           "filterable": true,
           "layer": "gtfs",
           "name": "location_type",
+          "title": "Location type",
           "type": "enum",
           "values": {
             "0": "Stop or platform",
@@ -187,18 +208,21 @@
           "ref": {
             "types": ["stops"]
           },
+          "title": "Parent station",
           "type": "id"
         },
         {
           "filterable": false,
           "layer": "gtfs",
           "name": "stop_timezone",
+          "title": "Stop timezone",
           "type": "string"
         },
         {
           "filterable": true,
           "layer": "gtfs",
           "name": "wheelchair_boarding",
+          "title": "Wheelchair boarding",
           "type": "enum",
           "values": {
             "0": "No information",
@@ -213,12 +237,14 @@
           "ref": {
             "types": ["levels"]
           },
+          "title": "Level ID",
           "type": "id"
         },
         {
           "filterable": true,
           "layer": "gtfs",
           "name": "platform_code",
+          "title": "Platform code",
           "type": "string"
         }
       ],
@@ -245,6 +271,7 @@
           "filterable": true,
           "layer": "gtfs",
           "name": "route_id",
+          "title": "Route ID",
           "type": "id"
         },
         {
@@ -254,30 +281,35 @@
           "ref": {
             "types": ["agency"]
           },
+          "title": "Agency ID",
           "type": "id"
         },
         {
           "filterable": true,
           "layer": "gtfs",
           "name": "route_short_name",
+          "title": "Route short name",
           "type": "string"
         },
         {
           "filterable": true,
           "layer": "gtfs",
           "name": "route_long_name",
+          "title": "Route long name",
           "type": "string"
         },
         {
           "filterable": false,
           "layer": "gtfs",
           "name": "route_desc",
+          "title": "Route description",
           "type": "string"
         },
         {
           "filterable": true,
           "layer": "gtfs",
           "name": "route_type",
+          "title": "Route type",
           "type": "enum",
           "values": {
             "0": "Tram",
@@ -296,30 +328,35 @@
           "filterable": false,
           "layer": "gtfs",
           "name": "route_url",
+          "title": "Route URL",
           "type": "string"
         },
         {
           "filterable": false,
           "layer": "gtfs",
           "name": "route_color",
+          "title": "Route color",
           "type": "string"
         },
         {
           "filterable": false,
           "layer": "gtfs",
           "name": "route_text_color",
+          "title": "Route text color",
           "type": "string"
         },
         {
           "filterable": true,
           "layer": "gtfs",
           "name": "route_sort_order",
+          "title": "Route sort order",
           "type": "integer"
         },
         {
           "filterable": false,
           "layer": "gtfs",
           "name": "continuous_pickup",
+          "title": "Continuous pickup",
           "type": "enum",
           "values": {
             "0": "Continuous",
@@ -332,6 +369,7 @@
           "filterable": false,
           "layer": "gtfs",
           "name": "continuous_drop_off",
+          "title": "Continuous drop off",
           "type": "enum",
           "values": {
             "0": "Continuous",
@@ -347,6 +385,7 @@
           "ref": {
             "types": ["networks"]
           },
+          "title": "Network ID",
           "type": "id"
         }
       ],
@@ -369,6 +408,7 @@
           "ref": {
             "types": ["routes"]
           },
+          "title": "Route ID",
           "type": "id"
         },
         {
@@ -378,30 +418,35 @@
           "ref": {
             "types": ["calendar", "calendar_dates"]
           },
+          "title": "Service ID",
           "type": "id"
         },
         {
           "filterable": true,
           "layer": "gtfs",
           "name": "trip_id",
+          "title": "Trip ID",
           "type": "id"
         },
         {
           "filterable": true,
           "layer": "gtfs",
           "name": "trip_headsign",
+          "title": "Trip headsign",
           "type": "string"
         },
         {
           "filterable": true,
           "layer": "gtfs",
           "name": "trip_short_name",
+          "title": "Trip short name",
           "type": "string"
         },
         {
           "filterable": true,
           "layer": "gtfs",
           "name": "direction_id",
+          "title": "Direction ID",
           "type": "enum",
           "values": {
             "0": "Outbound",
@@ -412,6 +457,7 @@
           "filterable": true,
           "layer": "gtfs",
           "name": "block_id",
+          "title": "Block ID",
           "type": "id"
         },
         {
@@ -421,12 +467,14 @@
           "ref": {
             "types": ["shapes"]
           },
+          "title": "Shape ID",
           "type": "id"
         },
         {
           "filterable": true,
           "layer": "gtfs",
           "name": "wheelchair_accessible",
+          "title": "Wheelchair accessible",
           "type": "enum",
           "values": {
             "0": "No information",
@@ -438,6 +486,7 @@
           "filterable": true,
           "layer": "gtfs",
           "name": "bikes_allowed",
+          "title": "Bikes allowed",
           "type": "enum",
           "values": {
             "0": "No information",
@@ -449,6 +498,7 @@
           "filterable": false,
           "layer": "gtfs",
           "name": "cars_allowed",
+          "title": "Cars allowed",
           "type": "enum",
           "values": {
             "0": "No information",
@@ -482,18 +532,21 @@
           "ref": {
             "types": ["trips"]
           },
+          "title": "Trip ID",
           "type": "id"
         },
         {
           "filterable": true,
           "layer": "gtfs",
           "name": "arrival_time",
+          "title": "Arrival time",
           "type": "time"
         },
         {
           "filterable": true,
           "layer": "gtfs",
           "name": "departure_time",
+          "title": "Departure time",
           "type": "time"
         },
         {
@@ -503,24 +556,28 @@
           "ref": {
             "types": ["stops"]
           },
+          "title": "Stop ID",
           "type": "id"
         },
         {
           "filterable": true,
           "layer": "gtfs",
           "name": "stop_sequence",
+          "title": "Stop sequence",
           "type": "integer"
         },
         {
           "filterable": true,
           "layer": "gtfs",
           "name": "stop_headsign",
+          "title": "Stop headsign",
           "type": "string"
         },
         {
           "filterable": true,
           "layer": "gtfs",
           "name": "pickup_type",
+          "title": "Pickup type",
           "type": "enum",
           "values": {
             "0": "Regular",
@@ -533,6 +590,7 @@
           "filterable": true,
           "layer": "gtfs",
           "name": "drop_off_type",
+          "title": "Drop-off type",
           "type": "enum",
           "values": {
             "0": "Regular",
@@ -545,6 +603,7 @@
           "filterable": false,
           "layer": "gtfs",
           "name": "continuous_pickup",
+          "title": "Continuous pickup",
           "type": "enum",
           "values": {
             "0": "Continuous",
@@ -557,6 +616,7 @@
           "filterable": false,
           "layer": "gtfs",
           "name": "continuous_drop_off",
+          "title": "Continuous drop off",
           "type": "enum",
           "values": {
             "0": "Continuous",
@@ -569,12 +629,14 @@
           "filterable": false,
           "layer": "gtfs",
           "name": "shape_dist_traveled",
+          "title": "Shape distance traveled",
           "type": "number"
         },
         {
           "filterable": false,
           "layer": "gtfs",
           "name": "timepoint",
+          "title": "Timepoint",
           "type": "enum",
           "values": {
             "0": "Approximate",
@@ -598,60 +660,70 @@
           "filterable": true,
           "layer": "gtfs",
           "name": "service_id",
+          "title": "Service ID",
           "type": "id"
         },
         {
           "filterable": true,
           "layer": "gtfs",
           "name": "monday",
+          "title": "Monday",
           "type": "boolean"
         },
         {
           "filterable": true,
           "layer": "gtfs",
           "name": "tuesday",
+          "title": "Tuesday",
           "type": "boolean"
         },
         {
           "filterable": true,
           "layer": "gtfs",
           "name": "wednesday",
+          "title": "Wednesday",
           "type": "boolean"
         },
         {
           "filterable": true,
           "layer": "gtfs",
           "name": "thursday",
+          "title": "Thursday",
           "type": "boolean"
         },
         {
           "filterable": true,
           "layer": "gtfs",
           "name": "friday",
+          "title": "Friday",
           "type": "boolean"
         },
         {
           "filterable": true,
           "layer": "gtfs",
           "name": "saturday",
+          "title": "Saturday",
           "type": "boolean"
         },
         {
           "filterable": true,
           "layer": "gtfs",
           "name": "sunday",
+          "title": "Sunday",
           "type": "boolean"
         },
         {
           "filterable": true,
           "layer": "gtfs",
           "name": "start_date",
+          "title": "Start date",
           "type": "date"
         },
         {
           "filterable": true,
           "layer": "gtfs",
           "name": "end_date",
+          "title": "End date",
           "type": "date"
         }
       ],
@@ -680,18 +752,21 @@
           "ref": {
             "types": ["calendar"]
           },
+          "title": "Service ID",
           "type": "id"
         },
         {
           "filterable": true,
           "layer": "gtfs",
           "name": "date",
+          "title": "Date",
           "type": "date"
         },
         {
           "filterable": true,
           "layer": "gtfs",
           "name": "exception_type",
+          "title": "Exception type",
           "type": "enum",
           "values": {
             "1": "Added",
@@ -724,30 +799,35 @@
           "ref": {
             "types": ["trips"]
           },
+          "title": "Trip ID",
           "type": "id"
         },
         {
           "filterable": true,
           "layer": "gtfs",
           "name": "start_time",
+          "title": "Start time",
           "type": "time"
         },
         {
           "filterable": true,
           "layer": "gtfs",
           "name": "end_time",
+          "title": "End time",
           "type": "time"
         },
         {
           "filterable": true,
           "layer": "gtfs",
           "name": "headway_secs",
+          "title": "Headway (seconds)",
           "type": "integer"
         },
         {
           "filterable": true,
           "layer": "gtfs",
           "name": "exact_times",
+          "title": "Exact times",
           "type": "enum",
           "values": {
             "0": "Frequency-based",
@@ -771,7 +851,7 @@
           "filterable": true,
           "layer": "gtfs",
           "name": "_row",
-          "title": "line",
+          "title": "Line",
           "type": "integer"
         },
         {
@@ -781,6 +861,7 @@
           "ref": {
             "types": ["stops"]
           },
+          "title": "From stop ID",
           "type": "id"
         },
         {
@@ -790,6 +871,7 @@
           "ref": {
             "types": ["stops"]
           },
+          "title": "To stop ID",
           "type": "id"
         },
         {
@@ -799,6 +881,7 @@
           "ref": {
             "types": ["routes"]
           },
+          "title": "From route ID",
           "type": "id"
         },
         {
@@ -808,6 +891,7 @@
           "ref": {
             "types": ["routes"]
           },
+          "title": "To route ID",
           "type": "id"
         },
         {
@@ -817,6 +901,7 @@
           "ref": {
             "types": ["trips"]
           },
+          "title": "From trip ID",
           "type": "id"
         },
         {
@@ -826,12 +911,14 @@
           "ref": {
             "types": ["trips"]
           },
+          "title": "To trip ID",
           "type": "id"
         },
         {
           "filterable": true,
           "layer": "gtfs",
           "name": "transfer_type",
+          "title": "Transfer type",
           "type": "enum",
           "values": {
             "0": "Recommended",
@@ -846,6 +933,7 @@
           "filterable": true,
           "layer": "gtfs",
           "name": "min_transfer_time",
+          "title": "Minimum transfer time",
           "type": "integer"
         }
       ],
@@ -865,6 +953,7 @@
           "filterable": true,
           "layer": "gtfs",
           "name": "pathway_id",
+          "title": "Pathway ID",
           "type": "id"
         },
         {
@@ -874,6 +963,7 @@
           "ref": {
             "types": ["stops"]
           },
+          "title": "From stop ID",
           "type": "id"
         },
         {
@@ -883,12 +973,14 @@
           "ref": {
             "types": ["stops"]
           },
+          "title": "To stop ID",
           "type": "id"
         },
         {
           "filterable": true,
           "layer": "gtfs",
           "name": "pathway_mode",
+          "title": "Pathway mode",
           "type": "enum",
           "values": {
             "1": "Walkway",
@@ -904,6 +996,7 @@
           "filterable": true,
           "layer": "gtfs",
           "name": "is_bidirectional",
+          "title": "Is bidirectional",
           "type": "enum",
           "values": {
             "0": "One way",
@@ -914,42 +1007,49 @@
           "filterable": false,
           "layer": "gtfs",
           "name": "length",
+          "title": "Length",
           "type": "number"
         },
         {
           "filterable": false,
           "layer": "gtfs",
           "name": "traversal_time",
+          "title": "Traversal time",
           "type": "integer"
         },
         {
           "filterable": false,
           "layer": "gtfs",
           "name": "stair_count",
+          "title": "Stair count",
           "type": "integer"
         },
         {
           "filterable": false,
           "layer": "gtfs",
           "name": "max_slope",
+          "title": "Maximum slope",
           "type": "number"
         },
         {
           "filterable": false,
           "layer": "gtfs",
           "name": "min_width",
+          "title": "Minimum width",
           "type": "number"
         },
         {
           "filterable": false,
           "layer": "gtfs",
           "name": "signposted_as",
+          "title": "Signposted as",
           "type": "string"
         },
         {
           "filterable": false,
           "layer": "gtfs",
           "name": "reversed_signposted_as",
+          "title": "Reversed signposted as",
           "type": "string"
         }
       ],
@@ -969,24 +1069,28 @@
           "filterable": true,
           "layer": "gtfs",
           "name": "fare_id",
+          "title": "Fare ID",
           "type": "id"
         },
         {
           "filterable": true,
           "layer": "gtfs",
           "name": "price",
+          "title": "Price",
           "type": "number"
         },
         {
           "filterable": true,
           "layer": "gtfs",
           "name": "currency_type",
+          "title": "Currency type",
           "type": "string"
         },
         {
           "filterable": true,
           "layer": "gtfs",
           "name": "payment_method",
+          "title": "Payment method",
           "type": "enum",
           "values": {
             "0": "On board",
@@ -997,6 +1101,7 @@
           "filterable": true,
           "layer": "gtfs",
           "name": "transfers",
+          "title": "Transfers",
           "type": "enum",
           "values": {
             "0": "None",
@@ -1011,12 +1116,14 @@
           "ref": {
             "types": ["agency"]
           },
+          "title": "Agency ID",
           "type": "id"
         },
         {
           "filterable": false,
           "layer": "gtfs",
           "name": "transfer_duration",
+          "title": "Transfer duration",
           "type": "integer"
         }
       ],
@@ -1036,7 +1143,7 @@
           "filterable": true,
           "layer": "gtfs",
           "name": "_row",
-          "title": "line",
+          "title": "Line",
           "type": "integer"
         },
         {
@@ -1046,6 +1153,7 @@
           "ref": {
             "types": ["fare_attributes"]
           },
+          "title": "Fare ID",
           "type": "id"
         },
         {
@@ -1055,24 +1163,28 @@
           "ref": {
             "types": ["routes"]
           },
+          "title": "Route ID",
           "type": "id"
         },
         {
           "filterable": true,
           "layer": "gtfs",
           "name": "origin_id",
+          "title": "Origin ID",
           "type": "id"
         },
         {
           "filterable": true,
           "layer": "gtfs",
           "name": "destination_id",
+          "title": "Destination ID",
           "type": "id"
         },
         {
           "filterable": true,
           "layer": "gtfs",
           "name": "contains_id",
+          "title": "Contains ID",
           "type": "id"
         }
       ],
@@ -1092,19 +1204,21 @@
           "filterable": true,
           "layer": "gtfs",
           "name": "shape_id",
+          "title": "Shape ID",
           "type": "id"
         },
         {
           "filterable": true,
           "layer": "gtfs",
           "name": "point_count",
-          "title": "points",
+          "title": "Points",
           "type": "integer"
         },
         {
           "filterable": false,
           "layer": "gtfs",
           "name": "geometry",
+          "title": "Geometry",
           "type": "geometry"
         }
       ],
@@ -1124,49 +1238,56 @@
           "filterable": true,
           "layer": "gtfs",
           "name": "_row",
-          "title": "line",
+          "title": "Line",
           "type": "integer"
         },
         {
           "filterable": true,
           "layer": "gtfs",
           "name": "table_name",
+          "title": "Table name",
           "type": "string"
         },
         {
           "filterable": true,
           "layer": "gtfs",
           "name": "field_name",
+          "title": "Field name",
           "type": "string"
         },
         {
           "filterable": true,
           "layer": "gtfs",
           "name": "language",
+          "title": "Language",
           "type": "string"
         },
         {
           "filterable": true,
           "layer": "gtfs",
           "name": "translation",
+          "title": "Translation",
           "type": "string"
         },
         {
           "filterable": true,
           "layer": "gtfs",
           "name": "record_id",
+          "title": "Record ID",
           "type": "id"
         },
         {
           "filterable": true,
           "layer": "gtfs",
           "name": "record_sub_id",
+          "title": "Record sub ID",
           "type": "id"
         },
         {
           "filterable": true,
           "layer": "gtfs",
           "name": "field_value",
+          "title": "Field value",
           "type": "string"
         }
       ],
@@ -1186,61 +1307,70 @@
           "filterable": true,
           "layer": "gtfs",
           "name": "_row",
-          "title": "line",
+          "title": "Line",
           "type": "integer"
         },
         {
           "filterable": false,
           "layer": "gtfs",
           "name": "feed_publisher_name",
+          "title": "Feed publisher name",
           "type": "string"
         },
         {
           "filterable": false,
           "layer": "gtfs",
           "name": "feed_publisher_url",
+          "title": "Feed publisher URL",
           "type": "string"
         },
         {
           "filterable": false,
           "layer": "gtfs",
           "name": "feed_lang",
+          "title": "Feed language",
           "type": "string"
         },
         {
           "filterable": false,
           "layer": "gtfs",
           "name": "default_lang",
+          "title": "Default language",
           "type": "string"
         },
         {
           "filterable": false,
           "layer": "gtfs",
           "name": "feed_start_date",
+          "title": "Feed start date",
           "type": "date"
         },
         {
           "filterable": false,
           "layer": "gtfs",
           "name": "feed_end_date",
+          "title": "Feed end date",
           "type": "date"
         },
         {
           "filterable": false,
           "layer": "gtfs",
           "name": "feed_version",
+          "title": "Feed version",
           "type": "string"
         },
         {
           "filterable": false,
           "layer": "gtfs",
           "name": "feed_contact_email",
+          "title": "Feed contact email",
           "type": "string"
         },
         {
           "filterable": false,
           "layer": "gtfs",
           "name": "feed_contact_url",
+          "title": "Feed contact URL",
           "type": "string"
         }
       ],
@@ -1260,13 +1390,14 @@
           "filterable": true,
           "layer": "gtfs",
           "name": "_row",
-          "title": "line",
+          "title": "Line",
           "type": "integer"
         },
         {
           "filterable": true,
           "layer": "gtfs",
           "name": "attribution_id",
+          "title": "Attribution ID",
           "type": "id"
         },
         {
@@ -1276,6 +1407,7 @@
           "ref": {
             "types": ["agency"]
           },
+          "title": "Agency ID",
           "type": "id"
         },
         {
@@ -1285,6 +1417,7 @@
           "ref": {
             "types": ["routes"]
           },
+          "title": "Route ID",
           "type": "id"
         },
         {
@@ -1294,18 +1427,21 @@
           "ref": {
             "types": ["trips"]
           },
+          "title": "Trip ID",
           "type": "id"
         },
         {
           "filterable": true,
           "layer": "gtfs",
           "name": "organization_name",
+          "title": "Organization name",
           "type": "string"
         },
         {
           "filterable": false,
           "layer": "gtfs",
           "name": "is_producer",
+          "title": "Is producer",
           "type": "enum",
           "values": {
             "0": "No",
@@ -1316,6 +1452,7 @@
           "filterable": false,
           "layer": "gtfs",
           "name": "is_operator",
+          "title": "Is operator",
           "type": "enum",
           "values": {
             "0": "No",
@@ -1326,6 +1463,7 @@
           "filterable": false,
           "layer": "gtfs",
           "name": "is_authority",
+          "title": "Is authority",
           "type": "enum",
           "values": {
             "0": "No",
@@ -1336,18 +1474,21 @@
           "filterable": false,
           "layer": "gtfs",
           "name": "attribution_url",
+          "title": "Attribution URL",
           "type": "string"
         },
         {
           "filterable": false,
           "layer": "gtfs",
           "name": "attribution_email",
+          "title": "Attribution email",
           "type": "string"
         },
         {
           "filterable": false,
           "layer": "gtfs",
           "name": "attribution_phone",
+          "title": "Attribution phone",
           "type": "string"
         }
       ],
@@ -1367,12 +1508,14 @@
           "filterable": true,
           "layer": "gtfs-fares-v2",
           "name": "area_id",
+          "title": "Area ID",
           "type": "id"
         },
         {
           "filterable": true,
           "layer": "gtfs-fares-v2",
           "name": "area_name",
+          "title": "Area name",
           "type": "string"
         }
       ],
@@ -1395,6 +1538,7 @@
           "ref": {
             "types": ["areas"]
           },
+          "title": "Area ID",
           "type": "id"
         },
         {
@@ -1404,6 +1548,7 @@
           "ref": {
             "types": ["stops"]
           },
+          "title": "Stop ID",
           "type": "id"
         }
       ],
@@ -1423,12 +1568,14 @@
           "filterable": true,
           "layer": "gtfs-fares-v2",
           "name": "network_id",
+          "title": "Network ID",
           "type": "id"
         },
         {
           "filterable": true,
           "layer": "gtfs-fares-v2",
           "name": "network_name",
+          "title": "Network name",
           "type": "string"
         }
       ],
@@ -1451,6 +1598,7 @@
           "ref": {
             "types": ["networks"]
           },
+          "title": "Network ID",
           "type": "id"
         },
         {
@@ -1460,6 +1608,7 @@
           "ref": {
             "types": ["routes"]
           },
+          "title": "Route ID",
           "type": "id"
         }
       ],
@@ -1479,25 +1628,28 @@
           "filterable": true,
           "layer": "gtfs-fares-v2",
           "name": "_row",
-          "title": "line",
+          "title": "Line",
           "type": "integer"
         },
         {
           "filterable": true,
           "layer": "gtfs-fares-v2",
           "name": "timeframe_group_id",
+          "title": "Timeframe group ID",
           "type": "id"
         },
         {
           "filterable": true,
           "layer": "gtfs-fares-v2",
           "name": "start_time",
+          "title": "Start time",
           "type": "time"
         },
         {
           "filterable": true,
           "layer": "gtfs-fares-v2",
           "name": "end_time",
+          "title": "End time",
           "type": "time"
         },
         {
@@ -1507,6 +1659,7 @@
           "ref": {
             "types": ["calendar", "calendar_dates"]
           },
+          "title": "Service ID",
           "type": "id"
         }
       ],
@@ -1526,18 +1679,21 @@
           "filterable": true,
           "layer": "gtfs-fares-v2",
           "name": "rider_category_id",
+          "title": "Rider category ID",
           "type": "id"
         },
         {
           "filterable": true,
           "layer": "gtfs-fares-v2",
           "name": "rider_category_name",
+          "title": "Rider category name",
           "type": "string"
         },
         {
           "filterable": true,
           "layer": "gtfs-fares-v2",
           "name": "is_default_fare_category",
+          "title": "Is default fare category",
           "type": "enum",
           "values": {
             "0": "No",
@@ -1548,6 +1704,7 @@
           "filterable": false,
           "layer": "gtfs-fares-v2",
           "name": "eligibility_url",
+          "title": "Eligibility URL",
           "type": "string"
         }
       ],
@@ -1567,18 +1724,21 @@
           "filterable": true,
           "layer": "gtfs-fares-v2",
           "name": "fare_media_id",
+          "title": "Fare media ID",
           "type": "id"
         },
         {
           "filterable": true,
           "layer": "gtfs-fares-v2",
           "name": "fare_media_name",
+          "title": "Fare media name",
           "type": "string"
         },
         {
           "filterable": true,
           "layer": "gtfs-fares-v2",
           "name": "fare_media_type",
+          "title": "Fare media type",
           "type": "enum",
           "values": {
             "0": "None",
@@ -1605,12 +1765,14 @@
           "filterable": true,
           "layer": "gtfs-fares-v2",
           "name": "fare_product_id",
+          "title": "Fare product ID",
           "type": "id"
         },
         {
           "filterable": true,
           "layer": "gtfs-fares-v2",
           "name": "fare_product_name",
+          "title": "Fare product name",
           "type": "string"
         },
         {
@@ -1620,6 +1782,7 @@
           "ref": {
             "types": ["rider_categories"]
           },
+          "title": "Rider category ID",
           "type": "id"
         },
         {
@@ -1629,18 +1792,21 @@
           "ref": {
             "types": ["fare_media"]
           },
+          "title": "Fare media ID",
           "type": "id"
         },
         {
           "filterable": true,
           "layer": "gtfs-fares-v2",
           "name": "amount",
+          "title": "Amount",
           "type": "number"
         },
         {
           "filterable": true,
           "layer": "gtfs-fares-v2",
           "name": "currency",
+          "title": "Currency",
           "type": "string"
         }
       ],
@@ -1660,13 +1826,14 @@
           "filterable": true,
           "layer": "gtfs-fares-v2",
           "name": "_row",
-          "title": "line",
+          "title": "Line",
           "type": "integer"
         },
         {
           "filterable": true,
           "layer": "gtfs-fares-v2",
           "name": "leg_group_id",
+          "title": "Leg group ID",
           "type": "id"
         },
         {
@@ -1676,6 +1843,7 @@
           "ref": {
             "types": ["networks"]
           },
+          "title": "Network ID",
           "type": "id"
         },
         {
@@ -1685,6 +1853,7 @@
           "ref": {
             "types": ["areas"]
           },
+          "title": "From area ID",
           "type": "id"
         },
         {
@@ -1694,30 +1863,35 @@
           "ref": {
             "types": ["areas"]
           },
+          "title": "To area ID",
           "type": "id"
         },
         {
           "filterable": true,
           "layer": "gtfs-fares-v2",
           "name": "from_timeframe_group_id",
+          "title": "From timeframe group ID",
           "type": "id"
         },
         {
           "filterable": true,
           "layer": "gtfs-fares-v2",
           "name": "to_timeframe_group_id",
+          "title": "To timeframe group ID",
           "type": "id"
         },
         {
           "filterable": true,
           "layer": "gtfs-fares-v2",
           "name": "fare_product_id",
+          "title": "Fare product ID",
           "type": "id"
         },
         {
           "filterable": true,
           "layer": "gtfs-fares-v2",
           "name": "rule_priority",
+          "title": "Rule priority",
           "type": "integer"
         }
       ],
@@ -1737,7 +1911,7 @@
           "filterable": true,
           "layer": "gtfs-fares-v2",
           "name": "_row",
-          "title": "line",
+          "title": "Line",
           "type": "integer"
         },
         {
@@ -1747,6 +1921,7 @@
           "ref": {
             "types": ["networks"]
           },
+          "title": "From network ID",
           "type": "id"
         },
         {
@@ -1756,6 +1931,7 @@
           "ref": {
             "types": ["networks"]
           },
+          "title": "To network ID",
           "type": "id"
         },
         {
@@ -1765,6 +1941,7 @@
           "ref": {
             "types": ["stops"]
           },
+          "title": "From stop ID",
           "type": "id"
         },
         {
@@ -1774,6 +1951,7 @@
           "ref": {
             "types": ["stops"]
           },
+          "title": "To stop ID",
           "type": "id"
         }
       ],
@@ -1793,37 +1971,42 @@
           "filterable": true,
           "layer": "gtfs-fares-v2",
           "name": "_row",
-          "title": "line",
+          "title": "Line",
           "type": "integer"
         },
         {
           "filterable": true,
           "layer": "gtfs-fares-v2",
           "name": "from_leg_group_id",
+          "title": "From leg group ID",
           "type": "id"
         },
         {
           "filterable": true,
           "layer": "gtfs-fares-v2",
           "name": "to_leg_group_id",
+          "title": "To leg group ID",
           "type": "id"
         },
         {
           "filterable": true,
           "layer": "gtfs-fares-v2",
           "name": "transfer_count",
+          "title": "Transfer count",
           "type": "integer"
         },
         {
           "filterable": true,
           "layer": "gtfs-fares-v2",
           "name": "duration_limit",
+          "title": "Duration limit",
           "type": "integer"
         },
         {
           "filterable": true,
           "layer": "gtfs-fares-v2",
           "name": "duration_limit_type",
+          "title": "Duration limit type",
           "type": "enum",
           "values": {
             "0": "Departure to arrival",
@@ -1836,6 +2019,7 @@
           "filterable": true,
           "layer": "gtfs-fares-v2",
           "name": "fare_transfer_type",
+          "title": "Fare transfer type",
           "type": "enum",
           "values": {
             "0": "A plus AB",
@@ -1847,6 +2031,7 @@
           "filterable": true,
           "layer": "gtfs-fares-v2",
           "name": "fare_product_id",
+          "title": "Fare product ID",
           "type": "id"
         }
       ],
@@ -1865,7 +2050,7 @@
         {
           "filterable": true,
           "name": "_row",
-          "title": "line",
+          "title": "Line",
           "type": "integer"
         },
         {

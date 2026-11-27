@@ -7,7 +7,7 @@ import { computed, type Ref } from 'vue';
 import { transitGraphApi } from './api/transitGraphApi';
 import type { ColumnDescriptor, EntityPage, TypeDescriptor } from './api/types';
 import { targetsOf, type TargetLocation } from './listConfig';
-import { useTransitLocations } from './useTransitGraph';
+import { isNodeType, useTransitLocations } from './useTransitGraph';
 
 // More distinct values on one page stay text
 export const maxResolved = 25;
@@ -112,9 +112,13 @@ export const useReferenceTargets = (
       return entityLocation(types.value, resolvedTo.type, resolvedTo.id);
     }
     const targets = targetsOf(column, present.value);
-    return targets.length === 1
-      ? valueLocation(types.value, targets[0], value)
-      : undefined;
+    if (targets.length !== 1) return undefined;
+    // A node's parent holds the id its parent node is served by
+    const served =
+      column.name === 'parent' && type.value != null && isNodeType(type.value);
+    return served
+      ? entityLocation(types.value, targets[0], value)
+      : valueLocation(types.value, targets[0], value);
   });
 
   return { targetLocation };
