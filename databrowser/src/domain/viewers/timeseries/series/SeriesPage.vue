@@ -298,19 +298,19 @@ import ToolBox from '../../../datasets/ui/toolBox/ToolBox.vue';
 import ToolBoxSection from '../../../datasets/ui/toolBox/ToolBoxSection.vue';
 import { ToolBoxSectionKey } from '../../../datasets/ui/toolBox/types';
 import { chartsLocation } from '../../../timeseries/chartsRoute';
-import { toPlaced } from '../../../timeseries/seriesInfo';
+import { seriesInfo, toPlaced } from '../../../timeseries/seriesInfo';
 import { usePeriodText } from '../../../timeseries/ui/usePeriodText';
-import { SeriesRef } from '../../../timeseries/seriesKey';
+import { parseSeriesKey, SeriesRef } from '../../../timeseries/seriesKey';
+import { SeriesScope } from '../../../timeseries/seriesScope';
 import { errorReason } from '../../../timeseries/timeseriesErrors';
 import RangePicker from '../../../timeseries/ui/RangePicker.vue';
 import SeriesValue from '../../../timeseries/ui/SeriesValue.vue';
 import { provideBodyHeader } from '../../shell/bodyHeader';
-import { leafRows } from './seriesRows';
 import SeriesTable from './SeriesTable.vue';
 import { SeriesPageState } from '../urlState';
 import { useSeriesPage } from './useSeriesPage';
 
-const props = defineProps<{ seriesRef: SeriesRef }>();
+const props = defineProps<{ seriesRef: SeriesRef; scope: SeriesScope }>();
 
 const { t } = useI18n();
 const periodText = usePeriodText();
@@ -331,7 +331,7 @@ const {
   chart,
   page,
   requestUrl,
-} = useSeriesPage(toRef(props, 'seriesRef'));
+} = useSeriesPage(toRef(props, 'seriesRef'), toRef(props, 'scope'));
 
 provideBodyHeader({ exportUrl: requestUrl });
 
@@ -355,16 +355,19 @@ const tabLocation = (tab: SeriesPageState['tab']) => {
   return { query: tab === 'json' ? { ...query, tab } : query };
 };
 
-// A JSON series goes to the charts by its ticked leaves
+// A series of this distribution; a JSON one goes to the charts by its
+// ticked leaves
 const toChart = computed(() => {
-  if (info.value.kind !== 'json') {
-    const placed = toPlaced(info.value);
-    return placed == null ? [] : [placed];
-  }
-  const ticked = new Set(state.value.leaves);
-  return (summary.value == null ? [] : leafRows(summary.value))
-    .filter((row) => ticked.has(row.key))
-    .flatMap((row) => row.placed ?? []);
+  const id = distributionId.value;
+  if (id == null) return [];
+  const infos =
+    info.value.kind !== 'json'
+      ? [info.value]
+      : state.value.leaves.flatMap((key) => {
+          const ref = parseSeriesKey(key);
+          return ref == null ? [] : [seriesInfo(ref, summary.value)];
+        });
+  return infos.flatMap((i) => toPlaced(i, id) ?? []);
 });
 
 const validTime = computed(() =>

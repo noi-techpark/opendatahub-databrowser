@@ -16,10 +16,16 @@ import {
 
 const num = (key: string, unit: string): PlacedSeries => ({
   key,
+  distribution: 'parking-stations.sbb.timeseries',
   kind: 'number',
   unit,
 });
-const text = (key: string): PlacedSeries => ({ key, kind: 'string', unit: '' });
+const text = (key: string): PlacedSeries => ({
+  key,
+  distribution: 'parking-stations.sbb.timeseries',
+  kind: 'string',
+  unit: '',
+});
 
 // Series keys of two stations; the tests name them by their data type
 const k = (tname: string, scode = '103') =>

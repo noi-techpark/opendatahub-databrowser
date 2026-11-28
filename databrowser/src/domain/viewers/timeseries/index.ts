@@ -2,8 +2,7 @@
 //
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
-import { Viewer } from '../types';
-import { seriesOfRecord } from './seriesRecord';
+import { defineViewer } from '../defineViewer';
 
 const tableView = () =>
   import('../../datasets/ui/tableView/TableView.vue').then((m) => m.default);
@@ -11,11 +10,13 @@ const tableView = () =>
 const detailView = () =>
   import('../../datasets/ui/detailView/DetailView.vue').then((m) => m.default);
 
-export const timeseriesStationsViewer: Viewer = {
+/** The inventory of a station type: a record is a station. */
+export const timeseriesStationsViewer = defineViewer({
   id: 'timeseries-stations',
   family: 'timeseries',
-  match: { standard: 'opendatahub-timeseries', natures: ['static'] },
   body: { list: tableView, record: detailView },
+  props: {},
+  ownsRecordNavigation: false,
   capabilities: {
     export: true,
     edit: false,
@@ -23,22 +24,24 @@ export const timeseriesStationsViewer: Viewer = {
     search: true,
     filters: true,
     columns: true,
-    charts: false,
+    charts: 'stations',
+    feed: false,
   },
-};
+});
 
-// Its family stays: a record that is not a series key is a station, shown by
-// the configured station detail
-export const timeseriesSeriesViewer: Viewer = {
+/**
+ * The measurements of a station type: a record is a series, its id a series
+ * key, and the series page brings its own Chart/JSON sub-bar.
+ */
+export const timeseriesSeriesViewer = defineViewer({
   id: 'timeseries-series',
   family: 'timeseries',
-  match: { standard: 'opendatahub-timeseries', natures: ['realtime'] },
   body: {
     list: () => import('./series/SeriesList.vue').then((m) => m.default),
     record: () => import('./series/SeriesRecord.vue').then((m) => m.default),
   },
-  ownsRecordNavigation: (recordId, distribution) =>
-    seriesOfRecord(recordId, distribution) != null,
+  props: {},
+  ownsRecordNavigation: true,
   capabilities: {
     export: true,
     edit: false,
@@ -46,6 +49,7 @@ export const timeseriesSeriesViewer: Viewer = {
     search: false,
     filters: true,
     columns: false,
-    charts: true,
+    charts: 'series',
+    feed: false,
   },
-};
+});

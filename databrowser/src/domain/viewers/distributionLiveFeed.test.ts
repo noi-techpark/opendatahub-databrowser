@@ -3,7 +3,7 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
 import { expect, it } from 'vitest';
-import { liveFeed } from './liveFeed';
+import { liveFeed } from './distributionLiveFeed';
 
 const vehicle = {
   nature: 'realtime' as const,
@@ -13,7 +13,10 @@ const vehicle = {
 };
 
 it('reads GTFS-RT vehicle positions as JSON', () => {
-  expect(liveFeed(vehicle)?.kind).toBe('gtfs-rt-json');
+  expect(liveFeed(vehicle)).toEqual({
+    url: 'https://example.org/feed',
+    kind: 'gtfs-rt-json',
+  });
 });
 
 it('reads SIRI vehicle monitoring as XML', () => {
@@ -21,26 +24,29 @@ it('reads SIRI vehicle monitoring as XML', () => {
     liveFeed({
       ...vehicle,
       standard: { name: 'siri', entity: 'VM' },
-      mediaType: 'text/xml',
+      mediaType: 'application/xml',
     })?.kind
   ).toBe('siri-vm-xml');
 });
 
-it('has no live feed for other GTFS-RT entities', () => {
+it('has no live feed for a row that declares none', () => {
   expect(
     liveFeed({
       ...vehicle,
       standard: { name: 'gtfs-rt', entity: 'TripUpdate' },
     })
   ).toBeUndefined();
-});
-
-it('has no live feed for a format the browser cannot read', () => {
   expect(
-    liveFeed({ ...vehicle, mediaType: 'application/protobuf' })
+    liveFeed({ ...vehicle, mediaType: 'application/x-protobuf' })
   ).toBeUndefined();
 });
 
 it('has no live feed for a static distribution', () => {
   expect(liveFeed({ ...vehicle, nature: 'static' })).toBeUndefined();
+});
+
+it('has no live feed for an access URL the browser cannot read', () => {
+  expect(
+    liveFeed({ ...vehicle, accessURL: 'ftp://example.org/feed' })
+  ).toBeUndefined();
 });

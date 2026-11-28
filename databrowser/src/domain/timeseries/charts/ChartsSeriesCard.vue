@@ -129,7 +129,7 @@ const stationName = computed(
 );
 
 const swatch = computed<LegendEntry>(() => ({
-  key: props.card.info.key,
+  key: props.card.key,
   kind: props.card.info.kind === 'string' ? 'string' : 'number',
   style: seriesStyle(props.card.styleIndex),
   text: {

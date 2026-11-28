@@ -3,6 +3,8 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
 import axios from 'axios';
+import { adapterForFamily } from '../catalog/adapters';
+import { mergeFixedQuery } from '../catalog/fixedQuery';
 import { domainWithOpenApiDocument } from '../openApi/domain';
 import { NumberPoint } from './decimate';
 import { checkRange, TimeRange } from './ranges';
@@ -16,6 +18,7 @@ import {
   toSeriesSummary,
 } from './rows';
 import { SeriesRef } from './seriesKey';
+import { SeriesScope } from './seriesScope';
 import {
   TimeseriesQuotaError,
   TimeseriesRequestError,
@@ -43,7 +46,7 @@ export interface LatestFilters {
 }
 
 export interface LatestQuery {
-  stype: string;
+  scope: SeriesScope;
   filters?: LatestFilters;
   // A filter of the API's own language, read as it is and and-ed with the
   // filters
@@ -97,15 +100,33 @@ export const whereClause = (
   return andWhere(...clauses);
 };
 
-const queryString = (params: Record<string, string | number | undefined>) => {
-  const parts = Object.entries(params)
-    .filter(([, value]) => value != null)
-    .map(([key, value]) => `${key}=${encodeURIComponent(String(value))}`);
+const { combinableParameters } = adapterForFamily('timeseries');
+
+// The request's own parameters within the scope: every key of the fixed
+// query holds, and a filter of the API's own language narrows it. The fixed
+// query wins any other key both set
+const scopedQuery = (
+  scope: SeriesScope,
+  params: Record<string, string | number | undefined>
+) => {
+  const own = Object.fromEntries(
+    Object.entries(params).flatMap(([key, value]) =>
+      value == null ? [] : [[key, String(value)]]
+    )
+  );
+  const { query } = mergeFixedQuery(own, scope.fixed, combinableParameters);
+  const parts = Object.entries(query).flatMap(([key, value]) =>
+    (Array.isArray(value) ? value : [value]).flatMap((v) =>
+      v == null ? [] : [`${key}=${encodeURIComponent(v)}`]
+    )
+  );
   return parts.length ? `?${parts.join('&')}` : '';
 };
 
+const typePath = (stype: string) => `${flatUrl}/${encodeURIComponent(stype)}`;
+
 export const latestUrl = ({
-  stype,
+  scope,
   filters = {},
   where,
   offset = 0,
@@ -114,41 +135,45 @@ export const latestUrl = ({
   const types = filters.types?.length
     ? filters.types.map(encodeURIComponent).join(',')
     : '*';
-  return `${flatUrl}/${encodeURIComponent(stype)}/${types}/latest${queryString({
+  return `${typePath(scope.stype)}/${types}/latest${scopedQuery(scope, {
     where: andWhere(whereClause(filters), where),
     limit,
     offset: offset > 0 ? offset : undefined,
   })}`;
 };
 
-export const stationLatestUrl = (stype: string, scode: string): string =>
-  latestUrl({ stype, filters: { stations: [scode] }, limit: -1 });
+export const stationLatestUrl = (scope: SeriesScope, scode: string): string =>
+  latestUrl({ scope, filters: { stations: [scode] }, limit: -1 });
 
 // One series: the station and the period are conditions, so two periods of one
 // data type never mix. The default limit of 200 would cut a day short
-export const historyUrl = (ref: SeriesRef, range: TimeRange): string => {
+export const historyUrl = (
+  scope: SeriesScope,
+  ref: SeriesRef,
+  range: TimeRange
+): string => {
   const where = `and(scode.eq.${quote(ref.scode)},mperiod.eq.${ref.mperiod})`;
   const select = ref.leaf
     ? `mvalidtime,mvalue.${ref.leaf}`
     : 'mvalidtime,mvalue';
   const from = new Date(range.from).toISOString();
   const to = new Date(range.to).toISOString();
-  return `${flatUrl}/${encodeURIComponent(ref.stype)}/${encodeURIComponent(
+  return `${typePath(ref.stype)}/${encodeURIComponent(
     ref.tname
-  )}/${from}/${to}${queryString({ where, select, limit: -1 })}`;
+  )}/${from}/${to}${scopedQuery(scope, { where, select, limit: -1 })}`;
 };
 
 // The values of one data type of several stations over a range, every
 // period of it: the caller keeps the period it draws
 export const sparklineUrl = (
-  stype: string,
+  scope: SeriesScope,
   scodes: readonly string[],
   tname: string,
   range: TimeRange
 ): string =>
-  `${flatUrl}/${encodeURIComponent(stype)}/${encodeURIComponent(tname)}/${new Date(
+  `${typePath(scope.stype)}/${encodeURIComponent(tname)}/${new Date(
     range.from
-  ).toISOString()}/${new Date(range.to).toISOString()}${queryString({
+  ).toISOString()}/${new Date(range.to).toISOString()}${scopedQuery(scope, {
     where: `scode.in.(${scodes.map(quote).join(',')})`,
     select: 'scode,mvalidtime,mvalue,mperiod',
     limit: -1,
@@ -179,7 +204,7 @@ export const fetchLatest = async (
 ): Promise<LatestPage> => {
   const page = await get<ApiPage<LatestRow>>(latestUrl(query), signal);
   return {
-    rows: summarise(query.stype, page.data),
+    rows: summarise(query.scope.stype, page.data),
     offset: page.offset,
     limit: page.limit,
     hasMore: page.limit > 0 && page.data.length >= page.limit,
@@ -187,13 +212,13 @@ export const fetchLatest = async (
 };
 
 export const fetchStationLatest = async (
-  stype: string,
+  scope: SeriesScope,
   scode: string,
   signal?: AbortSignal
 ): Promise<SeriesSummary[]> =>
   summarise(
-    stype,
-    (await get<ApiPage<LatestRow>>(stationLatestUrl(stype, scode), signal)).data
+    scope.stype,
+    (await get<ApiPage<LatestRow>>(stationLatestUrl(scope, scode), signal)).data
   );
 
 const refuseRange = (range: TimeRange) => {
@@ -209,20 +234,25 @@ const refuseRange = (range: TimeRange) => {
 // the API would answer 429 anyway; the cap also bounds limit=-1 to the rows
 // of 5 days of one series
 export const fetchHistoryPage = async (
+  scope: SeriesScope,
   ref: SeriesRef,
   range: TimeRange,
   signal?: AbortSignal
 ): Promise<ApiPage<HistoryRow>> => {
   refuseRange(range);
-  return get<ApiPage<HistoryRow>>(historyUrl(ref, range), signal);
+  return get<ApiPage<HistoryRow>>(historyUrl(scope, ref, range), signal);
 };
 
 export const fetchHistory = async (
+  scope: SeriesScope,
   ref: SeriesRef,
   range: TimeRange,
   signal?: AbortSignal
 ): Promise<HistoryPoint[]> =>
-  parseHistoryRows((await fetchHistoryPage(ref, range, signal)).data, ref.leaf);
+  parseHistoryRows(
+    (await fetchHistoryPage(scope, ref, range, signal)).data,
+    ref.leaf
+  );
 
 export interface Sparkline {
   points: NumberPoint[];
@@ -248,7 +278,7 @@ const toSparkline = (rows: readonly SparklineRow[]): Sparkline | null => {
 // The sparkline of each station in one request, null for a station without
 // numbers
 export const fetchSparklines = async (
-  stype: string,
+  scope: SeriesScope,
   tname: string,
   range: TimeRange,
   scodes: readonly string[],
@@ -256,7 +286,7 @@ export const fetchSparklines = async (
 ): Promise<Map<string, Sparkline | null>> => {
   refuseRange(range);
   const page = await get<ApiPage<SparklineRow>>(
-    sparklineUrl(stype, scodes, tname, range),
+    sparklineUrl(scope, scodes, tname, range),
     signal
   );
   const rowsOf = new Map<string, SparklineRow[]>(
@@ -276,15 +306,18 @@ export interface DataTypeOption {
 }
 
 // Every data type the latest values of a station type carry, once each
+export const dataTypesUrl = (scope: SeriesScope): string =>
+  `${typePath(scope.stype)}/*/latest${scopedQuery(scope, {
+    select: 'tname,tdescription',
+    limit: -1,
+  })}`;
+
 export const fetchDataTypes = async (
-  stype: string,
+  scope: SeriesScope,
   signal?: AbortSignal
 ): Promise<DataTypeOption[]> => {
   const page = await get<ApiPage<{ tname?: string; tdescription?: string }>>(
-    `${flatUrl}/${encodeURIComponent(stype)}/*/latest${queryString({
-      select: 'tname,tdescription',
-      limit: -1,
-    })}`,
+    dataTypesUrl(scope),
     signal
   );
   const types = new Map<string, DataTypeOption>();

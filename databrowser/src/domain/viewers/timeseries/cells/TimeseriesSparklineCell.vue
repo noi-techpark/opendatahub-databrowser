@@ -22,6 +22,7 @@ import { computed, ref, useAttrs, useTemplateRef } from 'vue';
 import TimeseriesSparkline from '@/components/chart/TimeseriesSparkline.vue';
 import { TimeRange } from '../../../timeseries/ranges';
 import { useSparkline } from '../../../timeseries/useTimeseries';
+import { useSeriesSource } from '../useSeriesSource';
 
 // The column's params map a station type to the data type it draws; they
 // reach the cell as attributes named by the station type
@@ -59,23 +60,24 @@ const { stop } = useIntersectionObserver(cell, ([entry]) => {
   }
 });
 
-const query = computed(() => ({
-  stype: props.stationType ?? '',
-  scode: props.stationCode ?? '',
-  tname: dataType.value ?? '',
-  range,
-}));
+// Read within the scope of the distribution on the page
+const { scope } = useSeriesSource();
 
-const { data, isError, isSuccess } = useSparkline(
-  query,
-  computed(
-    () =>
-      visible.value &&
-      dataType.value != null &&
-      props.stationType != null &&
-      props.stationCode != null
-  )
+const query = computed(() =>
+  scope.value == null ||
+  scope.value.stype !== props.stationType ||
+  props.stationCode == null ||
+  dataType.value == null
+    ? undefined
+    : {
+        scope: scope.value,
+        scode: props.stationCode,
+        tname: dataType.value,
+        range,
+      }
 );
+
+const { data, isError, isSuccess } = useSparkline(query, visible);
 
 // A station type without a data type has nothing to load: it is empty at once
 const points = computed(() => {

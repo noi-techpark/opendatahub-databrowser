@@ -74,7 +74,12 @@ const lens = useQuery({
     props.id,
   ]),
   queryFn: () =>
-    transitGraphApi.passingTimes(props.distribution, props.type, props.id),
+    transitGraphApi.lens(
+      props.distribution,
+      props.type,
+      props.id,
+      'passing-times'
+    ),
   retry: false,
 });
 

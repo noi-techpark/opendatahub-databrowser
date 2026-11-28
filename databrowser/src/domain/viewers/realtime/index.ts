@@ -2,10 +2,12 @@
 //
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
-import type { Capabilities, Viewer } from '../types';
+import { defineViewer } from '../defineViewer';
+import type { Capabilities } from '../types';
+import type { RealtimeFormatId } from './format';
 
 // Read from the feed in the browser: nothing to export through an API, no
-// columns to choose. Filters are the body's own
+// columns to choose, filters are the body's own
 const capabilities: Capabilities = {
   export: false,
   edit: false,
@@ -13,42 +15,42 @@ const capabilities: Capabilities = {
   search: false,
   filters: true,
   columns: false,
-  charts: false,
+  charts: 'none',
+  feed: true,
 };
 
-const entities = ['vehicles', 'trips', 'alerts'] as const;
+/** The vehicles of a feed in one format; a vehicle opens no record. */
+export const realtimeVehicles = (format: RealtimeFormatId) =>
+  defineViewer({
+    id: `realtime-vehicles-${format}`,
+    body: { list: () => import('./VehiclesBody.vue').then((m) => m.default) },
+    props: { format },
+    ownsRecordNavigation: false,
+    capabilities,
+  });
 
-// A record is a trip or an alert of the feed: its page brings its own bar
-const ownsRecordNavigation = () => true;
+/** The trips of a feed in one format; a trip is a record with its own sub-bar. */
+export const realtimeTrips = (format: RealtimeFormatId) =>
+  defineViewer({
+    id: `realtime-trips-${format}`,
+    body: {
+      list: () => import('./TripsBody.vue').then((m) => m.default),
+      record: () => import('./TripRecordBody.vue').then((m) => m.default),
+    },
+    props: { format },
+    ownsRecordNavigation: true,
+    capabilities,
+  });
 
-export const gtfsRtViewer: Viewer = {
-  id: 'gtfs-rt',
-  match: {
-    standard: 'gtfs-rt',
-    natures: ['realtime'],
-    mediaTypes: ['application/json', 'application/x-protobuf'],
-    entities,
-  },
-  body: {
-    list: () => import('./GtfsRtList.vue').then((m) => m.default),
-    record: () => import('./GtfsRtRecord.vue').then((m) => m.default),
-  },
-  ownsRecordNavigation,
-  capabilities,
-};
-
-export const siriViewer: Viewer = {
-  id: 'siri',
-  match: {
-    standard: 'siri',
-    natures: ['realtime'],
-    mediaTypes: ['application/xml', 'text/xml', 'application/json'],
-    entities,
-  },
-  body: {
-    list: () => import('./SiriList.vue').then((m) => m.default),
-    record: () => import('./SiriRecord.vue').then((m) => m.default),
-  },
-  ownsRecordNavigation,
-  capabilities,
-};
+/** The alerts of a feed in one format; an alert is a record with its own sub-bar. */
+export const realtimeAlerts = (format: RealtimeFormatId) =>
+  defineViewer({
+    id: `realtime-alerts-${format}`,
+    body: {
+      list: () => import('./AlertsBody.vue').then((m) => m.default),
+      record: () => import('./AlertRecordBody.vue').then((m) => m.default),
+    },
+    props: { format },
+    ownsRecordNavigation: true,
+    capabilities,
+  });

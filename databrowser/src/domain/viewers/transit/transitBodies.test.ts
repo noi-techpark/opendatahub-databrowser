@@ -867,8 +867,9 @@ describe('a NeTEx archive', () => {
 
   it('shows the passing times of a service journey with their day offsets', async () => {
     answerNode('service_journey', journey, recorded('netex-journey'));
-    transit.answers[`/${netex}/service_journey/${journey}/passing-times`] =
-      recorded('netex-passing-times');
+    transit.answers[
+      `/${netex}/service_journey/${journey}/lenses/passing-times`
+    ] = recorded('netex-passing-times');
     const w = await openPage(
       recordOf('service_journey', journey, '#passing-times')
     );
@@ -904,7 +905,9 @@ describe('a NeTEx archive', () => {
     const lens = recorded<PassingTimesLens>('netex-passing-times');
     const [first] = lens.items;
     answerNode('service_journey', journey, recorded('netex-journey'));
-    transit.answers[`/${netex}/service_journey/${journey}/passing-times`] = {
+    transit.answers[
+      `/${netex}/service_journey/${journey}/lenses/passing-times`
+    ] = {
       ...lens,
       items: [{ ...first, stopName: undefined }],
     };
@@ -1048,7 +1051,7 @@ describe('the lenses', () => {
     const id = 'station';
     const base = recorded<DeparturesLens>('departures');
     const departure = base.departures[0];
-    transit.answers[`/${gtfs}/stops/${id}/departures`] = {
+    transit.answers[`/${gtfs}/stops/${id}/lenses/departures`] = {
       ...base,
       stop: id,
       stops: [id, 'p1', 'p2', 'p3'],
@@ -1086,13 +1089,13 @@ describe('the lenses', () => {
 
   it('lists the departures of a stop on the day of the address', async () => {
     answerEntity('stops', stop, recorded('stop'));
-    answer(`/stops/${stop}/departures`, 'departures');
+    answer(`/stops/${stop}/lenses/departures`, 'departures');
     const w = await openPage(
       lensPage('stops', stop, '#departures', '?date=2026-12-01')
     );
     await settle(() => departureRows(w).length > 0);
     expect(transit.served).toContain(
-      `/${gtfs}/stops/${stop}/departures?date=2026-12-01`
+      `/${gtfs}/stops/${stop}/lenses/departures?date=2026-12-01`
     );
     expect(text(w, '[data-test="transit-departures"] thead th')).toEqual([
       'Time',
@@ -1111,7 +1114,7 @@ describe('the lenses', () => {
   it('shows a departure past 24:00 on its calendar day', async () => {
     const id = 'it:22021:2111:0:5057';
     answerEntity('stops', id, entityOf('stops', id, 'stop', 'stop_id'));
-    answer(`/stops/${id}/departures`, 'departures-after-midnight');
+    answer(`/stops/${id}/lenses/departures`, 'departures-after-midnight');
     const w = await openPage(
       lensPage('stops', id, '#departures', '?date=2026-03-31')
     );
@@ -1124,7 +1127,7 @@ describe('the lenses', () => {
   it('says when a station has no departure that day, and why', async () => {
     const id = 'Parentit:22021:468';
     answerEntity('stops', id, entityOf('stops', id, 'stop', 'stop_id'));
-    answer(`/stops/${id}/departures`, 'departures-station');
+    answer(`/stops/${id}/lenses/departures`, 'departures-station');
     const w = await openPage(
       lensPage('stops', id, '#departures', '?date=2026-12-01')
     );
@@ -1151,7 +1154,7 @@ describe('the lenses', () => {
       estimated: false,
     };
     answerEntity('stops', stop, recorded('stop'));
-    answer(`/stops/${stop}/departures`, 'departures');
+    answer(`/stops/${stop}/lenses/departures`, 'departures');
     await openPage(lensPage('stops', stop, '#departures'));
     await settle(() => query().date != null);
     expect(query().date).toBe('2026-12-01');
@@ -1162,7 +1165,7 @@ describe('the lenses', () => {
   it('shows the stop sequence of a trip and the frequencies that repeat it', async () => {
     const id = '128.T0.1-111-26a-8.19.R';
     answerEntity('trips', id, entityOf('trips', id, 'trip', 'trip_id'));
-    answer(`/trips/${id}/stop-sequence`, 'stop-sequence-frequency');
+    answer(`/trips/${id}/lenses/stop-sequence`, 'stop-sequence-frequency');
     const w = await openPage(lensPage('trips', id, '#stop-sequence'));
     await settle(() => w.find('[data-test="transit-frequencies"]').exists());
     expect(w.find('[data-test="transit-frequencies"]').text()).toBe(
@@ -1176,7 +1179,7 @@ describe('the lenses', () => {
   it('shows a stop time past 24:00 with its clock time', async () => {
     const id = '1025.T0.1-110-26a-1.3.H';
     answerEntity('trips', id, recorded('trip'));
-    answer(`/trips/${id}/stop-sequence`, 'stop-sequence-after-midnight');
+    answer(`/trips/${id}/lenses/stop-sequence`, 'stop-sequence-after-midnight');
     const w = await openPage(lensPage('trips', id, '#stop-sequence'));
     await settle(() =>
       w.find('[data-test="transit-stop-sequence"] tbody tr').exists()
@@ -1197,7 +1200,7 @@ describe('the lenses', () => {
       id,
       row: { _id: id, service_id: id, thursday: '1' },
     });
-    answer(`/calendar/${id}/dates`, 'service-dates');
+    answer(`/calendar/${id}/lenses/dates`, 'service-dates');
     const w = await openPage(lensPage('calendar', id, '#dates'));
     await settle(() => w.find('[data-test="transit-service-month"]').exists());
     expect(w.find('[data-test="transit-service-summary"]').text()).toBe(

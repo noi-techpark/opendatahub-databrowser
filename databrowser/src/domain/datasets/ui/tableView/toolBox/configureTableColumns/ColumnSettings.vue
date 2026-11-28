@@ -148,7 +148,7 @@ import InputCustom from '../../../../../../components/input/InputCustom.vue';
 import SelectCustom from '../../../../../../components/select/SelectCustom.vue';
 import { SelectOption } from '../../../../../../components/select/types';
 import IconStrokedArrowDown from '../../../../../../components/svg/IconStrokedArrowDown.vue';
-import { registeredComponents } from '../../../../../cellComponents/plugins/registerCellComponents';
+import { useRegisteredCells } from '../../../../../cellComponents/plugins/cellRegistry';
 import { PropertyConfig } from '../../../../config/types';
 import KeyValueEdit, { KeyValueEditData } from './KeyValueEdit.vue';
 
@@ -159,6 +159,8 @@ const emit = defineEmits<{ (e: 'back'): void }>();
 const col = defineModel<PropertyConfig>('col', { required: true });
 
 defineProps<{ colIndex: number }>();
+
+const registeredComponents = useRegisteredCells();
 
 const componentSelectOptions: SelectOption[] = registeredComponents
   .filter(([, , meta]) => meta.supportsTableView)

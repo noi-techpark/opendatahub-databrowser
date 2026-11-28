@@ -31,6 +31,7 @@ vi.mock('axios', async (importOriginal) => {
 
 import {
   andWhere,
+  dataTypesUrl,
   fetchDataTypes,
   fetchHistory,
   fetchHistoryPage,
@@ -43,6 +44,7 @@ import {
   stationLatestUrl,
   whereClause,
 } from './timeseriesApi';
+import type { SeriesScope } from './seriesScope';
 import {
   isQuotaError,
   TimeseriesQuotaError,
@@ -50,6 +52,14 @@ import {
 } from './timeseriesErrors';
 
 const BASE = 'https://mobility.api.opendatahub.com/v2/flat';
+
+// A distribution of a whole station type, and one cut to an origin (ADR 0042)
+const all = (stype: string): SeriesScope => ({ stype, fixed: {} });
+const parking = all('ParkingStation');
+const sbb: SeriesScope = {
+  stype: 'ParkingStation',
+  fixed: { where: 'sorigin.eq.SBB', language: 'en' },
+};
 const DAY = 86_400_000;
 const NOW = Date.UTC(2026, 10, 26, 12);
 
@@ -98,7 +108,7 @@ describe('whereClause', () => {
 
 describe('latestUrl', () => {
   it('reads all data types with the default limit', () => {
-    expect(latestUrl({ stype: 'ParkingStation' })).toBe(
+    expect(latestUrl({ scope: all('ParkingStation') })).toBe(
       `${BASE}/ParkingStation/*/latest?limit=200`
     );
   });
@@ -106,7 +116,7 @@ describe('latestUrl', () => {
   it('puts data types in the path and paging and filters in the query', () => {
     expect(
       latestUrl({
-        stype: 'ParkingStation',
+        scope: all('ParkingStation'),
         filters: { types: ['free', 'occupied'], stations: ['103'] },
         offset: 400,
         limit: 200,
@@ -122,7 +132,7 @@ describe('latestUrl', () => {
     expect(
       decodeURIComponent(
         latestUrl({
-          stype: 'ParkingSensor',
+          scope: all('ParkingSensor'),
           filters: { active: true },
           where: 'mvalue.gt.10',
           offset: 200,
@@ -138,12 +148,12 @@ describe('latestUrl', () => {
 
   it('encodes names with special characters', () => {
     expect(
-      latestUrl({ stype: 'A B', filters: { types: ['x/y z'] }, limit: -1 })
+      latestUrl({ scope: all('A B'), filters: { types: ['x/y z'] }, limit: -1 })
     ).toBe(`${BASE}/A%20B/x%2Fy%20z/latest?limit=-1`);
   });
 
   it('builds the latest of one station', () => {
-    expect(stationLatestUrl('ParkingStation', '113')).toBe(
+    expect(stationLatestUrl(parking, '113')).toBe(
       `${BASE}/ParkingStation/*/latest?where=${encodeURIComponent(
         'scode.in.("113")'
       )}&limit=-1`
@@ -155,7 +165,7 @@ describe('sparklineUrl', () => {
   it('asks for every period of one data type of several stations', () => {
     expect(
       decodeURIComponent(
-        sparklineUrl('ParkingStation', ['105', '106'], 'occupied', {
+        sparklineUrl(parking, ['105', '106'], 'occupied', {
           from: Date.UTC(2026, 10, 25, 12),
           to: Date.UTC(2026, 10, 26, 12),
         })
@@ -176,7 +186,7 @@ describe('historyUrl', () => {
   };
 
   it('asks for every value of the series in the range', () => {
-    expect(historyUrl(ref, range)).toBe(
+    expect(historyUrl(parking, ref, range)).toBe(
       `${BASE}/ParkingStation/free/2026-11-25T00:00:00.000Z/2026-11-26T00:00:00.000Z?where=${encodeURIComponent(
         'and(scode.eq."113",mperiod.eq.300)'
       )}&select=mvalidtime%2Cmvalue&limit=-1`
@@ -184,16 +194,71 @@ describe('historyUrl', () => {
   });
 
   it('selects the leaf of a JSON series', () => {
-    const url = historyUrl({ ...ref, leaf: 'predictions.0.dayOfWeek' }, range);
+    const url = historyUrl(
+      parking,
+      { ...ref, leaf: 'predictions.0.dayOfWeek' },
+      range
+    );
     expect(url).toContain(
       `select=${encodeURIComponent('mvalidtime,mvalue.predictions.0.dayOfWeek')}`
     );
   });
 
   it('encodes a data type name', () => {
-    expect(historyUrl({ ...ref, tname: 'a b/c' }, range)).toContain(
+    expect(historyUrl(parking, { ...ref, tname: 'a b/c' }, range)).toContain(
       '/ParkingStation/a%20b%2Fc/2026'
     );
+  });
+});
+
+describe('a scope cut to an origin', () => {
+  const ref = {
+    stype: 'ParkingStation',
+    scode: '113',
+    tname: 'free',
+    mperiod: 300,
+  };
+  const range = { from: Date.UTC(2026, 10, 25), to: Date.UTC(2026, 10, 26) };
+  const query = (url: string) =>
+    Object.fromEntries(new URL(url).searchParams.entries());
+
+  it('narrows every request by the fixed query and carries its other keys', () => {
+    expect(query(latestUrl({ scope: sbb, filters: { active: true } }))).toEqual(
+      {
+        where: 'and(sorigin.eq.SBB,sactive.eq.true)',
+        limit: '200',
+        language: 'en',
+      }
+    );
+    expect(query(latestUrl({ scope: sbb }))).toEqual({
+      where: 'sorigin.eq.SBB',
+      limit: '200',
+      language: 'en',
+    });
+    expect(query(stationLatestUrl(sbb, '113')).where).toBe(
+      'and(sorigin.eq.SBB,scode.in.("113"))'
+    );
+    expect(query(historyUrl(sbb, ref, range))).toMatchObject({
+      where: 'and(sorigin.eq.SBB,and(scode.eq."113",mperiod.eq.300))',
+      language: 'en',
+    });
+    expect(query(sparklineUrl(sbb, ['105'], 'free', range)).where).toBe(
+      'and(sorigin.eq.SBB,scode.in.("105"))'
+    );
+    expect(query(dataTypesUrl(sbb))).toEqual({
+      select: 'tname,tdescription',
+      limit: '-1',
+      where: 'sorigin.eq.SBB',
+      language: 'en',
+    });
+  });
+
+  it('keeps the fixed value of a key the API cannot combine', () => {
+    expect(
+      query(
+        latestUrl({ scope: { stype: 'X', fixed: { limit: '5' } }, limit: 50 })
+      ).limit
+    ).toBe('5');
   });
 });
 
@@ -218,7 +283,7 @@ describe('requests', () => {
         ],
       },
     });
-    const page = await fetchLatest({ stype: 'ParkingStation', limit: 2 });
+    const page = await fetchLatest({ scope: all('ParkingStation'), limit: 2 });
     expect(page.hasMore).toBe(true);
     expect(page.rows.map((r) => r.key)).toEqual([
       'ParkingStation~103~free~300',
@@ -235,9 +300,11 @@ describe('requests', () => {
         data: [{ scode: 'a', tname: 't', mperiod: 60 }],
       },
     });
-    expect((await fetchLatest({ stype: 'X' })).hasMore).toBe(false);
+    expect((await fetchLatest({ scope: all('X') })).hasMore).toBe(false);
     respondWith({ data: { offset: 0, limit: -1, data: [] } });
-    expect((await fetchLatest({ stype: 'X', limit: -1 })).hasMore).toBe(false);
+    expect((await fetchLatest({ scope: all('X'), limit: -1 })).hasMore).toBe(
+      false
+    );
   });
 
   it('reads the latest of a station', async () => {
@@ -255,7 +322,7 @@ describe('requests', () => {
         ],
       },
     });
-    expect(await fetchStationLatest('ParkingStation', '113')).toHaveLength(1);
+    expect(await fetchStationLatest(parking, '113')).toHaveLength(1);
   });
 
   const ref = {
@@ -273,14 +340,14 @@ describe('requests', () => {
         data: [{ mvalidtime: '2026-11-25 00:00:00.000+0000', mvalue: 363 }],
       },
     });
-    expect(await fetchHistory(ref, { from: NOW - 5 * DAY, to: NOW })).toEqual([
-      { t: Date.UTC(2026, 10, 25), value: 363 },
-    ]);
+    expect(
+      await fetchHistory(parking, ref, { from: NOW - 5 * DAY, to: NOW })
+    ).toEqual([{ t: Date.UTC(2026, 10, 25), value: 363 }]);
   });
 
   it('refuses a range over 5 days without a request, for any caller', async () => {
     for (const span of [5 * DAY + 1, 6 * DAY, 90 * DAY]) {
-      const err = await fetchHistory(ref, {
+      const err = await fetchHistory(parking, ref, {
         from: NOW - span,
         to: NOW,
       }).catch((e: unknown) => e);
@@ -291,7 +358,7 @@ describe('requests', () => {
   });
 
   it('refuses an invalid range without a request', async () => {
-    const err = await fetchHistory(ref, { from: NOW, to: NOW }).catch(
+    const err = await fetchHistory(parking, ref, { from: NOW, to: NOW }).catch(
       (e: unknown) => e
     );
     expect(err).toBeInstanceOf(TimeseriesRequestError);
@@ -302,9 +369,14 @@ describe('requests', () => {
   it('hands the abort signal to every request', async () => {
     const controller = new AbortController();
     respondWith({ data: { offset: 0, limit: 200, data: [] } });
-    await fetchLatest({ stype: 'X' }, controller.signal);
-    await fetchStationLatest('X', '1', controller.signal);
-    await fetchHistory(ref, { from: NOW - DAY, to: NOW }, controller.signal);
+    await fetchLatest({ scope: all('X') }, controller.signal);
+    await fetchStationLatest(all('X'), '1', controller.signal);
+    await fetchHistory(
+      parking,
+      ref,
+      { from: NOW - DAY, to: NOW },
+      controller.signal
+    );
     expect(transport.signals).toEqual([
       controller.signal,
       controller.signal,
@@ -319,9 +391,9 @@ describe('requests', () => {
       data: [{ mvalidtime: '2026-11-25 00:00:00.000+0000', mvalue: 363 }],
     };
     respondWith({ data: page });
-    expect(await fetchHistoryPage(ref, { from: NOW - DAY, to: NOW })).toEqual(
-      page
-    );
+    expect(
+      await fetchHistoryPage(parking, ref, { from: NOW - DAY, to: NOW })
+    ).toEqual(page);
   });
 
   it('keeps the numbers of the smallest period of each station', async () => {
@@ -340,7 +412,7 @@ describe('requests', () => {
       },
     });
     const lines = await fetchSparklines(
-      'ParkingStation',
+      parking,
       'occupied',
       { from: NOW - DAY, to: NOW },
       ['105', '106', '107']
@@ -374,7 +446,7 @@ describe('requests', () => {
         ],
       },
     });
-    expect(await fetchDataTypes('ParkingStation')).toEqual([
+    expect(await fetchDataTypes(parking)).toEqual([
       { tname: 'free', description: undefined },
       { tname: 'occupied', description: 'Occupied spaces' },
     ]);
@@ -403,7 +475,7 @@ describe('requests', () => {
     transport.respond = async () => {
       throw quota;
     };
-    const err = await fetchHistory(ref, {
+    const err = await fetchHistory(parking, ref, {
       from: NOW - 2 * DAY,
       to: NOW,
     }).catch((e: unknown) => e);

@@ -2,19 +2,15 @@
 //
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
-import { storeToRefs } from 'pinia';
 import { computed } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
-import { useCatalogContextStore } from '../../../catalog/catalogContextStore';
 import { NavigationCallback } from '../../../datasets/navigation/types';
 import { Pagination } from '../../../datasets/pagination/types';
 import { useEventRefreshTable } from '../../../datasets/ui/tableView/useTableRefresh';
-import {
-  andWhere,
-  LatestQuery,
-  latestUrl,
-} from '../../../timeseries/timeseriesApi';
+import { SeriesScope } from '../../../timeseries/seriesScope';
+import { LatestQuery, latestUrl } from '../../../timeseries/timeseriesApi';
 import { useLatestRows } from '../../../timeseries/useTimeseries';
+import { useSeriesSource } from '../useSeriesSource';
 import {
   decodeSeriesList,
   encodeSeriesList,
@@ -22,14 +18,13 @@ import {
   seriesListKeys,
 } from '../urlState';
 
-// The request of a page of the series list. The distribution's own filter
-// and the legacy `where` of the address are and-ed with the series filters
+// The request of a page of the series list, within the distribution's
+// scope. The legacy `where` of the address is and-ed with the series filters
 export const seriesListQuery = (
-  stype: string,
-  fixedWhere: string | undefined,
+  scope: SeriesScope,
   state: SeriesListState
 ): LatestQuery => ({
-  stype,
+  scope,
   filters: {
     types: state.types,
     stations: state.stations,
@@ -38,7 +33,7 @@ export const seriesListQuery = (
     active: state.active,
     forecast: state.forecast,
   },
-  where: andWhere(fixedWhere, state.where),
+  where: state.where,
   offset: state.offset,
   limit: state.limit,
 });
@@ -54,13 +49,10 @@ export const activeFilterCount = (state: SeriesListState): number =>
     state.forecast,
   ].filter((value) => value != null).length;
 
-const textOf = (value: string | string[] | undefined) =>
-  Array.isArray(value) ? value.join(',') : value;
-
 export const useSeriesList = () => {
   const route = useRoute();
   const router = useRouter();
-  const { distribution, target } = storeToRefs(useCatalogContextStore());
+  const { scope } = useSeriesSource();
 
   const state = computed(() => decodeSeriesList(route.query));
 
@@ -89,16 +81,8 @@ export const useSeriesList = () => {
     });
   };
 
-  const stype = computed(() => distribution.value?.standard.entity);
-
   const query = computed(() =>
-    stype.value == null
-      ? undefined
-      : seriesListQuery(
-          stype.value,
-          textOf(target.value?.query.where),
-          state.value
-        )
+    scope.value == null ? undefined : seriesListQuery(scope.value, state.value)
   );
 
   const { data, error, isFetching, isPending, refetch } = useLatestRows(query);
@@ -133,7 +117,7 @@ export const useSeriesList = () => {
     state,
     update,
     query,
-    stype,
+    scope,
     rows: computed(() => data.value?.rows ?? []),
     error,
     isFetching,

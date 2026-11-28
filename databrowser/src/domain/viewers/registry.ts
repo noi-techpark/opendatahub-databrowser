@@ -2,76 +2,135 @@
 //
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
-import { CatalogNature } from '../catalog/types';
+import type { DistributionAdapter } from '../catalog/adapters';
+import type { CatalogNature } from '../catalog/types';
+import type { LiveKind } from '../live/liveFeed';
 import { contentViewer } from './content';
-import { realtimeEntity, viewerMediaType } from './distributionKind';
 import { gbfsViewer } from './gbfs';
-import { gtfsRtViewer, siriViewer } from './realtime';
+import { realtimeAlerts, realtimeTrips, realtimeVehicles } from './realtime';
 import { timeseriesSeriesViewer, timeseriesStationsViewer } from './timeseries';
-import { transitViewers } from './transit';
+import { transitViewer } from './transit';
 import type { Viewer, ViewerDistribution, ViewerResolution } from './types';
 
-export const viewers: readonly Viewer[] = [
-  contentViewer,
-  timeseriesStationsViewer,
-  timeseriesSeriesViewer,
-  gtfsRtViewer,
-  siriViewer,
-  gbfsViewer,
-  ...transitViewers,
+export const anyValue = '*';
+
+/**
+ * One row per kind of distribution the databrowser opens, keyed by the
+ * catalog's facts: `standard.name`, `nature`, `standard.entity` and
+ * `mediaType`, each exact or `*` for any value. No two rows overlap, so a
+ * distribution matches at most one row (registry.test.ts).
+ */
+export interface ViewerRow {
+  standard: string;
+  nature: CatalogNature | typeof anyValue;
+  entity: string;
+  mediaType: string;
+  viewer: Viewer;
+  // The home map draws the vehicles of the feed with this live layer
+  live?: LiveKind;
+}
+
+// prettier-ignore
+export const viewerTable: readonly ViewerRow[] = [
+  { standard: 'opendatahub-content',    nature: 'static',   entity: '*',               mediaType: '*',                      viewer: contentViewer },
+  { standard: 'opendatahub-timeseries', nature: 'static',   entity: '*',               mediaType: '*',                      viewer: timeseriesStationsViewer },
+  { standard: 'opendatahub-timeseries', nature: 'realtime', entity: '*',               mediaType: '*',                      viewer: timeseriesSeriesViewer },
+  { standard: 'gtfs',                   nature: 'static',   entity: '*',               mediaType: '*',                      viewer: transitViewer },
+  { standard: 'netex',                  nature: 'static',   entity: '*',               mediaType: '*',                      viewer: transitViewer },
+  // Any nature, as the catalog registers GBFS static though its status feeds
+  // change by the minute; once it registers GBFS realtime, this row names it
+  { standard: 'gbfs',                   nature: '*',        entity: '*',               mediaType: 'application/json',       viewer: gbfsViewer },
+  { standard: 'gtfs-rt',                nature: 'realtime', entity: 'VehiclePosition', mediaType: 'application/json',       viewer: realtimeVehicles('gtfsRtJson'),    live: 'gtfs-rt-json' },
+  { standard: 'gtfs-rt',                nature: 'realtime', entity: 'VehiclePosition', mediaType: 'application/x-protobuf', viewer: realtimeVehicles('gtfsRtProtobuf') },
+  { standard: 'gtfs-rt',                nature: 'realtime', entity: 'TripUpdate',      mediaType: 'application/json',       viewer: realtimeTrips('gtfsRtJson') },
+  { standard: 'gtfs-rt',                nature: 'realtime', entity: 'TripUpdate',      mediaType: 'application/x-protobuf', viewer: realtimeTrips('gtfsRtProtobuf') },
+  { standard: 'gtfs-rt',                nature: 'realtime', entity: 'Alert',           mediaType: 'application/json',       viewer: realtimeAlerts('gtfsRtJson') },
+  { standard: 'gtfs-rt',                nature: 'realtime', entity: 'Alert',           mediaType: 'application/x-protobuf', viewer: realtimeAlerts('gtfsRtProtobuf') },
+  { standard: 'siri',                   nature: 'realtime', entity: 'VM',              mediaType: 'application/xml',        viewer: realtimeVehicles('siriXml'),       live: 'siri-vm-xml' },
+  { standard: 'siri',                   nature: 'realtime', entity: 'VM',              mediaType: 'application/json',       viewer: realtimeVehicles('siriJson') },
+  { standard: 'siri',                   nature: 'realtime', entity: 'ET',              mediaType: 'application/xml',        viewer: realtimeTrips('siriXml') },
+  { standard: 'siri',                   nature: 'realtime', entity: 'ET',              mediaType: 'application/json',       viewer: realtimeTrips('siriJson') },
+  { standard: 'siri',                   nature: 'realtime', entity: 'SX',              mediaType: 'application/xml',        viewer: realtimeAlerts('siriXml') },
+  { standard: 'siri',                   nature: 'realtime', entity: 'SX',              mediaType: 'application/json',       viewer: realtimeAlerts('siriJson') },
 ];
+
+/**
+ * The viewer whose capabilities a legacy path route shows when no
+ * distribution matched it: the configured list body of its API family.
+ */
+export const familyViewers: Readonly<
+  Record<DistributionAdapter['id'], Viewer>
+> = {
+  content: contentViewer,
+  timeseries: timeseriesStationsViewer,
+};
 
 const unique = (values: string[]) => [...new Set(values)];
 
 // Standards whose distributions the databrowser lists
-export const viewerStandards = unique(
-  viewers.map(({ match }) => match.standard)
-);
+export const viewerStandards = unique(viewerTable.map((row) => row.standard));
 
 // Standards of the configured bodies, the ones the view registry covers
 export const configuredStandards = unique(
-  viewers
-    .filter(({ family }) => family != null)
-    .map(({ match }) => match.standard)
+  viewerTable
+    .filter(({ viewer }) => viewer.family != null)
+    .map((row) => row.standard)
 );
 
-export const viewerOfFamily = (family: NonNullable<Viewer['family']>) =>
-  viewers.find((viewer) => viewer.family === family);
+const keyOf = (
+  standard: string,
+  nature: string,
+  entity: string,
+  mediaType: string
+) => [standard, nature, entity, mediaType].join(' ');
 
-export const takesNature = (viewer: Viewer, nature: CatalogNature) =>
-  viewer.match.natures == null || viewer.match.natures.includes(nature);
+const rowsByKey = new Map(
+  viewerTable.map((row) => [
+    keyOf(row.standard, row.nature, row.entity, row.mediaType),
+    row,
+  ])
+);
 
-const takes = (viewer: Viewer, distribution: ViewerDistribution) => {
-  const { mediaTypes, entities } = viewer.match;
-  const media = viewerMediaType(distribution);
-  const entity = realtimeEntity(distribution);
-  return (
-    takesNature(viewer, distribution.nature) &&
-    (mediaTypes == null || (media != null && mediaTypes.includes(media))) &&
-    (entities == null || (entity != null && entities.includes(entity)))
-  );
-};
+const exactThenAny = (value: string | undefined) =>
+  value == null ? [anyValue] : [value, anyValue];
 
 /**
- * Pick the viewer of a distribution by its standard, nature, media type and
- * entity, the only place that compares them. A standard with viewers but
- * none that takes the distribution is a state of its own: the databrowser
- * does not support its nature, or this kind of feed, yet.
+ * The row of a distribution: its exact key first, then the keys with `*` in
+ * place of its nature, entity or media type. Rows do not overlap, so at most
+ * one of these keys is in the table.
+ */
+export const findViewerRow = ({
+  standard,
+  nature,
+  mediaType,
+}: ViewerDistribution): ViewerRow | undefined => {
+  for (const n of exactThenAny(nature))
+    for (const e of exactThenAny(standard.entity))
+      for (const m of exactThenAny(mediaType)) {
+        const row = rowsByKey.get(keyOf(standard.name, n, e, m));
+        if (row != null) return row;
+      }
+  return undefined;
+};
+
+const takesNature = (row: ViewerRow, nature: CatalogNature) =>
+  row.nature === anyValue || row.nature === nature;
+
+/**
+ * The viewer of a distribution. A standard with rows but none for the
+ * distribution is a state of its own: the databrowser does not open its
+ * nature, or this entity or media type, yet.
  */
 export const resolveViewer = (
   distribution: ViewerDistribution
 ): ViewerResolution => {
   const { standard, nature } = distribution;
-  const candidates = viewers.filter(
-    ({ match }) => match.standard === standard.name
-  );
-  const viewer = candidates.find((candidate) => takes(candidate, distribution));
-  if (viewer != null) {
-    return { kind: 'viewer', viewer };
-  }
-  if (candidates.some((candidate) => takesNature(candidate, nature)))
-    return { kind: 'unsupported-format', standard: standard.name };
-  return candidates.length > 0
-    ? { kind: 'unsupported-nature', standard: standard.name, nature }
-    : { kind: 'unsupported-standard', standard: standard.name };
+  const row = findViewerRow(distribution);
+  if (row != null) return { kind: 'viewer', viewer: row.viewer };
+  const rows = viewerTable.filter((r) => r.standard === standard.name);
+  if (rows.length === 0)
+    return { kind: 'unsupported-standard', standard: standard.name };
+  return rows.some((r) => takesNature(r, nature))
+    ? { kind: 'unsupported-format', standard: standard.name }
+    : { kind: 'unsupported-nature', standard: standard.name, nature };
 };

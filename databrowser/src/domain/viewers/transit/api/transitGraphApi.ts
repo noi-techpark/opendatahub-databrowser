@@ -5,18 +5,17 @@
 import axios, { isAxiosError } from 'axios';
 import { transitGraphUrl } from '../../../../config/utils';
 import type {
-  DeparturesLens,
   Entity,
   EntityPage,
   Filter,
   GraphVersion,
+  LensName,
+  LensOf,
+  LensParams,
   ListQuery,
-  PassingTimesLens,
   ReferenceList,
   ReferrerList,
   SearchResult,
-  ServiceDatesLens,
-  StopSequenceLens,
 } from './types';
 
 // not-found: the distribution has no graph, or the type, entity or lens is
@@ -63,9 +62,11 @@ export const paths = {
   list: (d: string, type: string) => `/${seg(d)}/${seg(type)}`,
   entity: (d: string, type: string, id: string) =>
     `/${seg(d)}/${seg(type)}/${seg(id)}`,
-  // refs, referrers and the lenses of the descriptor
+  // refs and referrers
   below: (d: string, type: string, id: string, name: string) =>
     `/${seg(d)}/${seg(type)}/${seg(id)}/${name}`,
+  lens: (d: string, type: string, id: string, lens: string) =>
+    `/${seg(d)}/${seg(type)}/${seg(id)}/lenses/${seg(lens)}`,
 };
 
 export const encodeFilter = (filter: Filter) =>
@@ -93,6 +94,32 @@ const get = async <T>(path: string, params?: URLSearchParams) => {
   }
 };
 
+const lensParams = ({ date }: LensParams) =>
+  date == null ? undefined : new URLSearchParams({ date });
+
+// One operation answers every lens; the answer names its lens, so an answer
+// of another lens is refused rather than drawn by the wrong view
+const getLens = async <N extends LensName>(
+  d: string,
+  type: string,
+  id: string,
+  lens: N,
+  params: LensParams
+): Promise<LensOf<N>> => {
+  const answer = await get<LensOf<N>>(
+    paths.lens(d, type, id, lens),
+    lensParams(params)
+  );
+  if (answer.lens !== lens) {
+    throw new TransitGraphError(
+      'failed',
+      200,
+      `The ${lens} lens answered as ${String(answer.lens)}`
+    );
+  }
+  return answer;
+};
+
 // The service matches the words of a name search of three characters or
 // more, in a list and across the types
 export const minSearchLength = 3;
@@ -115,15 +142,11 @@ export const transitGraphApi = {
       paths.search(d),
       new URLSearchParams({ q, limit: String(limit) })
     ),
-  departures: (d: string, type: string, id: string, date: string) =>
-    get<DeparturesLens>(
-      paths.below(d, type, id, 'departures'),
-      new URLSearchParams({ date })
-    ),
-  stopSequence: (d: string, type: string, id: string) =>
-    get<StopSequenceLens>(paths.below(d, type, id, 'stop-sequence')),
-  passingTimes: (d: string, type: string, id: string) =>
-    get<PassingTimesLens>(paths.below(d, type, id, 'passing-times')),
-  serviceDates: (d: string, type: string, id: string) =>
-    get<ServiceDatesLens>(paths.below(d, type, id, 'dates')),
+  lens: <N extends LensName>(
+    d: string,
+    type: string,
+    id: string,
+    lens: N,
+    params: LensParams = {}
+  ) => getLens(d, type, id, lens, params),
 };

@@ -2,12 +2,14 @@
 //
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
+import { useQueries } from '@tanstack/vue-query';
 import { watchDebounced } from '@vueuse/core';
 import { computed, ref, watch } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { useRoute, useRouter } from 'vue-router';
 import type { ChartSeries } from '@/components/chart/types';
 import { provideChartCursor } from '@/components/chart/useChartCursor';
+import { ChartEntry, parseChartKey } from '../chartKey';
 import { ChartsPageName, decodeSent, sentQuery } from '../chartsRoute';
 import {
   ChartsState,
@@ -35,12 +37,19 @@ import {
 } from '../ranges';
 import { HistoryPoint, SeriesSummary } from '../rows';
 import { SeriesInfo, seriesInfo } from '../seriesInfo';
-import { baseRef, parseSeriesKey, SeriesRef, seriesKey } from '../seriesKey';
-import { errorReason } from '../timeseriesErrors';
+import { findSeriesDistribution } from '../seriesDistributions';
+import { baseRef, SeriesRef, seriesKey } from '../seriesKey';
+import { SeriesScope } from '../seriesScope';
+import { errorReason, TimeseriesRequestError } from '../timeseriesErrors';
 import { useSeriesHistories, useStationsLatest } from '../useTimeseries';
 import { decodePicker, encodePicker, PickerState } from './pickerUrlState';
+import { useSeriesDistributions } from './useSeriesDistributions';
 
 export interface RailCard {
+  // The chart key on the page
+  key: string;
+  // The distribution that holds the series, once known
+  distribution?: string;
   info: SeriesInfo;
   panelId: string;
   panelIndex: number;
@@ -70,24 +79,33 @@ const CURSOR_DEBOUNCE_MS = 300;
 const sameState = (a: ChartsState, b: ChartsState) =>
   JSON.stringify(encodeChartsState(a)) === JSON.stringify(encodeChartsState(b));
 
-const uniqueStations = (refs: readonly SeriesRef[]) => {
-  const seen = new Map<string, { stype: string; scode: string }>();
-  for (const { stype, scode } of refs) {
-    seen.set(`${stype}~${scode}`, { stype, scode });
-  }
-  return [...seen.values()];
-};
+const stationKey = (ref: SeriesRef) => `${ref.stype}~${ref.scode}`;
+
+interface Entry extends ChartEntry {
+  key: string;
+}
+
+// An entry within the scope of the distribution that holds it
+interface ScopedEntry extends Entry {
+  distribution: string;
+  scope: SeriesScope;
+}
+
+const unique = <T>(items: readonly T[], keyOf: (item: T) => string) => [
+  ...new Map(items.map((item) => [keyOf(item), item])).values(),
+];
 
 const kindOf = (info: SeriesInfo, points: readonly HistoryPoint[]) =>
   info.kind ?? (typeof points[0]?.value === 'string' ? 'string' : 'number');
 
 const toChartSeries = (
+  key: string,
   info: SeriesInfo,
   points: readonly HistoryPoint[],
   styleIndex: number
 ): ChartSeries => {
   const base = {
-    key: info.key,
+    key,
     label: info.label,
     detail: info.stationName ?? info.ref.scode,
     forecast: info.forecast,
@@ -197,14 +215,85 @@ export const useChartsPage = () => {
     { debounce: CURSOR_DEBOUNCE_MS }
   );
 
-  // Series and their latest values
+  // Series, the distributions that hold them and their latest values
   const keys = computed(() => state.value.panels.flatMap((p) => p.keys));
-  const refs = computed(() =>
-    keys.value
-      .map(parseSeriesKey)
-      .filter((ref): ref is SeriesRef => ref != null)
+  const entries = computed<Entry[]>(() =>
+    keys.value.flatMap((key) => {
+      const entry = parseChartKey(key);
+      return entry == null ? [] : [{ key, ...entry }];
+    })
   );
-  const stations = computed(() => uniqueStations(refs.value));
+
+  const distributions = useSeriesDistributions();
+  // A link made before series named their distribution: the distribution
+  // that holds each of its stations is asked once
+  const unnamed = computed(() =>
+    unique(
+      entries.value.filter((e) => e.distribution == null).map((e) => e.ref),
+      stationKey
+    )
+  );
+  const found = useQueries({
+    queries: computed(() =>
+      unnamed.value.map(({ stype, scode }) => ({
+        queryKey: ['timeseries', 'series-distribution', stype, scode],
+        queryFn: async ({ signal }: { signal: AbortSignal }) =>
+          (
+            await findSeriesDistribution(
+              distributions.value,
+              { stype, scode },
+              signal
+            )
+          )?.id ?? null,
+        enabled: distributions.value.length > 0,
+        staleTime: Infinity,
+      }))
+    ),
+  });
+  const foundOf = computed(
+    () =>
+      new Map(unnamed.value.map((ref, i) => [stationKey(ref), found.value[i]]))
+  );
+  const distributionOf = (entry: Entry) =>
+    entry.distribution ??
+    foundOf.value.get(stationKey(entry.ref))?.data ??
+    undefined;
+
+  const scoped = computed<ScopedEntry[]>(() =>
+    entries.value.flatMap((entry) => {
+      const distribution = distributionOf(entry);
+      const scope = distributions.value.find(
+        (d) => d.id === distribution
+      )?.scope;
+      return distribution == null || scope == null
+        ? []
+        : [{ ...entry, distribution, scope }];
+    })
+  );
+  // No distribution of the catalog holds it, as far as the catalog is read
+  const homeless = computed(() => {
+    if (distributions.value.length === 0) return new Set<string>();
+    const placed = new Set(scoped.value.map((e) => e.key));
+    return new Set(
+      entries.value
+        .filter(
+          (e) =>
+            !placed.has(e.key) &&
+            (e.distribution != null ||
+              foundOf.value.get(stationKey(e.ref))?.isSuccess === true)
+        )
+        .map((e) => e.key)
+    );
+  });
+
+  const stationOf = (e: ScopedEntry) => `${e.distribution}~${e.ref.scode}`;
+  const stations = computed(() =>
+    unique(scoped.value, stationOf).map((e) => ({
+      key: stationOf(e),
+      scope: e.scope,
+      scode: e.ref.scode,
+    }))
+  );
   const latest = useStationsLatest(stations);
   // A series is drawn once its latest value says it is not JSON, or once
   // its station could not be read
@@ -213,40 +302,45 @@ export const useChartsPage = () => {
       new Set(
         stations.value
           .filter((_, i) => latest.value[i]?.isPending === false)
-          .map(({ stype, scode }) => `${stype}~${scode}`)
+          .map(({ key }) => key)
       )
   );
   const summaries = computed(() => {
-    const byKey = new Map<string, SeriesSummary>();
-    for (const result of latest.value) {
-      for (const summary of result.data ?? []) byKey.set(summary.key, summary);
-    }
-    return byKey;
+    const byStation = new Map<string, Map<string, SeriesSummary>>();
+    stations.value.forEach(({ key }, i) => {
+      byStation.set(
+        key,
+        new Map((latest.value[i]?.data ?? []).map((s) => [s.key, s]))
+      );
+    });
+    return byStation;
   });
   const infos = computed(
     () =>
       new Map(
-        refs.value.map((ref) => {
-          const info = seriesInfo(
-            ref,
-            summaries.value.get(seriesKey(baseRef(ref)))
-          );
-          return [info.key, info];
+        entries.value.map((entry) => {
+          const scope = scoped.value.find((e) => e.key === entry.key);
+          const summary =
+            scope == null
+              ? undefined
+              : summaries.value
+                  .get(stationOf(scope))
+                  ?.get(seriesKey(baseRef(entry.ref)));
+          return [entry.key, seriesInfo(entry.ref, summary)];
         })
       )
   );
 
   const drawn = computed(() =>
-    refs.value.filter(
-      (ref) =>
-        settled.value.has(`${ref.stype}~${ref.scode}`) &&
-        infos.value.get(seriesKey(ref))?.kind !== 'json'
+    scoped.value.filter(
+      (e) =>
+        settled.value.has(stationOf(e)) &&
+        infos.value.get(e.key)?.kind !== 'json'
     )
   );
   const histories = useSeriesHistories(drawn, range);
   const historyOf = computed(
-    () =>
-      new Map(drawn.value.map((ref, i) => [seriesKey(ref), histories.value[i]]))
+    () => new Map(drawn.value.map((e, i) => [e.key, histories.value[i]]))
   );
 
   const errorText = (err: unknown) =>
@@ -268,6 +362,13 @@ export const useChartsPage = () => {
       for (const key of panel.keys) {
         const info = infos.value.get(key);
         if (info == null) continue;
+        if (homeless.value.has(key)) {
+          lastError = new TimeseriesRequestError('no-distribution');
+          view.failed.push(
+            `${info.label}, ${info.stationName ?? info.ref.scode}: ${errorText(lastError)}`
+          );
+          continue;
+        }
         const history = historyOf.value.get(key);
         if (history == null) {
           if (info.kind === 'json') view.notDrawn.push(info.label);
@@ -283,7 +384,12 @@ export const useChartsPage = () => {
           continue;
         }
         const points = history.data ?? [];
-        const series = toChartSeries(info, points, keys.value.indexOf(key));
+        const series = toChartSeries(
+          key,
+          info,
+          points,
+          keys.value.indexOf(key)
+        );
         view.series.push(series);
         if (series.kind === 'number' && !view.units.includes(series.unit)) {
           view.units.push(series.unit);
@@ -312,6 +418,9 @@ export const useChartsPage = () => {
           ? []
           : [
               {
+                key,
+                distribution: scoped.value.find((e) => e.key === key)
+                  ?.distribution,
                 info,
                 panelId: panel.id,
                 panelIndex,

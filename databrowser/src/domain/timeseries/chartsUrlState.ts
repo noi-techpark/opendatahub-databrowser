@@ -3,13 +3,15 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
 import { parseSelectionToken, RangeSelection, selectionToken } from './ranges';
+import { entryKey, parseChartKey } from './chartKey';
 import { baseRef, parseSeriesKey, sameSeries, seriesKey } from './seriesKey';
 
 // The whole charts page lives in the address:
 //   v=1&p=a:<key>,<key>&p=b:&t=3d&x=1764158400000
-// p: one per chart, `<id>:` then its series keys in order (an empty chart is
-//    `<id>:`); t: range token; x: cursor in ms. Keys never contain ',' or ':'
-//    because every name inside them is percent-encoded
+// p: one per chart, `<id>:` then its chart keys in order, each
+//    `<distribution>@<series key>` or, in older links, the series key alone
+//    (an empty chart is `<id>:`); t: range token; x: cursor in ms. Keys never
+//    contain ',' or ':' because every name inside them is percent-encoded
 const CHARTS_STATE_VERSION = 1;
 
 export const MAX_SERIES = 16;
@@ -85,9 +87,9 @@ const parsePanels = (lines: string[]): ChartPanel[] => {
     if (colon === 0 || (colon > 0 && !PANEL_ID.test(rawId))) continue;
     const keys: string[] = [];
     for (const text of list.split(',')) {
-      const ref = parseSeriesKey(text);
-      if (ref == null) continue;
-      const key = seriesKey(ref);
+      const entry = parseChartKey(text);
+      if (entry == null) continue;
+      const key = entryKey(entry);
       if (
         seen.has(key) ||
         count >= MAX_SERIES ||

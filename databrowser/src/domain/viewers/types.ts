@@ -8,19 +8,9 @@ import type { CatalogNature, Distribution } from '../catalog/types';
 
 export type Lazy = () => Promise<Component>;
 
-export type RealtimeEntity = 'vehicles' | 'trips' | 'alerts';
-
+/** The catalog facts a registry row is keyed by. */
 export type ViewerDistribution = Pick<Distribution, 'standard' | 'nature'> &
-  Partial<Pick<Distribution, 'mediaType' | 'accessURL'>>;
-
-// Omitted lists take every value
-export interface ViewerMatch {
-  standard: string;
-  natures?: readonly CatalogNature[];
-  // without parameters, in lower case
-  mediaTypes?: readonly string[];
-  entities?: readonly RealtimeEntity[];
-}
+  Partial<Pick<Distribution, 'mediaType'>>;
 
 export interface Capabilities {
   export: boolean; // Export panel
@@ -29,23 +19,26 @@ export interface Capabilities {
   search: boolean; // header search box
   filters: boolean; // Filters toolbox section and filter chips
   columns: boolean; // View (authored/generated) and Attributes
-  charts: boolean; // its records are series the charts page draws and inspects
+  // What the charts page draws of a record: the record as a series, the
+  // series of the record as a station, or nothing
+  charts: 'series' | 'stations' | 'none';
+  // The body reads the access URL in the browser as one feed, so a pasted
+  // copy of that URL opens its distribution
+  feed: boolean;
 }
 
 export interface Viewer {
-  // kebab; also the i18n namespace viewers.<id>
+  // unique among the viewers
   id: string;
   // set for the configured bodies (TableView, DetailView)
   family?: DistributionAdapter['id'];
-  match: ViewerMatch;
   body: { list: Lazy; record?: Lazy };
-  // The record body brings its own record sub-bar for this record, so the
-  // shell renders none and loads no configured record. Known from the route
-  // alone, before the body mounts
-  ownsRecordNavigation?: (
-    recordId: string,
-    distribution: Pick<Distribution, 'standard'>
-  ) => boolean;
+  // What both bodies receive as props; defineViewer checks them against
+  // the props the bodies declare
+  props: object;
+  // Every record body brings its own record sub-bar, so the shell renders
+  // none and loads no configured record
+  ownsRecordNavigation: boolean;
   capabilities: Capabilities;
 }
 
@@ -53,7 +46,7 @@ export type ViewerResolution =
   | { kind: 'viewer'; viewer: Viewer }
   | { kind: 'unsupported-standard'; standard: string }
   | { kind: 'unsupported-nature'; standard: string; nature: CatalogNature }
-  // a nature it takes, in a media type or of an entity no viewer reads
+  // a nature it takes, in a media type or of an entity no row names
   | { kind: 'unsupported-format'; standard: string };
 
 /** Bindings a body hands the header; `provideBodyHeader()` in the body, `useBodyHeader()` in the header. */

@@ -770,6 +770,7 @@
       "quota-exceeded": "The API refused the request: the quota of requests is used up. Try again later.",
       "invalid-range": "The range must end after it starts.",
       "request-failed": "The values could not be loaded.",
+      "no-distribution": "No distribution of the catalog holds this series.",
       "unknown": "The values could not be loaded."
     },
     "charts": {

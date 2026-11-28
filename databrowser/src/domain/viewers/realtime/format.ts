@@ -4,14 +4,23 @@
 
 import type { RealtimeFeed } from './model';
 
-/** How one viewer reads its feed in the encoding a distribution serves. */
+/** What a realtime feed holds, and so which view its body shows. */
+export type RealtimeEntity = 'vehicles' | 'trips' | 'alerts';
+
+/** An encoding of a feed, also the key of its name under viewers.realtime.formats. */
+export type RealtimeFormatId =
+  'gtfsRtJson' | 'gtfsRtProtobuf' | 'siriXml' | 'siriJson';
+
+/** How a feed is read in one encoding. */
 export interface RealtimeFormat {
-  // The encoding, the key of its name under viewers.realtime.formats
-  id: 'gtfsRtJson' | 'gtfsRtProtobuf' | 'siriXml' | 'siriJson';
+  id: RealtimeFormatId;
   accept: string;
   decode: (body: ReadableStream<Uint8Array>) => Promise<RealtimeFeed>;
   // The words of the standard for its things: Route or Line, Trip or Journey
   terms: 'gtfsRt' | 'siri';
 }
 
-export type FormatOf = (mediaType: string | undefined) => RealtimeFormat;
+/** What a realtime registry row hands the bodies of its entity. */
+export interface RealtimeBodyProps {
+  format: RealtimeFormatId;
+}

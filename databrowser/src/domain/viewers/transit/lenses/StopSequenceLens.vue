@@ -79,7 +79,12 @@ const lens = useQuery({
     props.id,
   ]),
   queryFn: () =>
-    transitGraphApi.stopSequence(props.distribution, props.type, props.id),
+    transitGraphApi.lens(
+      props.distribution,
+      props.type,
+      props.id,
+      'stop-sequence'
+    ),
   retry: false,
 });
 

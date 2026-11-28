@@ -8,6 +8,7 @@ import type { ListElements } from '../../datasets/config/types';
 import type { ListViewConfigWithType } from '../../datasets/view/types';
 import type { ColumnDescriptor, Row, TypeDescriptor } from './api/types';
 import { displayOf, type CellValue, type Translate } from './present';
+import { transitCell } from './cells/names';
 
 // The configurations of the configured bodies, generated from the composed
 // descriptor instead of written per dataset
@@ -71,7 +72,7 @@ export const tableConfig = (type: TypeDescriptor): ListViewConfigWithType => ({
     const element: ListElements = {
       title: c.title ?? c.name,
       component: usesValueCell(c)
-        ? CellComponent.TransitValueCell
+        ? transitCell.TransitValueCell
         : CellComponent.StringCell,
       objectMapping: usesValueCell(c)
         ? { cell: `cells.${c.name}` }

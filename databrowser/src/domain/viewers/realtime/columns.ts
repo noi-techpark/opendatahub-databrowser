@@ -5,6 +5,8 @@
 import { CellComponent } from '../../cellComponents/types';
 import type { Column } from '../../datasets/ui/tableView/types';
 import type { RealtimeFormat } from './format';
+import { realtimeCell } from './cells/names';
+import { liveCell } from '../../live/cells/names';
 
 type Translate = (key: string) => string;
 
@@ -12,7 +14,7 @@ type Translate = (key: string) => string;
 // through the API's header controls; the Filters panel holds the choices
 const column = (
   title: string,
-  component: CellComponent,
+  component: string,
   objectMapping: Record<string, string>,
   className: string
 ): Column => ({
@@ -41,21 +43,16 @@ export const vehicleColumns = (
   return [
     column(
       term('vehicle'),
-      CellComponent.LiveNameCell,
+      liveCell.LiveNameCell,
       { title: 'label', code: 'id', at: 'seenAt' },
       'w-40'
     ),
-    column(
-      title('lastReport'),
-      CellComponent.LiveAgeCell,
-      { at: 'seenAt' },
-      'w-36'
-    ),
+    column(title('lastReport'), liveCell.LiveAgeCell, { at: 'seenAt' }, 'w-36'),
     ...(withDelay
       ? [
           column(
             title('delay'),
-            CellComponent.RealtimeDelayCell,
+            realtimeCell.RealtimeDelayCell,
             { seconds: 'delay' },
             'w-28'
           ),
@@ -79,19 +76,19 @@ export const tripColumns = (
   return [
     column(
       term('route'),
-      CellComponent.LiveNameCell,
+      liveCell.LiveNameCell,
       { title: 'routeId', code: 'directionText' },
       'w-44'
     ),
     column(
       title('largestDelay'),
-      CellComponent.RealtimeDelayCell,
+      realtimeCell.RealtimeDelayCell,
       { seconds: 'largestDelay', cancelled: 'cancelled' },
       'w-32'
     ),
     column(
       title('nextStop'),
-      CellComponent.LiveNameCell,
+      liveCell.LiveNameCell,
       { title: 'nextStopId', code: 'nextStopText' },
       'w-56'
     ),
@@ -113,13 +110,13 @@ export const alertColumns = (
   return [
     column(
       term('effect'),
-      CellComponent.LiveNameCell,
+      liveCell.LiveNameCell,
       { title: 'effectText', code: 'code' },
       'w-44'
     ),
     column(
       title('activePeriod'),
-      CellComponent.RealtimePeriodCell,
+      realtimeCell.RealtimePeriodCell,
       { active: 'active', text: 'period' },
       'w-52'
     ),
@@ -131,13 +128,13 @@ export const alertColumns = (
     ),
     column(
       term('affectedRoutes'),
-      CellComponent.RealtimeRefsCell,
+      realtimeCell.RealtimeRefsCell,
       { items: 'routes' },
       'w-44'
     ),
     column(
       term('affectedStops'),
-      CellComponent.RealtimeRefsCell,
+      realtimeCell.RealtimeRefsCell,
       { items: 'stops' },
       'w-48'
     ),
@@ -160,13 +157,13 @@ export const stopColumns = (
     column(term('stop'), CellComponent.StringCell, { text: 'stopId' }, 'w-64'),
     column(
       title('arrivalDelay'),
-      CellComponent.RealtimeDelayCell,
+      realtimeCell.RealtimeDelayCell,
       { seconds: 'arrivalDelay', cancelled: 'cancelled' },
       'w-32'
     ),
     column(
       title('departureDelay'),
-      CellComponent.RealtimeDelayCell,
+      realtimeCell.RealtimeDelayCell,
       { seconds: 'departureDelay', cancelled: 'cancelled' },
       'w-32'
     ),

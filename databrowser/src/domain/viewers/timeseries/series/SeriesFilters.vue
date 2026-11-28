@@ -124,16 +124,17 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 <script setup lang="ts">
 import { computed, ref, watch } from 'vue';
 import { useI18n } from 'vue-i18n';
+import { SeriesScope } from '../../../timeseries/seriesScope';
 import { useDataTypes } from '../../../timeseries/useTimeseries';
 import { SeriesListState } from '../urlState';
 
-const props = defineProps<{ state: SeriesListState; stype?: string }>();
+const props = defineProps<{ state: SeriesListState; scope?: SeriesScope }>();
 
 const emit = defineEmits<{ update: [Partial<SeriesListState>] }>();
 
 const { t } = useI18n();
 
-const { data: dataTypes } = useDataTypes(computed(() => props.stype));
+const { data: dataTypes } = useDataTypes(computed(() => props.scope));
 
 // A type of the address that the list does not know is offered too
 const typeOptions = computed(() => {

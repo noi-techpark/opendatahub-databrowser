@@ -3,7 +3,7 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
 import type { DatasetSummary, DistributionSummary } from '../catalog/types';
-import { liveFeed } from '../live/liveFeed';
+import { liveFeed } from '../viewers/distributionLiveFeed';
 import { previewKeys } from './layers';
 
 export const mappableDistributions = (

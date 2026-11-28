@@ -3,11 +3,13 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
 import { RowAction } from '../../datasets/ui/tableView/types';
+import { chartKey } from '../../timeseries/chartKey';
 import { chartsLocation } from '../../timeseries/chartsRoute';
 import { PlacedSeries } from '../../timeseries/placement';
+import { loadSeriesDistribution } from '../../timeseries/seriesDistributions';
 import { seriesInfo, toPlaced } from '../../timeseries/seriesInfo';
+import { parseSeriesKey } from '../../timeseries/seriesKey';
 import { fetchStationLatest } from '../../timeseries/timeseriesApi';
-import { parseSeriesKey, seriesKey } from '../../timeseries/seriesKey';
 import { listLeaves } from '../../timeseries/valueKinds';
 import { SeriesRow } from './series/seriesRows';
 
@@ -24,21 +26,28 @@ const stationOf = (row: unknown): { stype: string; scode: string } => {
   return { stype, scode };
 };
 
-// The series of a station the charts can draw: its number and text series
-export const stationChartSeries = async (stype: string, scode: string) =>
-  (await fetchStationLatest(stype, scode)).flatMap(
-    (summary) => toPlaced(seriesInfo(summary.ref, summary)) ?? []
+/**
+ * The series of a station the charts can draw, its number and text series,
+ * as series of the distribution that holds the station; none when no series
+ * distribution (of the dataset, when given) holds it.
+ */
+export const stationChartSeries = async (station: {
+  stype: string;
+  scode: string;
+  datasetId?: string;
+}): Promise<PlacedSeries[]> => {
+  const holder = await loadSeriesDistribution(station);
+  if (holder == null) return [];
+  return (await fetchStationLatest(holder.scope, station.scode)).flatMap(
+    (summary) => toPlaced(seriesInfo(summary.ref, summary), holder.id) ?? []
   );
-
-export const stationChartsLocation = async (stype: string, scode: string) =>
-  chartsLocation(await stationChartSeries(stype, scode));
+};
 
 // Every number and text series of the station; the charts take the first ones
 export const showStationInCharts: RowAction = {
   labelKey: 'viewers.timeseries.rowActions.showInCharts',
   async run(row) {
-    const { stype, scode } = stationOf(row);
-    return stationChartsLocation(stype, scode);
+    return chartsLocation(await stationChartSeries(stationOf(row)));
   },
 };
 
@@ -55,22 +64,45 @@ export const goToTimeseries: RowAction = {
   },
 };
 
-// A series of the series table; a JSON series is drawn by its leaves
-export const showSeriesInCharts: RowAction = {
+/**
+ * A series of the series table, sent to the charts as a series of the
+ * distribution that holds its station; a JSON series is drawn by its leaves.
+ */
+export const showSeriesInCharts = (
+  holder: (scode: string) => Promise<string | undefined>
+): RowAction => ({
   labelKey: 'viewers.timeseries.rowActions.showSeriesInCharts',
   async run(row) {
-    const { key, kind, value, placed } = row as SeriesRow;
+    const { key, kind, value, unit, stationCode } = row as SeriesRow;
     const ref = parseSeriesKey(key);
+    const distribution = await holder(stationCode);
+    if (ref == null || distribution == null) {
+      throw new Error(`No distribution holds the series ${key}`);
+    }
+    const placed = (
+      leafRef: typeof ref,
+      leafKind: PlacedSeries['kind'],
+      leafUnit: string
+    ): PlacedSeries => ({
+      key: chartKey(distribution, leafRef),
+      distribution,
+      kind: leafKind,
+      unit: leafUnit,
+    });
     const series: PlacedSeries[] =
-      placed != null
-        ? [placed]
-        : kind === 'json' && ref != null
-          ? listLeaves([value]).leaves.map((leaf) => ({
-              key: seriesKey({ ...ref, leaf: leaf.path }),
-              kind: leaf.kind,
-              unit: '',
-            }))
+      kind === 'json'
+        ? listLeaves([value]).leaves.map((leaf) =>
+            placed({ ...ref, leaf: leaf.path }, leaf.kind, '')
+          )
+        : kind === 'number' || kind === 'string'
+          ? [placed(ref, kind, unit)]
           : [];
     return chartsLocation(series);
   },
+});
+
+// The actions a station list view names in `rowActions`
+export const timeseriesRowActions: Readonly<Record<string, RowAction>> = {
+  'timeseries.showInCharts': showStationInCharts,
+  'timeseries.goToTimeseries': goToTimeseries,
 };

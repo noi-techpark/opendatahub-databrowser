@@ -50,8 +50,9 @@ vi.mock('../registry', async (importOriginal) => {
   });
   const feed: import('../types').Viewer = {
     id: 'feed',
-    match: { standard: 'feed' },
     body: { list: async () => FeedBody },
+    props: {},
+    ownsRecordNavigation: false,
     capabilities: {
       export: false,
       edit: false,
@@ -59,12 +60,22 @@ vi.mock('../registry', async (importOriginal) => {
       search: true,
       filters: false,
       columns: false,
-      charts: false,
+      charts: 'none',
+      feed: true,
     },
   };
   return {
     ...actual,
-    viewers: [...actual.viewers, feed],
+    viewerTable: [
+      ...actual.viewerTable,
+      {
+        standard: 'feed',
+        nature: '*',
+        entity: '*',
+        mediaType: '*',
+        viewer: feed,
+      },
+    ],
     resolveViewer: (
       distribution: Parameters<typeof actual.resolveViewer>[0]
     ) =>

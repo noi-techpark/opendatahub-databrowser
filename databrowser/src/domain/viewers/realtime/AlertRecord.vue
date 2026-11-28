@@ -67,7 +67,7 @@ import TagCustom from '@/components/tag/TagCustom.vue';
 import FactList from '../../live/ui/FactList.vue';
 import type { RealtimeFormat } from './format';
 import { isActive, type Alert } from './model';
-import { humanize, useRealtimeText } from './useRealtimeRows';
+import { humanize, useRealtimeText } from './realtimeText';
 
 // `at`: the feed's time of the read, which says whether the alert is in force
 const props = defineProps<{

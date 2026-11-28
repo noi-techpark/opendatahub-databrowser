@@ -4,13 +4,8 @@
 
 import { format } from 'date-fns';
 import { DEFAULT_DATE_TIME_FORMAT } from '@/config/utils';
-import { PlacedSeries } from '../../../timeseries/placement';
 import { SeriesSummary } from '../../../timeseries/rows';
-import {
-  SeriesInfo,
-  seriesInfo,
-  toPlaced,
-} from '../../../timeseries/seriesInfo';
+import { SeriesInfo, seriesInfo } from '../../../timeseries/seriesInfo';
 import { listLeaves, ValueKind } from '../../../timeseries/valueKinds';
 
 // One row of the series table: a series, or a leaf of a JSON series. The
@@ -37,8 +32,8 @@ export interface SeriesRow {
   mperiod: number;
   // Texts the table words: the period and the kind
   period?: string;
-  // How the series joins a chart; absent for a JSON series
-  placed?: PlacedSeries;
+  // A number or text series joins a chart; a JSON one by its leaves
+  drawable: boolean;
 }
 
 const toRow = (
@@ -63,7 +58,7 @@ const toRow = (
       ? ''
       : format(info.validTime, DEFAULT_DATE_TIME_FORMAT),
   mperiod: info.ref.mperiod,
-  placed: toPlaced(info),
+  drawable: info.kind === 'number' || info.kind === 'string',
   ...extra,
 });
 

@@ -8,29 +8,23 @@ import { useCatalogContextStore } from '../../catalog/catalogContextStore';
 import { useNarrowScreen } from '../../home/useNarrowScreen';
 import { pollInterval } from '../../live/liveFeed';
 import { useLiveDocument } from '../../live/useLiveDocument';
-import { realtimeEntity, viewerMediaType } from '../distributionKind';
-import type { RealtimeEntity } from '../types';
-import type { FormatOf } from './format';
+import type { RealtimeEntity, RealtimeFormatId } from './format';
+import { realtimeFormats } from './formats';
 import { countOf, type RealtimeFeed } from './model';
 import type { RealtimeUrl } from './urlState';
 
 /**
- * The feed of the distribution on the page, read by the live rules in the
- * encoding its media type names, and the entity it holds. The format comes
- * from the viewer, so this compares no standard.
+ * The feed of the distribution on the page, read in the format its registry
+ * row declares, counted by the entity of the body that shows it.
  */
-export const useRealtimeFeed = (formatOf: FormatOf, url: RealtimeUrl) => {
+export const useRealtimeFeed = (
+  entity: RealtimeEntity,
+  formatId: RealtimeFormatId,
+  url: RealtimeUrl
+) => {
   const { distribution } = storeToRefs(useCatalogContextStore());
 
-  // The registry matched an entity, so one is known once the page has its distribution
-  const entity = computed<RealtimeEntity>(
-    () =>
-      (distribution.value && realtimeEntity(distribution.value)) ?? 'vehicles'
-  );
-
-  const format = computed(() =>
-    formatOf(distribution.value && viewerMediaType(distribution.value))
-  );
+  const format = computed(() => realtimeFormats[formatId]);
 
   const accessUrl = computed(() => distribution.value?.accessURL ?? '');
 
@@ -43,7 +37,7 @@ export const useRealtimeFeed = (formatOf: FormatOf, url: RealtimeUrl) => {
             url: accessUrl.value,
             accept: format.value.accept,
             decode: format.value.decode,
-            count: (feed) => countOf(feed, entity.value),
+            count: (feed) => countOf(feed, entity),
           },
     interval: pollInterval,
     paused: () => url.state.value.pause,
@@ -52,11 +46,10 @@ export const useRealtimeFeed = (formatOf: FormatOf, url: RealtimeUrl) => {
   });
 
   const count = computed(() =>
-    live.doc.value == null ? 0 : countOf(live.doc.value, entity.value)
+    live.doc.value == null ? 0 : countOf(live.doc.value, entity)
   );
 
   return {
-    entity,
     format,
     accessUrl,
     live,

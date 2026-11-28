@@ -2,8 +2,6 @@
 //
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
-import type { Distribution } from '../catalog/types';
-
 export const pollInterval = 20_000;
 
 // A phone on a metered connection pays for every poll: it polls this many
@@ -47,34 +45,6 @@ export interface LiveFeed {
 
 export interface LiveFeedSpec extends LiveFeed {
   layerId: string;
-}
-
-// The home's map draws the vehicle positions of JSON and XML feeds
-export function liveFeed(
-  d: Pick<Distribution, 'standard' | 'mediaType' | 'nature' | 'accessURL'>
-): LiveFeed | undefined {
-  if (d.nature !== 'realtime') return undefined;
-  let url: URL;
-  try {
-    url = new URL(d.accessURL);
-  } catch {
-    return undefined;
-  }
-  if (!['http:', 'https:'].includes(url.protocol)) return undefined;
-  const media = d.mediaType.split(';')[0].trim().toLowerCase();
-  if (
-    d.standard.name === 'gtfs-rt' &&
-    d.standard.entity === 'VehiclePosition' &&
-    media === 'application/json'
-  )
-    return { url: url.href, kind: 'gtfs-rt-json' };
-  if (
-    d.standard.name === 'siri' &&
-    ['VM', 'VehicleMonitoring'].includes(d.standard.entity ?? '') &&
-    ['application/xml', 'text/xml'].includes(media)
-  )
-    return { url: url.href, kind: 'siri-vm-xml' };
-  return undefined;
 }
 
 export type FeedFailure =

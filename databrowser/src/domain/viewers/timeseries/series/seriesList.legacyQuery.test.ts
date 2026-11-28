@@ -76,12 +76,12 @@ describe('the series list of a legacy .latest URL', () => {
     (_, row) => {
       const stype = row.url.split('/')[6];
       const state = decodeSeriesList(row.expect.query ?? {});
-      const request = latestUrl(seriesListQuery(stype, undefined, state));
+      const request = latestUrl(seriesListQuery({ stype, fixed: {} }, state));
       expect(records(request)).toEqual(records(todaysRequest(row.url)));
     }
   );
 
-  it('ands the legacy where with the filters of the list and the distribution', () => {
+  it('narrows the fixed query of the distribution by the filters of the list and the legacy where', () => {
     const state = decodeSeriesList({
       where: 'sactive.eq.true',
       type: 'occupied',
@@ -91,12 +91,17 @@ describe('the series list of a legacy .latest URL', () => {
     });
     expect(
       records(
-        latestUrl(seriesListQuery('ParkingSensor', 'sorigin.eq."FAMAS"', state))
+        latestUrl(
+          seriesListQuery(
+            { stype: 'ParkingSensor', fixed: { where: 'sorigin.eq."FAMAS"' } },
+            state
+          )
+        )
       )
     ).toEqual({
       path: '/v2/flat/ParkingSensor/occupied/latest',
       where:
-        'and(or(ttype.eq.null,ttype.neq."Forecast"),and(sorigin.eq."FAMAS",sactive.eq.true))',
+        'and(sorigin.eq."FAMAS",and(or(ttype.eq.null,ttype.neq."Forecast"),sactive.eq.true))',
       limit: '50',
       offset: '200',
     });

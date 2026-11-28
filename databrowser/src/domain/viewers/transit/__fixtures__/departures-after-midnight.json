@@ -35,6 +35,7 @@
       "tripId": "1025.T0.1-110-26a-1.3.H"
     }
   ],
+  "lens": "departures",
   "skipped": {
     "lastStop": 0,
     "noPickup": 0,

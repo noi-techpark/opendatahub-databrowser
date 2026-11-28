@@ -115,11 +115,14 @@ const lens = useQuery({
     date.value,
   ]),
   queryFn: () =>
-    transitGraphApi.departures(
+    transitGraphApi.lens(
       props.distribution,
       props.type,
       props.id,
-      date.value
+      'departures',
+      {
+        date: date.value,
+      }
     ),
   enabled: computed(() => date.value !== ''),
   retry: false,

@@ -105,7 +105,10 @@ import { useDatasetPermissionStore } from '../../permission/store/datasetPermiss
 import { useNavigationStore } from '../../navigation/useNavigationStore';
 import { useRecordActions } from './useRecordActions';
 import { RecordActionsData } from './types';
-import { rowActionsOf } from './rowActions/registerRowActions';
+import {
+  rowActionsOf,
+  useRowActionRegistry,
+} from './rowActions/registerRowActions';
 import { useDatasetViewStore } from '../../view/store/datasetViewStore';
 import { isTableViewConfig } from '../../view/types';
 
@@ -140,8 +143,12 @@ const { recordLocation, edit, remove, duplicate, push, canForceSync, sync } =
   useRecordActions();
 
 const { view } = storeToRefs(useDatasetViewStore());
+const rowActionRegistry = useRowActionRegistry();
 const rowActions = computed(() =>
-  rowActionsOf(isTableViewConfig(view.value) ? view.value.rowActions : [])
+  rowActionsOf(
+    rowActionRegistry,
+    isTableViewConfig(view.value) ? view.value.rowActions : []
+  )
 );
 
 // Reload table data when requested, e.g. by the refresh action in the header

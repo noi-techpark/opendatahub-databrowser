@@ -4,18 +4,19 @@
 
 import { computed, ref } from 'vue';
 import { AlertType } from '../../../../../../components/alert/types';
-import { registeredComponents } from '../../../../../cellComponents/plugins/registerCellComponents';
+import type { RegisteredComponent } from '../../../../../cellComponents/plugins/types';
 import { PropertyConfig } from '../../../../config/types';
 
 export const validateColumnConfiguration = (
-  columns: PropertyConfig[]
+  columns: PropertyConfig[],
+  cells: readonly RegisteredComponent[]
 ): {
   violations: string[];
 } => {
   const violations: string[] = [];
 
   const availableColumnComponents = new Set<string>();
-  registeredComponents.forEach(([name, , meta]) => {
+  cells.forEach(([name, , meta]) => {
     if (meta.supportsTableView) {
       availableColumnComponents.add(name);
     }

@@ -71,6 +71,7 @@
       "tripId": "126.T0.1-111-26a-8.18.R"
     }
   ],
+  "lens": "departures",
   "skipped": {
     "lastStop": 6,
     "noPickup": 0,

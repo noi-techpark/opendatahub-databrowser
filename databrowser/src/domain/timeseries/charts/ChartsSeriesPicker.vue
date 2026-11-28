@@ -222,7 +222,8 @@ import TagCustom from '@/components/tag/TagCustom.vue';
 import { ChartPanel } from '../chartsUrlState';
 import { PlacedSeries, PlacementTarget } from '../placement';
 import { seriesInfo, SeriesInfo, toPlaced } from '../seriesInfo';
-import { parseSeriesKey } from '../seriesKey';
+import { pickLocalized } from '../../catalog/localized';
+import { chartKey, parseChartKey } from '../chartKey';
 import { errorReason } from '../timeseriesErrors';
 import { useLatestRows } from '../useTimeseries';
 import { listLeaves } from '../valueKinds';
@@ -243,20 +244,30 @@ const emit = defineEmits<{
   close: [];
 }>();
 
-const { t } = useI18n();
+const { t, locale } = useI18n();
 const periodText = usePeriodText();
 
 const PAGE = 50;
 
-const distributions = useSeriesDistributions();
+const seriesDistributions = useSeriesDistributions();
+const distributions = computed(() =>
+  seriesDistributions.value
+    .map((d) => ({ ...d, title: pickLocalized(d.title, locale.value) ?? d.id }))
+    .sort((a, b) => a.title.localeCompare(b.title))
+);
 
-// The distribution of the first series shown, until one is chosen
+// The distribution of the first series shown that names one, until one is
+// chosen
 const distribution = computed(() => {
   const all = distributions.value;
-  const chosen = all.find((d) => d.id === props.picker.distribution);
-  if (chosen != null) return chosen;
-  const stype = parseSeriesKey(props.shown[0] ?? '')?.stype;
-  return all.find((d) => d.stype === stype) ?? all[0];
+  const shown = props.shown
+    .map((key) => parseChartKey(key)?.distribution)
+    .find((id) => id != null);
+  return (
+    all.find((d) => d.id === props.picker.distribution) ??
+    all.find((d) => d.id === shown) ??
+    all[0]
+  );
 });
 
 // A new distribution, search or filter starts at the first page
@@ -297,7 +308,7 @@ const query = computed(() =>
   distribution.value == null
     ? undefined
     : {
-        stype: distribution.value.stype,
+        scope: distribution.value.scope,
         filters: {
           q: props.picker.q,
           active: props.picker.activeOnly ? true : undefined,
@@ -320,10 +331,11 @@ interface Item {
 // A JSON series is listed with its leaves, the only parts that are drawn
 const items = computed<Item[]>(() => {
   const shown = new Set(props.shown);
+  const id = distribution.value?.id ?? '';
   const item = (info: SeriesInfo): Item => ({
     info,
-    placed: toPlaced(info),
-    shown: shown.has(info.key),
+    placed: toPlaced(info, id),
+    shown: shown.has(chartKey(id, info.ref)),
   });
   return (data.value?.rows ?? []).flatMap((summary) => {
     const info = seriesInfo(summary.ref, summary);

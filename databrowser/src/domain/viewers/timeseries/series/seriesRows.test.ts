@@ -41,13 +41,13 @@ describe('seriesRows', () => {
       kind: 'number',
       unit: 'spaces',
       mperiod: 300,
-      placed: { key: occupied.key, kind: 'number', unit: 'spaces' },
+      drawable: true,
     });
     expect(rows[1]).toMatchObject({
       dataType: 'predictedForecastedOccupancy',
       forecast: true,
       kind: 'json',
-      placed: undefined,
+      drawable: false,
     });
   });
 
@@ -66,7 +66,7 @@ describe('seriesRows', () => {
       kind: 'string',
       value: 'gbm',
       unit: '',
-      placed: { kind: 'string', unit: '' },
+      drawable: true,
     });
   });
 

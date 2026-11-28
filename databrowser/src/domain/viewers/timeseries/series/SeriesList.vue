@@ -39,7 +39,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
           :title="t('viewers.timeseries.filters.title')"
           :iconComponent="IconFilter"
         >
-          <SeriesFilters :state="state" :stype="stype" @update="update" />
+          <SeriesFilters :state="state" :scope="scope" @update="update" />
         </ToolBoxSection>
         <ToolBoxSection
           :sectionKey="ToolBoxSectionKey.EXPORTS"
@@ -83,7 +83,7 @@ const { t } = useI18n();
 const {
   state,
   update,
-  stype,
+  scope,
   rows,
   error,
   isFetching,

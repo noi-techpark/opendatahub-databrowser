@@ -15,7 +15,7 @@ plugs its body into that shell, so a new format is one folder and one registry e
 **Hard requirement: legacy URLs.** Every table, detail, edit, new and raw URL that `main` served before
 the catalog integration (`/dataset/<view>/:domain/:pathSegments+[/:id]`) keeps opening the same view,
 with its filters, paging, sort, search and language. Content and static timeseries views stay
-identical. A realtime (`*.latest`) URL keeps showing the same records, as the series list, and keeps
+identical. A legacy URL of a station type's latest values (`/flat/<type>/*/latest`) keeps showing the same records, as the series list, and keeps
 `limit`, `offset` and `where`. The routing guard `legacyUrls.test.ts` and the render guard
 `configuredBodies.render.test.ts` (§6) come first, on today's code, and every migration step and every
 new viewer keeps them green.
@@ -56,17 +56,12 @@ changed" to users with a saved view, it loses nothing.
 
 ## 2. The viewer contract
 
-`src/domain/viewers/` holds `types.ts`, `registry.ts`, `shell/` and one folder per format or family.
-Only `registry.ts` imports the folders' `index.ts`. Folders never import each other.
+`src/domain/viewers/` holds `types.ts`, `defineViewer.ts`, `registry.ts`, `extensions.ts`, `shell/`
+and one folder per format or family. Only `registry.ts` imports the folders' `index.ts`, only
+`extensions.ts` their `cells/` and row actions. Folders never import each other.
 
 ```ts
 // src/domain/viewers/types.ts
-import type { Component, Ref } from 'vue';
-import type { CatalogNature, Distribution } from '../catalog/types';
-import type { DistributionAdapter } from '../catalog/adapters';
-
-type Lazy = () => Promise<Component>;
-
 export interface Capabilities {
   export: boolean;    // Export panel
   edit: boolean;      // Edit, New, Duplicate, Delete (with a token)
@@ -74,76 +69,96 @@ export interface Capabilities {
   search: boolean;    // header search box
   filters: boolean;   // Filters toolbox section and filter chips
   columns: boolean;   // View (authored/generated) and Attributes
-  charts: boolean;    // its records are series the charts page draws and inspects
-}
-
-export type RealtimeEntity = 'vehicles' | 'trips' | 'alerts';
-
-// Omitted lists take every value
-export interface ViewerMatch {
-  standard: string;
-  natures?: readonly CatalogNature[];
-  mediaTypes?: readonly string[];         // without parameters, in lower case
-  entities?: readonly RealtimeEntity[];
+  charts: 'series' | 'stations' | 'none'; // what /charts draws of a record
+  feed: boolean;      // the body reads the access URL as one feed: a pasted copy opens it
 }
 
 export interface Viewer {
-  id: string;                         // kebab; also the i18n namespace viewers.<id>
+  id: string;                         // unique among the viewers
   family?: DistributionAdapter['id']; // set for the configured bodies (TableView, DetailView)
-  match: ViewerMatch;
   body: { list: Lazy; record?: Lazy };
-  // The record body brings its own record sub-bar for this record: the shell renders no
-  // DatasetNavigation and the header loads no configured record. Decided from the route alone,
-  // before the body mounts
-  ownsRecordNavigation?: (recordId: string, distribution: Pick<Distribution, 'standard'>) => boolean;
+  props: object;                      // what both bodies receive; defineViewer checks it
+  ownsRecordNavigation: boolean;      // every record body brings its own sub-bar
   capabilities: Capabilities;
-}
-
-export type ViewerResolution =
-  | { kind: 'viewer'; viewer: Viewer }
-  | { kind: 'unsupported-standard'; standard: string }
-  | { kind: 'unsupported-nature'; standard: string; nature: CatalogNature } // e.g. archive, derived
-  | { kind: 'unsupported-format'; standard: string }; // a media type or an entity no viewer reads
-
-/** Bindings a body hands the header; `provideBodyHeader()` in the body, `useBodyHeader()` in the header. */
-export interface BodyHeader {
-  search?: Ref<string | undefined>; // two-way, on the body's own URL key
-  activeFilters?: Ref<number>;
-  exportUrl?: Ref<string | undefined>;
 }
 ```
 
-**Matching.** `resolveViewer(distribution): ViewerResolution` in `registry.ts` is the only place
-that compares a standard, a nature, a media type or an entity to pick a body. The media type is the
-distribution's, without parameters. The realtime entity comes from `distributionKind.ts`: the catalog's
-`standard.entity` (`VehiclePosition`, `TripUpdate`, `Alert`; `VM`, `ET`, `SX`), else the last path
-segment of the access URL (`vehicle-positions`, `vm`, …). A viewer that lists `mediaTypes` or
-`entities` takes a distribution only when it has one of them; a nature a viewer takes in another media
-type or of another entity is `unsupported-format`, "this kind of feed has no view yet". The one exception is the family module's legacy
-lookup (`distributionLookup.ts:121`), which maps an old path route to its distribution. Matches must not
-overlap (a test). A supported standard with a nature no viewer takes (`archive`, `derived`) is
-`unsupported-nature`: the picker lists it, and opening it shows "not supported yet" in the gate.
-Matching is never by id. Per-distribution overrides stay in `viewRegistry.distributions`: they choose columns, never a viewer.
+A folder defines its viewer with `defineViewer({ body, props, ... })`: `props` is type-checked
+against the props its list and record bodies declare (a prop a body lacks, a required one missing or
+a value of the wrong type fails `vue-tsc`), so the shell binds typed props.
+
+**The table.** `registry.ts` holds `viewerTable`, one row per kind of distribution, keyed by the
+catalog's facts and nothing else:
+
+```ts
+// standard                 nature      entity             mediaType                 viewer
+{ standard: 'opendatahub-timeseries', nature: 'static',   entity: '*', mediaType: '*', viewer: timeseriesStationsViewer },
+{ standard: 'opendatahub-timeseries', nature: 'realtime', entity: '*', mediaType: '*', viewer: timeseriesSeriesViewer },
+{ standard: 'gtfs-rt', nature: 'realtime', entity: 'VehiclePosition', mediaType: 'application/json',
+  viewer: realtimeVehicles('gtfsRtJson'), live: 'gtfs-rt-json' },
+{ standard: 'gbfs',    nature: '*',        entity: '*', mediaType: 'application/json', viewer: gbfsViewer },
+```
+
+Each key column is an exact value or an explicit `*`. The facts are the catalog's own, as its seeds
+register them: content is its standard with any entity; a station type's inventory is `static` and
+its measurements `realtime`; GTFS and NeTEx archives are `static`; GTFS-RT and SIRI name their
+entity (`VehiclePosition`, `TripUpdate`, `Alert`; `VM`, `ET`, `SX`) and the media type picks the
+encoding; GBFS takes any nature, by the owner's decision. The media type is compared as the catalog
+registers it. Nothing is read from an id, an access URL, a record or the row order.
+
+**Lookup.** `findViewerRow(distribution)` tries the exact key, then the keys with `*` in place of the
+nature, entity or media type. A test fails on two rows with one key or on rows that overlap (one
+distribution could match both), so at most one row matches. `resolveViewer` returns its viewer, or
+`unsupported-standard` (no row names the standard), `unsupported-nature` (no row of the standard
+takes the nature) or `unsupported-format` (the entity or media type is in no row): the picker lists
+these and the gate shows "not supported yet".
+
+**What reads the table.** The catalog store, the picker and the route gate through `resolveViewer`;
+the home map through a row's `live` layer (`viewers/distributionLiveFeed.ts`; `live/` imports no
+viewer); a pasted URL through
+`capabilities.feed` (`home/resolveUrl.ts`); the charts page and the home's "Show in charts" through
+`capabilities.charts`; a legacy path route without a distribution through `familyViewers`, the
+explicit viewer of each API family. ESLint forbids comparing a standard-name literal anywhere in
+`src/domain/**` and `src/pages/**` outside tests: only the rows name standards.
+
+**Cells and row actions.** A folder declares its cells in `cells/names.ts` (the names its columns put
+in `component`) and `cells/index.ts` (the registrations), its row actions as a name → action map.
+`extensions.ts` lists the folders that bring any as one plugin. They are registered at wiring time:
+`src/appExtensions.ts` installs the core cells (`registerCells(coreCells)`), the live cells and the
+viewers' plugin, and `main.ts` installs it; `cellComponents/` and `datasets/` import no viewer and
+read what was registered (`useRegisteredCells`, `useRowActionRegistry`). A name taken twice is
+refused at install and by `extensions.test.ts`. The page harness of the tests installs the cells by
+the core plugin's path, which `vitest.config.ts` points at `appExtensions.ts`. `extensions.ts` is
+apart from `registry.ts` because cells import the stores that read the registry.
 
 **API families.** `src/domain/catalog/adapters.ts` stays the small family module (`content`,
 `timeseries`: `standard`, `domain`, `combinableParameters`, `applyArea`). Its `adapterForDomain`
 callers stay as they are: `legacyRouteGuard.ts:84,120`, `distributionLookup.ts:113`, `apiLocation.ts:48`.
-It grows only for the configured bodies, one domain switch at a time: export's "all rows" parameter
-(`pagesize` / `limit`), geometry for `computeMapSource`, auth. `viewRegistry.standards` is derived from
-the viewers that have a `family`, so the coverage check never claims GTFS.
+`viewRegistry.standards` is derived from the rows whose viewer has a `family`, so the coverage check
+never claims GTFS.
 
 **Bodies, shell, routes.** The two catalog routes stay the only ones. `ViewerListPage` and
 `ViewerRecordPage` (in `shell/`) render `DatasetBaseLayout` and the record layout around
-`viewer.body.list` / `.record`. A sub-page is a record body: the series page is the record of a series,
-its id the series key. `/charts` is a top-level page of `src/domain/timeseries/`, fed by self-contained
-series keys in its URL and `timeseriesApi.ts`. It is not a viewer, and the contract imports none of its types.
-Archive tabs (GTFS and NeTEx tables) are the transit viewer's, below.
+`viewer.body.list` / `.record`, bound to `viewer.props`. A sub-page is a record body: the series page
+is the record of a series, its id the series key. `/charts` is a top-level page of
+`src/domain/timeseries/`, fed by chart keys in its URL, `<distribution>@<series key>`, and
+`timeseriesApi.ts`. It is not a viewer, and the contract imports none of its types.
+
+**Timeseries scope.** A timeseries distribution is one origin of a station type (ADR 0042 of the
+catalog): its access URL carries a fixed query such as `where=sorigin.eq.SBB`. `seriesScopeOf` builds
+`{ stype, fixed }` once from `computeDistributionTarget(...).query`, and every request builder of
+`timeseriesApi.ts` (latest, station latest, history, sparkline, data types) takes that scope and
+merges its own parameters through `mergeFixedQuery`: every key is carried, a filter of the API's
+language narrows the fixed one, nothing reads `where` by name. A series on the charts names the
+distribution that holds it, which the picker, the chart requests and the inspect link use. A link
+made before that, or a station of a `static` distribution sent to the charts, finds its distribution
+by asking each series distribution of the station type (of the dataset, when known) for the station,
+`limit=1` (`findSeriesDistribution`). A record of a series distribution is a series only when its
+scoped latest value exists.
 
 **Data.** Each body owns its load composable (the series list's wraps `fetchLatest`), paging, area, errors and URL keys.
 The configured bodies keep TableView's loader. New list bodies render the existing `TableContent` and
-`TableFooter`. `Column` (`ListElements & { firstPropertyPath }`) can be written in TypeScript with a
-registered cell and an `objectMapping`, and rows come from `tableRows.ts`. What has to change is in
-migration step 4.
+`TableFooter`.
 
 **URL state.** A body documents its keys in its folder's `urlState.ts` (`decode`, `encode`, round-trip
 tests). Keys a legacy URL can carry are kept verbatim. A key of a configured page that the API must not see
@@ -153,23 +168,23 @@ tests). Keys a legacy URL can carry are kept verbatim. A key of a configured pag
 **i18n.** Plain files `src/domain/viewers/<folder>/en.json`, merged under `viewers.<folder>` by one
 `import.meta.glob` in `src/i18n.ts`.
 
-**Tests per folder.** `match.test.ts` (snapshot distributions resolve to it), load composable tests on
-trimmed recorded responses (no network), `urlState.test.ts`, and a mount test of each body.
-`viewers/registry.test.ts` checks unique ids, non-overlapping matches, `edit` implying `body.record`, and
-that every non-retired snapshot distribution resolves to a viewer or an acknowledged unsupported
-state. `catalog-check.mjs` runs it too.
+**Tests.** `viewers/registry.test.ts` finds every row by its key, fails on overlapping keys, opens
+one distribution of each kind the catalog seeds register (`__fixtures__/seed-distributions.json`)
+with its viewer, covers the three unsupported states, and checks that every non-retired snapshot
+distribution opens; `catalog-check.mjs` runs it against the live catalog. `standardComparison.lint.test.ts`
+proves the lint rule. Per folder: load composable tests on trimmed recorded responses (no network),
+`urlState.test.ts`, and a mount test of each body.
 
 ### Content and timeseries on the contract
 
-| Viewer (folder) | family | match | body | capabilities |
+| Viewer (folder) | family | row | body | capabilities |
 |---|---|---|---|---|
-| `content` (`content/`) | content | `opendatahub-content` | TableView / DetailView | all true |
-| `timeseries-stations` (`timeseries/`) | timeseries | `opendatahub-timeseries`, `static` | TableView / DetailView | export, search, filters, columns |
-| `timeseries-series` (`timeseries/`) | timeseries | `opendatahub-timeseries`, `realtime` | SeriesList / SeriesPage or station DetailView | export, filters |
+| `content` (`content/`) | content | `opendatahub-content`, `static` | TableView / DetailView | all but charts and feed |
+| `timeseries-stations` (`timeseries/`) | timeseries | `opendatahub-timeseries`, `static` | TableView / DetailView | export, search, filters, columns; charts `stations` |
+| `timeseries-series` (`timeseries/`) | timeseries | `opendatahub-timeseries`, `realtime` | SeriesList / SeriesPage | export, filters; charts `series` |
 
-`timeseries-series` keeps `family: 'timeseries'`. Until step 8 it renders today's table. From step 8
-only that table is retired. The `stationTypesLatest` config stays its station detail view, and coverage
-keeps requiring it.
+`timeseries-series` keeps `family: 'timeseries'`: its records are read through the timeseries API
+family. Its record is always a series.
 
 **SeriesList** *(new)* has one row per station × data type × period, exactly the records of
 `/flat/<type>/*/latest` today, read as `SeriesSummary` through `fetchLatest`. Its URL keys are `limit`,
@@ -182,17 +197,18 @@ has used saved views yet.
 
 **SeriesPage** *(new)* is the chart plus the JSON leaf table (`t`, `tab`, `lv`). The 5-day range limit
 applies to everyone, and errors are shown by their `reason` code (`timeseriesErrors.ts`). A record id
-is a series only when `parseSeriesKey` reads it and its station type is the distribution's
-`standard.entity` (`seriesOfRecord`); any other id renders the station detail, so old
-`.latest/records/<scode>` links keep working. The series viewer's `ownsRecordNavigation` is the same
-test: the series page renders its own Chart/JSON sub-bar.
+is a series when `parseSeriesKey` reads it and its station type is the distribution's
+`standard.entity`; any other id says "not a series of this distribution". Stations open in the
+inventory distribution, never in the series one. The series page renders its own Chart/JSON sub-bar.
 
 ### Live feeds: GTFS-RT, SIRI and GBFS
 
-Three viewers read their feed in the browser, `gtfs-rt` and `siri` in `realtime/` and `gbfs` in `gbfs/`.
-They match `entities` and `mediaTypes`: GTFS-RT as `application/json` or `application/x-protobuf`, SIRI as
-XML or SIRI Lite JSON, GBFS on its standard alone, whatever its nature. The distribution's media type
-decides the `Accept` header the page sends and the decoder; the protobuf decoder, with the vendored
+`realtime/` and `gbfs/` read their feed in the browser. A GTFS-RT or SIRI row names the viewer of
+its entity, `realtimeVehicles`, `realtimeTrips` or `realtimeAlerts`, each with its own list body,
+filters and (for trips and alerts) record body around shared frames (`RealtimeListFrame`,
+`RealtimeRecordFrame`), and the format it is read in (`gtfsRtJson`, `gtfsRtProtobuf`, `siriXml`,
+`siriJson`, in `realtime/formats.ts`), which picks the `Accept` header and the decoder and reaches
+the bodies as their `format` prop. GBFS has one row, whatever its nature. The protobuf decoder, with the vendored
 `gtfs-realtime.proto`, is a chunk of its own that only a protobuf page loads. `protobufjs` builds its
 decoders with `Function()`: a Content-Security-Policy without `'unsafe-eval'` breaks protobuf pages.
 
@@ -249,7 +265,10 @@ filtered by the first key value; list cells of such a column are resolved throug
 **Entity.** Main holds the typed values; References (`/refs`) use the in-app reference box,
 labelled by the target's name; Referenced by (`/referrers`) opens the referring tab filtered to the
 entity (`eq`, `has` through an untyped reference list); each lens the viewer knows (`departures`,
-`stop-sequence`, `dates`, `passing-times`) is a category; a kind no layer types has an XML category. The category is
+`stop-sequence`, `dates`, `passing-times`, `lenses/lensComponents.ts` by name) is a category, read
+through the one lens operation, `transitGraphApi.lens(distribution, type, id, lens, { date })` at
+`/{distribution}/{type}/{id}/lenses/{lens}`, whose answer names its `lens` and is refused when it names
+another; a kind no layer types has an XML category. The category is
 the hash, so it is valid before the references load.
 
 **States.** A 404 on the descriptor is "no graph yet" with a link to the catalog; a 503 or no
@@ -257,13 +276,13 @@ answer is "unavailable" with Try again; any other failure shows the service's de
 
 ## 3. The station table and its detail (timeseries/)
 
-**A. Sparkline cell** *(new)*. `viewers/timeseries/cells/TimeseriesSparklineCell.vue` is registered as
-`CellComponent.TimeseriesSparklineCell` in `cellComponents/types.ts` and `registerCellComponents.ts`, the
-pattern every cell follows. It is configured in `config/mobility/stationTypes/stationTypes.listView.ts`.
+**A. Sparkline cell** *(new)*. `viewers/timeseries/cells/TimeseriesSparklineCell.vue` is declared as
+`timeseriesCell.TimeseriesSparklineCell` in the folder's `cells/`, the pattern every viewer cell follows.
+It is configured in `config/mobility/stationTypes/stationTypes.listView.ts`.
 The station type to data type map lives in `params`, with defaults set in that config:
 
 ```ts
-{ title: 'Last 24 h', component: CellComponent.TimeseriesSparklineCell, class: 'w-40',
+{ title: 'Last 24 h', component: timeseriesCell.TimeseriesSparklineCell, class: 'w-40',
   sortable: false, filterable: false,
   objectMapping: { stationType: 'stype', stationCode: 'scode' },
   params: { ParkingStation: 'occupied', EChargingStation: 'number-available' } } // stype -> data type
@@ -287,8 +306,8 @@ request all show "–".
 `ui/tableView/rowActions/registerRowActions.ts` (`registeredRowActions`, a fixed name → action map, and
 `rowActionsOf(names)`, which skips unknown names; a test checks every name a config uses). Each action is
 `{ labelKey: string; run(row: unknown, ctx: { recordLocation?(id: string): RouteLocationRaw }): Promise<RouteLocationRaw> }`.
-`recordLocation` is optional: a table whose rows open no record (the series table of an `.inventory`
-station, which must not link into `.latest`) still runs its actions and shows no detail link.
+`recordLocation` is optional: a table whose rows open no record (the series table of a station in a
+`static` distribution, which must not link into its `timeseries` sibling) still runs its actions and shows no detail link.
 `DetailsLinksDropdown` renders them after its fixed items. `viewers/timeseries/rowActions.ts` defines two:
 - `timeseries.showInCharts` reads the station's series with `fetchStationLatest` (`limit=-1`). It plots every
   number and text series, the first 16 (`MAX_SERIES`), and opens `/charts` through `chartsLocation`, which
@@ -298,13 +317,13 @@ station, which must not link into `.latest`) still runs its actions and shows no
 **C. Timeseries category.** One category, `config/mobility/timeseriesCategory.ts` *(new)*, replaces
 "Measurements" in both `stationTypes.sharedView.ts:156-184` and `stationTypesLatest.sharedView.ts:163-191`.
 It is labelled "Timeseries" and keeps the slug `measurements`, so old `#measurements` links still land.
-Its one property uses `CellComponent.SeriesTableCell` *(new)*, `viewers/timeseries/cells/SeriesTableCell.vue`,
+Its one property uses `timeseriesCell.SeriesTableCell` *(new)*, `viewers/timeseries/cells/SeriesTableCell.vue`,
 with `objectMapping: { stationType: 'data.0.stype', stationCode: 'data.0.scode' }`.
 
 The cell reads that station's series with `fetchStationLatest` (`limit=-1`, as `SeriesSummary` via
 `toSeriesSummary`). It does not use the record's `data`: the detail request carries no limit
 (`apiLocation.ts:149-153`) and the API cuts it at 200. It renders `viewers/timeseries/series/SeriesTable.vue`
-*(new)*. The `.latest` SeriesList renders the same component, fed page by page by `fetchLatest`. One
+*(new)*. The SeriesList of a `timeseries` distribution renders the same component, fed page by page by `fetchLatest`. One
 component, so the columns, JSON leaves (`ex`), row actions and "Add to chart" bar are the same in both.
 
 `MeasurementsCell.vue`, `MeasurementsCellTable.vue`, their `CellComponent` entry
@@ -313,23 +332,14 @@ removed.
 
 ## 4. Adding a format
 
-GTFS and NeTEx were added this way, as `transit/` (§2):
+1. Create `src/domain/viewers/<folder>/` with `index.ts` exporting `defineViewer({ body, props, capabilities, ... })`.
+2. Put its bodies, load composables, `urlState.ts`, `en.json` and tests in the folder.
+3. Add one row per catalog key to `viewerTable` in `registry.ts`; use `*` only for a fact it ignores.
+4. Add one distribution per row to `__fixtures__/seed-distributions.json`, as the catalog seeds register it.
+5. With cells or row actions: `cells/names.ts`, `cells/index.ts`, and one line in `extensions.ts`.
 
-```
-src/domain/viewers/transit/
-  index.ts            the viewers, one per standard, with their match and capabilities
-  api/                the service's types and client
-  useTransitGraph.ts  useTransitList.ts   load composables: requests, paging, errors
-  listConfig.ts  detailConfig.ts          configurations generated from the descriptor
-  urlState.ts         its keys
-  TransitList.vue  TransitRecord.vue      the bodies
-  cells/  lenses/  en.json  __fixtures__/  *.test.ts
-src/domain/viewers/registry.ts   + import { transitViewers } and one entry in `viewers`
-```
-
-Nothing in `pages/`, `routes.ts`, the shell, the header, `adapters.ts` or another viewer changes. Its
-cells are registered in `registerCellComponents.ts` like every cell, and its table and footer seams
-(`tableQueryBinding.ts`, `rowsOnPage`, `totalEstimated`) serve any body that owns its query.
+Nothing in `pages/`, `routes.ts`, the shell, the header, `cellComponents/`, `datasets/`, `live/`,
+`home/` or another viewer changes.
 
 ## 5. Migration
 
@@ -359,9 +369,9 @@ Each step lands green with both guards of §6. The realtime table snapshot is re
 7. **`/charts` page** in `src/domain/timeseries/` (decoded `ChartsState`, `fetchHistory`), so every later
    link into it has a target. Tests: its own, including `/charts?p=…` route resolution (not part of the legacy corpus).
 8. **Series list and series page**, with `SeriesTable` and its "Add to chart" bar. Test
-   `seriesList.legacyQuery.test.ts` *(new)*: the legacy `limit`, `offset` and `where` of a `.latest` URL
-   produce exactly today's API request for that URL. Mount tests: a record id rejected by `parseSeriesKey`
-   renders the station detail.
+   `seriesList.legacyQuery.test.ts` *(new)*: the legacy `limit`, `offset` and `where` of a legacy latest-values URL
+   produce exactly today's API request for that URL. Mount tests: a record id that is not a series key
+   of the distribution's station type says so.
 9. **Station table** (§3): sparkline cell, row actions, the shared Timeseries category, removal of
    `MeasurementsCell`. The render-guard snapshots are updated once, for the new column, actions and
    category only.
@@ -374,9 +384,10 @@ asserts only route name, params, query and hash. Its corpus `src/domain/catalog/
 holds 301 URLs of the kinds `table|detail|edit|raw|new` (120, 90, 84, 3, 4), each with its source on
 `main`. They are checked against the frozen catalog snapshot `__fixtures__/legacyUrls.catalog.json`.
 Rows to add:
-- `.latest` with every legacy key, e.g.
+- the latest values of a station type with every legacy key, e.g.
   `/dataset/table/mobility/v2/flat/ParkingSensor/*/latest?where=sactive.eq.true&offset=200&limit=50&select=scode,mvalue`
-  → `/catalog/distributions/parking-sensors.latest?where=sactive.eq.true&offset=200&limit=50&select=scode,mvalue`;
+  → `/catalog/distributions/parking-sensors.axians.timeseries?where=sactive.eq.true&offset=200&limit=50&select=scode,mvalue`
+  (the corpus checks against its frozen catalog snapshot, whose ids predate ADR 0042 of the catalog);
 - more `raw` and `new` rows, with a query (`tagfilter`, `language`), expecting the path route plus
   `distributionId`;
 - `edit` with a query;
@@ -391,16 +402,16 @@ supported yet" states.
 
 ## 7. What not to do
 
-- No standard-name comparison outside `registry.ts` and the family module's legacy lookup
-  (`distributionLookup.ts:121`). No domain switch outside the family module. Consumers read `capabilities`.
-- No matching by id or id suffix (`.latest`, `.inventory`).
+- No standard name outside the rows of `registry.ts`. No domain switch outside the family module.
+  Consumers read the viewer, its `capabilities` or its row.
+- No matching by id, id suffix (`.static`, `.timeseries`), access URL, record id shape or row order.
 - No route, page under `pages/`, or header fork per format. No copy of `TableView`, `TableContent` or
   `DatasetBaseLayout`. A second series table next to `SeriesTable` is a copy too.
 - No tabs or links between distributions.
 - No rewrite of `TableView` or the `DatasetConfig` machinery to unify content and timeseries.
 - No mandatory adapter interface or plugin hooks "for later". A viewer is the shape in §2, and its body owns its data.
-- The viewer registry stays out of the home and the map web component, which keep reading catalog data
-  (`preview != null`) and do not bundle it.
+- The viewer registry stays out of the map web component, which keeps reading catalog data
+  (`preview != null`) and does not bundle it.
 - No fetch in components and no network in tests.
 - No state a reload loses.
 - No renamed registry key without accepting "base changed" for saved views.

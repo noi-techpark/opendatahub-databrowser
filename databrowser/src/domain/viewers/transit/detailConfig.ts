@@ -13,6 +13,7 @@ import type { Entity, Reference, Referrer, TypeDescriptor } from './api/types';
 import { lensComponents } from './lenses/lensComponents';
 import { isNodeType, rowModel, type RowModel } from './listConfig';
 import { countText, type CellValue, type Translate } from './present';
+import { transitCell } from './cells/names';
 
 export interface RecordData extends RowModel {
   row: Entity['row'];
@@ -33,7 +34,7 @@ export interface DetailLinks {
 
 const valueCell = (title: string, path: string): PropertyConfig => ({
   title,
-  component: CellComponent.TransitValueCell,
+  component: transitCell.TransitValueCell,
   objectMapping: { cell: path },
 });
 
@@ -150,7 +151,7 @@ export const detailConfig = (
             [
               {
                 title: '',
-                component: CellComponent.TransitLensCell,
+                component: transitCell.TransitLensCell,
                 objectMapping: {
                   distribution: 'lens.distribution',
                   type: 'lens.type',

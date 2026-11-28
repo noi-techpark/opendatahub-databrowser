@@ -1,0 +1,137 @@
+{
+  "source": "opendatahub-catalog seed/*.yaml, one distribution per standard, nature, entity of a feed and media type",
+  "items": [
+    {
+      "id": "sta-public-transport.gtfs-static",
+      "standard": {
+        "name": "gtfs"
+      },
+      "nature": "static",
+      "mediaType": "application/zip"
+    },
+    {
+      "id": "sta-public-transport.gtfs-rt-trip-updates-protobuf",
+      "standard": {
+        "name": "gtfs-rt",
+        "entity": "TripUpdate"
+      },
+      "nature": "realtime",
+      "mediaType": "application/x-protobuf"
+    },
+    {
+      "id": "sta-public-transport.gtfs-rt-trip-updates-json",
+      "standard": {
+        "name": "gtfs-rt",
+        "entity": "TripUpdate"
+      },
+      "nature": "realtime",
+      "mediaType": "application/json"
+    },
+    {
+      "id": "sta-public-transport.gtfs-rt-vehicle-positions-protobuf",
+      "standard": {
+        "name": "gtfs-rt",
+        "entity": "VehiclePosition"
+      },
+      "nature": "realtime",
+      "mediaType": "application/x-protobuf"
+    },
+    {
+      "id": "sta-public-transport.gtfs-rt-vehicle-positions-json",
+      "standard": {
+        "name": "gtfs-rt",
+        "entity": "VehiclePosition"
+      },
+      "nature": "realtime",
+      "mediaType": "application/json"
+    },
+    {
+      "id": "sta-public-transport.gtfs-rt-service-alerts-protobuf",
+      "standard": {
+        "name": "gtfs-rt",
+        "entity": "Alert"
+      },
+      "nature": "realtime",
+      "mediaType": "application/x-protobuf"
+    },
+    {
+      "id": "sta-public-transport.gtfs-rt-service-alerts-json",
+      "standard": {
+        "name": "gtfs-rt",
+        "entity": "Alert"
+      },
+      "nature": "realtime",
+      "mediaType": "application/json"
+    },
+    {
+      "id": "sta-public-transport.netex",
+      "standard": {
+        "name": "netex"
+      },
+      "nature": "static",
+      "mediaType": "application/zip"
+    },
+    {
+      "id": "sta-public-transport.siri-vm",
+      "standard": {
+        "name": "siri",
+        "entity": "VM"
+      },
+      "nature": "realtime",
+      "mediaType": "application/xml"
+    },
+    {
+      "id": "sta-public-transport.siri-et",
+      "standard": {
+        "name": "siri",
+        "entity": "ET"
+      },
+      "nature": "realtime",
+      "mediaType": "application/xml"
+    },
+    {
+      "id": "sta-public-transport.siri-sx",
+      "standard": {
+        "name": "siri",
+        "entity": "SX"
+      },
+      "nature": "realtime",
+      "mediaType": "application/xml"
+    },
+    {
+      "id": "parking-stations.sbb.static",
+      "standard": {
+        "name": "opendatahub-timeseries",
+        "entity": "ParkingStation"
+      },
+      "nature": "static",
+      "mediaType": "application/json"
+    },
+    {
+      "id": "parking-stations.sbb.timeseries",
+      "standard": {
+        "name": "opendatahub-timeseries",
+        "entity": "ParkingStation"
+      },
+      "nature": "realtime",
+      "mediaType": "application/json"
+    },
+    {
+      "id": "accommodation.lts",
+      "standard": {
+        "name": "opendatahub-content",
+        "entity": "Accommodation"
+      },
+      "nature": "static",
+      "mediaType": "application/json"
+    },
+    {
+      "id": "bike-sharing.bolzano",
+      "standard": {
+        "name": "gbfs"
+      },
+      "nature": "static",
+      "mediaType": "application/json"
+    }
+  ]
+}

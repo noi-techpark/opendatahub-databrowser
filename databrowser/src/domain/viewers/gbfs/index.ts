@@ -2,14 +2,15 @@
 //
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
-import type { Viewer } from '../types';
+import { defineViewer } from '../defineViewer';
 
-// Every nature: the catalog registers GBFS as static, though its status
-// feeds change by the minute
-export const gbfsViewer: Viewer = {
+// Read from the feed in the browser and polled, whatever nature the catalog
+// gives it (see its row in registry.ts)
+export const gbfsViewer = defineViewer({
   id: 'gbfs',
-  match: { standard: 'gbfs' },
   body: { list: () => import('./GbfsBody.vue').then((m) => m.default) },
+  props: {},
+  ownsRecordNavigation: false,
   capabilities: {
     export: false,
     edit: false,
@@ -17,6 +18,7 @@ export const gbfsViewer: Viewer = {
     search: false,
     filters: true,
     columns: false,
-    charts: false,
+    charts: 'none',
+    feed: true,
   },
-};
+});
