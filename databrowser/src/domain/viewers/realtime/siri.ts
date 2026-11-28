@@ -15,7 +15,7 @@ import {
 import { siriVehicles } from '../../live/liveDecode';
 import { FeedError } from '../../live/liveFeed';
 import { readJsonStream, readXmlStream } from '../../live/liveStream';
-import type { FormatOf } from './format';
+import type { RealtimeFormat } from './format';
 import {
   largestDelay,
   nextStop,
@@ -184,18 +184,16 @@ export const siriFeed = (document: unknown): RealtimeFeed => {
   };
 };
 
-// The media type the catalog registers decides the encoding asked for
-export const siriFormat: FormatOf = (mediaType) =>
-  mediaType === 'application/json'
-    ? {
-        id: 'siriJson',
-        accept: 'application/json',
-        decode: async (body) => siriFeed(await readJsonStream(body, items)),
-        terms: 'siri',
-      }
-    : {
-        id: 'siriXml',
-        accept: 'application/xml, text/xml',
-        decode: async (body) => siriFeed(await readXmlStream(body, items)),
-        terms: 'siri',
-      };
+export const siriJson: RealtimeFormat = {
+  id: 'siriJson',
+  accept: 'application/json',
+  decode: async (body) => siriFeed(await readJsonStream(body, items)),
+  terms: 'siri',
+};
+
+export const siriXml: RealtimeFormat = {
+  id: 'siriXml',
+  accept: 'application/xml, text/xml',
+  decode: async (body) => siriFeed(await readXmlStream(body, items)),
+  terms: 'siri',
+};

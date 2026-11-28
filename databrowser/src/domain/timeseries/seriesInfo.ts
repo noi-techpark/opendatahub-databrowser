@@ -2,6 +2,7 @@
 //
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
+import { chartKey } from './chartKey';
 import { PlacedSeries } from './placement';
 import { SeriesSummary } from './rows';
 import { baseRef, parseSeriesKey, SeriesRef, seriesKey } from './seriesKey';
@@ -54,9 +55,17 @@ export const seriesInfo = (
 };
 
 // Only numbers and text are drawn; a JSON series is drawn by its leaves
-export const toPlaced = (info: SeriesInfo): PlacedSeries | undefined =>
+export const toPlaced = (
+  info: SeriesInfo,
+  distribution: string
+): PlacedSeries | undefined =>
   info.kind === 'number' || info.kind === 'string'
-    ? { key: info.key, kind: info.kind, unit: info.unit }
+    ? {
+        key: chartKey(distribution, info.ref),
+        distribution,
+        kind: info.kind,
+        unit: info.unit,
+      }
     : undefined;
 
 export type PeriodUnit = 'd' | 'h' | 'min' | 's';
@@ -77,37 +86,37 @@ export const periodParts = (
     : { count: seconds / unit[0], unit: unit[1] };
 };
 
-export type ReadStation = (
-  stype: string,
-  scode: string
-) => Promise<SeriesSummary[]>;
+export type ReadStation = (scode: string) => Promise<SeriesSummary[]>;
 
-// The drawable series among keys, in their order. A key whose series is not
-// in `known` is looked up in the latest values of its station, read once per
-// station
+// The drawable series among keys, in their order, each as a series of the
+// distribution that holds its station; a station no distribution holds is
+// left out. A key whose series is not in `known` is looked up in the latest
+// values of its station, read once per station
 export const placedSeriesOf = async (
   keys: readonly string[],
   known: ReadonlyMap<string, SeriesSummary>,
-  readStation: ReadStation
+  readStation: ReadStation,
+  holderOf: (scode: string) => string | undefined
 ): Promise<PlacedSeries[]> => {
   const refs = keys
     .map(parseSeriesKey)
     .filter((ref): ref is SeriesRef => ref != null);
   const summaries = new Map(known);
-  const missing = new Map<string, { stype: string; scode: string }>();
+  const missing = new Set<string>();
   for (const ref of refs) {
-    if (!summaries.has(seriesKey(baseRef(ref)))) {
-      missing.set(`${ref.stype}~${ref.scode}`, ref);
-    }
+    if (!summaries.has(seriesKey(baseRef(ref)))) missing.add(ref.scode);
   }
-  const read = await Promise.all(
-    [...missing.values()].map(({ stype, scode }) => readStation(stype, scode))
-  );
+  const read = await Promise.all([...missing].map(readStation));
   for (const summary of read.flat()) summaries.set(summary.key, summary);
   return refs.flatMap((ref) => {
-    const placed = toPlaced(
-      seriesInfo(ref, summaries.get(seriesKey(baseRef(ref))))
-    );
+    const distribution = holderOf(ref.scode);
+    const placed =
+      distribution == null
+        ? undefined
+        : toPlaced(
+            seriesInfo(ref, summaries.get(seriesKey(baseRef(ref)))),
+            distribution
+          );
     return placed == null ? [] : [placed];
   });
 };

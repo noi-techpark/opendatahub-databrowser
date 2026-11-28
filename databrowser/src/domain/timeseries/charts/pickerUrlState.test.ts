@@ -15,14 +15,14 @@ describe('picker URL state', () => {
   it.each<PickerState>([
     { activeOnly: false, target: 'auto', offset: 0 },
     {
-      distribution: 'parking-stations.latest',
+      distribution: 'parking-stations.sbb.timeseries',
       q: 'Via Industriale',
       activeOnly: true,
       target: { panel: 'b' },
       offset: 50,
     },
     {
-      distribution: 'air-quality.latest',
+      distribution: 'air-quality.province-bolzano.timeseries',
       activeOnly: false,
       target: 'new',
       offset: 0,

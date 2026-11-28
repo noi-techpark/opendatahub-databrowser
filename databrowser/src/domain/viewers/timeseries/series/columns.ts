@@ -4,12 +4,13 @@
 
 import { CellComponent } from '../../../cellComponents/types';
 import { Column } from '../../../datasets/ui/tableView/types';
+import { timeseriesCell } from '../cells/names';
 
 type Title = (key: string) => string;
 
 const column = (
   title: string,
-  component: CellComponent,
+  component: string,
   objectMapping: Record<string, string>,
   className: string
 ): Column => ({
@@ -25,7 +26,7 @@ const column = (
 const dataType = (title: string, withStation: boolean) =>
   column(
     title,
-    CellComponent.SeriesDataTypeCell,
+    timeseriesCell.SeriesDataTypeCell,
     {
       seriesKey: 'key',
       dataType: 'dataType',
@@ -45,7 +46,7 @@ const dataType = (title: string, withStation: boolean) =>
 const value = (title: string) =>
   column(
     title,
-    CellComponent.SeriesValueCell,
+    timeseriesCell.SeriesValueCell,
     { value: 'value', kind: 'kind' },
     'w-44'
   );
@@ -63,7 +64,7 @@ export const seriesColumns = (title: Title): Column[] => [
   dataType(title('dataType'), true),
   column(
     title('station'),
-    CellComponent.SeriesStationCell,
+    timeseriesCell.SeriesStationCell,
     {
       name: 'stationName',
       code: 'stationCode',

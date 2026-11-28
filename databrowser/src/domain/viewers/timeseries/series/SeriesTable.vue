@@ -24,7 +24,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
     >
       <template #row-start="{ row }">
         <CheckboxCustom
-          v-if="(row.data as SeriesRow).placed != null"
+          v-if="(row.data as SeriesRow).drawable"
           :model-value="selected.includes(row.recordId!)"
           :aria-label="selectLabel(row.data as SeriesRow)"
           data-test="series-select"
@@ -92,9 +92,11 @@ import { chartsLocation } from '../../../timeseries/chartsRoute';
 import { MAX_SERIES } from '../../../timeseries/chartsUrlState';
 import { SeriesSummary } from '../../../timeseries/rows';
 import { placedSeriesOf } from '../../../timeseries/seriesInfo';
+import { parseSeriesKey } from '../../../timeseries/seriesKey';
 import { fetchStationLatest } from '../../../timeseries/timeseriesApi';
 import { errorReason } from '../../../timeseries/timeseriesErrors';
 import { showSeriesInCharts } from '../rowActions';
+import { useSeriesSource } from '../useSeriesSource';
 import { usePeriodText } from '../../../timeseries/ui/usePeriodText';
 import { leafColumns, seriesColumns } from './columns';
 import { provideSeriesTable } from './seriesTableContext';
@@ -152,7 +154,11 @@ const records = computed(() =>
   computeRecordRows(cols.value, rows.value, (row) => row.key)
 );
 
-const rowActions = [showSeriesInCharts];
+// Its series are read within the page's scope and charted as series of the
+// distribution that holds their station
+const { scope, holder } = useSeriesSource();
+
+const rowActions = [showSeriesInCharts(holder)];
 
 const selectLabel = (row: SeriesRow) =>
   t('viewers.timeseries.series.select', {
@@ -174,11 +180,26 @@ const addToChart = async () => {
   addError.value = undefined;
   try {
     const known = new Map(props.series.map((s) => [s.key, s]));
-    const placed = await placedSeriesOf(
-      selected.value,
-      known,
-      fetchStationLatest
+    const stations = [
+      ...new Set(
+        selected.value.flatMap((key) => parseSeriesKey(key)?.scode ?? [])
+      ),
+    ];
+    const holders = new Map(
+      await Promise.all(
+        stations.map(async (scode) => [scode, await holder(scode)] as const)
+      )
     );
+    const within = scope.value;
+    const placed =
+      within == null
+        ? []
+        : await placedSeriesOf(
+            selected.value,
+            known,
+            (scode) => fetchStationLatest(within, scode),
+            (scode) => holders.get(scode)
+          );
     await router.push(chartsLocation(placed));
   } catch (err) {
     addError.value = t(`timeseries.errors.${errorReason(err)}`);

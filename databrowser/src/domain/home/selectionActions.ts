@@ -8,9 +8,8 @@ import {
   computeCatalogTableLocation,
 } from '../catalog/catalogLocation';
 import type { DistributionSummary } from '../catalog/types';
-import { liveFeed } from '../live/liveFeed';
+import { liveFeed } from '../viewers/distributionLiveFeed';
 import { resolveViewer } from '../viewers/registry';
-import { timeseriesStationsViewer } from '../viewers/timeseries';
 import type { HomeSelection } from './selection';
 
 type OpenAction = 'openEntry' | 'openFeed' | 'openDistribution';
@@ -39,7 +38,7 @@ export function selectionActions(
           }
         : { label: 'openDistribution', location: table };
   const station =
-    viewer === timeseriesStationsViewer && selection.kind != null
+    viewer?.capabilities.charts === 'stations' && selection.kind != null
       ? { stype: selection.kind, scode: selection.featureId }
       : undefined;
   return { open, station };

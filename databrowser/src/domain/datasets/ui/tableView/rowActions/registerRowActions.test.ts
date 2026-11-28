@@ -3,37 +3,54 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
 import { describe, expect, it } from 'vitest';
-import { mobilityConfigs } from '../../../../../config/mobility';
-import { tourismConfigs } from '../../../../../config/tourism';
-import { registeredRowActions, rowActionsOf } from './registerRowActions';
+import { createApp, defineComponent, h } from 'vue';
+import { RowAction } from '../types';
+import {
+  registerRowActions,
+  rowActionsOf,
+  useRowActionRegistry,
+} from './registerRowActions';
 
-const configs = [
-  ...Object.values(mobilityConfigs),
-  ...Object.values(tourismConfigs),
-];
+const action = (labelKey: string): RowAction => ({
+  labelKey,
+  run: async () => '/',
+});
 
-describe('registered row actions', () => {
-  it('has every action a list view names', () => {
-    const named = configs.flatMap(
-      (config) => config.views?.table?.rowActions ?? []
-    );
-    expect(named.length).toBeGreaterThan(0);
-    for (const name of named) {
-      expect(registeredRowActions).toHaveProperty([name]);
-    }
+const first = action('first');
+const second = action('second');
+
+describe('the row action registry', () => {
+  it('gives the actions of the names in their order and skips unknown names', () => {
+    const registry = { first, second };
+    expect(rowActionsOf(registry, ['second', 'nonsense', 'first'])).toEqual([
+      second,
+      first,
+    ]);
+    expect(rowActionsOf(registry)).toEqual([]);
   });
 
-  it('gives the actions of the names in their order and skips unknown names', () => {
-    expect(
-      rowActionsOf([
-        'timeseries.goToTimeseries',
-        'nonsense',
-        'timeseries.showInCharts',
-      ])
-    ).toEqual([
-      registeredRowActions['timeseries.goToTimeseries'],
-      registeredRowActions['timeseries.showInCharts'],
-    ]);
-    expect(rowActionsOf()).toEqual([]);
+  it('collects the actions of every plugin of the app', () => {
+    let seen: Readonly<Record<string, RowAction>> = {};
+    const app = createApp(
+      defineComponent({
+        setup() {
+          seen = useRowActionRegistry();
+          return () => h('p');
+        },
+      })
+    );
+    app.use(registerRowActions({ first }));
+    app.use(registerRowActions({ second }));
+    app.mount(document.createElement('div'));
+    expect(seen).toEqual({ first, second });
+    app.unmount();
+  });
+
+  it('refuses a name taken twice', () => {
+    const app = createApp({ render: () => null });
+    app.use(registerRowActions({ first }));
+    expect(() => app.use(registerRowActions({ first: second }))).toThrow(
+      'first'
+    );
   });
 });

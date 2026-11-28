@@ -4,19 +4,18 @@
 
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
-import type { FormatOf } from './format';
-import { gtfsRtFormat } from './gtfsRt';
-import { siriFormat } from './siri';
+import type { RealtimeFormatId } from './format';
+import { realtimeFormats } from './formats';
 
-const read = (formatOf: FormatOf, mediaType: string, name: string) =>
-  formatOf(mediaType).decode(
+const read = (format: RealtimeFormatId, name: string) =>
+  realtimeFormats[format].decode(
     new Response(
       readFileSync(`src/domain/viewers/realtime/__fixtures__/${name}`)
     ).body!
   );
 
 describe('GTFS-RT JSON', () => {
-  const json = (name: string) => read(gtfsRtFormat, 'application/json', name);
+  const json = (name: string) => read('gtfsRtJson', name);
 
   it('reads the vehicles of a recorded feed, each with a map feature', async () => {
     const feed = await json('sta-gtfs-rt-vehicle-positions.json');
@@ -57,39 +56,34 @@ describe('GTFS-RT JSON', () => {
 
   it('refuses an answer without a header', async () => {
     await expect(
-      gtfsRtFormat('application/json').decode(
-        new Response('{"entity":[]}').body!
-      )
+      realtimeFormats.gtfsRtJson.decode(new Response('{"entity":[]}').body!)
     ).rejects.toMatchObject({ reason: 'format' });
   });
 });
 
 describe('SIRI', () => {
-  it.each([
-    ['application/xml', 'sta-siri-vm.xml', 40],
-    ['application/json', 'sta-siri-vm.json', 4],
-  ])(
-    'reads vehicles and their delay from %s',
-    async (mediaType, name, count) => {
-      const feed = await read(siriFormat, mediaType, name);
-      expect(feed.vehicles).toHaveLength(count);
-      expect(feed.features).toHaveLength(count);
-      expect(feed.vehicles[0]).toMatchObject({
-        id: '1868',
-        label: '1868',
-        routeId: 'it:apb:Line:03400S.26a',
-        delay: 120,
-      });
-    }
-  );
+  it.each<[RealtimeFormatId, string, number]>([
+    ['siriXml', 'sta-siri-vm.xml', 40],
+    ['siriJson', 'sta-siri-vm.json', 4],
+  ])('reads vehicles and their delay in %s', async (format, name, count) => {
+    const feed = await read(format, name);
+    expect(feed.vehicles).toHaveLength(count);
+    expect(feed.features).toHaveLength(count);
+    expect(feed.vehicles[0]).toMatchObject({
+      id: '1868',
+      label: '1868',
+      routeId: 'it:apb:Line:03400S.26a',
+      delay: 120,
+    });
+  });
 
-  it.each([
-    ['application/xml', 'entur-siri-et.xml', 12],
-    ['application/json', 'entur-siri-et.json', 3],
+  it.each<[RealtimeFormatId, string, number]>([
+    ['siriXml', 'entur-siri-et.xml', 12],
+    ['siriJson', 'entur-siri-et.json', 3],
   ])(
-    'reads journeys with aimed and expected times from %s',
-    async (mediaType, name, count) => {
-      const { trips } = await read(siriFormat, mediaType, name);
+    'reads journeys with aimed and expected times in %s',
+    async (format, name, count) => {
+      const { trips } = await read(format, name);
       expect(trips).toHaveLength(count);
       const [stop] = trips[0].stops;
       expect(stop.arrivalDelay).toBe(
@@ -98,13 +92,13 @@ describe('SIRI', () => {
     }
   );
 
-  it.each([
-    ['application/xml', 'entur-siri-sx.xml', 'SKY:Line:1'],
-    ['application/json', 'entur-siri-sx.json', 'SKY:Line:676'],
+  it.each<[RealtimeFormatId, string, string]>([
+    ['siriXml', 'entur-siri-sx.xml', 'SKY:Line:1'],
+    ['siriJson', 'entur-siri-sx.json', 'SKY:Line:676'],
   ])(
-    'reads situations and what they affect from %s',
-    async (mediaType, name, line) => {
-      const [alert] = (await read(siriFormat, mediaType, name)).alerts;
+    'reads situations and what they affect in %s',
+    async (format, name, line) => {
+      const [alert] = (await read(format, name)).alerts;
       expect(alert.routes).toEqual([line]);
       expect(alert.stops.length).toBeGreaterThan(0);
       expect(Object.keys(alert.header)).toEqual(['en']);
@@ -112,11 +106,7 @@ describe('SIRI', () => {
   );
 
   it('reads an empty answer as nothing, with its facts', async () => {
-    const feed = await read(
-      siriFormat,
-      'application/xml',
-      'sta-siri-et-empty.xml'
-    );
+    const feed = await read('siriXml', 'sta-siri-et-empty.xml');
     expect(feed.trips).toEqual([]);
     expect(feed.facts).toContainEqual({ key: 'producer', value: 'ENT' });
   });

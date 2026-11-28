@@ -216,7 +216,10 @@ describe('the series list', () => {
     await w.find('[data-test="series-add-to-chart"]').trigger('click');
     await settle(() => router.currentRoute.value.path === '/charts');
     expect(decodeChartsState(query()).panels).toEqual([
-      { id: 'a', keys: ['ParkingStation~113~free~300'] },
+      {
+        id: 'a',
+        keys: ['parking-stations.latest@ParkingStation~113~free~300'],
+      },
     ]);
   });
 
@@ -334,22 +337,19 @@ describe('the series page', () => {
     );
   });
 
-  it('renders the station detail for a record id that is not a series key', async () => {
+  it.each([
+    ['a station code', '105'],
+    [
+      'a series key of another station type',
+      'EChargingStation~105~number-available~1',
+    ],
+  ])('says that %s is not a series', async (_, id) => {
     const w = await openPage(
-      '/catalog/distributions/parking-stations.latest/records/105'
+      `/catalog/distributions/parking-stations.latest/records/${encodeURIComponent(id)}`
     );
-    await settle((w) => w.text().includes('sname P05 - Laurin'));
-    expect(w.find('[data-test="table-view-link"]').exists()).toBe(true);
+    await settle((w) => w.find('[data-test="series-unknown"]').exists());
     expect(w.find('[data-test="series-page"]').exists()).toBe(false);
-  });
-
-  it('renders the station detail for a series key of another station type', async () => {
-    const w = await openPage(
-      `/catalog/distributions/parking-stations.latest/records/${encodeURIComponent('EChargingStation~105~number-available~1')}`
-    );
-    await settle((w) => w.find('[data-test="table-view-link"]').exists());
-    expect(w.find('[data-test="series-page"]').exists()).toBe(false);
-    expect(w.find('[data-test="series-page-navigation"]').exists()).toBe(false);
+    expect(w.find('[data-test="table-view-link"]').exists()).toBe(false);
   });
 });
 
@@ -371,16 +371,6 @@ describe('the Timeseries category of a station', () => {
     await settle(() => query().sel != null);
     expect(router.currentRoute.value.hash).toBe('#measurements');
     expect(dataRequests()).toHaveLength(before);
-  });
-
-  it('links each series to its page in a series distribution', async () => {
-    const w = await openPage(
-      '/catalog/distributions/parking-stations.latest/records/105#measurements'
-    );
-    await settle(tableReady);
-    expect(w.find('[data-test="dataset-detail-link"]').attributes('href')).toBe(
-      '/catalog/distributions/parking-stations.latest/records/ParkingStation~105~free~300'
-    );
   });
 });
 
@@ -427,9 +417,9 @@ describe('the station table', () => {
       {
         id: 'a',
         keys: [
-          'ParkingStation~105~free~300',
-          'ParkingStation~105~occupied~300',
-          'ParkingStation~105~parking-forecast-rmse-30~1800',
+          'parking-stations.latest@ParkingStation~105~free~300',
+          'parking-stations.latest@ParkingStation~105~occupied~300',
+          'parking-stations.latest@ParkingStation~105~parking-forecast-rmse-30~1800',
         ],
       },
     ]);

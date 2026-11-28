@@ -3,8 +3,11 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import type { SeriesScope } from './seriesScope';
 import { createSparklineBatcher } from './sparklineBatch';
 import { Sparkline } from './timeseriesApi';
+
+const all = (stype: string): SeriesScope => ({ stype, fixed: {} });
 
 const day = { from: 0, to: 86_400_000 };
 const line = (value: number, period = 600): Sparkline => ({
@@ -14,7 +17,7 @@ const line = (value: number, period = 600): Sparkline => ({
 
 const fetchMany = vi.fn(
   async (
-    _stype: string,
+    _scope: SeriesScope,
     _tname: string,
     _range: unknown,
     scodes: readonly string[]
@@ -38,7 +41,9 @@ describe('createSparklineBatcher', () => {
   it('asks in small batches for a data type it has not seen yet', async () => {
     const load = createSparklineBatcher(fetchMany, 150, limits);
     const lines = Promise.all(
-      codes(3).map((scode) => load('ParkingStation', scode, 'occupied', day))
+      codes(3).map((scode) =>
+        load(all('ParkingStation'), scode, 'occupied', day)
+      )
     );
     await vi.advanceTimersByTimeAsync(150);
     expect(fetchMany.mock.calls.map((c) => c[3])).toEqual([
@@ -50,10 +55,12 @@ describe('createSparklineBatcher', () => {
 
   it('asks in large batches once the data type has values every 5 minutes or more', async () => {
     const load = createSparklineBatcher(fetchMany, 150, limits);
-    void load('ParkingStation', 'a', 'occupied', day);
+    void load(all('ParkingStation'), 'a', 'occupied', day);
     await vi.advanceTimersByTimeAsync(150);
     fetchMany.mockClear();
-    codes(5).forEach((scode) => load('ParkingStation', scode, 'occupied', day));
+    codes(5).forEach((scode) =>
+      load(all('ParkingStation'), scode, 'occupied', day)
+    );
     await vi.advanceTimersByTimeAsync(150);
     expect(fetchMany.mock.calls.map((c) => c[3])).toEqual([
       ['s0', 's1', 's2', 's3'],
@@ -63,14 +70,18 @@ describe('createSparklineBatcher', () => {
 
   it('keeps small batches for a faster data type', async () => {
     const fast = vi.fn(
-      async (_s: string, _t: string, _r: unknown, scodes: readonly string[]) =>
-        new Map(scodes.map((scode) => [scode, line(1, 60)]))
+      async (
+        _s: SeriesScope,
+        _t: string,
+        _r: unknown,
+        scodes: readonly string[]
+      ) => new Map(scodes.map((scode) => [scode, line(1, 60)]))
     );
     const load = createSparklineBatcher(fast, 150, limits);
-    void load('EChargingStation', 'a', 'number-available', day);
+    void load(all('EChargingStation'), 'a', 'number-available', day);
     await vi.advanceTimersByTimeAsync(150);
     codes(3).forEach((s) =>
-      load('EChargingStation', s, 'number-available', day)
+      load(all('EChargingStation'), s, 'number-available', day)
     );
     await vi.advanceTimersByTimeAsync(150);
     expect(fast.mock.calls.slice(1).map((c) => c[3])).toEqual([
@@ -81,15 +92,27 @@ describe('createSparklineBatcher', () => {
 
   it('asks again for rows that come later, and per data type', async () => {
     const load = createSparklineBatcher(fetchMany, 150, limits);
-    void load('ParkingStation', '105', 'occupied', day);
-    void load('EChargingStation', 'E1', 'number-available', day);
+    void load(all('ParkingStation'), '105', 'occupied', day);
+    void load(all('EChargingStation'), 'E1', 'number-available', day);
     await vi.advanceTimersByTimeAsync(150);
-    void load('ParkingStation', '108', 'occupied', day);
+    void load(all('ParkingStation'), '108', 'occupied', day);
     await vi.advanceTimersByTimeAsync(150);
-    expect(fetchMany.mock.calls.map((c) => [c[0], c[3]])).toEqual([
+    expect(fetchMany.mock.calls.map((c) => [c[0].stype, c[3]])).toEqual([
       ['ParkingStation', ['105']],
       ['EChargingStation', ['E1']],
       ['ParkingStation', ['108']],
+    ]);
+  });
+
+  it('asks per scope, so two origins of one station type batch apart', async () => {
+    const load = createSparklineBatcher(fetchMany, 150, limits);
+    const sbb = { stype: 'ParkingStation', fixed: { where: 'sorigin.eq.SBB' } };
+    void load(all('ParkingStation'), '105', 'occupied', day);
+    void load(sbb, '9', 'occupied', day);
+    await vi.advanceTimersByTimeAsync(150);
+    expect(fetchMany.mock.calls.map((c) => [c[0], c[3]])).toEqual([
+      [all('ParkingStation'), ['105']],
+      [sbb, ['9']],
     ]);
   });
 
@@ -97,7 +120,7 @@ describe('createSparklineBatcher', () => {
     let requestSignal: AbortSignal | undefined;
     const slow = vi.fn(
       (
-        _s: string,
+        _s: SeriesScope,
         _t: string,
         _r: unknown,
         _scodes: readonly string[],
@@ -110,7 +133,7 @@ describe('createSparklineBatcher', () => {
     const load = createSparklineBatcher(slow, 150, limits);
     const cells = [new AbortController(), new AbortController()];
     const results = cells.map((c, i) =>
-      load('X', `s${i}`, 't', day, c.signal).catch((e: Error) => e.name)
+      load(all('X'), `s${i}`, 't', day, c.signal).catch((e: Error) => e.name)
     );
     await vi.advanceTimersByTimeAsync(150);
     cells[0].abort();
@@ -123,7 +146,7 @@ describe('createSparklineBatcher', () => {
   it('asks nothing for a cell that is gone before its batch leaves', async () => {
     const load = createSparklineBatcher(fetchMany, 150, limits);
     const cell = new AbortController();
-    const result = load('X', 's0', 't', day, cell.signal).catch(
+    const result = load(all('X'), 's0', 't', day, cell.signal).catch(
       (e: Error) => e.name
     );
     cell.abort();
@@ -134,15 +157,15 @@ describe('createSparklineBatcher', () => {
 
   it('fails only the stations of a failed part', async () => {
     const load = createSparklineBatcher(
-      async (stype, tname, range, scodes) => {
+      async (scope, tname, range, scodes) => {
         if (scodes.includes('c')) throw new Error('down');
-        return fetchMany(stype, tname, range, scodes);
+        return fetchMany(scope, tname, range, scodes);
       },
       150,
       limits
     );
     const results = ['a', 'b', 'c'].map((scode) =>
-      load('X', scode, 't', day).then(
+      load(all('X'), scode, 't', day).then(
         (v) => (v == null ? 'none' : 'line'),
         () => 'failed'
       )

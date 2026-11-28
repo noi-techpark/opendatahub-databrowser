@@ -150,7 +150,11 @@ it('opens the record page of a station', async () => {
 it('shows a station in the charts with its series', async () => {
   await render(station);
   await showInCharts();
-  expect(api.stationChartSeries).toHaveBeenCalledWith('ParkingStation', '103');
+  expect(api.stationChartSeries).toHaveBeenCalledWith({
+    stype: 'ParkingStation',
+    scode: '103',
+    datasetId: 'parking-stations',
+  });
   expect(router.currentRoute.value.name).toBe(ChartsPageName);
   expect(
     decodeChartsState(router.currentRoute.value.query).panels[0].keys

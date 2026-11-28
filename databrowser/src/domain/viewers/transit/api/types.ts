@@ -162,6 +162,7 @@ export interface DepartureSkips {
 }
 
 export interface DeparturesLens {
+  lens: 'departures';
   version: string;
   stop: string;
   date: string;
@@ -172,6 +173,7 @@ export interface DeparturesLens {
 }
 
 export interface ServiceDatesLens {
+  lens: 'dates';
   version: string;
   serviceId: string;
   dates: string[];
@@ -199,6 +201,7 @@ export interface Frequency {
 }
 
 export interface StopSequenceLens {
+  lens: 'stop-sequence';
   version: string;
   trip: string;
   items: StopSequenceItem[];
@@ -226,12 +229,26 @@ export interface PassingTime {
 }
 
 export interface PassingTimesLens {
+  lens: 'passing-times';
   version: string;
   serviceJourney: string;
   journeyPattern?: string;
   departureTime?: string;
   dayType?: string;
   items: PassingTime[];
+}
+
+// The answer of a lens, told apart by `lens` (getEntityLens)
+export type LensAnswer =
+  DeparturesLens | ServiceDatesLens | StopSequenceLens | PassingTimesLens;
+
+export type LensName = LensAnswer['lens'];
+
+export type LensOf<N extends LensName> = Extract<LensAnswer, { lens: N }>;
+
+// The query parameters a lens may take; `departures` requires `date`
+export interface LensParams {
+  date?: string;
 }
 
 export const filterOperators = [

@@ -10,7 +10,8 @@ import type {
   DatasetSummary,
   DistributionSummary,
 } from '../catalog/types';
-import { liveFeed, type LiveFeedSpec } from '../live/liveFeed';
+import { liveFeed } from '../viewers/distributionLiveFeed';
+import type { LiveFeedSpec } from '../live/liveFeed';
 
 const colorCount = 8;
 

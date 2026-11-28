@@ -10,6 +10,8 @@ import { computeRecordRows } from '../../datasets/ui/tableView/load/tableRows';
 import { column } from './columns';
 import type { Gbfs } from './gbfs';
 import type { GbfsUrl } from './urlState';
+import { liveCell } from '../../live/cells/names';
+import { gbfsCell } from './cells/names';
 
 /**
  * The stations and free vehicles of a system as the address filters them,
@@ -34,25 +36,25 @@ export const useGbfsRows = (
   const stationCols = computed(() => [
     column(
       t('viewers.gbfs.columns.station'),
-      CellComponent.LiveNameCell,
+      liveCell.LiveNameCell,
       { title: 'name', code: 'id' },
       'w-52'
     ),
     column(
       t('viewers.gbfs.columns.available'),
-      CellComponent.GbfsAvailabilityCell,
+      gbfsCell.GbfsAvailabilityCell,
       { bikes: 'bikes', docks: 'docks', disabled: 'bikesDisabled' },
       'w-44'
     ),
     column(
       t('viewers.gbfs.columns.lastReported'),
-      CellComponent.LiveAgeCell,
+      liveCell.LiveAgeCell,
       { at: 'seenAt' },
       'w-32'
     ),
     column(
       t('viewers.gbfs.columns.state'),
-      CellComponent.GbfsStateCell,
+      gbfsCell.GbfsStateCell,
       {
         installed: 'installed',
         renting: 'renting',
@@ -74,7 +76,7 @@ export const useGbfsRows = (
       [
         [
           'vehicle',
-          CellComponent.LiveNameCell,
+          liveCell.LiveNameCell,
           { title: 'type', code: 'id' },
           'w-44',
         ],

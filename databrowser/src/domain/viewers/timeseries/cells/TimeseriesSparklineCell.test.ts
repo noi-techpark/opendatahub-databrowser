@@ -31,6 +31,22 @@ vi.mock('../../../timeseries/sparklineBatch', () => ({
   loadSparkline: api.loadSparkline,
 }));
 
+// The scope of the station distribution on the page, cut to one origin
+const scope = vi.hoisted(() => ({
+  stype: 'ParkingStation',
+  fixed: { where: 'sorigin.eq.SBB' },
+}));
+
+vi.mock('../useSeriesSource', async () => {
+  const { computed } = await import('vue');
+  return {
+    useSeriesSource: () => ({
+      scope: computed(() => scope),
+      holder: async () => undefined,
+    }),
+  };
+});
+
 const NOW = Date.UTC(2026, 10, 26, 12);
 
 const render = (props: Record<string, string>) =>
@@ -75,7 +91,7 @@ describe('TimeseriesSparklineCell', () => {
     expect(state(w)).toBe('pending');
   });
 
-  it('draws the data type of its station type over the last 24 h', async () => {
+  it('draws the data type of its station type over the last 24 h, within the scope of the page', async () => {
     api.loadSparkline.mockResolvedValue({
       period: 600,
       points: [
@@ -87,7 +103,7 @@ describe('TimeseriesSparklineCell', () => {
     observer.show!();
     await flushPromises();
     expect(api.loadSparkline).toHaveBeenCalledWith(
-      'ParkingStation',
+      scope,
       '105',
       'occupied',
       { from: NOW - 86_400_000, to: NOW },

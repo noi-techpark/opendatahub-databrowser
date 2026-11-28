@@ -48,7 +48,7 @@ import FactList from '../../live/ui/FactList.vue';
 import { stopColumns } from './columns';
 import type { RealtimeFormat } from './format';
 import type { Trip } from './model';
-import { useRealtimeText } from './useRealtimeRows';
+import { useRealtimeText } from './realtimeText';
 
 const props = defineProps<{ trip: Trip; terms: RealtimeFormat['terms'] }>();
 

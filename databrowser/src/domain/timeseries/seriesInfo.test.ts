@@ -44,14 +44,21 @@ describe('seriesInfo', () => {
       kind: 'number',
       value: 22,
     });
-    expect(toPlaced(info)).toEqual({ key: info.key, kind: 'number', unit: '' });
+    expect(toPlaced(info, 'e-charging-stations.bfe.timeseries')).toEqual({
+      key: `e-charging-stations.bfe.timeseries@${info.key}`,
+      distribution: 'e-charging-stations.bfe.timeseries',
+      kind: 'number',
+      unit: '',
+    });
   });
 
   it('knows no kind before the latest value is read', () => {
     const info = seriesInfo(plugs.ref);
     expect(info.kind).toBeUndefined();
     expect(info.label).toBe('echarging-plugs-state');
-    expect(toPlaced(info)).toBeUndefined();
+    expect(
+      toPlaced(info, 'e-charging-stations.bfe.timeseries')
+    ).toBeUndefined();
   });
 });
 
@@ -78,8 +85,12 @@ describe('placedSeriesOf', () => {
     mvalue: 12,
   });
 
-  it('places the drawable keys in order and reads each unknown station once', async () => {
+  it('places the drawable keys in order as series of the distribution that holds each station, reading each unknown station once', async () => {
     const reads: string[] = [];
+    const holders: Record<string, string> = {
+      EC1: 'e-charging-stations.bfe.timeseries',
+      '103': 'parking-stations.sbb.timeseries',
+    };
     const placed = await placedSeriesOf(
       [
         `${plugs.key}~plugs.1.status`,
@@ -87,18 +98,37 @@ describe('placedSeriesOf', () => {
         plugs.key,
         `${plugs.key}~plugs.1.power`,
         'not a key',
+        'ParkingStation~999~free~300',
       ],
       new Map([[occupied.key, occupied]]),
-      async (stype, scode) => {
-        reads.push(`${stype}/${scode}`);
-        return [plugs];
-      }
+      async (scode) => {
+        reads.push(scode);
+        return scode === 'EC1' ? [plugs] : [];
+      },
+      (scode) => holders[scode]
     );
-    expect(reads).toEqual(['EChargingStation/EC1']);
+    expect(reads).toEqual(['EC1', '999']);
+    const bfe = 'e-charging-stations.bfe.timeseries';
+    const sbb = 'parking-stations.sbb.timeseries';
     expect(placed).toEqual([
-      { key: `${plugs.key}~plugs.1.status`, kind: 'string', unit: '' },
-      { key: occupied.key, kind: 'number', unit: 'spaces' },
-      { key: `${plugs.key}~plugs.1.power`, kind: 'number', unit: '' },
+      {
+        key: `${bfe}@${plugs.key}~plugs.1.status`,
+        distribution: bfe,
+        kind: 'string',
+        unit: '',
+      },
+      {
+        key: `${sbb}@${occupied.key}`,
+        distribution: sbb,
+        kind: 'number',
+        unit: 'spaces',
+      },
+      {
+        key: `${bfe}@${plugs.key}~plugs.1.power`,
+        distribution: bfe,
+        kind: 'number',
+        unit: '',
+      },
     ]);
   });
 });

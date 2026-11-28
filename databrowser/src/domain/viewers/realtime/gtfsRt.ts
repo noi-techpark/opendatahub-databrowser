@@ -7,7 +7,7 @@ import { isObject, list, num, obj, text } from '../../live/feedTree';
 import { gtfsRtVehicles } from '../../live/liveDecode';
 import { FeedError } from '../../live/liveFeed';
 import { readJsonStream } from '../../live/liveStream';
-import type { FormatOf } from './format';
+import type { RealtimeFormat } from './format';
 import {
   largestDelay,
   nextStop,
@@ -131,24 +131,19 @@ export const gtfsRtFeed = (feed: unknown): RealtimeFeed => {
   };
 };
 
-const protobuf = 'application/x-protobuf';
+export const gtfsRtProtobuf: RealtimeFormat = {
+  id: 'gtfsRtProtobuf',
+  accept: 'application/x-protobuf',
+  decode: async (body) => {
+    const { readProtobufStream } = await import('./protobuf');
+    return gtfsRtFeed(await readProtobufStream(body));
+  },
+  terms: 'gtfsRt',
+};
 
-// The server answers JSON unless asked for protobuf
-export const gtfsRtFormat: FormatOf = (mediaType) =>
-  mediaType === protobuf
-    ? {
-        id: 'gtfsRtProtobuf',
-        accept: protobuf,
-        decode: async (body) => {
-          const { readProtobufStream } = await import('./protobuf');
-          return gtfsRtFeed(await readProtobufStream(body));
-        },
-        terms: 'gtfsRt',
-      }
-    : {
-        id: 'gtfsRtJson',
-        accept: 'application/json',
-        decode: async (body) =>
-          gtfsRtFeed(await readJsonStream(body, ['entity'])),
-        terms: 'gtfsRt',
-      };
+export const gtfsRtJson: RealtimeFormat = {
+  id: 'gtfsRtJson',
+  accept: 'application/json',
+  decode: async (body) => gtfsRtFeed(await readJsonStream(body, ['entity'])),
+  terms: 'gtfsRt',
+};

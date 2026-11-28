@@ -7,7 +7,7 @@ import { computed } from 'vue';
 import { adapterForDomain } from '../../catalog/adapters';
 import { useCatalogContextStore } from '../../catalog/catalogContextStore';
 import { useDatasetBaseInfoStore } from '../../datasets/config/store/datasetBaseInfoStore';
-import { viewerOfFamily } from '../registry';
+import { familyViewers } from '../registry';
 import { Capabilities } from '../types';
 
 // While the viewer is not known, and on a path route of a domain without an
@@ -19,7 +19,8 @@ const untilKnown: Capabilities = {
   search: true,
   filters: true,
   columns: true,
-  charts: false,
+  charts: 'none',
+  feed: false,
 };
 
 /**
@@ -36,7 +37,7 @@ export const useViewerCapabilities = () => {
     }
     const family = adapterForDomain(datasetDomain.value)?.id;
     return (
-      (family == null ? undefined : viewerOfFamily(family)?.capabilities) ??
+      (family == null ? undefined : familyViewers[family].capabilities) ??
       untilKnown
     );
   });

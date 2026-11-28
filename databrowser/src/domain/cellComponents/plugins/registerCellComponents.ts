@@ -2,8 +2,6 @@
 //
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
-import { App } from 'vue';
-
 import AdditionalPropertiesCell from '../components/cells/additionalPropertiesCell/AdditionalPropertiesCell.vue';
 import ArrayCell from '../components/cells/arrayCell/ArrayCell.vue';
 import ArrayEditableCell from '../components/cells/arrayCell/ArrayEditableCell.vue';
@@ -71,25 +69,11 @@ import LastSyncCell from '../components/cells/lastSyncCell/LastSyncCell.vue';
 import UrlCell from '../components/cells/UrlCell/UrlCell.vue';
 import VenueRoomDetailsCell from '../components/cells/venueRoomDetailsCell/VenueRoomDetailsCell.vue';
 import WebcamCell from '../components/cells/webcamCell/WebcamCell.vue';
-
-import LiveAgeCell from '../../live/cells/LiveAgeCell.vue';
-import LiveNameCell from '../../live/cells/LiveNameCell.vue';
-import GbfsAvailabilityCell from '../../viewers/gbfs/cells/GbfsAvailabilityCell.vue';
-import GbfsStateCell from '../../viewers/gbfs/cells/GbfsStateCell.vue';
-import RealtimeDelayCell from '../../viewers/realtime/cells/RealtimeDelayCell.vue';
-import RealtimePeriodCell from '../../viewers/realtime/cells/RealtimePeriodCell.vue';
-import RealtimeRefsCell from '../../viewers/realtime/cells/RealtimeRefsCell.vue';
-import SeriesDataTypeCell from '../../viewers/timeseries/cells/SeriesDataTypeCell.vue';
-import SeriesStationCell from '../../viewers/timeseries/cells/SeriesStationCell.vue';
-import SeriesTableCell from '../../viewers/timeseries/cells/SeriesTableCell.vue';
-import SeriesValueCell from '../../viewers/timeseries/cells/SeriesValueCell.vue';
-import TimeseriesSparklineCell from '../../viewers/timeseries/cells/TimeseriesSparklineCell.vue';
-import TransitLensCell from '../../viewers/transit/cells/TransitLensCell.vue';
-import TransitValueCell from '../../viewers/transit/cells/TransitValueCell.vue';
 import { CellComponent } from '../types';
+import { registerCells } from './cellRegistry';
 import { RegisteredComponent } from './types';
 
-export const registeredComponents: readonly RegisteredComponent[] = [
+export const coreCells: readonly RegisteredComponent[] = [
   [
     CellComponent.AdditionalPropertiesCell,
     AdditionalPropertiesCell,
@@ -238,59 +222,6 @@ export const registeredComponents: readonly RegisteredComponent[] = [
     SelectWithOptionsCell,
     { supportsTableView: true },
   ],
-  [CellComponent.LiveAgeCell, LiveAgeCell, { supportsTableView: false }],
-  [CellComponent.LiveNameCell, LiveNameCell, { supportsTableView: false }],
-  [
-    CellComponent.RealtimeDelayCell,
-    RealtimeDelayCell,
-    { supportsTableView: false },
-  ],
-  [
-    CellComponent.RealtimePeriodCell,
-    RealtimePeriodCell,
-    { supportsTableView: false },
-  ],
-  [
-    CellComponent.RealtimeRefsCell,
-    RealtimeRefsCell,
-    { supportsTableView: false },
-  ],
-  [
-    CellComponent.GbfsAvailabilityCell,
-    GbfsAvailabilityCell,
-    { supportsTableView: false },
-  ],
-  [CellComponent.GbfsStateCell, GbfsStateCell, { supportsTableView: false }],
-  [
-    CellComponent.TransitValueCell,
-    TransitValueCell,
-    { supportsTableView: false },
-  ],
-  [
-    CellComponent.TransitLensCell,
-    TransitLensCell,
-    { supportsTableView: false },
-  ],
-  [
-    CellComponent.SeriesDataTypeCell,
-    SeriesDataTypeCell,
-    { supportsTableView: false },
-  ],
-  [
-    CellComponent.SeriesStationCell,
-    SeriesStationCell,
-    { supportsTableView: false },
-  ],
-  [
-    CellComponent.SeriesTableCell,
-    SeriesTableCell,
-    { supportsTableView: false },
-  ],
-  [
-    CellComponent.SeriesValueCell,
-    SeriesValueCell,
-    { supportsTableView: false },
-  ],
   [CellComponent.StateCell, StateCell, { supportsTableView: true }],
   [CellComponent.ConcatCell, ConcatCell, { supportsTableView: true }],
   [CellComponent.StringCell, StringCell, { supportsTableView: true }],
@@ -316,11 +247,6 @@ export const registeredComponents: readonly RegisteredComponent[] = [
     { supportsTableView: false },
   ],
   [CellComponent.TextAreaCell, TextAreaCell, { supportsTableView: true }],
-  [
-    CellComponent.TimeseriesSparklineCell,
-    TimeseriesSparklineCell,
-    { supportsTableView: true },
-  ],
   [
     CellComponent.ToggleButtonCell,
     ToggleButtonCell,
@@ -361,10 +287,6 @@ export const registeredComponents: readonly RegisteredComponent[] = [
   [CellComponent.GeoDataCell, GeoDataCell, { supportsTableView: true }],
 ];
 
-export default {
-  install: (app: App) => {
-    registeredComponents.forEach(([key, component]) =>
-      app.component(key, component)
-    );
-  },
-};
+// The cells every module can name; viewers and live pages register theirs
+// beside them at wiring time
+export default registerCells(coreCells);

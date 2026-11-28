@@ -14,12 +14,7 @@ export type Localized<T> = Partial<Record<string, T>>;
 // names reads the same file.
 export const catalogStandardNames: readonly string[] = standardNames;
 
-export const catalogNatures = [
-  'static',
-  'realtime',
-  'archive',
-  'derived',
-] as const;
+export const catalogNatures = ['static', 'realtime', 'archive'] as const;
 
 export type CatalogNature = (typeof catalogNatures)[number];
 

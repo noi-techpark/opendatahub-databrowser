@@ -2,12 +2,11 @@
 //
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
-import { Viewer } from '../types';
+import { defineViewer } from '../defineViewer';
 
-export const contentViewer: Viewer = {
+export const contentViewer = defineViewer({
   id: 'content',
   family: 'content',
-  match: { standard: 'opendatahub-content' },
   body: {
     list: () =>
       import('../../datasets/ui/tableView/TableView.vue').then(
@@ -18,6 +17,8 @@ export const contentViewer: Viewer = {
         (m) => m.default
       ),
   },
+  props: {},
+  ownsRecordNavigation: false,
   capabilities: {
     export: true,
     edit: true,
@@ -25,6 +26,7 @@ export const contentViewer: Viewer = {
     search: true,
     filters: true,
     columns: true,
-    charts: false,
+    charts: 'none',
+    feed: false,
   },
-};
+});

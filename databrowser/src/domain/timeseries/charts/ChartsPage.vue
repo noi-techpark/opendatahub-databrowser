@@ -49,13 +49,13 @@ SPDX-License-Identifier: AGPL-3.0-or-later
           <ul class="flex flex-col gap-2">
             <ChartsSeriesCard
               v-for="card in cards"
-              :key="card.info.key"
+              :key="card.key"
               :card="card"
               :panel-count="panels.length"
               :move-targets="moveTargetsOf(card)"
               :inspect-location="inspectLocation(card)"
-              @move="moveSeries(card.info.key, $event)"
-              @remove="removeSeries(card.info.key)"
+              @move="moveSeries(card.key, $event)"
+              @remove="removeSeries(card.key)"
             />
           </ul>
         </div>
@@ -174,10 +174,6 @@ import ChartsPanel from './ChartsPanel.vue';
 import ChartsSeriesCard from './ChartsSeriesCard.vue';
 import ChartsSeriesPicker from './ChartsSeriesPicker.vue';
 import { PanelView, RailCard, useChartsPage } from './useChartsPage';
-import {
-  distributionOfSeries,
-  useSeriesDistributions,
-} from './useSeriesDistributions';
 
 const { t } = useI18n();
 
@@ -216,16 +212,11 @@ const moveTargetsOf = (card: RailCard) =>
     .map((panel, index) => ({ id: panel.id, index, size: panel.keys.length }))
     .filter((p) => p.id !== card.panelId && p.size < MAX_PER_PANEL);
 
-const distributions = useSeriesDistributions();
-const inspectLocation = (card: RailCard) => {
-  const distribution = distributionOfSeries(
-    distributions.value,
-    card.info.ref.stype
-  );
-  return distribution == null
+// The series' record in the distribution that holds it
+const inspectLocation = (card: RailCard) =>
+  card.distribution == null
     ? undefined
-    : computeCatalogRecordLocation(distribution.id, card.info.key);
-};
+    : computeCatalogRecordLocation(card.distribution, card.info.key);
 
 const hasForecast = (panel: PanelView) =>
   panel.series.some((series) => series.forecast);

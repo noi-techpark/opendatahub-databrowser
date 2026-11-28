@@ -15,6 +15,7 @@ import { ChartsPageName, chartsLocation } from '../chartsRoute';
 import { decodeChartsState, encodeChartsState } from '../chartsUrlState';
 import { decodePicker } from './pickerUrlState';
 import { resolvePreset } from '../ranges';
+import { chartKey } from '../chartKey';
 import { seriesKey } from '../seriesKey';
 import { historyUrl } from '../timeseriesApi';
 
@@ -52,7 +53,11 @@ const answerHistories = () => {
     ['free', [57, 50]],
     ['parking-forecast-rmse-30', [7.8, 8.1]],
   ] as const) {
-    http.answers[new URL(historyUrl(ref(tname), range)).pathname] = {
+    http.answers[
+      new URL(
+        historyUrl({ stype: 'ParkingStation', fixed: {} }, ref(tname), range)
+      ).pathname
+    ] = {
       offset: 0,
       limit: -1,
       data: values.map((mvalue, i) => ({
@@ -114,23 +119,31 @@ describe('the /charts route', () => {
     });
   });
 
-  it('is reached by name with the state the other pages hand it', () => {
+  it('is reached by name with the series the other pages hand it, each with its distribution', () => {
+    const distribution = 'parking-stations.sbb.timeseries';
+    const placed = (tname: string, unit: string) => ({
+      key: chartKey(distribution, ref(tname)),
+      distribution,
+      kind: 'number' as const,
+      unit,
+    });
     const resolved = router.resolve(
       chartsLocation([
-        { key: occupied, kind: 'number', unit: '' },
-        { key: rmse, kind: 'number', unit: 'min' },
+        placed('occupied', ''),
+        placed('parking-forecast-rmse-30', 'min'),
       ])
     );
     expect(resolved.path).toBe('/charts');
     expect(decodeChartsState(resolved.query).panels).toEqual([
-      { id: 'a', keys: [occupied] },
-      { id: 'b', keys: [rmse] },
+      { id: 'a', keys: [`${distribution}@${occupied}`] },
+      { id: 'b', keys: [`${distribution}@${rmse}`] },
     ]);
   });
 
   it('says how many were sent when more than the charts hold', () => {
     const many = Array.from({ length: 20 }, (_, i) => ({
       key: seriesKey(ref(`t${i}`)),
+      distribution: 'parking-stations.sbb.timeseries',
       kind: 'number' as const,
       unit: '',
     }));

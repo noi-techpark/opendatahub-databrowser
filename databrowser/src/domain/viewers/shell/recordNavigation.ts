@@ -6,18 +6,10 @@ import { storeToRefs } from 'pinia';
 import { computed } from 'vue';
 import { useCatalogContextStore } from '../../catalog/catalogContextStore';
 
-/** Whether the record of the route brings its own sub-bar, per its viewer. */
+/** Whether the record of the route brings its own sub-bar, as its viewer declares. */
 export const useOwnRecordNavigation = () => {
-  const { viewer, recordId, distribution } = storeToRefs(
-    useCatalogContextStore()
-  );
+  const { viewer, recordId } = storeToRefs(useCatalogContextStore());
   return computed(
-    () =>
-      recordId.value != null &&
-      distribution.value != null &&
-      viewer.value?.ownsRecordNavigation?.(
-        recordId.value,
-        distribution.value
-      ) === true
+    () => recordId.value != null && viewer.value?.ownsRecordNavigation === true
   );
 };

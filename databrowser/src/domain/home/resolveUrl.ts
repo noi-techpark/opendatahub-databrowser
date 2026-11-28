@@ -17,9 +17,14 @@ import {
   withoutFixedQuery,
 } from '../catalog/distributionLookup';
 import type { DistributionSummary } from '../catalog/types';
-import { liveFeed } from '../live/liveFeed';
+import { liveFeed } from '../viewers/distributionLiveFeed';
+import { resolveViewer } from '../viewers/registry';
 
-const realtimeStandards = ['gtfs-rt', 'siri'];
+// Its viewer reads the access URL itself, so the URL names the whole feed
+const isFeed = (distribution: DistributionSummary) => {
+  const resolution = resolveViewer(distribution);
+  return resolution.kind === 'viewer' && resolution.viewer.capabilities.feed;
+};
 
 const parseHttpUrl = (value: string): URL | undefined => {
   try {
@@ -40,17 +45,13 @@ export interface PastedUrlTarget {
     | ReturnType<typeof computeCatalogRecordLocation>;
 }
 
-function realtimeFeeds(
+function feedsAt(
   distributions: DistributionSummary[],
   access: AccessLocation
 ): DistributionSummary[] {
   const path = access.pathSegments.join('/');
   const candidates = distributions.flatMap((distribution) => {
-    if (
-      distribution.nature !== 'realtime' ||
-      !realtimeStandards.includes(distribution.standard.name)
-    )
-      return [];
+    if (!isFeed(distribution)) return [];
     const fixed = computeAccessLocation(distribution.accessURL);
     const fixedPairs = Object.entries(fixed.query);
     const matches =
@@ -141,7 +142,7 @@ export function resolvePastedUrl(
   const sameHost = distributions.filter(
     (d) => parseHttpUrl(d.accessURL)?.host === url.host
   );
-  const feeds = realtimeFeeds(sameHost, access);
+  const feeds = feedsAt(sameHost, access);
   const shown = feeds.filter((d) => liveFeed(d) != null);
   if (shown.length === 1)
     return { kind: 'live' as const, distribution: shown[0] };

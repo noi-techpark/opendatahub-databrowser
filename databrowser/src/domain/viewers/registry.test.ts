@@ -7,18 +7,19 @@ import { resolve } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { viewRegistry } from '../datasets/config/registry/viewRegistry';
 import { adapters } from '../catalog/adapters';
+import { CatalogNature, catalogStandardNames } from '../catalog/types';
+import seeds from './__fixtures__/seed-distributions.json';
 import {
-  CatalogNature,
-  catalogNatures,
-  catalogStandardNames,
-} from '../catalog/types';
-import {
+  anyValue,
   configuredStandards,
+  familyViewers,
+  findViewerRow,
   resolveViewer,
-  takesNature,
+  ViewerRow,
   viewerStandards,
-  viewers,
+  viewerTable,
 } from './registry';
+import type { ViewerDistribution } from './types';
 
 // PR builds read the committed snapshot of the catalog, the scheduled check
 // a fresh copy of the live one (npm run catalog:check)
@@ -31,41 +32,79 @@ const snapshotPath =
 
 const catalog = (
   JSON.parse(readFileSync(snapshotPath, 'utf8')) as {
-    items: {
-      id: string;
-      lifecycle: string;
-      nature: CatalogNature;
-      standard: { name: string; entity?: string };
-      mediaType: string;
-      accessURL: string;
-    }[];
+    items: (ViewerDistribution & { id: string; lifecycle: string })[];
   }
 ).items;
 
 // Distributions the databrowser knows it cannot open yet, with the reason
 const acknowledgedUnsupported: Record<string, string> = {};
 
-describe('the viewer registry', () => {
-  it('gives every viewer a unique kebab id', () => {
-    const ids = viewers.map(({ id }) => id);
-    expect(new Set(ids).size).toBe(ids.length);
-    expect(ids.filter((id) => !/^[a-z]+(-[a-z]+)*$/.test(id))).toEqual([]);
+const viewers = [...new Set(viewerTable.map(({ viewer }) => viewer))];
+
+const key = (row: ViewerRow) =>
+  `${row.standard} ${row.nature} ${row.entity} ${row.mediaType}`;
+
+const meets = (a: string, b: string) =>
+  a === b || a === anyValue || b === anyValue;
+
+// Two rows overlap when one distribution could match both
+const overlapping = (rows: readonly ViewerRow[]) =>
+  rows.flatMap((a, i) =>
+    rows
+      .slice(i + 1)
+      .filter(
+        (b) =>
+          a.standard === b.standard &&
+          meets(a.nature, b.nature) &&
+          meets(a.entity, b.entity) &&
+          meets(a.mediaType, b.mediaType)
+      )
+      .map((b) => `${key(a)} and ${key(b)}`)
+  );
+
+// A value no catalog registers, standing in for any value under `*`
+const other = 'not-in-the-table';
+
+const distributionOf = (row: ViewerRow): ViewerDistribution => ({
+  standard: {
+    name: row.standard,
+    entity: row.entity === anyValue ? other : row.entity,
+  },
+  nature: row.nature === anyValue ? 'archive' : row.nature,
+  mediaType: row.mediaType === anyValue ? other : row.mediaType,
+});
+
+describe('the viewer table', () => {
+  it('has no duplicate or overlapping keys', () => {
+    expect(overlapping(viewerTable)).toEqual([]);
   });
 
-  it('never lets two viewers take the same standard and nature', () => {
-    const overlaps = viewers.flatMap((a, i) =>
-      viewers
-        .slice(i + 1)
-        .filter(
-          (b) =>
-            a.match.standard === b.match.standard &&
-            catalogNatures.some(
-              (nature) => takesNature(a, nature) && takesNature(b, nature)
-            )
-        )
-        .map((b) => `${a.id} and ${b.id}`)
+  it('would find duplicate and overlapping keys', () => {
+    const [content] = viewerTable;
+    const anyNature: ViewerRow = { ...content, nature: anyValue };
+    const json: ViewerRow = { ...content, mediaType: 'application/json' };
+    expect(overlapping([content, content])).toHaveLength(1);
+    expect(overlapping([content, anyNature])).toHaveLength(1);
+    expect(overlapping([anyNature, json])).toHaveLength(1);
+    expect(overlapping([content, { ...content, standard: 'other' }])).toEqual(
+      []
     );
-    expect(overlaps).toEqual([]);
+  });
+
+  it.each(viewerTable.map((row) => [key(row), row] as const))(
+    'finds the row %s',
+    (_, row) => {
+      expect(findViewerRow(distributionOf(row))).toBe(row);
+      expect(resolveViewer(distributionOf(row))).toEqual({
+        kind: 'viewer',
+        viewer: row.viewer,
+      });
+    }
+  );
+
+  it('gives every viewer a unique id', () => {
+    const ids = viewers.map(({ id }) => id);
+    expect(new Set(ids).size).toBe(ids.length);
   });
 
   it('gives a record body to every viewer that edits', () => {
@@ -73,6 +112,14 @@ describe('the viewer registry', () => {
       viewers
         .filter(({ capabilities, body }) => capabilities.edit && !body.record)
         .map(({ id }) => id)
+    ).toEqual([]);
+  });
+
+  it('declares live layers only on rows whose viewer reads the feed', () => {
+    expect(
+      viewerTable
+        .filter(({ live, viewer }) => live != null && !viewer.capabilities.feed)
+        .map(key)
     ).toEqual([]);
   });
 
@@ -89,11 +136,14 @@ describe('the viewer registry', () => {
     ).toEqual([]);
   });
 
-  it('gives every API family of a viewer an adapter', () => {
+  it('gives every API family an adapter and a viewer of its legacy path routes', () => {
     const families = viewers.flatMap(({ family }) => family ?? []);
     expect(
       families.filter((family) => !adapters.some(({ id }) => id === family))
     ).toEqual([]);
+    for (const [family, viewer] of Object.entries(familyViewers)) {
+      expect(viewer.family).toBe(family);
+    }
   });
 
   it('opens every listed catalog distribution, or knows why it cannot', () => {
@@ -107,109 +157,118 @@ describe('the viewer registry', () => {
   });
 });
 
-describe('resolveViewer', () => {
-  const sta = 'https://gtfs.api.opendatahub.com/v1/realtime/sta-time-tables';
+describe('the distributions of the catalog seeds', () => {
+  const expected: Record<string, string> = {
+    'sta-public-transport.gtfs-static': 'transit',
+    'sta-public-transport.netex': 'transit',
+    'sta-public-transport.gtfs-rt-vehicle-positions-json':
+      'realtime-vehicles-gtfsRtJson',
+    'sta-public-transport.gtfs-rt-vehicle-positions-protobuf':
+      'realtime-vehicles-gtfsRtProtobuf',
+    'sta-public-transport.gtfs-rt-trip-updates-json':
+      'realtime-trips-gtfsRtJson',
+    'sta-public-transport.gtfs-rt-trip-updates-protobuf':
+      'realtime-trips-gtfsRtProtobuf',
+    'sta-public-transport.gtfs-rt-service-alerts-json':
+      'realtime-alerts-gtfsRtJson',
+    'sta-public-transport.gtfs-rt-service-alerts-protobuf':
+      'realtime-alerts-gtfsRtProtobuf',
+    'sta-public-transport.siri-vm': 'realtime-vehicles-siriXml',
+    'sta-public-transport.siri-et': 'realtime-trips-siriXml',
+    'sta-public-transport.siri-sx': 'realtime-alerts-siriXml',
+    'parking-stations.sbb.static': 'timeseries-stations',
+    'parking-stations.sbb.timeseries': 'timeseries-series',
+    'accommodation.lts': 'content',
+    'bike-sharing.bolzano': 'gbfs',
+  };
 
-  it.each([
-    ['gtfs-rt', 'VehiclePosition', 'application/json', 'gtfs-rt'],
-    ['gtfs-rt', 'TripUpdate', 'application/x-protobuf', 'gtfs-rt'],
-    ['siri', 'SX', 'application/xml', 'siri'],
-    ['siri', 'ET', 'application/json; charset=utf-8', 'siri'],
-  ])(
-    'opens %s %s served as %s with the %s viewer',
-    (name, entity, mediaType, id) => {
+  it('cover every standard of the table', () => {
+    expect(
+      viewerStandards.filter(
+        (name) => !seeds.items.some(({ standard }) => standard.name === name)
+      )
+    ).toEqual([]);
+  });
+
+  it.each(seeds.items.map((item) => [item.id, item] as const))(
+    'open %s with its viewer',
+    (id, item) => {
       expect(
-        resolveViewer({
-          standard: { name, entity },
-          nature: 'realtime',
-          mediaType,
-          accessURL: `${sta}/feed`,
-        })
-      ).toMatchObject({ kind: 'viewer', viewer: { id } });
+        resolveViewer({ ...item, nature: item.nature as CatalogNature })
+      ).toMatchObject({ kind: 'viewer', viewer: { id: expected[id] } });
     }
   );
-
-  it('knows the entity of a feed by its access URL when the catalog names none', () => {
-    expect(
-      resolveViewer({
-        standard: { name: 'gtfs-rt' },
-        nature: 'realtime',
-        mediaType: 'application/json',
-        accessURL: `${sta}/service-alerts`,
-      })
-    ).toMatchObject({ kind: 'viewer', viewer: { id: 'gtfs-rt' } });
-  });
-
-  it.each([
-    ['a media type it cannot read', 'text/csv', 'VehiclePosition'],
-    ['an entity it does not know', 'application/json', 'Shape'],
-  ])('has no view yet for a realtime feed with %s', (_, mediaType, entity) => {
-    expect(
-      resolveViewer({
-        standard: { name: 'gtfs-rt', entity },
-        nature: 'realtime',
-        mediaType,
-        accessURL: `${sta}/feed`,
-      })
-    ).toEqual({ kind: 'unsupported-format', standard: 'gtfs-rt' });
-  });
-
-  it('opens GBFS whatever nature the catalog gives it', () => {
-    expect(
-      resolveViewer({
-        standard: { name: 'gbfs' },
-        nature: 'static',
-        mediaType: 'application/json',
-      })
-    ).toMatchObject({ kind: 'viewer', viewer: { id: 'gbfs' } });
-  });
 });
 
-describe('resolveViewer for the API families', () => {
-  it('picks the viewer of the standard and nature', () => {
-    expect(
-      resolveViewer({
-        standard: { name: 'opendatahub-timeseries' },
-        nature: 'realtime',
-      })
-    ).toMatchObject({ kind: 'viewer', viewer: { id: 'timeseries-series' } });
-  });
-
+describe('resolveViewer without a row', () => {
   it('knows a standard it has no viewer for', () => {
     expect(
       resolveViewer({ standard: { name: 'netex-epip' }, nature: 'static' })
     ).toEqual({ kind: 'unsupported-standard', standard: 'netex-epip' });
   });
 
-  it.each(['gtfs', 'netex'])(
-    'opens a static %s archive with the transit viewer',
-    (name) => {
-      expect(
-        resolveViewer({ standard: { name }, nature: 'static' })
-      ).toMatchObject({ kind: 'viewer', viewer: { id: `transit-${name}` } });
-    }
-  );
-
-  it('does not open a transit archive of another nature yet', () => {
-    expect(
-      resolveViewer({ standard: { name: 'gtfs' }, nature: 'archive' })
-    ).toEqual({
+  it.each<[string, CatalogNature]>([
+    ['gtfs', 'archive'],
+    ['opendatahub-timeseries', 'archive'],
+    ['gtfs-rt', 'static'],
+  ])('does not open a %s distribution of nature %s yet', (name, nature) => {
+    expect(resolveViewer({ standard: { name }, nature })).toEqual({
       kind: 'unsupported-nature',
-      standard: 'gtfs',
-      nature: 'archive',
+      standard: name,
+      nature,
     });
   });
 
-  it.each<CatalogNature>(['archive', 'derived'])(
-    'does not support a %s timeseries distribution yet',
+  it.each([
+    ['a media type no row names', 'VehiclePosition', 'text/csv'],
+    ['an entity no row names', 'Shape', 'application/json'],
+    ['no entity', undefined, 'application/json'],
+    ['no media type', 'VehiclePosition', undefined],
+  ])('has no view yet for a realtime feed with %s', (_, entity, mediaType) => {
+    expect(
+      resolveViewer({
+        standard: { name: 'gtfs-rt', entity },
+        nature: 'realtime',
+        mediaType,
+      })
+    ).toEqual({ kind: 'unsupported-format', standard: 'gtfs-rt' });
+  });
+
+  it('reads the entity from the catalog, never from the access URL', () => {
+    const alerts = {
+      standard: { name: 'gtfs-rt' },
+      nature: 'realtime' as const,
+      mediaType: 'application/json',
+      accessURL:
+        'https://gtfs.api.opendatahub.com/v1/realtime/sta-time-tables/service-alerts',
+    };
+    expect(resolveViewer(alerts)).toEqual({
+      kind: 'unsupported-format',
+      standard: 'gtfs-rt',
+    });
+  });
+});
+
+describe('resolveViewer with wildcards', () => {
+  it.each<CatalogNature>(['static', 'realtime', 'archive'])(
+    'opens GBFS of nature %s',
     (nature) => {
       expect(
-        resolveViewer({ standard: { name: 'opendatahub-timeseries' }, nature })
-      ).toEqual({
-        kind: 'unsupported-nature',
-        standard: 'opendatahub-timeseries',
-        nature,
-      });
+        resolveViewer({
+          standard: { name: 'gbfs' },
+          nature,
+          mediaType: 'application/json',
+        })
+      ).toMatchObject({ kind: 'viewer', viewer: { id: 'gbfs' } });
     }
   );
+
+  it('opens every station type, with or without a media type', () => {
+    expect(
+      resolveViewer({
+        standard: { name: 'opendatahub-timeseries', entity: 'Flight' },
+        nature: 'static',
+      })
+    ).toMatchObject({ kind: 'viewer', viewer: { id: 'timeseries-stations' } });
+  });
 });

@@ -179,6 +179,7 @@ import ColumnConfigurationInvalidConfig from './ColumnConfigurationInvalidConfig
 import ColumnConfigurationSaveDialog from './ColumnConfigurationSaveDialog.vue';
 import ColumnSettings from './ColumnSettings.vue';
 import ColumnsList from './ColumnsList.vue';
+import { useRegisteredCells } from '../../../../../cellComponents/plugins/cellRegistry';
 import {
   useColumnConfigurationValidation,
   validateColumnConfiguration,
@@ -263,8 +264,10 @@ const addColumn = () => {
 const { configIssues, configIssueType, setConfigIssues } =
   useColumnConfigurationValidation();
 
+const cells = useRegisteredCells();
+
 const validateColumnConfigurationAndSetIssues = () => {
-  const { violations } = validateColumnConfiguration(columns.value);
+  const { violations } = validateColumnConfiguration(columns.value, cells);
   setConfigIssues([], violations);
 };
 
@@ -278,7 +281,8 @@ const { exportConfiguration, importConfiguration } =
   useColumnConfigurationImportExport(
     columns,
     applyChangesWithCheckpoint,
-    setConfigIssues
+    setConfigIssues,
+    cells
   );
 
 // Add route guards to reset component mode on navigation if the dataset changes

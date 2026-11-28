@@ -158,7 +158,10 @@ const showInCharts = async (station: { stype: string; scode: string }) => {
   const asked = props.selection;
   charts.value = 'loading';
   try {
-    const series = await stationChartSeries(station.stype, station.scode);
+    const series = await stationChartSeries({
+      ...station,
+      datasetId: summary.value?.datasetId,
+    });
     if (props.selection !== asked) return;
     if (series.length === 0) {
       charts.value = 'empty';

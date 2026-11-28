@@ -9,6 +9,20 @@ import viteConfig from './vite.config.ts';
 export default mergeConfig(
   viteConfig,
   defineConfig({
+    resolve: {
+      // The page harness (src/pages/__fixtures__/catalogPages.ts) installs the
+      // cells by this path to mount routes as main.ts does; main.ts installs
+      // every module's cells and row actions, so the harness gets them too. The
+      // alias goes when the frozen harness imports '@/appExtensions' itself
+      alias: [
+        {
+          find: /^@\/domain\/cellComponents\/plugins\/registerCellComponents$/,
+          replacement: fileURLToPath(
+            new URL('./src/appExtensions.ts', import.meta.url)
+          ),
+        },
+      ],
+    },
     test: {
       environment: 'happy-dom',
       // A cached module keeps the import.meta.glob of the run that cached it,

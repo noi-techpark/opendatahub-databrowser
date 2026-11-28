@@ -63,11 +63,11 @@ describe('the transit-graph client', () => {
   it('encodes an entity key as one path segment', async () => {
     await Promise.allSettled([
       transitGraphApi.entity(d, 'stop_times', '1.T0.1-111-26a-8.9.R~1'),
-      transitGraphApi.serviceDates(d, 'calendar', 'T0+w4#2'),
+      transitGraphApi.lens(d, 'calendar', 'T0+w4#2', 'dates'),
     ]);
     expect(transit.served).toEqual([
       `/${d}/stop_times/1.T0.1-111-26a-8.9.R~1`,
-      `/${d}/calendar/T0+w4#2/dates`,
+      `/${d}/calendar/T0+w4#2/lenses/dates`,
     ]);
   });
 
@@ -75,17 +75,48 @@ describe('the transit-graph client', () => {
     await Promise.allSettled([
       transitGraphApi.refs(d, 'trips', 'T1'),
       transitGraphApi.referrers(d, 'routes', 'R1'),
-      transitGraphApi.departures(d, 'stops', 'S1', '2026-12-01'),
-      transitGraphApi.stopSequence(d, 'trips', 'T1'),
+      transitGraphApi.lens(d, 'stops', 'S1', 'departures', {
+        date: '2026-12-01',
+      }),
+      transitGraphApi.lens(d, 'trips', 'T1', 'stop-sequence'),
+      transitGraphApi.lens(d, 'service_journey', 'SJ:1', 'passing-times'),
       transitGraphApi.search(d, 'bolzano stazione', 5),
     ]);
     expect(transit.served).toEqual([
       `/${d}/trips/T1/refs`,
       `/${d}/routes/R1/referrers`,
-      `/${d}/stops/S1/departures?date=2026-12-01`,
-      `/${d}/trips/T1/stop-sequence`,
+      `/${d}/stops/S1/lenses/departures?date=2026-12-01`,
+      `/${d}/trips/T1/lenses/stop-sequence`,
+      `/${d}/service_journey/SJ:1/lenses/passing-times`,
       `/${d}/search?q=bolzano+stazione&limit=5`,
     ]);
+  });
+
+  it.each([
+    ['stops', 'departures', 'departures'],
+    ['trips', 'stop-sequence', 'stop-sequence-frequency'],
+    ['calendar', 'dates', 'service-dates'],
+    ['service_journey', 'passing-times', 'netex-passing-times'],
+  ] as const)(
+    'answers the %s lens %s with its recorded document',
+    async (type, lens, golden) => {
+      transit.answers[`/${d}/${type}/X/lenses/${lens}`] = recorded(golden);
+      const answer = await transitGraphApi.lens(d, type, 'X', lens, {
+        date: '2026-12-01',
+      });
+      expect(answer.lens).toBe(lens);
+    }
+  );
+
+  it('refuses an answer of another lens', async () => {
+    transit.answers[`/${d}/trips/T1/lenses/stop-sequence`] =
+      recorded('service-dates');
+    await expect(
+      transitGraphApi.lens(d, 'trips', 'T1', 'stop-sequence')
+    ).rejects.toMatchObject({
+      constructor: TransitGraphError,
+      failure: 'failed',
+    });
   });
 
   it.each([

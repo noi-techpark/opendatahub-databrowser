@@ -313,6 +313,7 @@
       "stopType": "stops"
     }
   ],
+  "lens": "stop-sequence",
   "trip": "128.T0.1-111-26a-8.19.R",
   "version": "2026-11-27T00:06:12Z"
 }

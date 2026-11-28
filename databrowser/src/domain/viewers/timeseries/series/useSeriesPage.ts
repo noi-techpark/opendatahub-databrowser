@@ -22,7 +22,8 @@ import {
   SeriesRef,
   seriesKey,
 } from '../../../timeseries/seriesKey';
-import { historyUrl } from '../../../timeseries/timeseriesApi';
+import { SeriesScope } from '../../../timeseries/seriesScope';
+import { historyUrl, LatestQuery } from '../../../timeseries/timeseriesApi';
 import { errorReason } from '../../../timeseries/timeseriesErrors';
 import {
   useHistoryPage,
@@ -65,12 +66,33 @@ const toChartSeries = (
       };
 };
 
+// The latest value of one series within a scope: the series page reads it,
+// and its record checks that the scope holds the series
+export const seriesLatestQuery = (
+  scope: SeriesScope,
+  ref: SeriesRef
+): LatestQuery => {
+  const base = baseRef(ref);
+  return {
+    scope,
+    filters: {
+      types: [base.tname],
+      stations: [base.scode],
+      periods: [base.mperiod],
+    },
+    limit: 1,
+  };
+};
+
 /**
- * The page of one series or leaf: its latest value, its history over the
- * range of the address and, for a JSON series, the history of its ticked
- * leaves.
+ * The page of one series or leaf within its distribution's scope: its latest
+ * value, its history over the range of the address and, for a JSON series,
+ * the history of its ticked leaves.
  */
-export const useSeriesPage = (seriesRef: MaybeRef<SeriesRef>) => {
+export const useSeriesPage = (
+  seriesRef: MaybeRef<SeriesRef>,
+  scope: MaybeRef<SeriesScope>
+) => {
   const route = useRoute();
   const router = useRouter();
   const { t } = useI18n();
@@ -90,15 +112,7 @@ export const useSeriesPage = (seriesRef: MaybeRef<SeriesRef>) => {
 
   const base = computed(() => baseRef(toValue(seriesRef)));
   const latest = useLatestRows(
-    computed(() => ({
-      stype: base.value.stype,
-      filters: {
-        types: [base.value.tname],
-        stations: [base.value.scode],
-        periods: [base.value.mperiod],
-      },
-      limit: 1,
-    }))
+    computed(() => seriesLatestQuery(toValue(scope), toValue(seriesRef)))
   );
   const summary = computed(() =>
     latest.data.value?.rows.find((row) => row.key === seriesKey(base.value))
@@ -127,6 +141,7 @@ export const useSeriesPage = (seriesRef: MaybeRef<SeriesRef>) => {
   // The series' own request: drawn unless it is JSON, and shown on the JSON tab
   const isJson = computed(() => info.value.kind === 'json');
   const own = useHistoryPage(
+    computed(() => toValue(scope)),
     computed(() =>
       !isJson.value || state.value.tab === 'json'
         ? toValue(seriesRef)
@@ -142,7 +157,12 @@ export const useSeriesPage = (seriesRef: MaybeRef<SeriesRef>) => {
           .filter((ref): ref is SeriesRef => ref != null)
       : []
   );
-  const leafHistories = useSeriesHistories(leafRefs, range);
+  const leafHistories = useSeriesHistories(
+    computed(() =>
+      leafRefs.value.map((ref) => ({ scope: toValue(scope), ref }))
+    ),
+    range
+  );
 
   const errorText = (err: unknown) =>
     t(`timeseries.errors.${errorReason(err)}`);
@@ -187,7 +207,7 @@ export const useSeriesPage = (seriesRef: MaybeRef<SeriesRef>) => {
     requestUrl: computed(() =>
       range.value == null
         ? undefined
-        : historyUrl(toValue(seriesRef), range.value)
+        : historyUrl(toValue(scope), toValue(seriesRef), range.value)
     ),
   };
 };

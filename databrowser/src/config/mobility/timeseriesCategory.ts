@@ -2,8 +2,8 @@
 //
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
-import { CellComponent } from '../../domain/cellComponents/types';
 import { DetailElements } from '../../domain/datasets/config/types';
+import { timeseriesCell } from '../../domain/viewers/timeseries/cells/names';
 
 // The series of a station. The slug is the one of the former Measurements
 // category, so `#measurements` links still land here
@@ -16,7 +16,7 @@ export const timeseriesCategory: DetailElements = {
       properties: [
         {
           title: '',
-          component: CellComponent.SeriesTableCell,
+          component: timeseriesCell.SeriesTableCell,
           objectMapping: {
             stationType: 'data.0.stype',
             stationCode: 'data.0.scode',

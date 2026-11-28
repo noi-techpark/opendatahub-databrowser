@@ -1,0 +1,115 @@
+// SPDX-FileCopyrightText: NOI Techpark <digital@noi.bz.it>
+//
+// SPDX-License-Identifier: AGPL-3.0-or-later
+
+import type { AxiosAdapter, AxiosError } from 'axios';
+import {
+  catalog,
+  fixture,
+  http,
+  recordedAdapter,
+  type RecordedDistribution,
+} from '../../../../pages/__fixtures__/recordedHttp';
+
+// One station type cut to two origins, as the catalog seeds it (ADR 0042):
+// origin A has station 105 of the recorded responses, origin B station 900.
+// The timeseries API answers by the fixed query each request carries.
+
+const FLAT = 'https://mobility.api.opendatahub.com/v2/flat/ParkingStation';
+
+const distribution = (
+  id: string,
+  base: string,
+  path: string,
+  origin: string
+): RecordedDistribution => ({
+  ...catalog.distributions.find((d) => d.id === base)!,
+  id,
+  accessURL: `${FLAT}${path}?where=sorigin.eq.${origin}`,
+});
+
+export const originDistributions = [
+  distribution(
+    'parking-stations.a.static',
+    'parking-stations.inventory',
+    '',
+    'A'
+  ),
+  distribution(
+    'parking-stations.a.timeseries',
+    'parking-stations.latest',
+    '/*/latest',
+    'A'
+  ),
+  distribution(
+    'parking-stations.b.static',
+    'parking-stations.inventory',
+    '',
+    'B'
+  ),
+  distribution(
+    'parking-stations.b.timeseries',
+    'parking-stations.latest',
+    '/*/latest',
+    'B'
+  ),
+];
+
+type Row = { scode: string; tname: string; mperiod: number } & Record<
+  string,
+  unknown
+>;
+
+const recorded = fixture<{ data: Row[] }>('parking-station-record.json').data;
+
+const rowsOf: Record<string, Row[]> = {
+  A: recorded,
+  B: recorded.map((row) => ({ ...row, scode: '900', sname: 'B garage' })),
+};
+
+const matching = (rows: Row[], where: string, types: string) =>
+  rows.filter(
+    (row) =>
+      (!/scode\./.test(where) || where.includes(`"${row.scode}"`)) &&
+      (!/mperiod\./.test(where) || where.includes(String(row.mperiod))) &&
+      (types === '*' || types.split(',').includes(row.tname))
+  );
+
+const answer = (url: URL): unknown => {
+  const where = url.searchParams.get('where') ?? '';
+  const origin = /sorigin\.eq\.(\w+)/.exec(where)?.[1];
+  if (origin == null) return undefined;
+  const [, , , , types, at] = url.pathname.split('/');
+  // The station list of the inventory is the recorded one
+  if (types == null) return undefined;
+  const rows = matching(rowsOf[origin] ?? [], where, types);
+  if (at !== 'latest') {
+    // A history: two values of the one series asked for
+    return {
+      offset: 0,
+      limit: -1,
+      data:
+        rows.length === 0
+          ? []
+          : [
+              { mvalidtime: '2026-11-26T10:00:00.000Z', mvalue: 1 },
+              { mvalidtime: '2026-11-26T11:00:00.000Z', mvalue: 2 },
+            ],
+    };
+  }
+  const limit = Number(url.searchParams.get('limit') ?? 200);
+  return { offset: 0, limit, data: limit > 0 ? rows.slice(0, limit) : rows };
+};
+
+/** The recorded responses, with the answers of the two origins first. */
+export const originAdapter = (Error: typeof AxiosError): AxiosAdapter => {
+  const others = recordedAdapter(Error);
+  return async (config) => {
+    if (!/^https?:/.test(config.url ?? '')) return others(config);
+    const url = new URL(config.url!);
+    const data = answer(url);
+    if (data === undefined) return others(config);
+    http.served.push(`${url.pathname}${url.search}`);
+    return { data, status: 200, statusText: 'OK', headers: {}, config };
+  };
+};

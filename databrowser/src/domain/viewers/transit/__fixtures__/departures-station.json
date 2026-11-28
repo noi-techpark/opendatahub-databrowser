@@ -1,6 +1,7 @@
 {
   "date": "2026-12-01",
   "departures": [],
+  "lens": "departures",
   "skipped": {
     "lastStop": 0,
     "noPickup": 0,

@@ -3,10 +3,11 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
 import { TimeRange } from './ranges';
+import { SeriesScope } from './seriesScope';
 import { fetchSparklines, Sparkline } from './timeseriesApi';
 
 export type LoadSparkline = (
-  stype: string,
+  scope: SeriesScope,
   scode: string,
   tname: string,
   range: TimeRange,
@@ -20,7 +21,7 @@ interface Waiting {
 }
 
 interface Batch {
-  stype: string;
+  scope: SeriesScope;
   tname: string;
   range: TimeRange;
   waiting: Map<string, Waiting[]>;
@@ -35,6 +36,9 @@ export interface BatchLimits {
 }
 
 const FIVE_MINUTES = 300;
+
+// The period of a data type is the same in every scope of its station type
+const periodKey = (batch: Batch) => `${batch.scope.stype}~${batch.tname}`;
 
 const aborted = (signal?: AbortSignal) =>
   new DOMException(String(signal?.reason ?? 'aborted'), 'AbortError');
@@ -69,7 +73,7 @@ export const createSparklineBatcher = (
     }
     try {
       const sparklines = await fetchMany(
-        batch.stype,
+        batch.scope,
         batch.tname,
         batch.range,
         part,
@@ -79,7 +83,7 @@ export const createSparklineBatcher = (
         s == null ? [] : [s.period]
       );
       if (seen.length > 0) {
-        periods.set(`${batch.stype}~${batch.tname}`, Math.min(...seen));
+        periods.set(periodKey(batch), Math.min(...seen));
       }
       // A waiter that was aborted is settled already and ignores this
       for (const scode of part) {
@@ -97,7 +101,7 @@ export const createSparklineBatcher = (
     open.delete(key);
     if (batch == null) return;
     const scodes = [...batch.waiting.keys()];
-    const period = periods.get(`${batch.stype}~${batch.tname}`) ?? 0;
+    const period = periods.get(periodKey(batch)) ?? 0;
     const size =
       period >= FIVE_MINUTES ? limits.maxStations : limits.smallBatch;
     const parts: string[][] = [];
@@ -107,16 +111,16 @@ export const createSparklineBatcher = (
     await Promise.all(parts.map((part) => sendPart(batch, part)));
   };
 
-  return (stype, scode, tname, range, signal) =>
+  return (scope, scode, tname, range, signal) =>
     new Promise((resolve, reject) => {
       if (signal?.aborted) {
         reject(aborted(signal));
         return;
       }
-      const key = JSON.stringify([stype, tname, range.from, range.to]);
+      const key = JSON.stringify([scope, tname, range.from, range.to]);
       let batch = open.get(key);
       if (batch == null) {
-        batch = { stype, tname, range, waiting: new Map() };
+        batch = { scope, tname, range, waiting: new Map() };
         open.set(key, batch);
         setTimeout(() => send(key), wait);
       }

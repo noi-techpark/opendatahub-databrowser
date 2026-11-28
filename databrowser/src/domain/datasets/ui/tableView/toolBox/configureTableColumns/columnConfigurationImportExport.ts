@@ -3,6 +3,7 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
 import { Ref } from 'vue';
+import type { RegisteredComponent } from '../../../../../cellComponents/plugins/types';
 import { PropertyConfig } from '../../../../config/types';
 import { injectColumnConfiguration } from './columnConfiguration';
 import { validateColumnConfiguration } from './columnValidation';
@@ -12,7 +13,8 @@ export const useColumnConfigurationImportExport = (
   applyChangesWithCheckpoint: ReturnType<
     typeof injectColumnConfiguration
   >['applyChangesWithCheckpoint'],
-  setConfigIssues: (errors: string[], warnings: string[]) => void
+  setConfigIssues: (errors: string[], warnings: string[]) => void,
+  cells: readonly RegisteredComponent[]
 ) => {
   const exportConfiguration = () => {
     const dataStr =
@@ -43,8 +45,10 @@ export const useColumnConfigurationImportExport = (
               const importedColumns = JSON.parse(e.target.result);
               if (Array.isArray(importedColumns)) {
                 // Validate imported configuration
-                const { violations } =
-                  validateColumnConfiguration(importedColumns);
+                const { violations } = validateColumnConfiguration(
+                  importedColumns,
+                  cells
+                );
                 setConfigIssues([], violations);
 
                 columns.value = importedColumns;

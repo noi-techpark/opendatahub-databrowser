@@ -143,7 +143,7 @@ const lens = useQuery({
     props.id,
   ]),
   queryFn: () =>
-    transitGraphApi.serviceDates(props.distribution, props.type, props.id),
+    transitGraphApi.lens(props.distribution, props.type, props.id, 'dates'),
   retry: false,
 });
 

@@ -3,7 +3,7 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
 import type { MapFeatureInput } from '@odh/design-system/map';
-import type { RealtimeEntity } from '../types';
+import type { RealtimeEntity } from './format';
 
 // What the three realtime views show, read from GTFS-RT or SIRI. Nothing is
 // joined from other distributions: stops, routes and trips are their ids

@@ -76,6 +76,7 @@
     }
   ],
   "journeyPattern": "it:apb:ServiceJourneyPattern:90500B.26a100104:",
+  "lens": "passing-times",
   "serviceJourney": "it:apb:ServiceJourney:905003B-Holzer-5-1-85860:TA:",
   "version": "2026-11-27T00:53:00Z"
 }

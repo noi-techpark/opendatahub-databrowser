@@ -11,7 +11,7 @@ import { consentOptions } from './cookieconsent/consentOptions';
 import './cookieconsent/cookieconsent.css';
 import { configureDesignSystemMap } from './designSystem/configureMap';
 import { signIn } from './domain/auth/keycloak';
-import registerCellComponents from './domain/cellComponents/plugins/registerCellComponents';
+import appExtensions from './appExtensions';
 import { setupI18n } from './i18n';
 import './index.css';
 import { router } from './routes';
@@ -37,8 +37,8 @@ app.use(createHead());
 // Add TanStack query client (see https://tanstack.com/query/latest)
 app.use(VueQueryPlugin);
 
-// Register Vue cell render components globally for dynamic rendering
-app.use(registerCellComponents);
+// Register the cells and row actions of every module for dynamic rendering
+app.use(appExtensions);
 
 // Add cookie-banner
 app.use(CookieConsent, consentOptions);

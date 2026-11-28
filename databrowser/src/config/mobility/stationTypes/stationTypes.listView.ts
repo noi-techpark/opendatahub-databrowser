@@ -4,6 +4,7 @@
 
 import { CellComponent } from '../../../domain/cellComponents/types';
 import { ListViewConfig } from '../../../domain/datasets/config/types';
+import { timeseriesCell } from '../../../domain/viewers/timeseries/cells/names';
 
 export const stationTypesListView: ListViewConfig = {
   elements: [
@@ -21,7 +22,7 @@ export const stationTypesListView: ListViewConfig = {
     },
     {
       title: 'Last 24 h',
-      component: CellComponent.TimeseriesSparklineCell,
+      component: timeseriesCell.TimeseriesSparklineCell,
       class: 'w-40',
       sortable: false,
       filterable: false,
