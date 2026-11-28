@@ -2,8 +2,8 @@
 //
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
-import { resolveViewer } from '../viewers/registry';
-import { ViewerResolution } from '../viewers/types';
+import { resolveViewer } from './viewerLookup';
+import { ViewerResolution } from './viewerContract';
 import { AccessQuery, computeAccessLocation } from './accessLocation';
 import { adapterForFamily } from './adapters';
 import { Distribution } from './types';

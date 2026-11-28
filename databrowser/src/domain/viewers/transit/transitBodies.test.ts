@@ -117,7 +117,7 @@ beforeEach(() => {
 afterEach(() => closePage());
 
 describe('the list of an archive', () => {
-  it('has a tab per type of the archive, with its count', async () => {
+  it('has a tab per type that holds entities, with its count', async () => {
     answer('/routes', 'routes');
     const w = await openPage(`${page}?tab=routes`);
     await settle(() => rows(w).length > 0);
@@ -131,7 +131,6 @@ describe('the list of an archive', () => {
       'Calendar dates 148',
       'Frequencies 1',
       'Shapes 19',
-      'Translations 0',
       'operator_notes.txt 2',
     ]);
     expect(

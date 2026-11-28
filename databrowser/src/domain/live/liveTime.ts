@@ -2,14 +2,6 @@
 //
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
-import { format } from 'date-fns';
-import { DEFAULT_DATE_TIME_FORMAT } from '../../config/utils';
-
-export const dateTime = (ms: number) =>
-  format(ms, `${DEFAULT_DATE_TIME_FORMAT}:ss`);
-
-export const clockTime = (ms: number) => format(ms, 'HH:mm');
-
 /** An age in whole seconds as the `live.age` messages take it. */
 export const age = (seconds: number) => {
   const s = Math.max(0, Math.round(seconds));

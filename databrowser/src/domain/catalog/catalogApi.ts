@@ -5,7 +5,7 @@
 import axios from 'axios';
 import { catalogApiUrl } from '../../config/utils';
 import { toError } from '../utils/convertError';
-import { viewerStandards } from '../viewers/registry';
+import { listedStandards } from './viewerLookup';
 import {
   CatalogPage,
   CatalogTool,
@@ -88,7 +88,7 @@ export const fetchTools = async () =>
 
 export const fetchDistributionSummaries = (params: QueryParams = {}) =>
   getAllPages<DistributionSummary>('/distributions', {
-    standard: viewerStandards,
+    standard: [...listedStandards()],
     lifecycle: listedLifecycles,
     ...params,
   });
@@ -102,7 +102,9 @@ export const fetchAllDatasetSummaries = () =>
   getAllPages<DatasetSummary>('/datasets', {});
 
 export const fetchDatasetSummaries = () =>
-  getAllPages<DatasetSummary>('/datasets', { standard: viewerStandards });
+  getAllPages<DatasetSummary>('/datasets', {
+    standard: [...listedStandards()],
+  });
 
 export const fetchDataset = (id: string) =>
   catalogGet<Dataset>(`/datasets/${encodeURIComponent(id)}`);

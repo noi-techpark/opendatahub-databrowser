@@ -22,6 +22,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
           :label="label"
           :iconComponent="iconComponent"
           :selectedElementLabel="selectedLabel"
+          :described-by="describedBy"
           :data-test="`${id}-select-button`"
         />
         <SelectButton
@@ -37,6 +38,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
           ]"
           :inputButtonClasses="inputButtonClasses"
           :label="selectedLabel"
+          :described-by="describedBy"
           :data-test="`${id}-select-button`"
         />
 
@@ -120,6 +122,8 @@ const props = withDefaults(
     showValueAsLabelFallback?: boolean;
     zIndex?: number;
     extraButtonClasses?: string;
+    // The id of the hint that describes the select
+    describedBy?: string;
   }>(),
   {
     options: () => [],
@@ -134,6 +138,7 @@ const props = withDefaults(
     showValueAsLabelFallback: false,
     zIndex: undefined,
     extraButtonClasses: undefined,
+    describedBy: undefined,
   }
 );
 const {

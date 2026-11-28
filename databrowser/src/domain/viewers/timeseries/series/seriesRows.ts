@@ -2,8 +2,7 @@
 //
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
-import { format } from 'date-fns';
-import { DEFAULT_DATE_TIME_FORMAT } from '@/config/utils';
+import { formatDateTime } from '@/components/utils/dateTime';
 import { SeriesSummary } from '../../../timeseries/rows';
 import { SeriesInfo, seriesInfo } from '../../../timeseries/seriesInfo';
 import { listLeaves, ValueKind } from '../../../timeseries/valueKinds';
@@ -53,10 +52,7 @@ const toRow = (
   kind: info.kind,
   value: info.value,
   unit: info.unit,
-  validTime:
-    info.validTime == null
-      ? ''
-      : format(info.validTime, DEFAULT_DATE_TIME_FORMAT),
+  validTime: info.validTime == null ? '' : formatDateTime(info.validTime),
   mperiod: info.ref.mperiod,
   drawable: info.kind === 'number' || info.kind === 'string',
   ...extra,

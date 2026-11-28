@@ -121,3 +121,19 @@ export const rowModel = (
   });
   return { _id: row._id, display, cells };
 };
+
+/** A table row: a value the archive leaves empty reads "–" as in every column of the table. */
+export const tableRowModel = (
+  t: Translate,
+  type: TypeDescriptor,
+  row: Row,
+  targetLocation: TargetLocation
+): RowModel => {
+  const model = rowModel(t, type, row, targetLocation);
+  return {
+    ...model,
+    display: Object.fromEntries(
+      Object.entries(model.display).map(([name, text]) => [name, text ?? '–'])
+    ),
+  };
+};

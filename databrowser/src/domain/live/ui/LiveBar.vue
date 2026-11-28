@@ -6,7 +6,9 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 
 <!-- The sub-bar of a live distribution, in the place of the series page's
 Chart/JSON bar: the views of the one feed on the left, its read state, pause
-and read now on the right, and below them the choice a large feed asks for -->
+and read now on the right, and below them the choice a large feed asks for. On
+a phone the state is a row of its own at reading size: it is the page's most
+important fact -->
 <template>
   <ContentDivider />
   <nav class="bg-gray-50 text-sm" data-test="live-bar">
@@ -26,20 +28,22 @@ and read now on the right, and below them the choice a large feed asks for -->
       </div>
       <slot name="mode" />
       <div
-        class="ml-auto flex min-w-0 items-center gap-2 text-xs text-gray-700"
+        class="flex w-full min-w-0 items-center gap-2 pb-1 text-sm font-medium text-gray-950 md:ml-auto md:w-auto md:pb-0 md:text-xs md:font-normal md:text-gray-700"
         data-test="live-status"
       >
         <span
-          class="size-2 shrink-0 rounded-full"
+          class="size-2.5 shrink-0 rounded-full md:size-2"
           :class="dotClass"
           aria-hidden="true"
         />
-        <span class="truncate">{{ statusText }}</span>
+        <span class="min-w-0 flex-1 md:flex-none md:truncate">{{
+          statusText
+        }}</span>
         <ButtonCustom
           v-if="polled"
           :variant="Variant.ghost"
           :size="Size.xs"
-          class="flex h-6 shrink-0 items-center bg-white px-2 py-1"
+          class="flex h-8 shrink-0 items-center bg-white px-3 py-1 md:h-6 md:px-2"
           :aria-pressed="paused"
           data-test="live-pause"
           @click="emit('pause', !paused)"
@@ -50,7 +54,7 @@ and read now on the right, and below them the choice a large feed asks for -->
           v-if="polled || choice !== 'once'"
           :variant="Variant.ghost"
           :size="Size.xs"
-          class="flex h-6 shrink-0 items-center bg-white px-2 py-1"
+          class="flex h-8 shrink-0 items-center bg-white px-3 py-1 md:h-6 md:px-2"
           :disabled="paused"
           data-test="live-refresh"
           @click="emit('refresh')"

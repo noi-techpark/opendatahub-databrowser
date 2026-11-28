@@ -49,7 +49,7 @@ vi.mock('../registry', async (importOriginal) => {
       return () => h('p', { 'data-test': 'feed' }, term.value ?? 'no search');
     },
   });
-  const feed: import('../types').Viewer = {
+  const feed: import('../../catalog/viewerContract').Viewer = {
     id: 'feed',
     body: { list: async () => FeedBody },
     props: {},
@@ -77,12 +77,13 @@ vi.mock('../registry', async (importOriginal) => {
         viewer: feed,
       },
     ],
-    resolveViewer: (
-      distribution: Parameters<typeof actual.resolveViewer>[0]
-    ) =>
-      distribution.standard.name === 'feed'
-        ? { kind: 'viewer', viewer: feed }
-        : actual.resolveViewer(distribution),
+    // The lookup the setup file registered stays the one registered
+    viewerLookup: Object.assign(actual.viewerLookup, {
+      resolve: (distribution: Parameters<typeof actual.resolveViewer>[0]) =>
+        distribution.standard.name === 'feed'
+          ? { kind: 'viewer', viewer: feed }
+          : actual.resolveViewer(distribution),
+    }),
   };
 });
 

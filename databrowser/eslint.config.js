@@ -34,7 +34,8 @@ const standardComparisons = (files, ignores) => ({
 
 // Dependencies point inward (doc/developers/viewers.md): no module imports a
 // page; only pages and the router compose the home; the dataset shell, the
-// cells and the timeseries domain know no viewer, the viewers plug into them
+// cells, the catalog and the timeseries domain know no viewer, the viewers
+// plug into them
 const forbidden = {
   pages: {
     group: ['**/pages/**'],
@@ -56,6 +57,7 @@ const innerModules = [
   'src/domain/datasets/**',
   'src/domain/cellComponents/**',
   'src/domain/timeseries/**',
+  'src/domain/catalog/**',
 ];
 const importDirection = (name, files, ignores, patterns) => ({
   name: `app/import-direction-${name}`,

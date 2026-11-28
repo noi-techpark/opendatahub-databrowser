@@ -4,7 +4,7 @@
 
 import { reactiveComputed } from '@vueuse/core';
 import { MaybeRef, toRefs, toValue, watch } from 'vue';
-import { useRouter } from 'vue-router';
+import { useRouter, type Router } from 'vue-router';
 import {
   ViewConfigWithType,
   isSingleRecordViewConfig,
@@ -61,6 +61,10 @@ export const useComputeSingleRecordSlug = (
   return toRefs(result);
 };
 
+/** Leaves the address on the same page and query, without a hash that names no category. */
+export const dropRouteHash = (router: Router) =>
+  router.replace({ hash: '', query: router.currentRoute.value.query });
+
 export const useComputeSingleRecordSlugWithRouter = (
   view: MaybeRef<ViewConfigWithType | undefined>
 ) => {
@@ -76,12 +80,7 @@ export const useComputeSingleRecordSlugWithRouter = (
   watch(
     () => result.isSlugValid,
     (isSlugValid) => {
-      if (!isSlugValid) {
-        router.replace({
-          hash: '',
-          query: router.currentRoute.value.query,
-        });
-      }
+      if (!isSlugValid) dropRouteHash(router);
     }
   );
 

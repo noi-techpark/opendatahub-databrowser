@@ -17,7 +17,7 @@ import {
   viewerStandards,
   viewerTable,
 } from './registry';
-import type { ViewerDistribution } from './types';
+import type { ViewerDistribution } from '../catalog/viewerContract';
 
 // PR builds read the committed snapshot of the catalog, the scheduled check
 // a fresh copy of the live one (npm run catalog:check)

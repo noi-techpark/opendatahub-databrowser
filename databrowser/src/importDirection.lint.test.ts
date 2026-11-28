@@ -21,6 +21,7 @@ describe('the import direction', () => {
     ['src/domain/datasets/x.ts', '@/domain/viewers/shell/useViewerBody'],
     ['src/domain/cellComponents/x.ts', '../viewers/transit/cells'],
     ['src/domain/timeseries/x.ts', '../viewers/registry'],
+    ['src/domain/catalog/x.ts', '../viewers/registry'],
     ['src/domain/viewers/realtime/x.ts', '../../home/useNarrowScreen'],
     ['src/domain/live/ui/x.ts', '@/domain/home/ui/designLabels'],
     ['src/domain/timeseries/charts/x.ts', '../../home/ui/ViewSwitch.vue'],

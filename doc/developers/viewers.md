@@ -56,21 +56,22 @@ changed" to users with a saved view, it loses nothing.
 
 ## 2. The viewer contract
 
-`src/domain/viewers/` holds `types.ts`, `defineViewer.ts`, `registry.ts`, `extensions.ts`, `shell/`
+`src/domain/viewers/` holds `defineViewer.ts`, `registry.ts`, `extensions.ts`, `shell/`
 and one folder per format or family. Only `registry.ts` imports the folders' `index.ts`, only
 `extensions.ts` their `cells/` and row actions. Folders never import each other.
 
 **Dependencies point inward.** The viewers plug into the dataset shell, never the reverse: the header's
 contract lives beside the header in `datasets/ui/header/` (`bodyHeader.ts`, the bindings a body hands
 the header; `headerCapabilities.ts`, the controls it shows, read from the catalog context store's
-`capabilities`; `recordNavigation.ts`) and a viewer imports it. `datasets/`, `cellComponents/` and
-`timeseries/` import no viewer; no module imports a page; only `pages/` and `routes.ts` import
+`capabilities`; `recordNavigation.ts`) and the viewer contract (`Viewer`, `Capabilities`,
+`ViewerResolution`) lives in `catalog/viewerContract.ts` and a viewer imports it. `datasets/`, `cellComponents/`,
+`catalog/` and `timeseries/` import no viewer; no module imports a page; only `pages/` and `routes.ts` import
 `home/`. ESLint enforces these (`app/import-direction-*` in `eslint.config.js`, pinned by
 `src/importDirection.lint.test.ts`).
 
 ```ts
-// src/domain/viewers/types.ts; HeaderCapabilities (datasets/ui/header/headerCapabilities.ts)
-// holds export, edit, languages, search, filters and columns
+// src/domain/catalog/viewerContract.ts, beside the catalog that reads it; HeaderCapabilities
+// there holds export, edit, languages, search, filters and columns
 export interface Capabilities extends HeaderCapabilities {
   charts: 'series' | 'stations' | 'none'; // what /charts draws of a record
   feed: boolean;      // the body reads the access URL as one feed: a pasted copy opens it
@@ -116,12 +117,15 @@ distribution could match both), so at most one row matches. `resolveViewer` retu
 takes the nature) or `unsupported-format` (the entity or media type is in no row): the picker lists
 these and the gate shows "not supported yet".
 
-**What reads the table.** The catalog store, the picker and the route gate through `resolveViewer`;
+**What reads the table.** The catalog reads it through `catalog/viewerLookup.ts` (`resolveViewer`,
+`familyCapabilities`, `listedStandards`, `chartsOf`), a port the registry fills at wiring time
+(`appExtensions.ts` calls `registerViewerLookup(viewerLookup)`; tests do it in
+`src/test/viewerLookup.setup.ts`), so `catalog/` never imports a viewer. The catalog store, the picker and the route gate use it;
 the home map through a row's `live` layer (`viewers/distributionLiveFeed.ts`; `live/` imports no
 viewer); a pasted URL through
-`capabilities.feed` (`home/resolveUrl.ts`); the charts page (through `catalog/distributionCharts.ts`)
-and the home's "Show in charts" through `capabilities.charts`; a legacy path route without a distribution through `familyViewers`, the
-explicit viewer of each API family. ESLint forbids comparing a standard-name literal anywhere in
+`capabilities.feed` (`home/resolveUrl.ts`); the charts page (`chartsOf`)
+and the home's "Show in charts" through `capabilities.charts`; a legacy path route without a distribution through `familyCapabilities`, which the registry
+answers from `familyViewers`, the explicit viewer of each API family. ESLint forbids comparing a standard-name literal anywhere in
 `src/domain/**` and `src/pages/**` outside tests: only the rows name standards.
 
 **Cells and row actions.** A folder declares its cells in `cells/names.ts` (the names its columns put
@@ -131,8 +135,7 @@ in `component`) and `cells/index.ts` (the registrations), its row actions as a n
 viewers' plugin, and `main.ts` installs it; `cellComponents/` and `datasets/` import no viewer and
 read what was registered (`useRegisteredCells`, `useRowActionRegistry`). A name taken twice is
 refused at install and by `extensions.test.ts`. The page harness of the tests installs the cells by
-the core plugin's path, which `vitest.config.ts` points at `appExtensions.ts`. `extensions.ts` is
-apart from `registry.ts` because cells import the stores that read the registry.
+the core plugin's path, which `vitest.config.ts` points at `appExtensions.ts`.
 
 **API families.** `src/domain/catalog/adapters.ts` stays the small family module (`content`,
 `timeseries`: `standard`, `domain`, `combinableParameters`, `applyArea`). Its `adapterForDomain`
@@ -343,9 +346,17 @@ removed.
 3. Add one row per catalog key to `viewerTable` in `registry.ts`; use `*` only for a fact it ignores.
 4. Add one distribution per row to `__fixtures__/seed-distributions.json`, as the catalog seeds register it.
 5. With cells or row actions: `cells/names.ts`, `cells/index.ts`, and one line in `extensions.ts`.
+6. With a layer on the home map: `live` on the row names the decoder (`live/liveFeed.ts`).
+7. A record body that is not the configured detail draws through the shared pieces, not a page of its
+   own: `RecordSubBar`, `GeneratedDetail` with a config built from `datasets/ui/common/generatedDetail.ts`
+   (`detailCategory`, `detailSection`, `textProperty`, `urlProperty`; see `realtime/alertDetail.ts`,
+   `gbfs/systemDetail.ts`, `transit/detailConfig.ts`), `ToolBoxField` with the `*Custom` controls for its
+   filters, `LivePageBar` for a live page, and the one date formatter `components/utils/dateTime.ts`.
+   A viewer whose record bodies show less of the header than its list sets `recordCapabilities`.
 
-Nothing in `pages/`, `routes.ts`, the shell, the header, `cellComponents/`, `datasets/`, `live/`,
-`home/` or another viewer changes.
+Nothing in `pages/`, `routes.ts`, the shell, the header, `catalog/`, `cellComponents/`, `datasets/`,
+`live/`, `home/` or another viewer changes: the catalog asks the viewers through
+`catalog/viewerLookup.ts`, which `appExtensions.ts` fills with the registry.
 
 ## 5. Migration
 
@@ -419,7 +430,15 @@ supported yet" states.
 - The viewer registry stays out of the map web component, which keeps reading catalog data
   (`preview != null`) and does not bundle it.
 - No fetch in components and no network in tests.
-- No state a reload loses.
+- No state a reload loses: the filter, the tab and the feed or category a page shows are in its address
+  (query or hash), never in a ref alone.
+- No raw `<select>` or `<input>` in a viewer: `SelectCustom`, `InputCustom`, `CheckboxCustom` and
+  `ToolBoxField`, so every filter looks alike.
+- No layout flag on a shared table for the phone: `TableContent` decides from `useNarrowScreen` (the row is
+  the link, the column holds the actions), so no viewer passes one.
+- No second date format or enum label: `formatDateTime` and `enumText` (`live/liveText.ts`) write them.
+- No import of a viewer from `catalog/`, `datasets/`, `cellComponents/` or `timeseries/`: they declare
+  the contract (`catalog/viewerContract.ts`) and the viewers plug into it.
 - No renamed registry key without accepting "base changed" for saved views.
 - No category slug renamed (`#measurements` stays).
 - No re-export shims left after a move.

@@ -7,6 +7,7 @@ import vue from '@vitejs/plugin-vue';
 import dns from 'dns';
 import { defineConfig } from 'vite';
 import path from 'path';
+import { robotsMeta } from './vite.config.robots';
 
 dns.setDefaultResultOrder('verbatim');
 
@@ -28,6 +29,7 @@ export default defineConfig({
   plugins: [
     vue(),
     tailwindcss(),
+    robotsMeta(),
     // TODO: Check if the setting below is necessary, it seems to work also without it,
     // no warnings are shown in developer console
     // See https://v3.vuejs.org/guide/web-components.html#using-custom-elements-in-vue
@@ -41,6 +43,6 @@ export default defineConfig({
     // }),
   ],
   worker: {
-    format: 'es'
+    format: 'es',
   },
 });

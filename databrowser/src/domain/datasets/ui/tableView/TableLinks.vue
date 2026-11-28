@@ -7,8 +7,8 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 <template>
   <div
     :class="
-      compact
-        ? 'grid grid-cols-1 gap-2 text-green-400 md:grid-cols-2'
+      single
+        ? 'grid grid-cols-1 gap-2 text-green-400'
         : 'grid grid-cols-2 gap-2 text-green-400'
     "
   >
@@ -65,7 +65,8 @@ defineProps<{
   showForceSync: boolean;
   showPush: boolean;
   rowActions: RowAction[];
-  compact?: boolean;
+  // The row is the link to its record, so the actions are all this holds
+  single?: boolean;
 }>();
 
 const emit = defineEmits<{

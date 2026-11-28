@@ -8,6 +8,7 @@ import { router } from '@/routes';
 import {
   closePage,
   dataRequests,
+  headerControls,
   openPage,
   settle,
   tableReady,
@@ -239,6 +240,24 @@ describe('the series list', () => {
   });
 });
 
+describe('the header of the series viewer', () => {
+  const recordUrl = (key: string) =>
+    `/catalog/distributions/parking-stations.latest/records/${encodeURIComponent(key)}`;
+
+  it('offers the filters on the list of series', async () => {
+    const w = await openPage('/catalog/distributions/parking-stations.latest');
+    await settle(tableReady);
+    expect(headerControls(w).filters).toBe('enabled');
+  });
+
+  it('offers no filters on one series, which the list alone has', async () => {
+    answerHistory(ref('occupied'), [30, 33]);
+    const w = await openPage(recordUrl(seriesKey(ref('occupied'))));
+    await settle((w) => w.find('[data-test="series-facts"]').exists());
+    expect(headerControls(w).filters).toBe('absent');
+  });
+});
+
 describe('the series page', () => {
   const recordUrl = (key: string, search = '') =>
     `/catalog/distributions/parking-stations.latest/records/${encodeURIComponent(key)}${search}`;
@@ -289,8 +308,8 @@ describe('the series page', () => {
     await settle((w) => w.find('[data-test="series-clamped"]').exists());
     expect(w.find('[data-test="series-clamped"]').text()).toContain('5 days');
 
-    await w.find('[data-test="range-from"]').setValue('2026-11-01T00:00');
-    await w.find('[data-test="range-to"]').setValue('2026-11-20T00:00');
+    await w.find('[data-test="range-from"] input').setValue('2026-11-01T00:00');
+    await w.find('[data-test="range-to"] input').setValue('2026-11-20T00:00');
     await w.find('[data-test="range-custom-form"]').trigger('submit');
     await flushPromises();
     expect(w.find('[data-test="range-refusal"]').text()).toBe(

@@ -4,23 +4,38 @@ SPDX-FileCopyrightText: NOI Techpark <digital@noi.bz.it>
 SPDX-License-Identifier: AGPL-3.0-or-later
 -->
 
-<!-- One quiet line: the version served, when it was loaded, and the layers
-that compose its descriptor; a layer opens what it adds -->
+<!-- One quiet line: when the archive was loaded, with its version in the popup,
+and the layers that compose its descriptor; a layer opens what it adds -->
 <template>
   <ContentAlignmentX
     class="flex flex-wrap items-center gap-x-2 gap-y-1 py-1.5 text-xs text-gray-700"
     data-test="transit-version"
   >
-    <span>
-      {{ t('viewers.transit.version.label') }}
-      <b class="font-semibold text-gray-950" :title="version.version">{{
-        stamp(version.version)
-      }}</b>
-    </span>
-    <span aria-hidden="true">·</span>
-    <span>{{
-      t('viewers.transit.version.loaded', { at: stamp(version.loadedAt) })
-    }}</span>
+    <PopoverCustom has-arrow>
+      <template #trigger>
+        <PopoverCustomButton
+          class="rounded-sm underline decoration-dotted underline-offset-2 focus-visible:ring-2 focus-visible:ring-green-500 focus-visible:outline-hidden"
+          :title="t('viewers.transit.version.info')"
+          data-test="transit-version-info"
+        >
+          {{
+            t('viewers.transit.version.loaded', {
+              at: formatDateTimeText(version.loadedAt),
+            })
+          }}
+        </PopoverCustomButton>
+      </template>
+      <template #container>
+        <PopoverCustomPanel>
+          <PopoverContent class="max-w-xs text-sm">
+            <p class="font-semibold">
+              {{ t('viewers.transit.version.label') }}
+            </p>
+            <p class="font-mono text-xs break-all">{{ version.version }}</p>
+          </PopoverContent>
+        </PopoverCustomPanel>
+      </template>
+    </PopoverCustom>
     <span aria-hidden="true">·</span>
     <span class="flex flex-wrap items-center gap-1">
       <template v-for="(layer, index) in version.layers" :key="layer.id">
@@ -62,6 +77,7 @@ that compose its descriptor; a layer opens what it adds -->
 <script setup lang="ts">
 import { useI18n } from 'vue-i18n';
 import ContentAlignmentX from '@/components/content/ContentAlignmentX.vue';
+import { formatDateTimeText } from '@/components/utils/dateTime';
 import PopoverContent from '@/components/popover/PopoverContent.vue';
 import PopoverCustom from '@/components/popover/PopoverCustom.vue';
 import PopoverCustomButton from '@/components/popover/PopoverCustomButton.vue';
@@ -71,9 +87,6 @@ import type { GraphVersion } from './api/types';
 const props = defineProps<{ version: GraphVersion }>();
 
 const { t } = useI18n();
-
-// A source version is free text, most often an RFC 3339 time
-const stamp = (value: string) => value.slice(0, 16).replace('T', ' ');
 
 const typedBy = (layer: string) =>
   props.version.types.filter((type) => type.present && type.layer === layer)

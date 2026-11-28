@@ -72,7 +72,6 @@ body's own URL keys, keyset pages with the exact count of matches -->
           :cols="cols"
           :show-detail="true"
           :record-location="rowLocation"
-          compact-links
         />
       </div>
 
@@ -124,7 +123,7 @@ import FilterChips from '../../datasets/ui/tableView/filter/FilterChips.vue';
 import { provideBodyHeader } from '@/domain/datasets/ui/header/bodyHeader';
 import { failureOfError, minSearchLength } from './api/transitGraphApi';
 import type { GraphVersion } from './api/types';
-import { rowModel, tableConfig } from './listConfig';
+import { tableConfig, tableRowModel } from './listConfig';
 import TransitFailure from './TransitFailure.vue';
 import TransitFilters from './TransitFilters.vue';
 import TransitTypeTabs from './TransitTypeTabs.vue';
@@ -193,7 +192,7 @@ const records = computed(() => {
     page.value == null || current == null
       ? loadingRows
       : page.value.items.map((row) =>
-          rowModel(t, current, row, targetLocation.value)
+          tableRowModel(t, current, row, targetLocation.value)
         );
   return computeRecordRows(cols.value, rows, (row) => row._id);
 });

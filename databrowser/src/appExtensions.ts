@@ -4,15 +4,19 @@
 
 import type { Plugin } from 'vue';
 import registerCellComponents from './domain/cellComponents/plugins/registerCellComponents';
+import { registerViewerLookup } from './domain/catalog/viewerLookup';
 import { liveCellsPlugin } from './domain/live/cells';
 import { viewerExtensions } from './domain/viewers/extensions';
+import { viewerLookup } from './domain/viewers/registry';
 
 /**
- * The cells and row actions of every module, registered by name at wiring
- * time: the core cells, then those the live pages and the viewers bring.
+ * What modules bring, registered at wiring time: the core cells, then those
+ * the live pages and the viewers bring, and the lookup that lets the catalog
+ * ask the viewers without importing them.
  */
 const appExtensions: Plugin = {
   install(app) {
+    registerViewerLookup(viewerLookup);
     app.use(registerCellComponents);
     app.use(liveCellsPlugin);
     app.use(viewerExtensions);

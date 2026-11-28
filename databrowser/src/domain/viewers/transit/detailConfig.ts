@@ -8,11 +8,17 @@ import type {
   DetailElements,
   PropertyConfig,
 } from '../../datasets/config/types';
+import {
+  detailCategory,
+  detailSection,
+  noticeProperty,
+  type Translate,
+} from '../../datasets/ui/common/generatedDetail';
 import type { DetailViewConfigWithType } from '../../datasets/view/types';
 import type { Entity, Reference, Referrer, TypeDescriptor } from './api/types';
 import { lensComponents } from './lenses/lensComponents';
 import { isNodeType, rowModel, type RowModel } from './listConfig';
-import { countText, type CellValue, type Translate } from './present';
+import { countText, type CellValue } from './present';
 import { transitCell } from './cells/names';
 
 export interface RecordData extends RowModel {
@@ -36,12 +42,6 @@ const valueCell = (title: string, path: string): PropertyConfig => ({
   title,
   component: transitCell.TransitValueCell,
   objectMapping: { cell: path },
-});
-
-const noneProperty = (path: string): PropertyConfig => ({
-  title: '',
-  component: CellComponent.StringCell,
-  objectMapping: { text: path },
 });
 
 const columnTitle = (type: TypeDescriptor, name: string) =>
@@ -79,28 +79,21 @@ const category = (
   slug: string,
   subcategory: string,
   properties: PropertyConfig[]
-): DetailElements => ({
-  name,
-  slug,
-  subcategories: [{ name: subcategory, properties }],
-});
+): DetailElements =>
+  detailCategory(name, slug, [detailSection(subcategory, properties)]);
 
 // Main holds the typed values, References what the entity points to,
 // Referenced by what points to it, then one category per lens and, for a
 // kind no layer types, its XML. The categories depend on the type alone, so
 // a category in the URL stays valid while the references load
-type CategoryText = (
-  key: string,
-  named?: Record<string, string | number>
-) => string;
 
-const mainCategory = (text: CategoryText, type: TypeDescriptor) =>
+const mainCategory = (text: Translate, type: TypeDescriptor) =>
   category(
     text('main'),
     'main',
     isNodeType(type)
       ? text('untyped', { title: type.title })
-      : text('typed', { title: type.title, layer: type.layer ?? '' }),
+      : text('typed', { title: type.title }),
     type.columns
       .filter((c) => c.ref == null && c.type !== 'refs' && c.type !== 'xml')
       .map((c) => ({
@@ -112,7 +105,7 @@ const mainCategory = (text: CategoryText, type: TypeDescriptor) =>
 
 const referencesCategory = (
   t: Translate,
-  text: CategoryText,
+  text: Translate,
   type: TypeDescriptor,
   refs: Reference[],
   links: DetailLinks
@@ -122,12 +115,12 @@ const referencesCategory = (
     'references',
     text('referencesHint'),
     refs.length === 0
-      ? [noneProperty('none.refs')]
+      ? [noticeProperty('none.refs')]
       : refs.map((ref, i) => referenceProperty(t, type, ref, i, links))
   );
 
 const referrersCategory = (
-  text: CategoryText,
+  text: Translate,
   referrers: Referrer[],
   links: DetailLinks
 ) =>
@@ -136,7 +129,7 @@ const referrersCategory = (
     'referenced-by',
     text('referencedByHint'),
     referrers.length === 0
-      ? [noneProperty('none.referrers')]
+      ? [noticeProperty('none.referrers')]
       : referrers.map((r, i) =>
           valueCell(
             text('referrer', {
@@ -149,11 +142,11 @@ const referrersCategory = (
   );
 
 // One category per lens of the type that the databrowser draws
-const lensCategories = (text: CategoryText, type: TypeDescriptor) =>
+const lensCategories = (text: Translate, type: TypeDescriptor) =>
   type.lenses
     .filter((lens) => lens.name in lensComponents)
     .map((lens) =>
-      category(lens.title, lens.name, text('lensHint', { layer: lens.layer }), [
+      category(lens.title, lens.name, text('lensHint'), [
         {
           title: '',
           component: transitCell.TransitLensCell,
@@ -168,7 +161,7 @@ const lensCategories = (text: CategoryText, type: TypeDescriptor) =>
     );
 
 // The element of a node as the document has it, when the type has one
-const xmlCategories = (text: CategoryText, type: TypeDescriptor) => {
+const xmlCategories = (text: Translate, type: TypeDescriptor) => {
   const xml = type.columns.filter((c) => c.type === 'xml');
   return xml.length === 0
     ? []
@@ -200,7 +193,7 @@ export const detailConfig = (
   referrers: Referrer[],
   links: DetailLinks
 ): DetailViewConfigWithType => {
-  const text: CategoryText = (key, named) =>
+  const text: Translate = (key, named) =>
     t(`viewers.transit.detail.${key}`, named);
   return {
     type: 'detail',

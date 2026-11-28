@@ -5,7 +5,7 @@
 import { storeToRefs } from 'pinia';
 import { computed, defineAsyncComponent } from 'vue';
 import { useCatalogContextStore } from '../../catalog/catalogContextStore';
-import { Viewer } from '../types';
+import { Viewer } from '../../catalog/viewerContract';
 
 /**
  * The body the viewer of the current distribution renders on a page, with

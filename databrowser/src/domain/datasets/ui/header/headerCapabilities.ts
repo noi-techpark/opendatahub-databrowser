@@ -5,16 +5,7 @@
 import { storeToRefs } from 'pinia';
 import { computed } from 'vue';
 import { useCatalogContextStore } from '../../../catalog/catalogContextStore';
-
-/** The controls of the header a body offers; a viewer declares them. */
-export interface HeaderCapabilities {
-  export: boolean; // Export panel
-  edit: boolean; // Edit, New, Duplicate, Delete (with a token)
-  languages: boolean; // language picker and the `language` key
-  search: boolean; // header search box
-  filters: boolean; // Filters toolbox section and filter chips
-  columns: boolean; // View (authored/generated) and Attributes
-}
+import type { HeaderCapabilities } from '../../../catalog/viewerContract';
 
 // While the viewer is not known, and on a path route of a domain without an
 // API family, the page offers what a configured table offers

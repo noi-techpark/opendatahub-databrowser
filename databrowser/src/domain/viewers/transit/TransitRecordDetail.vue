@@ -9,17 +9,13 @@ the descriptor, one category each for the entity, its references, its
 referrers, its lenses and its XML, with the left rail of categories and the
 category in the hash -->
 <template>
-  <div class="flex md:overflow-y-auto" data-test="transit-detail">
-    <MainAndSubCategories
-      :data="data"
-      :categories="categories"
-      :sub-categories="subCategories"
-      :current-category="currentCategory"
-      :slug="slug"
-      :show-edit-hint="false"
-      :editable="false"
-    />
-  </div>
+  <GeneratedDetail
+    :view="view"
+    :data="data"
+    v-model:slug="slug"
+    :loading="isLoading"
+    data-test="transit-detail"
+  />
   <ContentAlignmentX v-if="slug === 'references'" class="pb-6">
     <TransitFailure
       v-if="references.query.isFetchNextPageError.value"
@@ -42,17 +38,13 @@ category in the hash -->
 </template>
 
 <script setup lang="ts">
-import { computed } from 'vue';
+import { computed, ref } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { useRouter } from 'vue-router';
 import ButtonCustom from '@/components/button/ButtonCustom.vue';
 import { Size } from '@/components/button/types';
 import ContentAlignmentX from '@/components/content/ContentAlignmentX.vue';
-import MainAndSubCategories from '../../datasets/ui/common/MainAndSubCategories.vue';
-import { computeSingleRecordCategories } from '../../datasets/ui/common/load/singleRecordCategories';
-import { computeSingleRecordCurrentCategory } from '../../datasets/ui/common/load/singleRecordCurrentCategories';
-import { useComputeSingleRecordSlugWithRouter } from '../../datasets/ui/common/load/singleRecordSlug';
-import { computeSingleRecordSubcategories } from '../../datasets/ui/common/load/singleRecordSubcategories';
+import GeneratedDetail from '../../datasets/ui/common/GeneratedDetail.vue';
 import { failureOfError } from './api/transitGraphApi';
 import type { TypeDescriptor } from './api/types';
 import { detailConfig, recordData } from './detailConfig';
@@ -117,14 +109,6 @@ const data = computed(() => {
       });
 });
 
-const { slug } = useComputeSingleRecordSlugWithRouter(view);
-const categories = computed(() =>
-  computeSingleRecordCategories(view.value, false)
-);
-const currentCategory = computed(() =>
-  computeSingleRecordCurrentCategory(categories.value, slug.value)
-);
-const subCategories = computed(() =>
-  computeSingleRecordSubcategories(isLoading.value, currentCategory.value)
-);
+// The References category pages its own list, so the view tells which is open
+const slug = ref('');
 </script>

@@ -18,7 +18,6 @@ timetables: one row each, a trip opens as a record -->
         :cols="cols"
         :show-detail="true"
         :record-location="recordLocation"
-        compact-links
       />
       <p
         v-if="records.length === 0"

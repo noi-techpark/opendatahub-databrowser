@@ -9,16 +9,16 @@ not count and why, so a missing departure can be explained -->
 <template>
   <section class="flex flex-col gap-3" data-test="transit-departures">
     <div class="flex flex-wrap items-end gap-3">
-      <label class="flex flex-col gap-1 text-sm">
-        <span class="font-semibold">{{ text('day') }}</span>
-        <input
+      <ToolBoxField v-slot="{ id }" :label="text('day')">
+        <InputCustom
+          :id="id"
+          :model-value="date"
           type="date"
-          class="rounded-sm border-gray-400 text-sm"
-          :value="date"
+          input-classes="text-sm"
           data-test="transit-departures-date"
-          @change="setDate(($event.target as HTMLInputElement).value)"
+          @update:model-value="setDate(String($event))"
         />
-      </label>
+      </ToolBoxField>
       <p v-if="lens.data.value" class="pb-2 text-sm text-gray-700">
         {{
           text('summary', {
@@ -67,6 +67,8 @@ not count and why, so a missing departure can be explained -->
 import { useQueries, useQuery } from '@tanstack/vue-query';
 import { computed, watch } from 'vue';
 import { useI18n } from 'vue-i18n';
+import InputCustom from '@/components/input/InputCustom.vue';
+import ToolBoxField from '../../../datasets/ui/toolBox/ToolBoxField.vue';
 import TableContent from '../../../datasets/ui/tableView/TableContent.vue';
 import { computeRecordRows } from '../../../datasets/ui/tableView/load/tableRows';
 import { failureOfError, transitGraphApi } from '../api/transitGraphApi';

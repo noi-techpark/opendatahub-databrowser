@@ -6,7 +6,8 @@ import { computed, type Ref } from 'vue';
 import { useI18n } from 'vue-i18n';
 import type { LivePolicy } from '../../live/liveFeed';
 import type { LiveSize } from '../../live/livePoller';
-import { byteSize, dateTime } from '../../live/liveTime';
+import { formatDateTime } from '@/components/utils/dateTime';
+import { byteSize } from '../../live/liveTime';
 import type { RealtimeFormat } from './format';
 import type { RealtimeFeed } from './model';
 
@@ -33,7 +34,7 @@ export const useFeedFacts = (
         fact.value == null
           ? '–'
           : fact.time
-            ? dateTime(Number(fact.value))
+            ? formatDateTime(Number(fact.value), { seconds: true })
             : String(fact.value),
     })),
     {

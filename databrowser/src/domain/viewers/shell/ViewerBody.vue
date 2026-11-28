@@ -11,7 +11,7 @@ page puts it in its layout -->
 </template>
 
 <script setup lang="ts">
-import type { Viewer } from '../types';
+import type { Viewer } from '../../catalog/viewerContract';
 import { useViewerBody } from './useViewerBody';
 
 const props = defineProps<{ page: keyof Viewer['body'] }>();

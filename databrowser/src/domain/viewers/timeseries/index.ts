@@ -52,4 +52,5 @@ export const timeseriesSeriesViewer = defineViewer({
     charts: 'series',
     feed: false,
   },
+  recordCapabilities: { filters: false },
 });

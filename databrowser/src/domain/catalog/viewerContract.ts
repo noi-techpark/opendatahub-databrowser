@@ -3,15 +3,24 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
 import type { Component } from 'vue';
-import type { DistributionAdapter } from '../catalog/adapters';
-import type { CatalogNature, Distribution } from '../catalog/types';
-import type { HeaderCapabilities } from '../datasets/ui/header/headerCapabilities';
+import type { DistributionAdapter } from './adapters';
+import type { CatalogNature, Distribution } from './types';
 
 export type Lazy = () => Promise<Component>;
 
 /** The catalog facts a registry row is keyed by. */
 export type ViewerDistribution = Pick<Distribution, 'standard' | 'nature'> &
   Partial<Pick<Distribution, 'mediaType'>>;
+
+/** The controls of the header a body offers; a viewer declares them. */
+export interface HeaderCapabilities {
+  export: boolean; // Export panel
+  edit: boolean; // Edit, New, Duplicate, Delete (with a token)
+  languages: boolean; // language picker and the `language` key
+  search: boolean; // header search box
+  filters: boolean; // Filters toolbox section and filter chips
+  columns: boolean; // View (authored/generated) and Attributes
+}
 
 export interface Capabilities extends HeaderCapabilities {
   // What the charts page draws of a record: the record as a series, the
@@ -35,6 +44,9 @@ export interface Viewer {
   // none and loads no configured record
   ownsRecordNavigation: boolean;
   capabilities: Capabilities;
+  // What a record body of its own shows of the header instead, where it
+  // differs: search and filters of the list mean nothing on one record
+  recordCapabilities?: Partial<HeaderCapabilities>;
 }
 
 export type ViewerResolution =

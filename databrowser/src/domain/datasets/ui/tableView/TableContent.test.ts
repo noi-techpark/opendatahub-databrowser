@@ -4,10 +4,10 @@
 
 import { flushPromises, mount } from '@vue/test-utils';
 import { createPinia } from 'pinia';
-import { computed, defineComponent, h, ref } from 'vue';
+import { Component, computed, defineComponent, h, ref } from 'vue';
 import { createI18n } from 'vue-i18n';
 import { createMemoryHistory, createRouter } from 'vue-router';
-import { describe, expect, it, vi } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import en from '@/locales/en.json';
 import { useHeaderAlert } from '@/layouts/useHeaderAlert';
 import TableContent from './TableContent.vue';
@@ -50,7 +50,8 @@ const rows: RecordValues[] = [
 const render = async (
   props: Partial<InstanceType<typeof TableContent>['$props']> = {},
   slots = {},
-  errorHandler?: (error: unknown) => void
+  errorHandler?: (error: unknown) => void,
+  components: Record<string, Component> = { TextCell }
 ) => {
   const router = createRouter({
     history: createMemoryHistory(),
@@ -71,7 +72,7 @@ const render = async (
         createPinia(),
         createI18n({ legacy: false, locale: 'en', messages: { en } }),
       ],
-      components: { TextCell },
+      components,
       stubs: { teleport: true },
       config: errorHandler == null ? {} : { errorHandler },
     },
@@ -99,6 +100,26 @@ describe('TableContent', () => {
     await second.trigger('keydown', { key: 'Enter' });
     expect(wrapper.emitted('select')).toEqual([['105'], ['106']]);
   });
+
+  it.each(['label', 'textarea', 'summary', 'span[role="button"]'])(
+    'leaves a click on a %s inside a cell to the cell',
+    async (inner) => {
+      const Cell = defineComponent({
+        setup: () => () => {
+          const [tag, role] = inner.split('[');
+          return h(tag, role == null ? {} : { role: 'button' }, 'x');
+        },
+      });
+      const { wrapper } = await render(
+        { selectedRecordId: null, cols: [column('Name', 'sname')] },
+        {},
+        undefined,
+        { TextCell: Cell }
+      );
+      await wrapper.find('tbody tr td').find(inner).trigger('click');
+      expect(wrapper.emitted('select')).toBeUndefined();
+    }
+  );
 
   it('keeps rows out of the tab order when it owns the selection', async () => {
     const { wrapper } = await render();
@@ -257,5 +278,94 @@ describe('TableContent', () => {
     expect(wrapper.find('tbody tr td input').attributes('value')).toBe('105');
     expect(wrapper.find('tr.leaf td').attributes('colspan')).toBe('3');
     expect(wrapper.find('tr.leaf').text()).toBe('leaves of 105');
+  });
+
+  describe('on a phone', () => {
+    const phone = (matches: boolean) =>
+      vi.stubGlobal('matchMedia', () => ({
+        matches,
+        addEventListener: () => undefined,
+        removeEventListener: () => undefined,
+      }));
+    const recordLocation = (id: string) => `/records/${id}`;
+
+    afterEach(() => vi.unstubAllGlobals());
+
+    it('makes the row the link to its record and keeps only the actions in the column', async () => {
+      phone(true);
+      const { wrapper, router } = await render({
+        recordLocation,
+        showPush: true,
+      });
+      expect(wrapper.find('[data-test="dataset-detail-link"]').exists()).toBe(
+        false
+      );
+      expect(wrapper.find('[data-test="dataset-edit-link"]').exists()).toBe(
+        true
+      );
+      await wrapper.find('[data-test="table-row-anchor"]').trigger('click');
+      await flushPromises();
+      expect(router.currentRoute.value.fullPath).toBe('/records/105');
+    });
+
+    it('stretches a real anchor over the row, named by its first cell', async () => {
+      phone(true);
+      const { wrapper } = await render({ recordLocation });
+      const anchors = wrapper.findAll('a[href]');
+      expect(anchors.map((a) => a.attributes('href'))).toEqual([
+        '/records/105',
+        '/records/106',
+      ]);
+      const row = wrapper.find('tbody tr');
+      expect(row.attributes('tabindex')).toBeUndefined();
+      const label = anchors[0].attributes('aria-labelledby')!;
+      expect(wrapper.find(`[id="${label}"]`).text()).toBe('Laurin');
+      expect(anchors[0].attributes('tabindex')).toBeUndefined();
+    });
+
+    it('does not open the record twice on a double click of the anchor', async () => {
+      phone(true);
+      const { wrapper, router } = await render({ recordLocation });
+      const push = vi.spyOn(router, 'push');
+      await wrapper.find('tbody tr').trigger('dblclick');
+      await flushPromises();
+      expect(push).not.toHaveBeenCalled();
+    });
+
+    it('hides the Actions column when the row is the link and has no actions', async () => {
+      phone(true);
+      const { wrapper } = await render({ recordLocation });
+      expect(wrapper.find('[data-test="dataset-edit-link"]').exists()).toBe(
+        false
+      );
+      expect(wrapper.findAll('thead th')).toHaveLength(1);
+      expect(wrapper.findAll('colgroup col')).toHaveLength(1);
+      expect(wrapper.find('tbody tr').findAll('td')).toHaveLength(1);
+    });
+
+    it('keeps the Actions column for a row action', async () => {
+      phone(true);
+      const { wrapper } = await render({
+        recordLocation,
+        rowActions: [
+          { labelKey: 'datasets.listView.colDetail', run: async () => '/x' },
+        ],
+      });
+      expect(wrapper.findAll('thead th')).toHaveLength(2);
+      expect(wrapper.find('[data-test="dataset-edit-link"]').exists()).toBe(
+        true
+      );
+    });
+
+    it('keeps the Detail link and the double click on a wider screen', async () => {
+      phone(false);
+      const { wrapper, router } = await render({ recordLocation });
+      expect(wrapper.find('[data-test="dataset-detail-link"]').exists()).toBe(
+        true
+      );
+      await wrapper.find('tbody tr').trigger('click');
+      await flushPromises();
+      expect(router.currentRoute.value.fullPath).toBe('/table');
+    });
   });
 });

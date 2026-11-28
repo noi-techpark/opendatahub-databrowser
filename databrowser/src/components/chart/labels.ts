@@ -2,15 +2,10 @@
 //
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
-import { format } from 'date-fns';
-import { DEFAULT_DATE_TIME_FORMAT } from '@/config/utils';
 import type { TimeRange } from '@/domain/timeseries/ranges';
 import { countInRange, lowerBound } from './lines';
 import { decimalsOf } from './scales';
 import type { ChartSeries, NumberPoint, StringPoint } from './types';
-
-export const formatTime = (t: number): string =>
-  format(t, DEFAULT_DATE_TIME_FORMAT);
 
 export const formatNumber = (
   value: number,
