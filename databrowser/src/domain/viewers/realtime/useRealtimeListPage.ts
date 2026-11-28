@@ -10,6 +10,7 @@ import { useCatalogContextStore } from '../../catalog/catalogContextStore';
 import { computeCatalogRecordLocation } from '../../catalog/catalogLocation';
 import { useTableViewRouteQueryStore } from '../../datasets/ui/tableView/tableViewRouteQueryStore';
 import { provideLiveClock } from '../../live/liveClock';
+import { useStateLocation } from '../../live/useStateLocation';
 import type { RealtimeEntity, RealtimeFormatId } from './format';
 import { useFeedFacts } from './useFeedFacts';
 import { useRealtimeFeed } from './useRealtimeFeed';
@@ -28,21 +29,21 @@ export const useRealtimeListPage = (
   const route = useRoute();
   const url = useRealtimeUrl();
   const state = computed(() => url.state.value);
+  const locationOf = useStateLocation(url.schema);
   const feed = useRealtimeFeed(entity, formatId, url);
 
   const tabs = computed(() => {
-    const to = (tab: 'view' | 'feed') => ({
-      query: Object.fromEntries(
-        url.schema.write({ tab }, route.fullPath.split('?')[1] ?? '')
-      ),
-    });
     return [
       {
         id: 'view',
         label: t(`viewers.realtime.tabs.${entity}`),
-        to: to('view'),
+        to: locationOf({ tab: 'view' }),
       },
-      { id: 'feed', label: t('viewers.realtime.tabs.feed'), to: to('feed') },
+      {
+        id: 'feed',
+        label: t('viewers.realtime.tabs.feed'),
+        to: locationOf({ tab: 'feed' }),
+      },
     ];
   });
 

@@ -11,7 +11,6 @@ const config = (name: string) =>
   ({ source: 'embedded', name }) as unknown as DatasetConfig;
 
 const registry: ViewRegistry = {
-  standards: ['opendatahub-content', 'opendatahub-timeseries'],
   distributions: { 'museums.pois': config('override') },
   keys: {
     'opendatahub-content/v1/ODHActivityPoi': config('poi'),

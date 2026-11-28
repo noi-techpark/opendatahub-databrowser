@@ -31,10 +31,17 @@ const withoutNature = (key: string): string | undefined => {
 
 const wildcardShape = /^[^/*]+\/[^/*]+\/\*(\/[^/*]+)?$/;
 
-export const checkRegistryShape = (registry: ViewRegistry): string[] => {
+/**
+ * `standards` are the ones the databrowser claims to present with these
+ * views; every distribution of them needs a view. The viewers declare them.
+ */
+export const checkRegistryShape = (
+  registry: ViewRegistry,
+  standards: readonly string[]
+): string[] => {
   const problems: string[] = [];
 
-  const claimed = new Set(registry.standards);
+  const claimed = new Set(standards);
   const checkStandard = (key: string) => {
     if (!claimed.has(key.split('/')[0])) {
       problems.push(`${key}: names a standard that is not claimed`);
@@ -68,10 +75,11 @@ export const checkRegistryShape = (registry: ViewRegistry): string[] => {
 
 export const checkRegistryCoverage = (
   registry: ViewRegistry,
+  standards: readonly string[],
   acknowledgedGaps: Record<string, string>,
   catalog: CoverageDistribution[]
 ): CoverageProblems => {
-  const claimed = new Set(registry.standards);
+  const claimed = new Set(standards);
   const claimedDistributions = catalog.filter(
     ({ standard, lifecycle }) =>
       claimed.has(standard.name) && lifecycle !== 'retired'
@@ -116,7 +124,7 @@ export const checkRegistryCoverage = (
     uncovered,
     staleGaps,
     deadOverrides,
-    invariants: checkRegistryShape(registry),
+    invariants: checkRegistryShape(registry, standards),
     deadKeys,
   };
 };

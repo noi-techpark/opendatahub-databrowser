@@ -37,42 +37,36 @@ address, until Filter applies it complete -->
         {{ t('viewers.transit.filters.legend', { n: n + 1 }) }}
       </legend>
       <div class="flex items-end gap-2">
-        <label class="flex min-w-0 basis-1/2 flex-col gap-1">
-          <span class="text-xs text-gray-700">{{
-            t('viewers.transit.filters.column')
-          }}</span>
-          <select
-            class="rounded-sm border-gray-400 text-sm"
-            :value="filter.column"
-            @change="
-              setColumn(index, ($event.target as HTMLSelectElement).value)
-            "
-          >
-            <option v-for="c in columns" :key="c.name" :value="c.name">
-              {{ c.title ?? c.name }}
-            </option>
-          </select>
-        </label>
-        <label class="flex min-w-0 basis-1/2 flex-col gap-1">
-          <span class="text-xs text-gray-700">{{
-            t('viewers.transit.filters.operator')
-          }}</span>
-          <select
-            class="rounded-sm border-gray-400 text-sm"
-            :value="filter.operator"
-            @change="
-              setOperator(index, ($event.target as HTMLSelectElement).value)
-            "
-          >
-            <option
-              v-for="op in operatorsFor(column, type)"
-              :key="op"
-              :value="op"
-            >
-              {{ t(`viewers.transit.operators.${op}`) }}
-            </option>
-          </select>
-        </label>
+        <ToolBoxField
+          v-slot="{ id }"
+          :label="t('viewers.transit.filters.column')"
+          secondary
+          class="min-w-0 basis-1/2"
+        >
+          <SelectCustom
+            :id="id"
+            :model-value="filter.column"
+            :options="columnOptions"
+            :size="SelectSize.sm"
+            :z-index="30"
+            @update:model-value="setColumn(index, String($event))"
+          />
+        </ToolBoxField>
+        <ToolBoxField
+          v-slot="{ id }"
+          :label="t('viewers.transit.filters.operator')"
+          secondary
+          class="min-w-0 basis-1/2"
+        >
+          <SelectCustom
+            :id="id"
+            :model-value="filter.operator"
+            :options="operatorOptions(column)"
+            :size="SelectSize.sm"
+            :z-index="30"
+            @update:model-value="setOperator(index, String($event))"
+          />
+        </ToolBoxField>
         <button
           type="button"
           class="shrink-0 rounded-sm p-1 text-delete focus-visible:ring-2 focus-visible:ring-green-500 focus-visible:outline-hidden"
@@ -132,10 +126,14 @@ import { Size, Variant } from '@/components/button/types';
 import IconAdd from '@/components/svg/IconAdd.vue';
 import IconDelete from '@/components/svg/IconDelete.vue';
 import IconFilter from '@/components/svg/IconFilter.vue';
+import SelectCustom from '@/components/select/SelectCustom.vue';
+import { SelectSize } from '@/components/select/types';
 import ResetAllFilters from '../../datasets/ui/tableView/filter/ResetAllFilters.vue';
+import ToolBoxField from '../../datasets/ui/toolBox/ToolBoxField.vue';
 import ToolBoxSectionLabel from '../../datasets/ui/toolBox/ToolBoxSectionLabel.vue';
 import {
   isFilterOperator,
+  type ColumnDescriptor,
   type Filter,
   type TypeDescriptor,
 } from './api/types';
@@ -172,6 +170,16 @@ watch(
 );
 
 const columns = computed(() => props.type.columns.filter((c) => c.filterable));
+
+const columnOptions = computed(() =>
+  columns.value.map((c) => ({ label: c.title ?? c.name, value: c.name }))
+);
+
+const operatorOptions = (column: ColumnDescriptor) =>
+  operatorsFor(column, props.type).map((op) => ({
+    label: t(`viewers.transit.operators.${op}`),
+    value: op,
+  }));
 
 const withTyped = () =>
   props.filters.map((f, i) => ({ ...f, value: typed[i] ?? f.value }));

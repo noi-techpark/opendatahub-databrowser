@@ -182,11 +182,11 @@ describe('the series list', () => {
       `${LATEST}?where=sactive.eq.true&limit=50&offset=200`,
     ]);
     expect(
-      w.findAll('[data-test="series-filter-chip"]').map((c) => c.text())
+      w.findAll('[data-test="filter-chips"] li').map((c) => c.text())
     ).toEqual(['API filter: sactive.eq.true']);
     expect(query().select).toBe('scode,mvalue');
 
-    await w.find('[data-test="series-filter-chip"] button').trigger('click');
+    await w.find('[data-test="filter-chips"] li button').trigger('click');
     await settle(() => query().where == null);
     expect(query()).toMatchObject({ limit: '50', select: 'scode,mvalue' });
     expect(query().offset).toBeUndefined();
@@ -253,7 +253,7 @@ describe('the series page', () => {
     );
 
     expect(w.find('[data-test="series-page-navigation"]').exists()).toBe(true);
-    expect(w.find('[data-test="table-view-link"]').exists()).toBe(false);
+    expect(w.findAll('[data-test="table-view-link"]')).toHaveLength(1);
     expect(w.find('h2').text()).toContain('occupied');
     expect(w.find('[data-test="series-facts"]').text()).toContain(
       'P05 - Laurin'

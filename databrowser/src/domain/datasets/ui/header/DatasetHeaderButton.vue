@@ -37,7 +37,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 <script setup lang="ts">
 import { useId, type Component } from 'vue';
 import ButtonCustom from '@/components/button/ButtonCustom.vue';
-import { useNarrowScreen } from '@/domain/home/useNarrowScreen';
+import { useNarrowScreen } from '@/components/utils/useNarrowScreen';
 
 withDefaults(
   defineProps<{

@@ -13,39 +13,27 @@ their texts and order -->
     @submit.prevent
   >
     <RealtimeLineField :url="url" :term="routeTerm" :routes="routes" />
-    <label class="flex items-center gap-2">
-      <input
-        type="checkbox"
-        class="rounded-sm"
-        :checked="url.state.value.active"
-        data-test="filter-active"
-        @change="
-          url.set({ active: ($event.target as HTMLInputElement).checked })
-        "
-      />
-      <span class="font-semibold">{{
-        t('viewers.realtime.filters.active')
-      }}</span>
-    </label>
-    <label v-if="languages.length > 0" class="flex flex-col gap-1">
-      <span class="font-semibold">{{
-        t('viewers.realtime.filters.language')
-      }}</span>
-      <select
-        class="rounded-sm border-gray-400 text-sm"
-        :value="language"
-        aria-describedby="realtime-filter-language-hint"
+    <CheckboxCustom
+      :model-value="url.state.value.active"
+      :label="t('viewers.realtime.filters.active')"
+      data-test="filter-active"
+      @update:model-value="url.set({ active: $event })"
+    />
+    <ToolBoxField
+      v-if="languages.length > 0"
+      v-slot="{ id }"
+      :label="t('viewers.realtime.filters.language')"
+      :hint="t('viewers.realtime.filters.languageHint')"
+    >
+      <SelectCustom
+        :id="id"
+        :model-value="language"
+        :options="languageOptions"
+        :size="SelectSize.sm"
         data-test="filter-lang"
-        @change="url.set({ lang: ($event.target as HTMLSelectElement).value })"
-      >
-        <option v-for="option in languages" :key="option" :value="option">
-          {{ option || t('viewers.realtime.filters.noLanguage') }}
-        </option>
-      </select>
-      <span id="realtime-filter-language-hint" class="text-xs text-gray-700">
-        {{ t('viewers.realtime.filters.languageHint') }}
-      </span>
-    </label>
+        @update:model-value="url.set({ lang: String($event) })"
+      />
+    </ToolBoxField>
     <RealtimeSortField
       :url="url"
       :sorts="['feed', 'route']"
@@ -55,12 +43,17 @@ their texts and order -->
 </template>
 
 <script setup lang="ts">
+import { computed } from 'vue';
 import { useI18n } from 'vue-i18n';
+import CheckboxCustom from '@/components/checkbox/CheckboxCustom.vue';
+import SelectCustom from '@/components/select/SelectCustom.vue';
+import { SelectSize } from '@/components/select/types';
+import ToolBoxField from '../../datasets/ui/toolBox/ToolBoxField.vue';
 import RealtimeLineField from './RealtimeLineField.vue';
 import RealtimeSortField from './RealtimeSortField.vue';
 import type { RealtimeUrl } from './urlState';
 
-defineProps<{
+const props = defineProps<{
   url: RealtimeUrl;
   routeTerm: string;
   routes: string[];
@@ -70,4 +63,11 @@ defineProps<{
 }>();
 
 const { t } = useI18n();
+
+const languageOptions = computed(() =>
+  props.languages.map((value) => ({
+    label: value || t('viewers.realtime.filters.noLanguage'),
+    value,
+  }))
+);
 </script>

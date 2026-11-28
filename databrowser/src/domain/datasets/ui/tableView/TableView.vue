@@ -99,7 +99,7 @@ import { useEventRefreshTable } from './useTableRefresh';
 import { useTableFilterStore } from './filter/tableFilterStore';
 import { useDatasetQueryStore } from '../../location/store/datasetQueryStore';
 import { useExportUrl } from '../toolBox/export/exportUrl';
-import { provideBodyHeader } from '@/domain/viewers/shell/bodyHeader';
+import { provideBodyHeader } from '@/domain/datasets/ui/header/bodyHeader';
 import { useCatalogContextStore } from '@/domain/catalog/catalogContextStore';
 import { useDatasetPermissionStore } from '../../permission/store/datasetPermissionStore';
 import { useNavigationStore } from '../../navigation/useNavigationStore';

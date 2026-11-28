@@ -76,6 +76,8 @@ export const useTransitListUrl = () =>
 export const useTransitRecordUrl = () =>
   useUrlState(transitRecordSchema, { router: useRouter() });
 
+export type TransitRecordUrl = ReturnType<typeof useTransitRecordUrl>;
+
 export type TransitListState = ReturnType<
   typeof useTransitListUrl
 >['state']['value'];

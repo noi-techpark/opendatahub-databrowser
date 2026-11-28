@@ -5,9 +5,6 @@
 import { DatasetConfig } from '../types';
 
 export interface ViewRegistry {
-  // Standards the databrowser claims to present, every distribution of them
-  // needs a view
-  standards: string[];
   // Level 1: exact distribution id
   distributions: Record<string, DatasetConfig>;
   // Level 2: name/version/entity[/nature]

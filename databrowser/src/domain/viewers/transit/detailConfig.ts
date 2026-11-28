@@ -89,6 +89,110 @@ const category = (
 // Referenced by what points to it, then one category per lens and, for a
 // kind no layer types, its XML. The categories depend on the type alone, so
 // a category in the URL stays valid while the references load
+type CategoryText = (
+  key: string,
+  named?: Record<string, string | number>
+) => string;
+
+const mainCategory = (text: CategoryText, type: TypeDescriptor) =>
+  category(
+    text('main'),
+    'main',
+    isNodeType(type)
+      ? text('untyped', { title: type.title })
+      : text('typed', { title: type.title, layer: type.layer ?? '' }),
+    type.columns
+      .filter((c) => c.ref == null && c.type !== 'refs' && c.type !== 'xml')
+      .map((c) => ({
+        title: c.title ?? c.name,
+        component: CellComponent.StringCell,
+        objectMapping: { text: `display.${c.name}` },
+      }))
+  );
+
+const referencesCategory = (
+  t: Translate,
+  text: CategoryText,
+  type: TypeDescriptor,
+  refs: Reference[],
+  links: DetailLinks
+) =>
+  category(
+    text('references'),
+    'references',
+    text('referencesHint'),
+    refs.length === 0
+      ? [noneProperty('none.refs')]
+      : refs.map((ref, i) => referenceProperty(t, type, ref, i, links))
+  );
+
+const referrersCategory = (
+  text: CategoryText,
+  referrers: Referrer[],
+  links: DetailLinks
+) =>
+  category(
+    text('referencedBy'),
+    'referenced-by',
+    text('referencedByHint'),
+    referrers.length === 0
+      ? [noneProperty('none.referrers')]
+      : referrers.map((r, i) =>
+          valueCell(
+            text('referrer', {
+              type: links.titleOf(r.type),
+              column: r.column,
+            }),
+            `referrers.r${i}`
+          )
+        )
+  );
+
+// One category per lens of the type that the databrowser draws
+const lensCategories = (text: CategoryText, type: TypeDescriptor) =>
+  type.lenses
+    .filter((lens) => lens.name in lensComponents)
+    .map((lens) =>
+      category(lens.title, lens.name, text('lensHint', { layer: lens.layer }), [
+        {
+          title: '',
+          component: transitCell.TransitLensCell,
+          objectMapping: {
+            distribution: 'lens.distribution',
+            type: 'lens.type',
+            id: 'lens.id',
+          },
+          params: { lens: lens.name },
+        },
+      ])
+    );
+
+// The element of a node as the document has it, when the type has one
+const xmlCategories = (text: CategoryText, type: TypeDescriptor) => {
+  const xml = type.columns.filter((c) => c.type === 'xml');
+  return xml.length === 0
+    ? []
+    : [
+        category(text('xml'), 'xml', text('xmlHint'), [
+          ...xml.map((c) => ({
+            title: c.title ?? c.name,
+            component: CellComponent.StringCell,
+            objectMapping: { text: `row.${c.name}` },
+            params: {
+              textClasses:
+                'block max-h-[60vh] overflow-auto rounded-sm border border-gray-300 bg-gray-50 p-3 font-mono text-xs whitespace-pre text-black',
+            },
+          })),
+          // Empty, and so left out, unless the service cut the XML
+          {
+            title: '',
+            component: CellComponent.StringCell,
+            objectMapping: { text: 'notes.truncated' },
+          },
+        ]),
+      ];
+};
+
 export const detailConfig = (
   t: Translate,
   type: TypeDescriptor,
@@ -96,93 +200,16 @@ export const detailConfig = (
   referrers: Referrer[],
   links: DetailLinks
 ): DetailViewConfigWithType => {
-  const text = (key: string, named?: Record<string, string | number>) =>
+  const text: CategoryText = (key, named) =>
     t(`viewers.transit.detail.${key}`, named);
-  const values = type.columns.filter(
-    (c) => c.ref == null && c.type !== 'refs' && c.type !== 'xml'
-  );
-  const xml = type.columns.filter((c) => c.type === 'xml');
   return {
     type: 'detail',
     elements: [
-      category(
-        text('main'),
-        'main',
-        isNodeType(type)
-          ? text('untyped', { title: type.title })
-          : text('typed', { title: type.title, layer: type.layer ?? '' }),
-        values.map((c) => ({
-          title: c.title ?? c.name,
-          component: CellComponent.StringCell,
-          objectMapping: { text: `display.${c.name}` },
-        }))
-      ),
-      category(
-        text('references'),
-        'references',
-        text('referencesHint'),
-        refs.length === 0
-          ? [noneProperty('none.refs')]
-          : refs.map((ref, i) => referenceProperty(t, type, ref, i, links))
-      ),
-      category(
-        text('referencedBy'),
-        'referenced-by',
-        text('referencedByHint'),
-        referrers.length === 0
-          ? [noneProperty('none.referrers')]
-          : referrers.map((r, i) =>
-              valueCell(
-                text('referrer', {
-                  type: links.titleOf(r.type),
-                  column: r.column,
-                }),
-                `referrers.r${i}`
-              )
-            )
-      ),
-      ...type.lenses
-        .filter((lens) => lens.name in lensComponents)
-        .map((lens) =>
-          category(
-            lens.title,
-            lens.name,
-            text('lensHint', { layer: lens.layer }),
-            [
-              {
-                title: '',
-                component: transitCell.TransitLensCell,
-                objectMapping: {
-                  distribution: 'lens.distribution',
-                  type: 'lens.type',
-                  id: 'lens.id',
-                },
-                params: { lens: lens.name },
-              },
-            ]
-          )
-        ),
-      ...(xml.length === 0
-        ? []
-        : [
-            category(text('xml'), 'xml', text('xmlHint'), [
-              ...xml.map((c) => ({
-                title: c.title ?? c.name,
-                component: CellComponent.StringCell,
-                objectMapping: { text: `row.${c.name}` },
-                params: {
-                  textClasses:
-                    'block max-h-[60vh] overflow-auto rounded-sm border border-gray-300 bg-gray-50 p-3 font-mono text-xs whitespace-pre text-black',
-                },
-              })),
-              // Empty, and so left out, unless the service cut the XML
-              {
-                title: '',
-                component: CellComponent.StringCell,
-                objectMapping: { text: 'notes.truncated' },
-              },
-            ]),
-          ]),
+      mainCategory(text, type),
+      referencesCategory(t, text, type, refs, links),
+      referrersCategory(text, referrers, links),
+      ...lensCategories(text, type),
+      ...xmlCategories(text, type),
     ],
   };
 };

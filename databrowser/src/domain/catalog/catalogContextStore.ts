@@ -7,8 +7,8 @@ import { computed } from 'vue';
 import { useRouter } from 'vue-router';
 import { viewRegistry } from '../datasets/config/registry/viewRegistry';
 import { resolveView } from '../datasets/config/registry/resolveView';
-import { resolveViewer } from '../viewers/registry';
-import { parseBbox } from './adapters';
+import { familyViewers, resolveViewer } from '../viewers/registry';
+import { adapterForDomain, parseBbox } from './adapters';
 import {
   DistributionTarget,
   computeDistributionTarget,
@@ -66,6 +66,18 @@ export const useCatalogContextStore = defineStore('catalogContext', () => {
       ? viewerResolution.value.viewer
       : undefined
   );
+
+  // A path route that no distribution matched renders the configured body of
+  // its domain's API family, so it offers that family's capabilities
+  const capabilities = computed(() => {
+    if (viewer.value != null) {
+      return viewer.value.capabilities;
+    }
+    const { domain } = currentRoute.value.params;
+    const family =
+      typeof domain === 'string' ? adapterForDomain(domain)?.id : undefined;
+    return family == null ? undefined : familyViewers[family].capabilities;
+  });
 
   // The authored view of a configured body
   const resolution = computed(() =>
@@ -142,6 +154,7 @@ export const useCatalogContextStore = defineStore('catalogContext', () => {
     dataset,
     viewerResolution,
     viewer,
+    capabilities,
     resolution,
     bbox,
     isSettled,

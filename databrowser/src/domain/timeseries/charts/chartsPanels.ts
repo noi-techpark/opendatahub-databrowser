@@ -1,0 +1,176 @@
+// SPDX-FileCopyrightText: NOI Techpark <digital@noi.bz.it>
+//
+// SPDX-License-Identifier: AGPL-3.0-or-later
+
+import type { ChartSeries } from '@/components/chart/types';
+import { ChartsState } from '../chartsUrlState';
+import { CsvSeries } from '../csv';
+import { HistoryPoint } from '../rows';
+import { SeriesInfo } from '../seriesInfo';
+import { TimeseriesRequestError } from '../timeseriesErrors';
+
+export interface RailCard {
+  // The chart key on the page
+  key: string;
+  // The distribution that holds the series, once known
+  distribution?: string;
+  info: SeriesInfo;
+  panelId: string;
+  panelIndex: number;
+  styleIndex: number;
+}
+
+export interface PanelView {
+  id: string;
+  index: number;
+  units: string[];
+  series: ChartSeries[];
+  csv: CsvSeries[];
+  loading: boolean;
+  // Every series failed: the chart shows this instead
+  error?: string;
+  // Some series failed, worded with their labels
+  failed: string[];
+  // JSON series, drawn only by their leaves
+  notDrawn: string[];
+}
+
+/** The history of one series as its query holds it. */
+export interface SeriesHistory {
+  isPending: boolean;
+  error: unknown;
+  data?: HistoryPoint[];
+}
+
+/** What the panels and the rail are made of. */
+export interface ChartsModel {
+  panels: ChartsState['panels'];
+  // Every chart key in the order of the page, which gives its style
+  keys: string[];
+  infos: Map<string, SeriesInfo>;
+  // Keys no distribution of the catalog holds
+  homeless: Set<string>;
+  historyOf: Map<string, SeriesHistory | undefined>;
+  distributionOf: (key: string) => string | undefined;
+  errorText: (error: unknown) => string;
+}
+
+const kindOf = (info: SeriesInfo, points: readonly HistoryPoint[]) =>
+  info.kind ?? (typeof points[0]?.value === 'string' ? 'string' : 'number');
+
+const toChartSeries = (
+  key: string,
+  info: SeriesInfo,
+  points: readonly HistoryPoint[],
+  styleIndex: number
+): ChartSeries => {
+  const base = {
+    key,
+    label: info.label,
+    detail: info.stationName ?? info.ref.scode,
+    forecast: info.forecast,
+    period: info.ref.mperiod,
+    styleIndex,
+  };
+  return kindOf(info, points) === 'string'
+    ? {
+        ...base,
+        kind: 'string',
+        points: points.filter(
+          (p): p is { t: number; value: string } => typeof p.value === 'string'
+        ),
+      }
+    : {
+        ...base,
+        kind: 'number',
+        unit: info.unit,
+        points: points.filter(
+          (p): p is { t: number; value: number } => typeof p.value === 'number'
+        ),
+      };
+};
+
+const panelView = (
+  model: ChartsModel,
+  panel: ChartsState['panels'][number],
+  index: number
+): PanelView => {
+  const view: PanelView = {
+    id: panel.id,
+    index,
+    units: [],
+    series: [],
+    csv: [],
+    loading: false,
+    failed: [],
+    notDrawn: [],
+  };
+  const fail = (info: SeriesInfo, error: unknown) =>
+    view.failed.push(
+      `${info.label}, ${info.stationName ?? info.ref.scode}: ${model.errorText(error)}`
+    );
+  let lastError: unknown;
+  for (const key of panel.keys) {
+    const info = model.infos.get(key);
+    if (info == null) continue;
+    if (model.homeless.has(key)) {
+      lastError = new TimeseriesRequestError('no-distribution');
+      fail(info, lastError);
+      continue;
+    }
+    const history = model.historyOf.get(key);
+    if (history == null) {
+      if (info.kind === 'json') view.notDrawn.push(info.label);
+      else view.loading = true;
+      continue;
+    }
+    if (history.isPending) view.loading = true;
+    if (history.error != null) {
+      lastError = history.error;
+      fail(info, history.error);
+      continue;
+    }
+    const points = history.data ?? [];
+    const series = toChartSeries(key, info, points, model.keys.indexOf(key));
+    view.series.push(series);
+    if (series.kind === 'number' && !view.units.includes(series.unit)) {
+      view.units.push(series.unit);
+    }
+    view.csv.push({
+      key,
+      label: info.label,
+      station: info.stationName,
+      unit: info.unit,
+      points,
+    });
+  }
+  if (view.series.length === 0 && lastError != null) {
+    view.error = model.errorText(lastError);
+    view.failed = [];
+  }
+  return view;
+};
+
+/** Each panel with the series it draws, its units, its CSV and what failed. */
+export const panelViews = (model: ChartsModel): PanelView[] =>
+  model.panels.map((panel, index) => panelView(model, panel, index));
+
+/** A card on the rail for each series of the page, in its panel's order. */
+export const railCards = (model: ChartsModel): RailCard[] =>
+  model.panels.flatMap((panel, panelIndex) =>
+    panel.keys.flatMap((key) => {
+      const info = model.infos.get(key);
+      return info == null
+        ? []
+        : [
+            {
+              key,
+              distribution: model.distributionOf(key),
+              info,
+              panelId: panel.id,
+              panelIndex,
+              styleIndex: model.keys.indexOf(key),
+            },
+          ];
+    })
+  );

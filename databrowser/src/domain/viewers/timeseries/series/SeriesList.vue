@@ -9,7 +9,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
     class="flex flex-1 flex-col justify-start overflow-y-auto"
     data-test="series-list"
   >
-    <SeriesFilterChips :state="state" @update="update" />
+    <FilterChips :chips="chips" @clear="update(clearOf($event))" />
 
     <div class="flex flex-1 overflow-y-auto">
       <div v-if="error != null" class="grow">
@@ -65,6 +65,7 @@ import IconDownload from '@/components/svg/IconDownload.vue';
 import IconFilter from '@/components/svg/IconFilter.vue';
 import { useCatalogContextStore } from '../../../catalog/catalogContextStore';
 import { computeCatalogRecordLocation } from '../../../catalog/catalogLocation';
+import FilterChips from '../../../datasets/ui/tableView/filter/FilterChips.vue';
 import TableFooter from '../../../datasets/ui/tableView/TableFooter.vue';
 import { useTableViewRouteQueryStore } from '../../../datasets/ui/tableView/tableViewRouteQueryStore';
 import ExportDatasetsToolBoxPanel from '../../../datasets/ui/toolBox/export/ExportDatasetsToolBoxPanel.vue';
@@ -72,10 +73,10 @@ import ToolBox from '../../../datasets/ui/toolBox/ToolBox.vue';
 import ToolBoxSection from '../../../datasets/ui/toolBox/ToolBoxSection.vue';
 import { ToolBoxSectionKey } from '../../../datasets/ui/toolBox/types';
 import { errorReason } from '../../../timeseries/timeseriesErrors';
-import { provideBodyHeader } from '../../shell/bodyHeader';
-import SeriesFilterChips from './SeriesFilterChips.vue';
+import { provideBodyHeader } from '@/domain/datasets/ui/header/bodyHeader';
 import SeriesFilters from './SeriesFilters.vue';
 import SeriesTable from './SeriesTable.vue';
+import { useSeriesFilterChips } from './useSeriesFilterChips';
 import { useSeriesList } from './useSeriesList';
 
 const { t } = useI18n();
@@ -96,6 +97,8 @@ const {
 } = useSeriesList();
 
 provideBodyHeader({ activeFilters, exportUrl });
+
+const { chips, clearOf } = useSeriesFilterChips(state);
 
 const { distributionId } = storeToRefs(useCatalogContextStore());
 const recordLocation = computed(() => {

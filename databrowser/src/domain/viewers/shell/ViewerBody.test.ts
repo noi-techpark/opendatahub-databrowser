@@ -8,8 +8,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { CatalogNature } from '../../catalog/types';
 import { resolveViewer } from '../registry';
 import { Viewer } from '../types';
-import ViewerListPage from './ViewerListPage.vue';
-import ViewerRecordPage from './ViewerRecordPage.vue';
+import ViewerBody from './ViewerBody.vue';
 
 const state = vi.hoisted(() => ({ viewer: undefined as Viewer | undefined }));
 
@@ -17,12 +16,6 @@ vi.mock('../../catalog/catalogContextStore', () => ({
   useCatalogContextStore: () => ({ viewer: ref(state.viewer) }),
 }));
 
-vi.mock('../../../pages/datasets/DatasetBaseLayout.vue', () => ({
-  default: { template: '<div><slot /></div>' },
-}));
-vi.mock('../../../pages/datasets/SingleDatasetLayout.vue', () => ({
-  default: { template: '<div><slot /></div>' },
-}));
 vi.mock('../../datasets/ui/tableView/TableView.vue', () => ({
   default: { template: '<div data-test="table-view" />' },
 }));
@@ -46,8 +39,8 @@ const viewerOf = (standard: string, nature: CatalogNature) => {
   return resolution.viewer;
 };
 
-const render = async (page: typeof ViewerListPage) => {
-  const wrapper = mount(page);
+const render = async (page: 'list' | 'record') => {
+  const wrapper = mount(ViewerBody, { props: { page } });
   await flushPromises();
   return wrapper;
 };
@@ -87,11 +80,11 @@ describe.each([
   });
 
   it(`renders the ${list} on the list page`, async () => {
-    expect(shown(await render(ViewerListPage))).toEqual([list]);
+    expect(shown(await render('list'))).toEqual([list]);
   });
 
   it(`renders the ${record} on the record page`, async () => {
-    expect(shown(await render(ViewerRecordPage))).toEqual([record]);
+    expect(shown(await render('record'))).toEqual([record]);
   });
 });
 
@@ -100,8 +93,8 @@ describe('a page before its viewer is known', () => {
     state.viewer = undefined;
   });
 
-  it('renders the layout without a body', async () => {
-    const wrapper = await render(ViewerListPage);
-    expect(wrapper.html()).toBe('<div></div>');
+  it('renders no body', async () => {
+    const wrapper = await render('list');
+    expect(wrapper.html()).toBe('<!--v-if-->');
   });
 });

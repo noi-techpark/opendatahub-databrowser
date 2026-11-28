@@ -39,7 +39,7 @@ import type { MapUrlSource } from '@odh/design-system/url-state/vue';
 import { mapUrlState } from '@odh/design-system/url-state/vue';
 import { ref, watch } from 'vue';
 import { MapView } from '@/designSystem/map';
-import { useDesignLabels } from '../../home/ui/designLabels';
+import { useDesignLabels } from '@/designSystem/designLabels';
 
 const props = withDefaults(
   defineProps<{
@@ -50,7 +50,7 @@ const props = withDefaults(
   { featureStyle: undefined }
 );
 
-const labels = useDesignLabels('home.map.labels');
+const labels = useDesignLabels('designSystem.map');
 
 const { initial, selected, visible, onState, onReady, onError, follow } =
   mapUrlState(props.url, {

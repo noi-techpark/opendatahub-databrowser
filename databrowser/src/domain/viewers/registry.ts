@@ -70,7 +70,8 @@ const unique = (values: string[]) => [...new Set(values)];
 // Standards whose distributions the databrowser lists
 export const viewerStandards = unique(viewerTable.map((row) => row.standard));
 
-// Standards of the configured bodies, the ones the view registry covers
+// Standards of the configured bodies: every distribution of them needs a
+// view of the view registry (viewRegistry.coverage.test.ts)
 export const configuredStandards = unique(
   viewerTable
     .filter(({ viewer }) => viewer.family != null)

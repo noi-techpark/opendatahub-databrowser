@@ -385,6 +385,9 @@
           "short": "Duplicate",
           "title": "Duplicate"
         }
+      },
+      "filterChips": {
+        "remove": "Remove the filter {chip}"
       }
     },
     "mapView": {
@@ -887,35 +890,7 @@
       }
     },
     "map": {
-      "empty": "Switch on a dataset to see it here.",
-      "labels": {
-        "map": "Map",
-        "list": "Features in view",
-        "cluster": "{count} places",
-        "close": "Close details",
-        "loading": "Loading map",
-        "loadError": "The map could not be loaded.",
-        "keyboard": "Places on the map. Use the arrow keys to move between them, Enter to choose (Shift+Enter opens the places of a cluster), Escape to clear.",
-        "search": "Search places",
-        "inView": "{shown} of {total} places in view",
-        "matches": "{shown} of {total} places match",
-        "noneInView": "No places in view. Zoom out.",
-        "noMatches": "No place matches.",
-        "zoomIn": "Zoom in",
-        "back": "Back to the list",
-        "showMore": "Show more",
-        "clusterPartial": "This list shows only some of the places. Zoom in to see them all.",
-        "chosen": "{label} selected",
-        "inClusters": "and {count} more in clusters: zoom in",
-        "nothingOn": "Nothing is switched on.",
-        "noneInArea": "No places in this area.",
-        "noLongerReported": "No longer reported",
-        "groupHere": "{count} places here",
-        "zoomed": "Zoomed to {count} places",
-        "zoomTo": "Zoom in to see {layer}",
-        "perLayer": "Places per layer",
-        "showPlaces": "Show {count} places"
-      }
+      "empty": "Switch on a dataset to see it here."
     },
     "live": {
       "pause": "Pause",
@@ -1045,13 +1020,40 @@
       "bytes": "Read per refresh",
       "large": "Large above, on this device"
     },
-    "chips": {
-      "remove": "Remove {chip}"
-    },
     "mode": {
       "label": "Show",
       "list": "List",
       "map": "Map"
+    }
+  },
+  "designSystem": {
+    "map": {
+      "map": "Map",
+      "list": "Features in view",
+      "cluster": "{count} places",
+      "close": "Close details",
+      "loading": "Loading map",
+      "loadError": "The map could not be loaded.",
+      "keyboard": "Places on the map. Use the arrow keys to move between them, Enter to choose (Shift+Enter opens the places of a cluster), Escape to clear.",
+      "search": "Search places",
+      "inView": "{shown} of {total} places in view",
+      "matches": "{shown} of {total} places match",
+      "noneInView": "No places in view. Zoom out.",
+      "noMatches": "No place matches.",
+      "zoomIn": "Zoom in",
+      "back": "Back to the list",
+      "showMore": "Show more",
+      "clusterPartial": "This list shows only some of the places. Zoom in to see them all.",
+      "chosen": "{label} selected",
+      "inClusters": "and {count} more in clusters: zoom in",
+      "nothingOn": "Nothing is switched on.",
+      "noneInArea": "No places in this area.",
+      "noLongerReported": "No longer reported",
+      "groupHere": "{count} places here",
+      "zoomed": "Zoomed to {count} places",
+      "zoomTo": "Zoom in to see {layer}",
+      "perLayer": "Places per layer",
+      "showPlaces": "Show {count} places"
     }
   }
 }

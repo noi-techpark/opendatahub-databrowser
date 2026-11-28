@@ -6,11 +6,14 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 
 <template>
   <CatalogRouteGate>
-    <ViewerRecordPage />
+    <SingleDatasetLayout>
+      <ViewerBody page="record" />
+    </SingleDatasetLayout>
   </CatalogRouteGate>
 </template>
 
 <script setup lang="ts">
 import CatalogRouteGate from '../domain/catalog/ui/CatalogRouteGate.vue';
-import ViewerRecordPage from '../domain/viewers/shell/ViewerRecordPage.vue';
+import ViewerBody from '../domain/viewers/shell/ViewerBody.vue';
+import SingleDatasetLayout from './datasets/SingleDatasetLayout.vue';
 </script>

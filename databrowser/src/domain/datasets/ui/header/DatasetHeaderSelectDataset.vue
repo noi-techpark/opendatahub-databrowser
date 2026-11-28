@@ -47,7 +47,7 @@ import PopoverCustomPanel from '@/components/popover/PopoverCustomPanel.vue';
 import IconArrowDown from '@/components/svg/IconArrowDown.vue';
 import { useCatalogContextStore } from '@/domain/catalog/catalogContextStore';
 import { pickLocalized } from '@/domain/catalog/localized';
-import { useNarrowScreen } from '@/domain/home/useNarrowScreen';
+import { useNarrowScreen } from '@/components/utils/useNarrowScreen';
 import DatasetPicker from '@/domain/catalog/ui/DatasetPicker.vue';
 import { useUserSettings } from '@/domain/user/userSettings';
 import { useDatasetBaseInfoStore } from '../../config/store/datasetBaseInfoStore';

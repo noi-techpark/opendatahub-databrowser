@@ -26,6 +26,8 @@ SPDX-License-Identifier: AGPL-3.0-or-later
       :type="type"
       :min="min"
       :max="max"
+      :inputmode="inputmode"
+      :aria-describedby="describedBy"
     />
 
     <span v-if="label != null" class="ml-3 font-semibold"></span>
@@ -57,23 +59,40 @@ import IconSearch from '../svg/IconSearch.vue';
 import { randomId } from '../utils/random';
 import { InputType } from './types';
 
-const id = randomId();
-
 const emit = defineEmits(['update:modelValue']);
 
-const props = defineProps<{
-  modelValue?: string | boolean | number;
-  label?: string;
-  placeholder?: string;
-  inputClasses?: string;
-  focus?: boolean;
-  deletable?: boolean;
-  hasLabelTop?: boolean;
-  disabled?: boolean;
-  type?: InputType;
-  min?: number;
-  max?: number;
-}>();
+const props = withDefaults(
+  defineProps<{
+    modelValue?: string | boolean | number;
+    // Set when a label outside the input names it
+    id?: string;
+    // The id of the text that explains the input
+    describedBy?: string;
+    inputmode?: 'text' | 'numeric' | 'decimal' | 'search';
+    label?: string;
+    placeholder?: string;
+    inputClasses?: string;
+    focus?: boolean;
+    deletable?: boolean;
+    hasLabelTop?: boolean;
+    disabled?: boolean;
+    type?: InputType;
+    min?: number;
+    max?: number;
+  }>(),
+  {
+    modelValue: undefined,
+    id: () => randomId(),
+    describedBy: undefined,
+    inputmode: undefined,
+    label: undefined,
+    placeholder: undefined,
+    inputClasses: undefined,
+    type: undefined,
+    min: undefined,
+    max: undefined,
+  }
+);
 
 const inputRef = ref();
 onMounted(() => {

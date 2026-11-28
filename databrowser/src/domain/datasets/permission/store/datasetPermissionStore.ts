@@ -4,7 +4,7 @@
 
 import { acceptHMRUpdate, defineStore, storeToRefs } from 'pinia';
 import { computed } from 'vue';
-import { useViewerCapabilities } from '../../../viewers/shell/viewerCapabilities';
+import { useHeaderCapabilities } from '../../ui/header/headerCapabilities';
 import { useDatasetBaseInfoStore } from '../../config/store/datasetBaseInfoStore';
 import { useDatasetViewStore } from '../../view/store/datasetViewStore';
 import { useComputeDatasetPermission } from './datasetPermission';
@@ -16,7 +16,7 @@ export const useDatasetPermissionStore = defineStore(
       useDatasetBaseInfoStore()
     );
     const { hasEditView, hasNewView } = storeToRefs(useDatasetViewStore());
-    const capabilities = useViewerCapabilities();
+    const capabilities = useHeaderCapabilities();
     return useComputeDatasetPermission({
       canEdit: computed(() => capabilities.value.edit),
       isEmbeddedSource,

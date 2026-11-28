@@ -137,7 +137,7 @@ import ButtonCustom from '@/components/button/ButtonCustom.vue';
 import { Size } from '@/components/button/types';
 import IconInfo from '@/components/svg/IconInfo.vue';
 import ButtonExternalLink from '@/components/button/ButtonExternalLink.vue';
-import { useBodyHeader } from '@/domain/viewers/shell/bodyHeader';
+import { useBodyHeader } from '@/domain/datasets/ui/header/bodyHeader';
 
 const { t } = useI18n();
 

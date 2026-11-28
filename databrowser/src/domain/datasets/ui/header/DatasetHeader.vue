@@ -195,13 +195,13 @@ import { useSingleRecordLoadData } from '../common/load/useSingleRecordLoadData'
 import { Publisher } from '@/domain/cellComponents/components/cells/pushDataCell/types';
 import { useEventDelete } from '../tableView/useTableDelete';
 import { RecordActionsData } from '../tableView/types';
-import { useBodyHeader } from '@/domain/viewers/shell/bodyHeader';
-import { useViewerCapabilities } from '@/domain/viewers/shell/viewerCapabilities';
-import { useOwnRecordNavigation } from '@/domain/viewers/shell/recordNavigation';
+import { useBodyHeader } from './bodyHeader';
+import { useHeaderCapabilities } from './headerCapabilities';
+import { useOwnRecordNavigation } from './recordNavigation';
 
 const toolBoxStore = useToolBoxStore();
 
-const capabilities = useViewerCapabilities();
+const capabilities = useHeaderCapabilities();
 const ownRecordNavigation = useOwnRecordNavigation();
 const bodyHeader = useBodyHeader();
 const search = computed(() => bodyHeader.value.search);

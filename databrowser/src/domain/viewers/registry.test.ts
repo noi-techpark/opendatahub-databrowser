@@ -5,13 +5,11 @@
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { describe, expect, it } from 'vitest';
-import { viewRegistry } from '../datasets/config/registry/viewRegistry';
 import { adapters } from '../catalog/adapters';
 import { CatalogNature, catalogStandardNames } from '../catalog/types';
 import seeds from './__fixtures__/seed-distributions.json';
 import {
   anyValue,
-  configuredStandards,
   familyViewers,
   findViewerRow,
   resolveViewer,
@@ -120,13 +118,6 @@ describe('the viewer table', () => {
       viewerTable
         .filter(({ live, viewer }) => live != null && !viewer.capabilities.feed)
         .map(key)
-    ).toEqual([]);
-  });
-
-  it('derives the standards of the view registry from the configured viewers', () => {
-    expect(viewRegistry.standards).toBe(configuredStandards);
-    expect(
-      configuredStandards.filter((name) => !viewerStandards.includes(name))
     ).toEqual([]);
   });
 

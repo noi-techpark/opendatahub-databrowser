@@ -12,36 +12,14 @@ sub-bar as the series page does; the record's view comes in its slot -->
     class="flex min-h-0 flex-1 flex-col overflow-y-auto"
     data-test="realtime-record"
   >
-    <LiveBar
-      :tabs="tabs"
-      :active="state.tab"
-      :status="live.status.value"
-      :reading="live.reading.value"
-      :updated-at="live.updatedAt.value"
-      :next-at="live.nextAt.value"
-      :size="live.size.value"
-      :choice="live.policy.value.large"
-      :paused="state.pause"
-      @pause="url.set({ pause: $event })"
-      @refresh="live.refresh"
-      @choose="url.set({ refresh: $event })"
-    >
+    <LivePageBar :live="live" :url="url" :tabs="tabs">
       <template #start>
-        <ButtonLink
-          variant="ghost"
-          size="xs"
-          class="mr-2 flex h-6 shrink-0 items-center bg-white px-3 py-1 md:mr-6"
+        <RecordBackLink
           :to="listLocation"
-          data-test="record-back"
-        >
-          <IconStrokedArrowDown
-            class="mr-1 -ml-1 size-5 rotate-90 stroke-current"
-            aria-hidden="true"
-          />
-          {{ t(`viewers.realtime.tabs.${entity}`) }}
-        </ButtonLink>
+          :label="t(`viewers.realtime.tabs.${entity}`)"
+        />
       </template>
-    </LiveBar>
+    </LivePageBar>
 
     <LiveState
       v-if="feed == null"
@@ -87,11 +65,10 @@ sub-bar as the series page does; the record's view comes in its slot -->
 
 <script setup lang="ts">
 import { useI18n } from 'vue-i18n';
-import ButtonLink from '@/components/button/ButtonLink.vue';
 import ContentAlignmentX from '@/components/content/ContentAlignmentX.vue';
-import IconStrokedArrowDown from '@/components/svg/IconStrokedArrowDown.vue';
+import RecordBackLink from '../../datasets/ui/header/RecordBackLink.vue';
 import FeedPanel from '../../live/ui/FeedPanel.vue';
-import LiveBar from '../../live/ui/LiveBar.vue';
+import LivePageBar from '../../live/ui/LivePageBar.vue';
 import LiveState from '../../live/ui/LiveState.vue';
 import { useRealtimeText } from './realtimeText';
 import type { RealtimeRecordPage } from './useRealtimeRecordPage';

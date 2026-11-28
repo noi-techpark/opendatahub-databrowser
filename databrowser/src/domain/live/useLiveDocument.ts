@@ -94,3 +94,5 @@ export function useLiveDocument<T>(options: LiveDocumentOptions<T>) {
     refresh: () => void reader.refresh(),
   };
 }
+
+export type LiveDocument<T> = ReturnType<typeof useLiveDocument<T>>;

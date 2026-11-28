@@ -12,25 +12,24 @@ SPDX-License-Identifier: AGPL-3.0-or-later
     @submit.prevent
   >
     <RealtimeLineField :url="url" :term="routeTerm" :routes="routes" />
-    <label class="flex flex-col gap-1">
-      <span class="font-semibold">{{
-        t('viewers.realtime.filters.delay')
-      }}</span>
-      <input
+    <ToolBoxField
+      v-slot="{ id, hintId }"
+      :label="t('viewers.realtime.filters.delay')"
+      :hint="t('viewers.realtime.filters.delayHint')"
+    >
+      <InputCustom
+        :id="id"
+        :described-by="hintId"
+        v-model="delay"
         type="number"
-        min="1"
+        :min="1"
         inputmode="numeric"
-        class="rounded-sm border-gray-400 text-sm"
-        :value="url.state.value.delay ?? ''"
+        input-classes="text-sm"
         :placeholder="t('viewers.realtime.filters.anyDelay')"
-        aria-describedby="realtime-filter-delay-hint"
         data-test="filter-delay"
-        @change="setDelay(($event.target as HTMLInputElement).value)"
+        @change="applyDelay"
       />
-      <span id="realtime-filter-delay-hint" class="text-xs text-gray-700">
-        {{ t('viewers.realtime.filters.delayHint') }}
-      </span>
-    </label>
+    </ToolBoxField>
     <RealtimeSortField
       :url="url"
       :sorts="['feed', 'delay', 'route']"
@@ -40,7 +39,10 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 </template>
 
 <script setup lang="ts">
+import { ref, watch } from 'vue';
 import { useI18n } from 'vue-i18n';
+import InputCustom from '@/components/input/InputCustom.vue';
+import ToolBoxField from '../../datasets/ui/toolBox/ToolBoxField.vue';
 import RealtimeLineField from './RealtimeLineField.vue';
 import RealtimeSortField from './RealtimeSortField.vue';
 import type { RealtimeUrl } from './urlState';
@@ -53,8 +55,16 @@ const props = defineProps<{
 
 const { t } = useI18n();
 
-const setDelay = (value: string) => {
-  const minutes = Number(value);
+// The typed value applies once committed, not at every keystroke
+const delay = ref<string | number>('');
+watch(
+  () => props.url.state.value.delay,
+  (minutes) => (delay.value = minutes ?? ''),
+  { immediate: true }
+);
+
+const applyDelay = () => {
+  const minutes = Number(delay.value);
   props.url.set({
     delay: Number.isInteger(minutes) && minutes > 0 ? minutes : undefined,
   });

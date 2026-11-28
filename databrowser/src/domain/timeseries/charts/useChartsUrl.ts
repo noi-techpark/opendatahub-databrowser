@@ -1,0 +1,96 @@
+// SPDX-FileCopyrightText: NOI Techpark <digital@noi.bz.it>
+//
+// SPDX-License-Identifier: AGPL-3.0-or-later
+
+import { watchDebounced } from '@vueuse/core';
+import { computed, ref, watch } from 'vue';
+import { useRoute, useRouter } from 'vue-router';
+import { provideChartCursor } from '@/components/chart/useChartCursor';
+import { ChartsPageName, decodeSent, sentQuery } from '../chartsRoute';
+import {
+  ChartsState,
+  decodeChartsState,
+  encodeChartsState,
+} from '../chartsUrlState';
+import { decodePicker, encodePicker, PickerState } from './pickerUrlState';
+
+const VALUE_ROW_KEY = 'vr';
+
+const CURSOR_DEBOUNCE_MS = 300;
+
+const sameState = (a: ChartsState, b: ChartsState) =>
+  JSON.stringify(encodeChartsState(a)) === JSON.stringify(encodeChartsState(b));
+
+export interface ChartsWrite {
+  state?: ChartsState;
+  picker?: PickerState | null;
+  sent?: number;
+  valueRow?: boolean;
+}
+
+/**
+ * The address of the charts page: its state, the picker, the line of values
+ * and the cursor, read from the query and written back. The cursor moves
+ * without redrawing, and reaches the address debounced.
+ */
+export const useChartsUrl = () => {
+  const route = useRoute();
+  const router = useRouter();
+
+  // The charts and the picker keep their value while only the cursor moves
+  // in the address, so a cursor write redraws nothing
+  const state = computed<ChartsState>((previous) => {
+    const next = decodeChartsState({ ...route.query, x: undefined });
+    return previous != null && sameState(previous, next) ? previous : next;
+  });
+  const urlCursor = computed(() => decodeChartsState(route.query).cursor);
+  const picker = computed<PickerState | undefined>((previous) => {
+    const next = decodePicker(route.query);
+    return JSON.stringify(previous) === JSON.stringify(next) ? previous : next;
+  });
+
+  // `vr=1`: the line of values under each legend also on a desktop, where
+  // the tooltip reads them; a phone always shows it
+  const valueRow = computed(() => route.query[VALUE_ROW_KEY] === '1');
+
+  const cursor = provideChartCursor(ref(decodeChartsState(route.query).cursor));
+
+  const write = (next: ChartsWrite, replace = false) => {
+    const query = {
+      ...encodeChartsState({
+        cursor: cursor.value,
+        ...(next.state ?? state.value),
+      }),
+      ...encodePicker(
+        next.picker === undefined ? picker.value : (next.picker ?? undefined)
+      ),
+      ...sentQuery(next.sent ?? 0),
+      ...((next.valueRow ?? valueRow.value) ? { [VALUE_ROW_KEY]: '1' } : {}),
+    };
+    return (replace ? router.replace : router.push)({
+      name: ChartsPageName,
+      query,
+    });
+  };
+
+  watch(urlCursor, (x) => {
+    if (x !== cursor.value) cursor.value = x;
+  });
+  watchDebounced(
+    cursor,
+    (x) => {
+      if (x !== urlCursor.value) {
+        write({ state: { ...state.value, cursor: x } }, true);
+      }
+    },
+    { debounce: CURSOR_DEBOUNCE_MS }
+  );
+
+  return {
+    state,
+    picker,
+    valueRow,
+    sent: computed(() => decodeSent(route.query)),
+    write,
+  };
+};

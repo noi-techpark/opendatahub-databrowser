@@ -12,6 +12,7 @@ import {
   checkRegistryCoverage,
 } from './viewRegistryCoverage';
 import { acknowledgedGaps, viewRegistry } from './viewRegistry';
+import { configuredStandards } from '../../../viewers/registry';
 
 // PR builds read the committed snapshot of the catalog. The scheduled check
 // and the release job point CATALOG_SNAPSHOT at a fresh copy of the live
@@ -27,15 +28,17 @@ const catalog = (
 ).items;
 
 describe('view registry against the catalog', () => {
+  // The configured viewers claim the standards these views present
   const problems = checkRegistryCoverage(
     viewRegistry,
+    configuredStandards,
     acknowledgedGaps,
     catalog
   );
 
   it('reads a catalog snapshot with distributions of the claimed standards', () => {
     const claimed = catalog.filter(({ standard }) =>
-      viewRegistry.standards.includes(standard.name)
+      configuredStandards.includes(standard.name)
     );
     expect(claimed.length).toBeGreaterThan(0);
   });
@@ -81,8 +84,8 @@ describe('view registry against the catalog', () => {
 
 describe('checkRegistryCoverage', () => {
   const config = {} as DatasetConfig;
+  const claimed = ['opendatahub-content'];
   const registry: ViewRegistry = {
-    standards: ['opendatahub-content'],
     distributions: {},
     keys: { 'opendatahub-content/v1/Known': config },
     wildcards: {},
@@ -100,7 +103,7 @@ describe('checkRegistryCoverage', () => {
   });
 
   it('fails for a distribution without a view', () => {
-    const problems = checkRegistryCoverage(registry, {}, [
+    const problems = checkRegistryCoverage(registry, claimed, {}, [
       distribution('a.known', 'Known'),
       distribution('a.missing', 'Missing'),
     ]);
@@ -112,6 +115,7 @@ describe('checkRegistryCoverage', () => {
   it('accepts a distribution listed as an acknowledged gap', () => {
     const problems = checkRegistryCoverage(
       registry,
+      claimed,
       { 'opendatahub-content/v1/Missing/static': 'no view yet' },
       [distribution('a.missing', 'Missing')]
     );
@@ -122,6 +126,7 @@ describe('checkRegistryCoverage', () => {
   it('fails for an acknowledged gap that is covered or unknown', () => {
     const problems = checkRegistryCoverage(
       registry,
+      claimed,
       { 'opendatahub-content/v1/Known/static': 'covered meanwhile' },
       [distribution('a.known', 'Known')]
     );
@@ -129,7 +134,7 @@ describe('checkRegistryCoverage', () => {
   });
 
   it('ignores retired distributions and other standards', () => {
-    const problems = checkRegistryCoverage(registry, {}, [
+    const problems = checkRegistryCoverage(registry, claimed, {}, [
       distribution('a.old', 'Missing', 'retired'),
       {
         id: 'b.gtfs',
@@ -144,6 +149,7 @@ describe('checkRegistryCoverage', () => {
   it('fails for an override that names an unknown distribution', () => {
     const problems = checkRegistryCoverage(
       { ...registry, distributions: { 'gone.pois': config } },
+      claimed,
       {},
       [distribution('a.known', 'Known')]
     );
@@ -159,6 +165,7 @@ describe('checkRegistryCoverage', () => {
           'opendatahub-content/v1/Known/static': config,
         },
       },
+      claimed,
       {},
       []
     );
@@ -177,6 +184,7 @@ describe('checkRegistryCoverage', () => {
           'gtfs/v1/*': config,
         },
       },
+      claimed,
       {},
       []
     );
@@ -188,7 +196,7 @@ describe('checkRegistryCoverage', () => {
   });
 
   it('reports entries no distribution uses as dead keys', () => {
-    const problems = checkRegistryCoverage(registry, {}, [
+    const problems = checkRegistryCoverage(registry, claimed, {}, [
       distribution('a.other', 'Other'),
     ]);
     expect(problems.deadKeys).toEqual(['opendatahub-content/v1/Known']);

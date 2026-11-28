@@ -104,7 +104,7 @@ import IconStrokedArrowDown from '@/components/svg/IconStrokedArrowDown.vue';
 import IconTrash from '@/components/svg/IconTrash.vue';
 import { toCsv } from '../csv';
 import { TimeRange } from '../ranges';
-import { PanelView } from './useChartsPage';
+import type { PanelView } from './chartsPanels';
 
 const props = defineProps<{
   panel: PanelView;

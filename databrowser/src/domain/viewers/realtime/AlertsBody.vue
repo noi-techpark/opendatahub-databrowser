@@ -45,7 +45,7 @@ import { computed } from 'vue';
 import { useI18n } from 'vue-i18n';
 import TableContent from '../../datasets/ui/tableView/TableContent.vue';
 import { computeRecordRows } from '../../datasets/ui/tableView/load/tableRows';
-import { provideBodyHeader } from '../shell/bodyHeader';
+import { provideBodyHeader } from '@/domain/datasets/ui/header/bodyHeader';
 import AlertFilters from './AlertFilters.vue';
 import { alertColumns } from './columns';
 import type { RealtimeBodyProps } from './format';

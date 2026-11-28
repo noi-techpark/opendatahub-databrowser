@@ -62,7 +62,7 @@ import GoToReferenceAttributeDialog from '../common/dialogs/goToReferenceAttribu
 import { useSingleRecordLoad } from '../common/load/useSingleRecordLoad';
 import DetailViewToolBox from '@/domain/datasets/ui/detailView/toolBox/DetailViewToolBox.vue';
 import { useExportUrl } from '../toolBox/export/exportUrl';
-import { provideBodyHeader } from '@/domain/viewers/shell/bodyHeader';
+import { provideBodyHeader } from '@/domain/datasets/ui/header/bodyHeader';
 import EditListDeleteDialog from '@/domain/cellComponents/components/utils/editList/dialogs/EditListDeleteDialog.vue';
 import PushDataDialog from '@/domain/cellComponents/components/cells/pushDataCell/PushDataDialog.vue';
 import SyncDataDialog from '@/domain/cellComponents/components/cells/syncDataConfigCell/SyncDataDialog.vue';

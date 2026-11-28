@@ -12,25 +12,11 @@ the toolbox. The entity's view and filters come in its slots -->
     class="flex min-h-0 flex-1 flex-col justify-start overflow-y-auto"
     data-test="realtime-body"
   >
-    <LiveBar
-      :tabs="tabs"
-      :active="state.tab"
-      :status="live.status.value"
-      :reading="live.reading.value"
-      :updated-at="live.updatedAt.value"
-      :next-at="live.nextAt.value"
-      :size="live.size.value"
-      :choice="live.policy.value.large"
-      :paused="state.pause"
-      :summary="summary"
-      @pause="url.set({ pause: $event })"
-      @refresh="live.refresh"
-      @choose="url.set({ refresh: $event })"
-    >
+    <LivePageBar :live="live" :url="url" :tabs="tabs" :summary="summary">
       <template v-if="$slots.mode && state.tab === 'view' && ready" #mode>
         <slot name="mode" />
       </template>
-    </LiveBar>
+    </LivePageBar>
 
     <FeedPanel
       v-if="state.tab === 'feed'"
@@ -59,14 +45,7 @@ the toolbox. The entity's view and filters come in its slots -->
     />
 
     <template v-else>
-      <p
-        v-if="live.status.value.state === 'error'"
-        role="alert"
-        class="bg-hint-error-secondary px-4 py-2 text-sm"
-        data-test="live-stale"
-      >
-        {{ t('live.state.stale', { at: text.time(live.updatedAt.value) }) }}
-      </p>
+      <LiveStaleNotice :live="live" />
       <FilterChips :chips="chips" @clear="emit('clear', $event)" />
       <div class="flex min-h-0 flex-1 overflow-y-auto">
         <slot />
@@ -91,10 +70,10 @@ import ToolBox from '../../datasets/ui/toolBox/ToolBox.vue';
 import ToolBoxSection from '../../datasets/ui/toolBox/ToolBoxSection.vue';
 import { ToolBoxSectionKey } from '../../datasets/ui/toolBox/types';
 import FeedPanel from '../../live/ui/FeedPanel.vue';
-import FilterChips from '../../live/ui/FilterChips.vue';
-import LiveBar from '../../live/ui/LiveBar.vue';
+import FilterChips from '../../datasets/ui/tableView/filter/FilterChips.vue';
+import LivePageBar from '../../live/ui/LivePageBar.vue';
+import LiveStaleNotice from '../../live/ui/LiveStaleNotice.vue';
 import LiveState from '../../live/ui/LiveState.vue';
-import { useRealtimeText } from './realtimeText';
 import type { FilterChip } from './useRealtimeLines';
 import type { RealtimeListPage } from './useRealtimeListPage';
 
@@ -103,7 +82,6 @@ const props = defineProps<{ page: RealtimeListPage; chips: FilterChip[] }>();
 const emit = defineEmits<{ clear: [string] }>();
 
 const { t } = useI18n();
-const text = useRealtimeText();
 
 // The body makes the page once; taken apart, its refs unwrap in the template
 const {

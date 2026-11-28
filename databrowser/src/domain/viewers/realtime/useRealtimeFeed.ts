@@ -5,7 +5,7 @@
 import { storeToRefs } from 'pinia';
 import { computed } from 'vue';
 import { useCatalogContextStore } from '../../catalog/catalogContextStore';
-import { useNarrowScreen } from '../../home/useNarrowScreen';
+import { useNarrowScreen } from '@/components/utils/useNarrowScreen';
 import { pollInterval } from '../../live/liveFeed';
 import { useLiveDocument } from '../../live/useLiveDocument';
 import type { RealtimeEntity, RealtimeFormatId } from './format';

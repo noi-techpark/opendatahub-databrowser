@@ -3,8 +3,8 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
 import { loadDistributionSummaries } from '../catalog/catalogApi';
+import { chartsOf } from '../catalog/distributionCharts';
 import { DistributionSummary } from '../catalog/types';
-import { resolveViewer } from '../viewers/registry';
 import { SeriesScope, seriesScopeOf } from './seriesScope';
 import { fetchLatest } from './timeseriesApi';
 
@@ -16,13 +16,8 @@ export interface SeriesDistribution {
   scope: SeriesScope;
 }
 
-const isSeries = (summary: DistributionSummary) => {
-  const resolution = resolveViewer(summary);
-  return (
-    resolution.kind === 'viewer' &&
-    resolution.viewer.capabilities.charts === 'series'
-  );
-};
+const isSeries = (summary: DistributionSummary) =>
+  chartsOf(summary) === 'series';
 
 export const seriesDistributionsOf = (
   summaries: readonly DistributionSummary[]

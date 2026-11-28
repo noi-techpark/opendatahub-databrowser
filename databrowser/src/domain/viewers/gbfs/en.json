@@ -2,6 +2,7 @@
   "nouns": {
     "stations": "stations"
   },
+  "format": "GBFS JSON",
   "tabs": {
     "stations": "Stations {count}",
     "vehicles": "Free vehicles {count}",

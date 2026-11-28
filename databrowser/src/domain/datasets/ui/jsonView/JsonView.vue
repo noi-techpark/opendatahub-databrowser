@@ -93,7 +93,7 @@ import DiscardChangesDialog from '@/domain/datasets/ui/editView/dialogs/DiscardC
 import { useJsonEditorConfigurator } from '@/domain/datasets/ui/common/editor/useJsonEditorConfigurator';
 import JsonError from '@/domain/datasets/ui/jsonView/JsonError.vue';
 import { useExportUrl } from '@/domain/datasets/ui/toolBox/export/exportUrl';
-import { provideBodyHeader } from '@/domain/viewers/shell/bodyHeader';
+import { provideBodyHeader } from '@/domain/datasets/ui/header/bodyHeader';
 
 provideBodyHeader({ exportUrl: useExportUrl() });
 

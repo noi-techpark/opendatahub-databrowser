@@ -7,8 +7,11 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 <template>
   <AppLayout :show-app-footer="false">
     <ContentDivider />
-    <div class="flex border-b border-gray-300 px-3 py-2 md:px-4">
-      <ViewSwitch current="charts" />
+    <div
+      v-if="$slots.switch"
+      class="flex border-b border-gray-300 px-3 py-2 md:px-4"
+    >
+      <slot name="switch" />
     </div>
     <div class="flex flex-1 flex-col md:flex-row" data-test="charts-page">
       <aside
@@ -167,13 +170,13 @@ import ToggleCustom from '@/components/toggle/ToggleCustom.vue';
 import IconStrokedArrowDown from '@/components/svg/IconStrokedArrowDown.vue';
 import AppLayout from '@/layouts/AppLayout.vue';
 import { computeCatalogRecordLocation } from '../../catalog/catalogLocation';
-import ViewSwitch from '../../home/ui/ViewSwitch.vue';
 import { MAX_PER_PANEL, MAX_SERIES } from '../chartsUrlState';
 import RangePicker from '../ui/RangePicker.vue';
 import ChartsPanel from './ChartsPanel.vue';
 import ChartsSeriesCard from './ChartsSeriesCard.vue';
 import ChartsSeriesPicker from './ChartsSeriesPicker.vue';
-import { PanelView, RailCard, useChartsPage } from './useChartsPage';
+import type { PanelView, RailCard } from './chartsPanels';
+import { useChartsPage } from './useChartsPage';
 
 const { t } = useI18n();
 

@@ -3,6 +3,7 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
 import { readFileSync } from 'node:fs';
+import { flushPromises } from '@vue/test-utils';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { router } from '@/routes';
 import TableContent from '../../datasets/ui/tableView/TableContent.vue';
@@ -250,8 +251,13 @@ describe('the GTFS-RT body', () => {
     expect(headerControls(w).language).toBe(false);
     await headerButton(w, 'Filters')!.trigger('click');
     await settle(() => w.find('[data-test="filter-lang"]').exists());
+    await w.find('[data-test="filter-lang"] button').trigger('click');
+    await flushPromises();
+    // The select renders its open options outside the panel
     expect(
-      w.findAll('[data-test="filter-lang"] option').map((o) => o.text())
+      [...document.querySelectorAll('[role="option"]')].map((option) =>
+        option.textContent?.trim()
+      )
     ).toEqual(['de', 'en', 'it', 'lld']);
   });
 
@@ -268,8 +274,8 @@ describe('the GTFS-RT body', () => {
 
   it('leads from a trip back to the list', async () => {
     const w = await open('trips', `/records/${encodeURIComponent(tripId)}`);
-    await settle(() => w.find('[data-test="record-back"]').exists());
-    expect(w.find('[data-test="record-back"]').attributes('href')).toBe(
+    await settle(() => w.find('[data-test="table-view-link"]').exists());
+    expect(w.find('[data-test="table-view-link"]').attributes('href')).toBe(
       '/catalog/distributions/sta-public-transport.trips'
     );
   });
