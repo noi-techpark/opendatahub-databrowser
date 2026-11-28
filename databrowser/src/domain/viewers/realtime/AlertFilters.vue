@@ -21,12 +21,13 @@ their texts and order -->
     />
     <ToolBoxField
       v-if="languages.length > 0"
-      v-slot="{ id }"
+      v-slot="{ id, hintId }"
       :label="t('viewers.realtime.filters.language')"
       :hint="t('viewers.realtime.filters.languageHint')"
     >
       <SelectCustom
         :id="id"
+        :described-by="hintId"
         :model-value="language"
         :options="languageOptions"
         :size="SelectSize.sm"

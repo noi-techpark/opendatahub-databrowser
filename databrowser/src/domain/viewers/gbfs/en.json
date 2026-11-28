@@ -60,21 +60,29 @@
   },
   "feeds": {
     "count": "{count} feed | {count} feeds",
-    "title": "Feeds of the discovery file",
-    "summary": "GBFS {version}, language {language}, updated {updated}, ttl {ttl} s · {read} read per refresh, large above {threshold} on this device. Choose a feed to see its answer.",
+    "title": "Discovery file",
     "columns": {
       "feed": "Feed",
       "read": "Read",
       "updated": "Updated",
       "ttl": "TTL",
-      "size": "Size"
+      "size": "Size",
+      "url": "Address"
     },
     "states": {
       "ok": "read",
       "failed": "failed",
       "unread": "listed, not shown"
     },
-    "failedWith": "failed: {reason}"
+    "failedWith": "failed: {reason}",
+    "overview": "Overview",
+    "listed": "Feeds",
+    "facts": {
+      "version": "GBFS version",
+      "language": "Language",
+      "read": "Read per refresh",
+      "threshold": "Large above, on this device"
+    }
   },
   "system": {
     "title": "System information",
@@ -83,7 +91,6 @@
     "pricing": "Pricing",
     "noPricing": "Not published: the system lists no system_pricing_plans. Prices are on the operator's web site.",
     "hours": "Rental hours",
-    "hoursOf": "{days}: {start}–{end} ({users})",
     "regions": "Regions",
     "notPublished": "Not published.",
     "facts": {
@@ -100,10 +107,12 @@
     },
     "types": {
       "type": "Type",
-      "name": "Name",
       "form": "Form",
       "propulsion": "Propulsion",
       "range": "Range"
-    }
+    },
+    "price": "Price",
+    "description": "Description",
+    "hoursRange": "{start}–{end} ({users})"
   }
 }

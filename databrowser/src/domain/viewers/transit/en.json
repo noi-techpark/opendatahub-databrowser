@@ -17,16 +17,17 @@
     "empty": "{source} of this version has no rows."
   },
   "version": {
-    "label": "Version",
-    "loaded": "loaded {at}",
+    "label": "Archive version",
+    "loaded": "Loaded {at}",
     "base": "Base layer",
     "extension": "Extension layer",
-    "types": "{count} entity type in this archive | {count} entity types in this archive"
+    "types": "{count} entity type in this archive | {count} entity types in this archive",
+    "info": "About this archive version"
   },
   "tabs": {
     "label": "Entity types",
     "untyped": "untyped",
-    "untypedHint": "No layer describes these kinds: id, references and XML only"
+    "untypedHint": "These kinds have no columns of their own: id, references and XML only"
   },
   "count": {
     "estimated": "about {count}"
@@ -74,8 +75,8 @@
   },
   "detail": {
     "main": "Main",
-    "typed": "{title} (layer {layer})",
-    "untyped": "{title}, untyped: no layer describes this kind",
+    "typed": "{title}",
+    "untyped": "{title}: only the id, its references and the element",
     "references": "References",
     "referencesHint": "What this entity references",
     "referencedBy": "Referenced by",
@@ -90,9 +91,9 @@
     "noReferences": "This entity references no other.",
     "noReferrers": "No entity of this version references it.",
     "unread": "The transit graph could not answer this part; reload the page to try again.",
-    "lensHint": "Lens of the {layer} layer",
+    "lensHint": "Computed by the transit service from this archive",
     "xml": "XML",
-    "xmlHint": "No layer types this kind: the element as it came"
+    "xmlHint": "The element exactly as the archive holds it"
   },
   "lenses": {
     "departures": {

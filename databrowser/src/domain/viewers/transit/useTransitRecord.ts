@@ -48,14 +48,14 @@ export const useTransitRecord = (options: {
   );
 
   // Asked once the type is known, so a bare key asks nothing of its own
-  const ref = computed(() =>
+  const node = computed(() =>
     type.value == null ? undefined : entityRef.value
   );
 
   const resolve = useBareKey(options, recordId, type);
 
   const entity = useQuery(() => {
-    const current = ref.value;
+    const current = node.value;
     return {
       queryKey: ['transit-graph', distribution.value, 'entity', current],
       queryFn:
@@ -71,10 +71,10 @@ export const useTransitRecord = (options: {
     };
   });
 
-  const references = useReferencePages(distribution, ref, url);
+  const references = useReferencePages(distribution, node, url);
 
   const referrers = useQuery(() => {
-    const current = ref.value;
+    const current = node.value;
     return {
       queryKey: ['transit-graph', distribution.value, 'referrers', current],
       queryFn:
@@ -185,11 +185,11 @@ const useBareKey = (
  */
 const useReferencePages = (
   distribution: Ref<string>,
-  ref: Ref<{ type: string; id: string } | undefined>,
+  node: Ref<{ type: string; id: string } | undefined>,
   url: TransitRecordUrl
 ) => {
   const query = useInfiniteQuery(() => {
-    const current = ref.value;
+    const current = node.value;
     return {
       queryKey: ['transit-graph', distribution.value, 'refs', current],
       queryFn:

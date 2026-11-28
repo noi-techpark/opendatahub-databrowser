@@ -16,7 +16,8 @@ import { useRouter } from 'vue-router';
 import { largeFeedChoices } from '../../live/liveFeed';
 
 // The keys of the GBFS body:
-//   tab      stations | vehicles | system | feed: parts of the one system
+//   tab      stations | vehicles | system | feed: parts of the one system; the
+//            Feeds part names the feed whose answer it shows in the hash
 //   mode     list | map, which half a phone shows
 //   pause    1 stops reading
 //   refresh  live | once | manual, how a large system is refreshed
@@ -24,7 +25,6 @@ import { largeFeedChoices } from '../../live/liveFeed';
 //   map      the map's view; layers the layers switched on
 //   region   stations of one region
 //   renting  stations that rent now
-//   feed     the feed whose answer the Feeds part shows, `station_status`
 export const gbfsSchema = defineUrlSchema({
   tab: oneOf(['stations', 'vehicles', 'system', 'feed'] as const, {
     default: 'stations',
@@ -38,7 +38,6 @@ export const gbfsSchema = defineUrlSchema({
   layers: layerIds(),
   region: text({ maxLength: 80, history: 'push' }),
   renting: flag({ history: 'push' }),
-  feed: text({ maxLength: 80, pattern: /^[a-z_]+$/, history: 'push' }),
 });
 
 export const useGbfsUrl = () =>

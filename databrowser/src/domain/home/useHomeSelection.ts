@@ -2,19 +2,17 @@
 //
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
-import type {
-  MapErrorEvent,
-  MapLayerFeature,
-  MapLayerSpec,
-} from '@odh/design-system/map';
+import type { MapErrorEvent, MapLayerFeature } from '@odh/design-system/map';
 import type { UrlState } from '@odh/design-system/url-state/vue';
-import { computed, ref, shallowRef, watch, type Ref } from 'vue';
+import { computed, shallowRef, type Ref } from 'vue';
 import type { homeUrl } from './homeUrlState';
-import { maxEntryQuery, useEntrySearch, type Entry } from './search';
+import type { Entry } from './search';
 import { entrySelection, type HomeSelection } from './selection';
+import { useSelectionMapKeys, type SelectionLayers } from './selectionMapKeys';
+import { selectionLayerId, useSelectionPin } from './selectionPin';
+import { useSelectionRecord } from './selectionRecord';
 
-/** The map layer that holds a selected record the map does not draw. */
-export const selectionLayerId = 'selection';
+export type { SelectionLayers };
 
 const pointOf = (feature: MapLayerFeature): [number, number] | undefined =>
   feature.geometry.type === 'Point'
@@ -22,14 +20,6 @@ const pointOf = (feature: MapLayerFeature): [number, number] | undefined =>
     : undefined;
 
 const zoomToEntry = 16;
-
-export interface SelectionLayers {
-  /** Ids of the distributions drawn now, those of a merged layer included. */
-  drawn: ReadonlySet<string>;
-  live: ReadonlySet<string>;
-  /** The merged layer each distribution drawn in one belongs to. */
-  merged: ReadonlyMap<string, string>;
-}
 
 /**
  * The selected record. The link holds its distribution and record id, and
@@ -42,143 +32,27 @@ export function useHomeSelection(
   layers: Readonly<Ref<SelectionLayers>>,
   language: Readonly<Ref<string>>
 ) {
-  const sel = computed(() => url.state.value.sel);
+  const link = computed(() => url.state.value.sel);
   const picked = shallowRef<HomeSelection>();
   const chosen = shallowRef<HomeSelection>();
-  /** The map's own key of the record picked last, tried first. */
-  const pickedKey = ref<string>();
-  /** How many of the map keys of the record the map has given up on. */
-  const tried = ref(0);
 
-  const matches = (selection: HomeSelection | undefined) =>
-    selection != null &&
-    selection.distributionId === sel.value?.layer &&
-    selection.featureId === sel.value.id;
-
-  const drawn = computed(
-    () => sel.value != null && layers.value.drawn.has(sel.value.layer)
+  const { pickedKey, tried, live, keys, missed, offMap } = useSelectionMapKeys(
+    link,
+    layers,
+    picked
   );
-
-  watch(
-    () => sel.value && `${sel.value.layer}:${sel.value.id}`,
-    () => {
-      if (!matches(picked.value)) pickedKey.value = undefined;
-    }
-  );
-  const live = computed(
-    () => sel.value != null && layers.value.live.has(sel.value.layer)
-  );
-
-  // A merged layer keys a record by the distribution its tile names, or by
-  // the merged layer when the tile names none. A record several of its
-  // distributions hold has an empty layer and is keyed by its id alone; the
-  // map finds that key only for the record just picked, so a link to it
-  // ends as a pin
-  const keys = computed(() => {
-    const wanted = sel.value;
-    if (!wanted || !drawn.value) return [];
-    const own = `${wanted.layer}:${wanted.id}`;
-    const merged = layers.value.merged.get(wanted.layer);
-    const known = merged ? [own, `${merged}:${wanted.id}`] : [own];
-    return pickedKey.value
-      ? [pickedKey.value, ...known.filter((key) => key !== pickedKey.value)]
-      : known;
+  const { current, unavailable } = useSelectionRecord(link, language, {
+    picked,
+    chosen,
+    offMap,
+    live,
   });
-
-  // Other keys, a new record or its layer switched on, merged or dissolved,
-  // are looked for afresh
-  watch(
-    () => keys.value.join('\n'),
-    () => (tried.value = 0)
-  );
-  const missed = computed(
-    () => drawn.value && tried.value >= keys.value.length
-  );
-  const offMap = computed(
-    () => sel.value != null && (!drawn.value || missed.value)
-  );
-
-  const remembered = computed(() =>
-    matches(picked.value)
-      ? picked.value
-      : matches(chosen.value)
-        ? chosen.value
-        : undefined
-  );
-
-  // A link names only the record: its title and place come from the index
-  const lookup = useEntrySearch(
-    computed(() => sel.value?.id ?? ''),
-    language,
-    computed(
-      () =>
-        offMap.value &&
-        remembered.value == null &&
-        !live.value &&
-        sel.value!.id.length <= maxEntryQuery
-    ),
-    computed(() => ({ pagesize: 20, distributionId: sel.value?.layer }))
-  );
-  const found = computed(() =>
-    lookup.data.value?.items.find((entry) => entry.id === sel.value?.id)
-  );
-
-  const current = computed<HomeSelection | undefined>(() => {
-    if (!sel.value) return undefined;
-    if (remembered.value) return remembered.value;
-    if (found.value)
-      return {
-        ...entrySelection(found.value),
-        distributionId: sel.value.layer,
-      };
-    return {
-      distributionId: sel.value.layer,
-      featureId: sel.value.id,
-      title: sel.value.id,
-    };
-  });
-
-  const pinned = computed(() => offMap.value && current.value?.point != null);
+  const { pinLayer, pinKey } = useSelectionPin(link, offMap, current);
 
   /** `selected` of the map. */
-  const mapKey = computed(() => {
-    if (!sel.value) return undefined;
-    if (pinned.value) return `${selectionLayerId}:${sel.value.id}`;
-    return keys.value[tried.value];
-  });
-
-  /** Neither the map nor the index can place the record of the link. */
-  const unavailable = computed(
-    () =>
-      offMap.value &&
-      current.value?.point == null &&
-      (live.value ||
-        sel.value!.id.length > maxEntryQuery ||
-        lookup.isError.value ||
-        lookup.isSuccess.value)
+  const mapKey = computed(() =>
+    link.value == null ? undefined : (pinKey.value ?? keys.value[tried.value])
   );
-
-  const pinLayer = computed<MapLayerSpec | undefined>(() => {
-    const selection = current.value;
-    if (!pinned.value || !selection?.point) return undefined;
-    // Untitled, so the legend leaves it out
-    return {
-      id: selectionLayerId,
-      title: '',
-      initial: selection.title.trim()[0]?.toUpperCase(),
-      color: 'map-pin',
-      source: {
-        type: 'features',
-        features: [
-          {
-            id: selection.featureId,
-            title: selection.title,
-            geometry: { type: 'Point', coordinates: selection.point },
-          },
-        ],
-      },
-    };
-  });
 
   /**
    * The map gave up on `mapKey`: the next key of a merged layer is tried,
@@ -201,8 +75,8 @@ export function useHomeSelection(
     const children = [...merged.keys()];
     const isMerged = [...merged.values()].includes(feature.layerId);
     if (feature.layerId && !isMerged) return feature.layerId;
-    if (sel.value?.id === feature.id && merged.has(sel.value.layer))
-      return sel.value.layer;
+    if (link.value?.id === feature.id && merged.has(link.value.layer))
+      return link.value.layer;
     return (
       children.find((child) => merged.get(child) === feature.layerId) ??
       children[0]

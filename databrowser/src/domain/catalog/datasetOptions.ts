@@ -5,8 +5,8 @@
 import { viewRegistry } from '../datasets/config/registry/viewRegistry';
 import { resolveView } from '../datasets/config/registry/resolveView';
 import { ViewRegistry } from '../datasets/config/registry/types';
-import { resolveViewer } from '../viewers/registry';
-import { ViewerResolution } from '../viewers/types';
+import { resolveViewer } from './viewerLookup';
+import { ViewerResolution } from './viewerContract';
 import { pickLocalized } from './localized';
 import { toolsForDistribution } from './toolLinks';
 import { CatalogTool, DatasetSummary, DistributionSummary } from './types';

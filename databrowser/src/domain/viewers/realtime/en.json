@@ -137,7 +137,15 @@
     "reported": "Reported",
     "severity": "Severity",
     "periods": "Active periods",
-    "id": "Id"
+    "id": "Id",
+    "detail": {
+      "alert": "Alert",
+      "facts": "Facts",
+      "status": "Status",
+      "header": "Title",
+      "description": "Description",
+      "ids": "Identifiers"
+    }
   },
   "formats": {
     "gtfsRtJson": "GTFS-RT JSON",

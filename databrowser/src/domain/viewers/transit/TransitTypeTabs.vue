@@ -4,7 +4,7 @@ SPDX-FileCopyrightText: NOI Techpark <digital@noi.bz.it>
 SPDX-License-Identifier: AGPL-3.0-or-later
 -->
 
-<!-- One tab per entity type of the archive with its count; while a search
+<!-- One tab per entity type of the archive that holds entities, with its count; while a search
 is on, the count of its hits, and types without hits fade -->
 <template>
   <ContentDivider />
@@ -15,10 +15,11 @@ is on, the count of its hits, and types without hits fade -->
   >
     <div ref="scroller" class="overflow-x-auto whitespace-nowrap">
       <ContentAlignmentX class="flex items-center gap-1">
-        <template v-for="(type, index) in types" :key="type.name">
+        <template v-for="(type, index) in offered" :key="type.name">
           <span
             v-if="
-              isNodeType(type) && (index === 0 || !isNodeType(types[index - 1]))
+              isNodeType(type) &&
+              (index === 0 || !isNodeType(offered[index - 1]))
             "
             class="mr-1 ml-3 border-l border-gray-300 pl-3 text-xs text-gray-700"
             :title="t('viewers.transit.tabs.untypedHint')"
@@ -43,7 +44,7 @@ is on, the count of its hits, and types without hits fade -->
 </template>
 
 <script setup lang="ts">
-import { nextTick, onMounted, useTemplateRef, watch } from 'vue';
+import { computed, nextTick, onMounted, useTemplateRef, watch } from 'vue';
 import { useI18n } from 'vue-i18n';
 import type { RouteLocationRaw } from 'vue-router';
 import ContentAlignmentX from '@/components/content/ContentAlignmentX.vue';
@@ -61,6 +62,12 @@ const props = defineProps<{
 }>();
 
 const { t, locale } = useI18n();
+
+// A type the archive holds no entity of has nothing to open, unless it is
+// the one on the page
+const offered = computed(() =>
+  props.types.filter((type) => type.count > 0 || type.name === props.active)
+);
 
 // A type without name fields has no search count
 const countOf = (type: TypeDescriptor) => {

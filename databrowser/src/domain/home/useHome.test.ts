@@ -14,7 +14,7 @@ import entries103 from './__fixtures__/entries-103.json';
 import mapDistributions from './__fixtures__/map-distributions.json';
 import type { Entry } from './search';
 import { useHome, type Home } from './useHome';
-import { selectionLayerId } from './useHomeSelection';
+import { selectionLayerId } from './selectionPin';
 
 const get = vi.hoisted(() => vi.fn());
 

@@ -7,7 +7,7 @@ import { ref } from 'vue';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { CatalogNature } from '../../catalog/types';
 import { resolveViewer } from '../registry';
-import { Viewer } from '../types';
+import { Viewer } from '../../catalog/viewerContract';
 import ViewerBody from './ViewerBody.vue';
 
 const state = vi.hoisted(() => ({ viewer: undefined as Viewer | undefined }));

@@ -32,7 +32,6 @@ one of them on a phone -->
           :cols="cols"
           :show-detail="false"
           :selected-record-id="selected ?? null"
-          compact-links
           @select="select"
         />
         <p

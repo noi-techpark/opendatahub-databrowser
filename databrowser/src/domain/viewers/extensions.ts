@@ -13,8 +13,7 @@ import { timeseriesCells } from './timeseries/cells';
 import { timeseriesRowActions } from './timeseries/rowActions';
 import { transitCells } from './transit/cells';
 
-// The cells and row actions the viewer folders declare. Kept apart from the
-// registry because the cells import the stores that read the registry
+// The cells and row actions the viewer folders declare
 export const viewerCells: readonly RegisteredComponent[] = [
   ...realtimeCells,
   ...gbfsCells,

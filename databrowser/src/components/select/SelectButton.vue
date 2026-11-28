@@ -9,6 +9,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
     v-slot="{ open }"
     class="relative w-full truncate border border-gray-300 pr-9 pl-2 text-left leading-tight"
     :class="inputButtonClasses ? inputButtonClasses : 'bg-white'"
+    :aria-describedby="describedBy"
   >
     <span :title="label">{{ label }}</span>
     <span
@@ -28,5 +29,7 @@ import IconStrokedArrowUp from '../svg/IconStrokedArrowUp.vue';
 defineProps<{
   label: string;
   inputButtonClasses?: string;
+  // The id of the hint that describes the select
+  describedBy?: string;
 }>();
 </script>

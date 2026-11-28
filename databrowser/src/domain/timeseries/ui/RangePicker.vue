@@ -47,28 +47,28 @@ SPDX-License-Identifier: AGPL-3.0-or-later
       data-test="range-custom-form"
       @submit.prevent="apply"
     >
-      <label class="flex flex-col gap-1">
-        <span class="text-xs font-semibold">{{
-          t('timeseries.range.from')
-        }}</span>
-        <input
+      <ToolBoxField
+        v-slot="{ id }"
+        secondary
+        :label="t('timeseries.range.from')"
+      >
+        <InputCustom
+          :id="id"
           v-model="from"
           type="datetime-local"
-          class="rounded-sm border-gray-400 px-2 py-1 text-sm"
+          input-classes="text-sm"
           data-test="range-from"
         />
-      </label>
-      <label class="flex flex-col gap-1">
-        <span class="text-xs font-semibold">{{
-          t('timeseries.range.to')
-        }}</span>
-        <input
+      </ToolBoxField>
+      <ToolBoxField v-slot="{ id }" secondary :label="t('timeseries.range.to')">
+        <InputCustom
+          :id="id"
           v-model="to"
           type="datetime-local"
-          class="rounded-sm border-gray-400 px-2 py-1 text-sm"
+          input-classes="text-sm"
           data-test="range-to"
         />
-      </label>
+      </ToolBoxField>
       <ButtonCustom
         type="submit"
         :size="Size.xs"
@@ -95,6 +95,8 @@ import { computed, ref, watch } from 'vue';
 import { useI18n } from 'vue-i18n';
 import ButtonCustom from '@/components/button/ButtonCustom.vue';
 import { Size, Variant } from '@/components/button/types';
+import InputCustom from '@/components/input/InputCustom.vue';
+import ToolBoxField from '../../datasets/ui/toolBox/ToolBoxField.vue';
 import {
   checkRange,
   RangePresetId,

@@ -93,6 +93,7 @@ const envBadge = import.meta.env.VITE_APP_ENV_BADGE;
 const isFullWidthNav = computed(() => {
   const { path } = currentRoute.value;
   return (
+    path === '/' ||
     path.startsWith('/dataset/') ||
     path.startsWith('/catalog/') ||
     path === '/charts'

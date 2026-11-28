@@ -7,6 +7,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 <template>
   <ListboxButton
     v-slot="{ open }"
+    :aria-describedby="describedBy"
     class="relative flex w-full items-center justify-between truncate rounded-sm border border-lightgray px-2 py-2 text-left leading-tight hover:border-green-400 hover:bg-green-400/10 md:px-3"
   >
     <!-- Parte sinistra: icona + testi -->
@@ -47,5 +48,6 @@ defineProps<{
   label: string;
   selectedElementLabel: string;
   iconComponent?: Component;
+  describedBy?: string;
 }>();
 </script>

@@ -2,8 +2,8 @@
 //
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
-import { resolveViewer } from '../viewers/registry';
-import type { Capabilities, ViewerDistribution } from '../viewers/types';
+import type { Capabilities, ViewerDistribution } from './viewerContract';
+import { resolveViewer } from './viewerLookup';
 
 /**
  * What the charts page draws of a distribution's records, as the viewer of

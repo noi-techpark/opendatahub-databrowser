@@ -19,7 +19,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 <script setup lang="ts">
 import { computed } from 'vue';
 import { useI18n } from 'vue-i18n';
-import { dateTime } from '../liveTime';
+import { formatDateTime } from '@/components/utils/dateTime';
 import type { LiveDocument } from '../useLiveDocument';
 
 const props = defineProps<{
@@ -30,6 +30,6 @@ const { t } = useI18n();
 
 const at = computed(() => {
   const updatedAt = props.live.updatedAt.value;
-  return updatedAt == null ? '–' : dateTime(updatedAt);
+  return updatedAt == null ? '–' : formatDateTime(updatedAt, { seconds: true });
 });
 </script>

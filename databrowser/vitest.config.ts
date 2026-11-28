@@ -25,6 +25,7 @@ export default mergeConfig(
     },
     test: {
       environment: 'happy-dom',
+      setupFiles: ['./src/test/viewerLookup.setup.ts'],
       // A cached module keeps the import.meta.glob of the run that cached it,
       // so a new viewer folder went unseen
       fsModuleCache: false,

@@ -7,7 +7,6 @@ import { computed } from 'vue';
 import { useRouter } from 'vue-router';
 import { viewRegistry } from '../datasets/config/registry/viewRegistry';
 import { resolveView } from '../datasets/config/registry/resolveView';
-import { familyViewers, resolveViewer } from '../viewers/registry';
 import { adapterForDomain, parseBbox } from './adapters';
 import {
   DistributionTarget,
@@ -16,6 +15,7 @@ import {
 import { bboxQueryKey } from './routeKeys';
 import { computeRouteDistributionId } from './routeDistribution';
 import { CatalogPage, isCatalogRouteName } from './routeNames';
+import { familyCapabilities, resolveViewer } from './viewerLookup';
 import { useDataService, useDataset, useDistribution } from './useCatalog';
 
 /**
@@ -71,12 +71,14 @@ export const useCatalogContextStore = defineStore('catalogContext', () => {
   // its domain's API family, so it offers that family's capabilities
   const capabilities = computed(() => {
     if (viewer.value != null) {
-      return viewer.value.capabilities;
+      return recordId.value == null
+        ? viewer.value.capabilities
+        : { ...viewer.value.capabilities, ...viewer.value.recordCapabilities };
     }
     const { domain } = currentRoute.value.params;
     const family =
       typeof domain === 'string' ? adapterForDomain(domain)?.id : undefined;
-    return family == null ? undefined : familyViewers[family].capabilities;
+    return family == null ? undefined : familyCapabilities(family);
   });
 
   // The authored view of a configured body

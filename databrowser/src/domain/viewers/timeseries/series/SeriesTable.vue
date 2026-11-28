@@ -20,7 +20,6 @@ SPDX-License-Identifier: AGPL-3.0-or-later
       :show-detail="true"
       :record-location="recordLocation"
       :row-actions="rowActions"
-      compact-links
     >
       <template #row-start="{ row }">
         <CheckboxCustom

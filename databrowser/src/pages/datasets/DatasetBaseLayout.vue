@@ -30,7 +30,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 import { storeToRefs } from 'pinia';
 import { computed, onErrorCaptured, ref } from 'vue';
 import { useCatalogContextStore } from '../../domain/catalog/catalogContextStore';
-import { hostBodyHeader } from '@/domain/datasets/ui/header/bodyHeader';
+import { hostBodyHeader } from '../../domain/datasets/ui/header/bodyHeader';
 import AlertError from '../../components/alert/AlertError.vue';
 import ContentAlignmentX from '../../components/content/ContentAlignmentX.vue';
 import ContentDivider from '../../components/content/ContentDivider.vue';

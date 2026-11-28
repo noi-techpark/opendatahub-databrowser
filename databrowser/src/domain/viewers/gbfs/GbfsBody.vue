@@ -40,10 +40,8 @@ the one page, never pages of their own -->
     <GbfsFeeds
       v-else
       :gbfs="gbfs"
-      :feed="state.feed"
       :size="live.size.value"
       :threshold="live.policy.value.threshold"
-      @update:feed="url.set({ feed: $event })"
     />
   </section>
 </template>

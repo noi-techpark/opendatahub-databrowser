@@ -3,18 +3,8 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
 import { useI18n } from 'vue-i18n';
-import { clockTime, dateTime } from '../../live/liveTime';
+import { formatClock, formatDateTime } from '@/components/utils/dateTime';
 import type { Period } from './model';
-
-// UNKNOWN_EFFECT and noImpact as words; the feed's own value stays beside
-export const humanize = (value?: string) => {
-  if (value == null) return undefined;
-  const words = value
-    .replace(/_/g, ' ')
-    .replace(/([a-z])([A-Z])/g, '$1 $2')
-    .toLowerCase();
-  return words.charAt(0).toUpperCase() + words.slice(1);
-};
 
 // The text in the chosen language, else English, else the first there is
 export const textIn = (texts: Record<string, string>, language: string) =>
@@ -31,8 +21,9 @@ export const useRealtimeText = () => {
       ? t('viewers.realtime.delay.late', { minutes })
       : t('viewers.realtime.delay.early', { minutes: -minutes });
   };
-  const time = (ms?: number) => (ms == null ? '–' : dateTime(ms));
-  const clock = (ms?: number) => (ms == null ? '–' : clockTime(ms));
+  const time = (ms?: number) =>
+    ms == null ? '–' : formatDateTime(ms, { seconds: true });
+  const clock = (ms?: number) => (ms == null ? '–' : formatClock(ms));
   const period = ({ start, end }: Period) =>
     t('viewers.realtime.period.range', {
       start: time(start),

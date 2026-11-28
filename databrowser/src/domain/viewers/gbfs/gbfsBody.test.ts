@@ -132,14 +132,29 @@ it('keeps the parts of the system as tabs of the one page', async () => {
 
 it('shows the answer of the feed chosen in the Feeds part', async () => {
   const w = await openPage(
-    '/catalog/distributions/bike-sharing.me?tab=feed&feed=station_status'
+    '/catalog/distributions/bike-sharing.me?tab=feed#station_status'
   );
   await settle(() => w.find('[data-test="feed-tree"]').exists());
   expect(w.find('[data-test="feed-request"]').text()).toBe(
     `GET ${base}/me/2.1/station_status.json`
   );
-  await rows(w)[0].trigger('click');
-  await settle(() => router.currentRoute.value.query.feed === 'gbfs');
+});
+
+it('opens the Feeds part on the overview of the discovery file', async () => {
+  const w = await openPage('/catalog/distributions/bike-sharing.me?tab=feed');
+  await settle(() => w.find('[data-test="gbfs-feeds"]').exists());
+  expect(w.find('[data-test="feed-tree"]').exists()).toBe(false);
+  expect(w.find('[data-test="gbfs-feeds"]').text()).toContain('GBFS version');
+});
+
+it('draws the System part as categories of the content detail', async () => {
+  const w = await openPage('/catalog/distributions/bike-sharing.me?tab=system');
+  await settle(() => w.find('[data-test="gbfs-system"]').exists());
+  expect(
+    ['system', 'vehicle-types', 'pricing', 'hours', 'regions'].every((slug) =>
+      w.find(`[data-test="desktop-main-category-${slug}"]`).exists()
+    )
+  ).toBe(true);
 });
 
 it('says a system lists no stations and leaves its other parts open', async () => {
@@ -147,5 +162,50 @@ it('says a system lists no stations and leaves its other parts open', async () =
   await settle(() => w.find('[data-test="gbfs-no-stations"]').exists());
   expect(w.find('[data-test="gbfs-no-stations"]').text()).toContain(
     'station_information: read'
+  );
+});
+
+it('lists every feed with its state in the overview of the Feeds part', async () => {
+  const w = await openPage('/catalog/distributions/bike-sharing.bz?tab=feed');
+  await settle(() => w.find('[data-test="gbfs-feeds"]').exists());
+  const overview = w.find('[data-test="gbfs-feeds"]').text();
+  expect(overview).toContain('Feeds');
+  for (const name of ['system_information', 'station_status']) {
+    expect(overview).toContain(name);
+  }
+  expect(overview).toMatch(/read/);
+});
+
+it('leaves a hash of the System part behind when the Feeds tab opens', async () => {
+  const w = await openPage(
+    '/catalog/distributions/bike-sharing.me?tab=system#pricing'
+  );
+  await settle(() => w.find('[data-test="gbfs-system"]').exists());
+  expect(router.currentRoute.value.hash).toBe('#pricing');
+  await w.find('[data-test="live-tab-feed"]').trigger('click');
+  await settle(() => w.find('[data-test="gbfs-feeds"]').exists());
+  expect(router.currentRoute.value.query.tab).toBe('feed');
+  expect(router.currentRoute.value.hash).toBe('');
+});
+
+it('drops a hash that names no feed once, as the Feeds part opens', async () => {
+  const replace = vi.spyOn(router, 'replace');
+  const w = await openPage(
+    '/catalog/distributions/bike-sharing.me?tab=feed#pricing'
+  );
+  await settle(() => w.find('[data-test="gbfs-feeds"]').exists());
+  expect(router.currentRoute.value.fullPath).toBe(
+    '/catalog/distributions/bike-sharing.me?tab=feed'
+  );
+  expect(replace).toHaveBeenCalledTimes(1);
+});
+
+it('keeps the tab links free of the hash and of its absorption by a value', async () => {
+  const w = await openPage(
+    '/catalog/distributions/bike-sharing.me?tab=feed&region=me#station_status'
+  );
+  await settle(() => w.find('[data-test="live-tab-system"]').exists());
+  expect(w.find('[data-test="live-tab-system"]').attributes('href')).toBe(
+    '/catalog/distributions/bike-sharing.me?tab=system&region=me'
   );
 });

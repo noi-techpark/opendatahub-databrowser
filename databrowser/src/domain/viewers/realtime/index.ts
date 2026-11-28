@@ -3,7 +3,7 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
 import { defineViewer } from '../defineViewer';
-import type { Capabilities } from '../types';
+import type { Capabilities } from '../../catalog/viewerContract';
 import type { RealtimeFormatId } from './format';
 
 // Read from the feed in the browser: nothing to export through an API, no
@@ -18,6 +18,9 @@ const capabilities: Capabilities = {
   charts: 'none',
   feed: true,
 };
+
+// A trip or an alert has its page: the list's filters filter nothing there
+const recordCapabilities = { filters: false };
 
 /** The vehicles of a feed in one format; a vehicle opens no record. */
 export const realtimeVehicles = (format: RealtimeFormatId) =>
@@ -40,6 +43,7 @@ export const realtimeTrips = (format: RealtimeFormatId) =>
     props: { format },
     ownsRecordNavigation: true,
     capabilities,
+    recordCapabilities,
   });
 
 /** The alerts of a feed in one format; an alert is a record with its own sub-bar. */
@@ -53,4 +57,5 @@ export const realtimeAlerts = (format: RealtimeFormatId) =>
     props: { format },
     ownsRecordNavigation: true,
     capabilities,
+    recordCapabilities,
   });

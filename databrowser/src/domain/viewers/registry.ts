@@ -3,6 +3,7 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
 import type { DistributionAdapter } from '../catalog/adapters';
+import type { ViewerLookup } from '../catalog/viewerLookup';
 import type { CatalogNature } from '../catalog/types';
 import type { LiveKind } from '../live/liveFeed';
 import { contentViewer } from './content';
@@ -10,7 +11,11 @@ import { gbfsViewer } from './gbfs';
 import { realtimeAlerts, realtimeTrips, realtimeVehicles } from './realtime';
 import { timeseriesSeriesViewer, timeseriesStationsViewer } from './timeseries';
 import { transitViewer } from './transit';
-import type { Viewer, ViewerDistribution, ViewerResolution } from './types';
+import type {
+  Viewer,
+  ViewerDistribution,
+  ViewerResolution,
+} from '../catalog/viewerContract';
 
 export const anyValue = '*';
 
@@ -134,4 +139,11 @@ export const resolveViewer = (
   return rows.some((r) => takesNature(r, nature))
     ? { kind: 'unsupported-format', standard: standard.name }
     : { kind: 'unsupported-nature', standard: standard.name, nature };
+};
+
+/** What the catalog reads of this registry; handed over at wiring time. */
+export const viewerLookup: ViewerLookup = {
+  resolve: resolveViewer,
+  familyCapabilities: (family) => familyViewers[family].capabilities,
+  standards: viewerStandards,
 };

@@ -8,10 +8,10 @@ SPDX-License-Identifier: AGPL-3.0-or-later
   <MapView
     ref="map"
     :selected="selection.mapKey.value"
-    :layers="shown"
+    :layers="layers.shown.value"
     :center="binding.initial.center ?? southTyrol"
     :zoom="binding.initial.zoom ?? southTyrolZoom"
-    :feature-style="liveStyle"
+    :feature-style="live.liveStyle.value"
     :show-list="false"
     :labels="labels"
     data-test="home-map"
@@ -23,46 +23,28 @@ SPDX-License-Identifier: AGPL-3.0-or-later
   >
     <template #toolbar>
       <HomeFilters
-        v-if="hasTiles"
-        v-model="filter"
+        v-if="layers.hasTiles.value"
+        v-model="layers.filter.value"
         :layers="home.drawn.value.layers"
         :phone="phone"
-        @apply="onApply"
+        @apply="layers.onApply"
       />
-      <!-- The live region is there before its text, or a screen reader may not read it -->
-      <div role="status" class="max-w-full">
-        <p
-          v-if="announceReady && selection.unavailable.value && openAction"
-          class="pointer-events-auto flex max-w-full flex-wrap items-center gap-x-3 rounded-sm bg-hint-warning-secondary px-3 py-1.5 text-sm text-hint-warning"
-          data-test="home-selection-unavailable"
-        >
-          {{ t('home.selection.unavailable') }}
-          <InternalLink
-            :to="openAction.location"
-            class="min-h-9 content-center font-semibold"
-          >
-            {{ t(`home.selection.${openAction.label}`) }}
-          </InternalLink>
-          <button
-            type="button"
-            class="ml-auto flex size-9 items-center justify-center rounded-sm hover:bg-white/60"
-            :aria-label="t('home.selection.clear')"
-            data-test="home-selection-clear"
-            @click="selection.clear"
-          >
-            <IconClose class="size-4" aria-hidden="true" />
-          </button>
-        </p>
-      </div>
+      <HomeSelectionNotice
+        :show="
+          announceReady && selection.unavailable.value && openAction != null
+        "
+        :open="openAction"
+        @clear="selection.clear"
+      />
       <HomeLiveStatus
-        v-if="liveStatus"
-        v-model:paused="live.paused.value"
-        v-bind="liveStatus"
-        :size="live.size.value"
-        :choice="policy.large"
+        v-if="live.liveStatus.value"
+        v-model:paused="live.live.paused.value"
+        v-bind="live.liveStatus.value"
+        :size="live.live.size.value"
+        :choice="live.policy.value.large"
         @dismiss="home.dismissNotice"
-        @refresh="live.refresh"
-        @choose="refresh = $event"
+        @refresh="live.live.refresh"
+        @choose="live.refresh.value = $event"
       />
     </template>
     <!-- The record as the map draws it names the place; a link alone holds only its id -->
@@ -79,34 +61,26 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 
 <script setup lang="ts">
 import type {
-  LayerFilter,
   MapErrorEvent,
   MapLayerFeature,
-  MapLayerSpec,
   Position,
 } from '@odh/design-system/map';
 import {
   mapUrlState,
   type MapFlyTarget,
 } from '@odh/design-system/url-state/vue';
-import { computed, nextTick, onMounted, ref, shallowRef } from 'vue';
+import { computed, nextTick, onMounted, ref } from 'vue';
 import { useI18n } from 'vue-i18n';
-import InternalLink from '@/components/link/InternalLink.vue';
-import IconClose from '@/components/svg/IconClose.vue';
 import { MapView } from '@/designSystem/map';
-import { pickLocalized } from '../../catalog/localized';
-import { provideLiveClock } from '../../live/liveClock';
-import { livePolicy, pollInterval } from '../../live/liveFeed';
-import { liveFeatureStyle } from '../../live/liveStyle';
-import { useLiveFeed } from '../../live/useLiveFeed';
-import { useStaleIds } from '../../live/useStale';
+import { useDesignLabels } from '@/designSystem/designLabels';
 import { homeMapFields } from '../homeUrlState';
-import { filteredLayers } from '../layers';
 import { selectionActions } from '../selectionActions';
 import type { Home } from '../useHome';
-import { useDesignLabels } from '@/designSystem/designLabels';
+import { useHomeMapLayers } from '../useHomeMapLayers';
+import { useHomeMapLive } from '../useHomeMapLive';
 import HomeFilters from './HomeFilters.vue';
 import HomeLiveStatus from './HomeLiveStatus.vue';
+import HomeSelectionNotice from './HomeSelectionNotice.vue';
 import SelectionCard from './SelectionCard.vue';
 
 const props = defineProps<{ home: Home; phone: boolean }>();
@@ -125,6 +99,9 @@ const binding = mapUrlState(props.home.url, { fields: homeMapFields });
 
 const map = ref<MapFlyTarget | null>(null);
 binding.follow(map);
+
+const live = useHomeMapLive(props.home, () => props.phone);
+const layers = useHomeMapLayers(props.home, live);
 
 // A pick arrives with `select`; the end of a selection is the map's own,
 // except the clearing that follows a record it could not find
@@ -156,101 +133,8 @@ const openAction = computed(() => {
     : undefined;
 });
 
-const filter = props.home.url.model('filter');
-
-const applied = shallowRef<Record<string, LayerFilter>>({});
-
-const pending = shallowRef<string[]>([]);
-
-const onApply = (filters: Record<string, LayerFilter>, held: string[]) => {
-  applied.value = filters;
-  pending.value = held;
-};
-
-const refresh = props.home.url.model('refresh');
-
-const policy = computed(() =>
-  livePolicy(pollInterval, props.phone, refresh.value)
-);
-
-const live = useLiveFeed(
-  computed(() => props.home.drawn.value.live),
-  { policy: () => policy.value }
-);
-
-const clock = provideLiveClock();
-
-// A new style function only when a vehicle crosses the stale limit, so the
-// map redraws its pins then and the layers stay as they are. Another layer
-// may hold a feature with the same id, so only the live layer's count
-const staleIds = useStaleIds(
-  computed(() => live.features.value),
-  ref(0),
-  clock
-);
-
-const liveStyle = computed(() => {
-  const stale = staleIds.value;
-  return liveFeatureStyle({
-    stale: ({ layerId, id }) =>
-      layerId === props.home.drawn.value.live?.layerId && stale.has(id),
-  });
-});
-
 const destinationOf = ({ properties }: MapLayerFeature) =>
   typeof properties.direction_name === 'string'
     ? properties.direction_name
     : undefined;
-
-const liveLayer = computed(() =>
-  props.home.drawn.value.layers.find(
-    (layer) => layer.id === props.home.drawn.value.live?.layerId
-  )
-);
-
-const hasTiles = computed(() =>
-  props.home.drawn.value.layers.some((layer) => layer.source?.type === 'tiles')
-);
-
-const shown = computed<MapLayerSpec[]>(() => [
-  ...filteredLayers(
-    props.home.drawn.value.layers.map((layer) =>
-      layer === liveLayer.value && layer.source?.type === 'live'
-        ? {
-            ...layer,
-            source: { ...layer.source, features: live.features.value },
-          }
-        : layer
-    ),
-    filter.value,
-    applied.value,
-    pending.value
-  ),
-  ...(selection.pinLayer.value ? [selection.pinLayer.value] : []),
-]);
-
-const titleOf = (id: string) => {
-  const distribution = props.home.distributions.data.value?.find(
-    (d) => d.id === id
-  );
-  return distribution
-    ? (pickLocalized(distribution.title, props.home.language.value) ??
-        distribution.id)
-    : id;
-};
-
-const liveStatus = computed(() => {
-  const notice = props.home.liveNotice.value;
-  return (
-    liveLayer.value && {
-      title: liveLayer.value.title,
-      status: live.status.value,
-      updatedAt: live.updatedAt.value,
-      notice:
-        notice && 'replaced' in notice
-          ? { replaced: titleOf(notice.replaced) }
-          : notice,
-    }
-  );
-});
 </script>

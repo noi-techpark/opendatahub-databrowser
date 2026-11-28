@@ -33,8 +33,10 @@ response -->
       </ButtonExternalLink>
     </div>
 
-    <h3 class="font-semibold">{{ t('live.feed.answer') }}</h3>
-    <FactList :facts="facts" data-test="feed-facts" />
+    <template v-if="facts.length > 0">
+      <h3 class="font-semibold">{{ t('live.feed.answer') }}</h3>
+      <FactList :facts="facts" data-test="feed-facts" />
+    </template>
 
     <slot />
 
@@ -86,11 +88,11 @@ import FeedTreeNode from './FeedTreeNode.vue';
 withDefaults(
   defineProps<{
     url: string;
-    facts: { label: string; value: string }[];
+    facts?: { label: string; value: string }[];
     tree?: unknown;
     rootName: string;
   }>(),
-  { tree: undefined }
+  { tree: undefined, facts: () => [] }
 );
 
 const { t } = useI18n();

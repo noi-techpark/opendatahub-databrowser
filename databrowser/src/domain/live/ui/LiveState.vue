@@ -15,7 +15,7 @@ left blank and nothing fails silently -->
       <p class="max-w-2xl text-sm text-gray-700">
         {{
           t('live.state.emptyHint', {
-            at: dateTime(status.updatedAt),
+            at: formatDateTime(status.updatedAt, { seconds: true }),
             format,
             seconds: interval / 1000,
           })
@@ -73,8 +73,8 @@ import ButtonCustom from '@/components/button/ButtonCustom.vue';
 import ButtonExternalLink from '@/components/button/ButtonExternalLink.vue';
 import { Size } from '@/components/button/types';
 import ContentAlignmentX from '@/components/content/ContentAlignmentX.vue';
+import { formatDateTime } from '@/components/utils/dateTime';
 import type { LiveStatus } from '../livePoller';
-import { dateTime } from '../liveTime';
 
 defineProps<{
   status: LiveStatus;

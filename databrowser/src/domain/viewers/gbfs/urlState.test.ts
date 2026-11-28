@@ -12,7 +12,6 @@ describe('the GBFS URL', () => {
       mode: 'list',
       region: '',
       renting: false,
-      feed: '',
     });
   });
 
@@ -24,12 +23,7 @@ describe('the GBFS URL', () => {
       sel: { layer: 'stations', id: '135754129' },
       region: 'me',
       renting: true,
-      feed: 'station_status',
     };
     expect(gbfsSchema.read(gbfsSchema.write(state).toString())).toEqual(state);
-  });
-
-  it('refuses a feed name that is not one', () => {
-    expect(gbfsSchema.read('feed=../x').feed).toBe('');
   });
 });

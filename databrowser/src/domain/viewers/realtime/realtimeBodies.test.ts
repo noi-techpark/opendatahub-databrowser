@@ -272,6 +272,22 @@ describe('the GTFS-RT body', () => {
     expect(w.find('h2').text()).toBe('Route 6-250-B-26a-24');
   });
 
+  it('opens an alert through the content detail, with its enums as words', async () => {
+    const w = await open('alerts', '/records/2026-4571508');
+    await settle(() => w.find('[data-test="alert-detail"]').exists());
+    expect(w.find('[data-test="alert-detail"]').text()).toContain(
+      'Unknown effect (UNKNOWN_EFFECT)'
+    );
+    expect(w.find('[data-test="desktop-main-category-texts"]').exists()).toBe(
+      true
+    );
+    expect(headerControls(w)).toMatchObject({
+      search: 'absent',
+      filters: 'absent',
+      language: false,
+    });
+  });
+
   it('leads from a trip back to the list', async () => {
     const w = await open('trips', `/records/${encodeURIComponent(tripId)}`);
     await settle(() => w.find('[data-test="table-view-link"]').exists());

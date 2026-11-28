@@ -3,13 +3,10 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
 import type { RouteLocationRaw } from 'vue-router';
+import type { Translate } from '../../datasets/ui/common/generatedDetail';
 import type { ColumnDescriptor } from './api/types';
 
-export type Translate = (
-  key: string,
-  named?: Record<string, string | number>
-) => string;
-
+export type { Translate };
 // What TransitValueCell shows: a text, a link when the value names an entity
 // of the graph, a quieter hint beside it
 export interface CellValue {

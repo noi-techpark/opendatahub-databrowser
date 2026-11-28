@@ -3,7 +3,7 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
 import type { Component } from 'vue';
-import type { Viewer } from './types';
+import type { Viewer } from '../catalog/viewerContract';
 
 // A body as an SFC exports it, whose instance names its props
 type Body = Component & (abstract new (...args: never) => { $props: object });
