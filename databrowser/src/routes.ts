@@ -66,7 +66,7 @@ export const router = createRouter({
     },
     {
       path: '/charts',
-      component: () => import('./domain/timeseries/charts/ChartsPage.vue'),
+      component: () => import('./pages/ChartsPage.vue'),
       name: ChartsPageName,
     },
     {

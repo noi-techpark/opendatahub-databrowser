@@ -2,9 +2,10 @@
 //
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
-import type { Component, Ref } from 'vue';
+import type { Component } from 'vue';
 import type { DistributionAdapter } from '../catalog/adapters';
 import type { CatalogNature, Distribution } from '../catalog/types';
+import type { HeaderCapabilities } from '../datasets/ui/header/headerCapabilities';
 
 export type Lazy = () => Promise<Component>;
 
@@ -12,13 +13,7 @@ export type Lazy = () => Promise<Component>;
 export type ViewerDistribution = Pick<Distribution, 'standard' | 'nature'> &
   Partial<Pick<Distribution, 'mediaType'>>;
 
-export interface Capabilities {
-  export: boolean; // Export panel
-  edit: boolean; // Edit, New, Duplicate, Delete (with a token)
-  languages: boolean; // language picker and the `language` key
-  search: boolean; // header search box
-  filters: boolean; // Filters toolbox section and filter chips
-  columns: boolean; // View (authored/generated) and Attributes
+export interface Capabilities extends HeaderCapabilities {
   // What the charts page draws of a record: the record as a series, the
   // series of the record as a station, or nothing
   charts: 'series' | 'stations' | 'none';
@@ -48,10 +43,3 @@ export type ViewerResolution =
   | { kind: 'unsupported-nature'; standard: string; nature: CatalogNature }
   // a nature it takes, in a media type or of an entity no row names
   | { kind: 'unsupported-format'; standard: string };
-
-/** Bindings a body hands the header; `provideBodyHeader()` in the body, `useBodyHeader()` in the header. */
-export interface BodyHeader {
-  search?: Ref<string | undefined>; // two-way, on the body's own URL key
-  activeFilters?: Ref<number>;
-  exportUrl?: Ref<string | undefined>;
-}

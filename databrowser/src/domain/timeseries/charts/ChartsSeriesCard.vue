@@ -109,7 +109,7 @@ import ChartSwatch from '@/components/chart/ChartSwatch.vue';
 import type { LegendEntry } from '@/components/chart/entries';
 import { seriesStyle } from '@/components/chart/seriesStyle';
 import IconThreeDots from '@/components/svg/IconThreeDots.vue';
-import { RailCard } from './useChartsPage';
+import type { RailCard } from './chartsPanels';
 
 const props = defineProps<{
   card: RailCard;

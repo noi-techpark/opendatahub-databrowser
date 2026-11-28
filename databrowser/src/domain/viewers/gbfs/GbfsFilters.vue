@@ -12,41 +12,44 @@ address as it changes -->
     data-test="gbfs-filters"
     @submit.prevent
   >
-    <label class="flex flex-col gap-1">
-      <span class="font-semibold">{{ t('viewers.gbfs.filters.region') }}</span>
-      <select
-        class="rounded-sm border-gray-400 text-sm"
-        :value="url.state.value.region"
-        @change="
-          url.set({ region: ($event.target as HTMLSelectElement).value })
-        "
-      >
-        <option value="">{{ t('viewers.gbfs.filters.all') }}</option>
-        <option v-for="region in regions" :key="region.id" :value="region.id">
-          {{ region.name ?? region.id }}
-        </option>
-      </select>
-    </label>
-    <label class="flex items-center gap-2">
-      <input
-        type="checkbox"
-        class="rounded-sm"
-        :checked="url.state.value.renting"
-        @change="
-          url.set({ renting: ($event.target as HTMLInputElement).checked })
-        "
+    <ToolBoxField v-slot="{ id }" :label="t('viewers.gbfs.filters.region')">
+      <SelectCustom
+        :id="id"
+        :model-value="url.state.value.region ?? ''"
+        :options="regionOptions"
+        :size="SelectSize.sm"
+        data-test="gbfs-filter-region"
+        @update:model-value="url.set({ region: String($event) })"
       />
-      <span class="font-semibold">{{ t('viewers.gbfs.filters.renting') }}</span>
-    </label>
+    </ToolBoxField>
+    <CheckboxCustom
+      :model-value="url.state.value.renting"
+      :label="t('viewers.gbfs.filters.renting')"
+      data-test="gbfs-filter-renting"
+      @update:model-value="url.set({ renting: $event })"
+    />
   </form>
 </template>
 
 <script setup lang="ts">
+import { computed } from 'vue';
 import { useI18n } from 'vue-i18n';
+import CheckboxCustom from '@/components/checkbox/CheckboxCustom.vue';
+import SelectCustom from '@/components/select/SelectCustom.vue';
+import { SelectSize } from '@/components/select/types';
+import ToolBoxField from '../../datasets/ui/toolBox/ToolBoxField.vue';
 import type { Gbfs } from './gbfs';
 import type { GbfsUrl } from './urlState';
 
-defineProps<{ url: GbfsUrl; regions: Gbfs['regions'] }>();
+const props = defineProps<{ url: GbfsUrl; regions: Gbfs['regions'] }>();
 
 const { t } = useI18n();
+
+const regionOptions = computed(() => [
+  { label: t('viewers.gbfs.filters.all'), value: '' },
+  ...props.regions.map((region) => ({
+    label: region.name ?? region.id,
+    value: region.id,
+  })),
+]);
 </script>

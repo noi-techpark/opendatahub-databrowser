@@ -4,7 +4,6 @@
 
 import { mobilityConfigs } from '../../../../config/mobility';
 import { tourismConfigs } from '../../../../config/tourism';
-import { configuredStandards } from '../../../viewers/registry';
 import { ViewRegistry } from './types';
 
 /**
@@ -17,8 +16,6 @@ import { ViewRegistry } from './types';
  * after the version.
  */
 export const viewRegistry: ViewRegistry = {
-  standards: configuredStandards,
-
   distributions: {},
 
   keys: {

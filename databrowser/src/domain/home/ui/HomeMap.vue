@@ -104,7 +104,7 @@ import { homeMapFields } from '../homeUrlState';
 import { filteredLayers } from '../layers';
 import { selectionActions } from '../selectionActions';
 import type { Home } from '../useHome';
-import { useDesignLabels } from './designLabels';
+import { useDesignLabels } from '@/designSystem/designLabels';
 import HomeFilters from './HomeFilters.vue';
 import HomeLiveStatus from './HomeLiveStatus.vue';
 import SelectionCard from './SelectionCard.vue';
@@ -117,7 +117,7 @@ const southTyrolZoom = 8;
 
 const { t } = useI18n();
 
-const labels = useDesignLabels('home.map.labels');
+const labels = useDesignLabels('designSystem.map');
 
 const selection = props.home.selection;
 

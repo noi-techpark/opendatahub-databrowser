@@ -11,7 +11,6 @@ import { CatalogTool, DatasetSummary, DistributionSummary } from './types';
 const config = {} as DatasetConfig;
 
 const registry: ViewRegistry = {
-  standards: ['opendatahub-content', 'opendatahub-timeseries'],
   distributions: {},
   keys: {
     'opendatahub-content/v1/Accommodation': config,

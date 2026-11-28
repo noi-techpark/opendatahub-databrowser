@@ -79,7 +79,7 @@ import { nextTick, ref, useTemplateRef, watch } from 'vue';
 import { useI18n } from 'vue-i18n';
 import IconClose from '@/components/svg/IconClose.vue';
 import IconFilter from '@/components/svg/IconFilter.vue';
-import { useDesignLabels } from './designLabels';
+import { useDesignLabels } from '@/designSystem/designLabels';
 
 const props = defineProps<{
   layers: MapLayerSpec[];

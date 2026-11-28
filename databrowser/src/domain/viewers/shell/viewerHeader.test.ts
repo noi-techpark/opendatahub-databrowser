@@ -40,7 +40,8 @@ vi.mock('swagger-client', () => ({
 vi.mock('../registry', async (importOriginal) => {
   const actual = await importOriginal<typeof import('../registry')>();
   const { defineComponent, h, ref } = await import('vue');
-  const { provideBodyHeader } = await import('./bodyHeader');
+  const { provideBodyHeader } =
+    await import('../../datasets/ui/header/bodyHeader');
   const FeedBody = defineComponent({
     setup() {
       const term = ref<string>();

@@ -12,54 +12,26 @@ the one page, never pages of their own -->
     class="flex min-h-0 flex-1 flex-col overflow-y-auto"
     data-test="gbfs-body"
   >
-    <LiveBar
-      :tabs="tabs"
-      :active="state.tab"
-      :status="live.status.value"
-      :reading="live.reading.value"
-      :updated-at="live.updatedAt.value"
-      :next-at="live.nextAt.value"
-      :size="live.size.value"
-      :choice="live.policy.value.large"
-      :paused="state.pause"
-      :summary="summary"
-      @pause="url.set({ pause: $event })"
-      @refresh="live.refresh"
-      @choose="url.set({ refresh: $event })"
-    >
+    <LivePageBar :live="live" :url="url" :tabs="tabs" :summary="summary">
       <template v-if="mapped && gbfs != null" #mode>
         <ListMapSwitch
           :mode="state.mode"
           @update:mode="url.set({ mode: $event })"
         />
       </template>
-    </LiveBar>
+    </LivePageBar>
 
     <LiveState
       v-if="gbfs == null"
       :status="live.status.value"
       :url="accessUrl"
       :noun="t('viewers.gbfs.nouns.stations')"
-      format="GBFS JSON"
+      :format="t('viewers.gbfs.format')"
       :interval="live.policy.value.interval"
     />
 
     <template v-else-if="mapped">
-      <p
-        v-if="live.status.value.state === 'error'"
-        role="alert"
-        class="bg-hint-error-secondary px-4 py-2 text-sm"
-        data-test="live-stale"
-      >
-        {{
-          t('live.state.stale', {
-            at:
-              live.updatedAt.value == null
-                ? '–'
-                : dateTime(live.updatedAt.value),
-          })
-        }}
-      </p>
+      <LiveStaleNotice :live="live" />
       <GbfsMap :gbfs="gbfs" :url="url" :read-at="live.updatedAt.value" />
     </template>
 
@@ -80,14 +52,14 @@ the one page, never pages of their own -->
 import { storeToRefs } from 'pinia';
 import { computed } from 'vue';
 import { useI18n } from 'vue-i18n';
-import { useRoute } from 'vue-router';
 import { useCatalogContextStore } from '../../catalog/catalogContextStore';
-import { useNarrowScreen } from '../../home/useNarrowScreen';
+import { useNarrowScreen } from '@/components/utils/useNarrowScreen';
 import { provideLiveClock } from '../../live/liveClock';
-import { dateTime } from '../../live/liveTime';
 import { useLiveDocument } from '../../live/useLiveDocument';
+import { useStateLocation } from '../../live/useStateLocation';
 import ListMapSwitch from '../../live/ui/ListMapSwitch.vue';
-import LiveBar from '../../live/ui/LiveBar.vue';
+import LivePageBar from '../../live/ui/LivePageBar.vue';
+import LiveStaleNotice from '../../live/ui/LiveStaleNotice.vue';
 import LiveState from '../../live/ui/LiveState.vue';
 import { loadGbfs, type Gbfs } from './gbfs';
 import GbfsFeeds from './GbfsFeeds.vue';
@@ -101,9 +73,9 @@ const gbfsInterval = 60_000;
 provideLiveClock();
 
 const { t } = useI18n();
-const route = useRoute();
 const url = useGbfsUrl();
 const state = computed(() => url.state.value);
+const locationOf = useStateLocation(url.schema);
 
 const { distribution } = storeToRefs(useCatalogContextStore());
 const accessUrl = computed(() => distribution.value?.accessURL ?? '');
@@ -132,11 +104,7 @@ const mapped = computed(
 );
 
 const tabs = computed(() => {
-  const to = (tab: typeof state.value.tab) => ({
-    query: Object.fromEntries(
-      url.schema.write({ tab }, route.fullPath.split('?')[1] ?? '')
-    ),
-  });
+  const to = (tab: typeof state.value.tab) => locationOf({ tab });
   const system = gbfs.value;
   const hasVehicles = system?.files.some((file) =>
     ['free_bike_status', 'vehicle_status'].includes(file.name)

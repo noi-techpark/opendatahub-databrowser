@@ -539,7 +539,7 @@ describe('an entity', () => {
     expect(w.find('[data-test="subcategory-item-route-id"]').exists()).toBe(
       false
     );
-    expect(w.find('[data-test="record-back"]').text()).toBe('Trips');
+    expect(w.find('[data-test="table-view-link"]').text()).toBe('Trips');
   });
 
   it('links a reference to its target in the app, named', async () => {

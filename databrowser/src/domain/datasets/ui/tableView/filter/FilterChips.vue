@@ -4,8 +4,8 @@ SPDX-FileCopyrightText: NOI Techpark <digital@noi.bz.it>
 SPDX-License-Identifier: AGPL-3.0-or-later
 -->
 
-<!-- The row above a live table, one chip per filter that is set, as the
-series list has -->
+<!-- The row above a table, one chip per filter that is set; removing a chip
+clears its filter -->
 <template>
   <ul
     v-if="chips.length > 0"
@@ -21,7 +21,9 @@ series list has -->
       <button
         type="button"
         class="rounded-sm p-0.5 hover:bg-gray-250 focus-visible:ring-2 focus-visible:ring-green-500 focus-visible:outline-hidden"
-        :aria-label="t('live.chips.remove', { chip: chip.text })"
+        :aria-label="
+          t('datasets.listView.filterChips.remove', { chip: chip.text })
+        "
         @click="emit('clear', chip.id)"
       >
         <IconClose class="size-4" aria-hidden="true" />

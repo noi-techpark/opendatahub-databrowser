@@ -120,8 +120,8 @@ import { useTableViewRouteQueryStore } from '../../datasets/ui/tableView/tableVi
 import ToolBox from '../../datasets/ui/toolBox/ToolBox.vue';
 import ToolBoxSection from '../../datasets/ui/toolBox/ToolBoxSection.vue';
 import { ToolBoxSectionKey } from '../../datasets/ui/toolBox/types';
-import FilterChips from '../../live/ui/FilterChips.vue';
-import { provideBodyHeader } from '../shell/bodyHeader';
+import FilterChips from '../../datasets/ui/tableView/filter/FilterChips.vue';
+import { provideBodyHeader } from '@/domain/datasets/ui/header/bodyHeader';
 import { failureOfError, minSearchLength } from './api/transitGraphApi';
 import type { GraphVersion } from './api/types';
 import { rowModel, tableConfig } from './listConfig';

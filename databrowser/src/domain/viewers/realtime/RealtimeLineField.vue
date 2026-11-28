@@ -5,26 +5,24 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 -->
 
 <template>
-  <label class="flex flex-col gap-1">
-    <span class="font-semibold">{{ term }}</span>
-    <select
-      class="rounded-sm border-gray-400 text-sm"
-      :value="url.state.value.line[0] ?? ''"
+  <ToolBoxField v-slot="{ id }" :label="term">
+    <SelectCustom
+      :id="id"
+      :model-value="url.state.value.line[0] ?? ''"
+      :options="options"
+      :size="SelectSize.sm"
       data-test="filter-line"
-      @change="setLine(($event.target as HTMLSelectElement).value)"
-    >
-      <option value="">
-        {{ t('viewers.realtime.filters.all', { count: routes.length }) }}
-      </option>
-      <option v-for="route in routes" :key="route" :value="route">
-        {{ route }}
-      </option>
-    </select>
-  </label>
+      @update:model-value="setLine(String($event))"
+    />
+  </ToolBoxField>
 </template>
 
 <script setup lang="ts">
+import { computed } from 'vue';
 import { useI18n } from 'vue-i18n';
+import SelectCustom from '@/components/select/SelectCustom.vue';
+import { SelectSize } from '@/components/select/types';
+import ToolBoxField from '../../datasets/ui/toolBox/ToolBoxField.vue';
 import type { RealtimeUrl } from './urlState';
 
 const props = defineProps<{
@@ -34,6 +32,14 @@ const props = defineProps<{
 }>();
 
 const { t } = useI18n();
+
+const options = computed(() => [
+  {
+    label: t('viewers.realtime.filters.all', { count: props.routes.length }),
+    value: '',
+  },
+  ...props.routes.map((route) => ({ label: route, value: route })),
+]);
 
 const setLine = (value: string) =>
   props.url.set({ line: value === '' ? [] : [value] });

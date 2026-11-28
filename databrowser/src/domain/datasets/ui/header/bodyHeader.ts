@@ -4,13 +4,20 @@
 
 import {
   InjectionKey,
+  Ref,
   ShallowRef,
   inject,
   onScopeDispose,
   provide,
   shallowRef,
 } from 'vue';
-import { BodyHeader } from '../types';
+
+/** Bindings a body hands the header; `provideBodyHeader()` in the body, `useBodyHeader()` in the header. */
+export interface BodyHeader {
+  search?: Ref<string | undefined>; // two-way, on the body's own URL key
+  activeFilters?: Ref<number>;
+  exportUrl?: Ref<string | undefined>;
+}
 
 const bodyHeaderKey: InjectionKey<ShallowRef<BodyHeader>> =
   Symbol('bodyHeader');

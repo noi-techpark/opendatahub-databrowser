@@ -70,7 +70,7 @@ import { liveFeatureStyle } from '../../live/liveStyle';
 import { useStaleIds } from '../../live/useStale';
 import ListMapSwitch from '../../live/ui/ListMapSwitch.vue';
 import LiveMap from '../../live/ui/LiveMap.vue';
-import { provideBodyHeader } from '../shell/bodyHeader';
+import { provideBodyHeader } from '@/domain/datasets/ui/header/bodyHeader';
 import { vehicleColumns } from './columns';
 import type { RealtimeBodyProps } from './format';
 import RealtimeListFrame from './RealtimeListFrame.vue';

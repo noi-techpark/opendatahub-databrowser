@@ -7,43 +7,41 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 <!-- The value of a filter in the form the service parses for the column's
 type: a choice for an enum or a boolean, text with its format otherwise -->
 <template>
-  <label class="flex flex-col gap-1">
-    <span class="text-xs text-gray-700">{{
-      t('viewers.transit.filters.value')
-    }}</span>
-    <select
+  <ToolBoxField
+    v-slot="{ id }"
+    :label="t('viewers.transit.filters.value')"
+    secondary
+  >
+    <SelectCustom
       v-if="choices != null"
-      class="rounded-sm border-gray-400 text-sm"
-      :value="modelValue"
+      :id="id"
+      :model-value="modelValue"
+      :options="choices"
+      :size="SelectSize.sm"
+      :z-index="30"
       data-test="transit-filter-value"
-      @change="
-        emit('update:modelValue', ($event.target as HTMLSelectElement).value)
-      "
-    >
-      <option value="" disabled>
-        {{ t('viewers.transit.filters.choose') }}
-      </option>
-      <option v-for="(label, value) in choices" :key="value" :value="value">
-        {{ label }} ({{ value }})
-      </option>
-    </select>
-    <input
+      @update:model-value="emit('update:modelValue', String($event))"
+    />
+    <InputCustom
       v-else
-      class="rounded-sm border-gray-400 text-sm"
-      :value="modelValue"
+      :id="id"
+      :model-value="modelValue"
       :placeholder="placeholder"
       :inputmode="numeric ? 'decimal' : undefined"
+      input-classes="text-sm"
       data-test="transit-filter-value"
-      @input="
-        emit('update:modelValue', ($event.target as HTMLInputElement).value)
-      "
+      @update:model-value="emit('update:modelValue', String($event))"
     />
-  </label>
+  </ToolBoxField>
 </template>
 
 <script setup lang="ts">
 import { computed } from 'vue';
 import { useI18n } from 'vue-i18n';
+import InputCustom from '@/components/input/InputCustom.vue';
+import SelectCustom from '@/components/select/SelectCustom.vue';
+import { SelectSize } from '@/components/select/types';
+import ToolBoxField from '../../datasets/ui/toolBox/ToolBoxField.vue';
 import type { ColumnDescriptor } from './api/types';
 
 const props = defineProps<{ column: ColumnDescriptor; modelValue: string }>();
@@ -52,14 +50,30 @@ const emit = defineEmits<{ 'update:modelValue': [string] }>();
 
 const { t } = useI18n();
 
+// No value is chosen until one is picked: an empty filter is not applied
 const choices = computed(() => {
-  if (props.column.type === 'boolean') {
-    return {
-      '1': t('viewers.transit.value.yes'),
-      '0': t('viewers.transit.value.no'),
-    };
-  }
-  return props.column.type === 'enum' ? props.column.values : undefined;
+  const labels: Record<string, string> | undefined =
+    props.column.type === 'boolean'
+      ? {
+          '1': t('viewers.transit.value.yes'),
+          '0': t('viewers.transit.value.no'),
+        }
+      : props.column.type === 'enum'
+        ? props.column.values
+        : undefined;
+  return labels == null
+    ? undefined
+    : [
+        {
+          label: t('viewers.transit.filters.choose'),
+          value: '',
+          disabled: true,
+        },
+        ...Object.entries(labels).map(([value, label]) => ({
+          label: `${label} (${value})`,
+          value,
+        })),
+      ];
 });
 
 const formats: Partial<Record<ColumnDescriptor['type'], string>> = {

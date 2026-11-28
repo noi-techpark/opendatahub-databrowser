@@ -32,6 +32,38 @@ const standardComparisons = (files, ignores) => ({
   },
 });
 
+// Dependencies point inward (doc/developers/viewers.md): no module imports a
+// page; only pages and the router compose the home; the dataset shell, the
+// cells and the timeseries domain know no viewer, the viewers plug into them
+const forbidden = {
+  pages: {
+    group: ['**/pages/**'],
+    message: 'A module never imports a page; the page composes the module.',
+  },
+  home: {
+    group: ['**/home/**'],
+    message:
+      'Only pages compose the home; move a shared mechanism out of src/domain/home.',
+  },
+  viewers: {
+    group: ['**/viewers/**'],
+    message:
+      'The viewers plug into this module, not the reverse: declare the contract here and let the viewer import it.',
+  },
+};
+const tests = ['src/**/*.test.ts', 'src/**/__fixtures__/**'];
+const innerModules = [
+  'src/domain/datasets/**',
+  'src/domain/cellComponents/**',
+  'src/domain/timeseries/**',
+];
+const importDirection = (name, files, ignores, patterns) => ({
+  name: `app/import-direction-${name}`,
+  files,
+  ignores: [...ignores, ...tests],
+  rules: { 'no-restricted-imports': ['error', { patterns }] },
+});
+
 export default [
   {
     name: 'app/files-to-lint',
@@ -50,6 +82,20 @@ export default [
   standardComparisons(
     ['src/domain/**', 'src/pages/**'],
     ['src/**/*.test.ts', 'src/**/__fixtures__/**']
+  ),
+
+  importDirection(
+    'modules',
+    ['src/**/*.{ts,vue}'],
+    ['src/pages/**', 'src/routes.ts', 'src/domain/home/**', ...innerModules],
+    [forbidden.pages, forbidden.home]
+  ),
+  importDirection('home', ['src/domain/home/**'], [], [forbidden.pages]),
+  importDirection(
+    'inner',
+    innerModules,
+    [],
+    [forbidden.pages, forbidden.home, forbidden.viewers]
   ),
 
   skipFormatting,

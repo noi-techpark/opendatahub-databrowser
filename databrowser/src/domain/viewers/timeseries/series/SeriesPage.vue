@@ -6,45 +6,23 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 
 <template>
   <ContentDivider />
-  <nav class="bg-gray-50 text-sm" data-test="series-page-navigation">
-    <div class="overflow-x-auto whitespace-nowrap">
-      <ContentAlignmentX class="flex items-center">
-        <ButtonLink
-          variant="ghost"
-          size="xs"
-          class="mr-2 flex h-6 items-center bg-white px-3 py-1 md:mr-9"
-          :to="listLocation"
-          data-test="series-list-link"
-        >
-          <IconStrokedArrowDown
-            class="mr-1 -ml-1 size-5 rotate-90 stroke-current"
-          />
-          {{ t('viewers.timeseries.page.back') }}
-        </ButtonLink>
-        <TabLink
-          :label="t('viewers.timeseries.page.chart')"
-          :to="tabLocation('chart')"
-          :active="state.tab === 'chart'"
-          data-test="series-tab-chart"
-        />
-        <TabLink
-          :label="t('viewers.timeseries.page.json')"
-          :to="tabLocation('json')"
-          :active="state.tab === 'json'"
-          data-test="series-tab-json"
-        />
-        <ButtonCustom
-          :size="Size.xs"
-          class="ml-auto flex h-6 shrink-0 items-center px-3 py-1"
-          :disabled="toChart.length === 0"
-          data-test="series-page-add-to-chart"
-          @click="router.push(chartsLocation(toChart))"
-        >
-          {{ t('viewers.timeseries.series.addToChart') }}
-        </ButtonCustom>
-      </ContentAlignmentX>
-    </div>
-  </nav>
+  <RecordSubBar
+    :back="{ to: listLocation, label: t('viewers.timeseries.page.back') }"
+    :tabs="tabs"
+    data-test="series-page-navigation"
+  >
+    <template #actions>
+      <ButtonCustom
+        :size="Size.xs"
+        class="flex h-6 shrink-0 items-center px-3 py-1"
+        :disabled="toChart.length === 0"
+        data-test="series-page-add-to-chart"
+        @click="router.push(chartsLocation(toChart))"
+      >
+        {{ t('viewers.timeseries.series.addToChart') }}
+      </ButtonCustom>
+    </template>
+  </RecordSubBar>
   <ContentDivider />
 
   <div class="flex flex-1 overflow-y-auto">
@@ -277,14 +255,10 @@ import { useI18n } from 'vue-i18n';
 import { useRouter } from 'vue-router';
 import ButtonCustom from '@/components/button/ButtonCustom.vue';
 import ButtonExternalLink from '@/components/button/ButtonExternalLink.vue';
-import ButtonLink from '@/components/button/ButtonLink.vue';
 import { Size } from '@/components/button/types';
 import TimeseriesChart from '@/components/chart/TimeseriesChart.vue';
 import ContentAlignmentX from '@/components/content/ContentAlignmentX.vue';
-import ContentDivider from '@/components/content/ContentDivider.vue';
 import IconDownload from '@/components/svg/IconDownload.vue';
-import IconStrokedArrowDown from '@/components/svg/IconStrokedArrowDown.vue';
-import TabLink from '@/components/tab/TabLink.vue';
 import TagCustom from '@/components/tag/TagCustom.vue';
 import { DEFAULT_DATE_TIME_FORMAT } from '@/config/utils';
 import { useCatalogContextStore } from '../../../catalog/catalogContextStore';
@@ -305,7 +279,9 @@ import { SeriesScope } from '../../../timeseries/seriesScope';
 import { errorReason } from '../../../timeseries/timeseriesErrors';
 import RangePicker from '../../../timeseries/ui/RangePicker.vue';
 import SeriesValue from '../../../timeseries/ui/SeriesValue.vue';
-import { provideBodyHeader } from '../../shell/bodyHeader';
+import { provideBodyHeader } from '@/domain/datasets/ui/header/bodyHeader';
+import RecordSubBar from '@/domain/datasets/ui/header/RecordSubBar.vue';
+import ContentDivider from '@/components/content/ContentDivider.vue';
 import SeriesTable from './SeriesTable.vue';
 import { SeriesPageState } from '../urlState';
 import { useSeriesPage } from './useSeriesPage';
@@ -354,6 +330,15 @@ const tabLocation = (tab: SeriesPageState['tab']) => {
   delete query.tab;
   return { query: tab === 'json' ? { ...query, tab } : query };
 };
+
+const tabs = computed(() =>
+  (['chart', 'json'] as const).map((tab) => ({
+    id: tab,
+    label: t(`viewers.timeseries.page.${tab}`),
+    to: tabLocation(tab),
+    active: state.value.tab === tab,
+  }))
+);
 
 // A series of this distribution; a JSON one goes to the charts by its
 // ticked leaves

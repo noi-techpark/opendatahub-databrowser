@@ -14,7 +14,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 
 <script setup lang="ts">
 import ContentDivider from '@/components/content/ContentDivider.vue';
-import { useOwnRecordNavigation } from '@/domain/viewers/shell/recordNavigation';
+import { useOwnRecordNavigation } from './recordNavigation';
 import DatasetNavigation from './DatasetNavigation.vue';
 
 const ownNavigation = useOwnRecordNavigation();

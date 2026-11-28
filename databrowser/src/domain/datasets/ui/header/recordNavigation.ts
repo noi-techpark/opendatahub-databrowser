@@ -4,7 +4,7 @@
 
 import { storeToRefs } from 'pinia';
 import { computed } from 'vue';
-import { useCatalogContextStore } from '../../catalog/catalogContextStore';
+import { useCatalogContextStore } from '../../../catalog/catalogContextStore';
 
 /** Whether the record of the route brings its own sub-bar, as its viewer declares. */
 export const useOwnRecordNavigation = () => {

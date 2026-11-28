@@ -60,15 +60,18 @@ changed" to users with a saved view, it loses nothing.
 and one folder per format or family. Only `registry.ts` imports the folders' `index.ts`, only
 `extensions.ts` their `cells/` and row actions. Folders never import each other.
 
+**Dependencies point inward.** The viewers plug into the dataset shell, never the reverse: the header's
+contract lives beside the header in `datasets/ui/header/` (`bodyHeader.ts`, the bindings a body hands
+the header; `headerCapabilities.ts`, the controls it shows, read from the catalog context store's
+`capabilities`; `recordNavigation.ts`) and a viewer imports it. `datasets/`, `cellComponents/` and
+`timeseries/` import no viewer; no module imports a page; only `pages/` and `routes.ts` import
+`home/`. ESLint enforces these (`app/import-direction-*` in `eslint.config.js`, pinned by
+`src/importDirection.lint.test.ts`).
+
 ```ts
-// src/domain/viewers/types.ts
-export interface Capabilities {
-  export: boolean;    // Export panel
-  edit: boolean;      // Edit, New, Duplicate, Delete (with a token)
-  languages: boolean; // language picker and the `language` key
-  search: boolean;    // header search box
-  filters: boolean;   // Filters toolbox section and filter chips
-  columns: boolean;   // View (authored/generated) and Attributes
+// src/domain/viewers/types.ts; HeaderCapabilities (datasets/ui/header/headerCapabilities.ts)
+// holds export, edit, languages, search, filters and columns
+export interface Capabilities extends HeaderCapabilities {
   charts: 'series' | 'stations' | 'none'; // what /charts draws of a record
   feed: boolean;      // the body reads the access URL as one feed: a pasted copy opens it
 }
@@ -116,8 +119,8 @@ these and the gate shows "not supported yet".
 **What reads the table.** The catalog store, the picker and the route gate through `resolveViewer`;
 the home map through a row's `live` layer (`viewers/distributionLiveFeed.ts`; `live/` imports no
 viewer); a pasted URL through
-`capabilities.feed` (`home/resolveUrl.ts`); the charts page and the home's "Show in charts" through
-`capabilities.charts`; a legacy path route without a distribution through `familyViewers`, the
+`capabilities.feed` (`home/resolveUrl.ts`); the charts page (through `catalog/distributionCharts.ts`)
+and the home's "Show in charts" through `capabilities.charts`; a legacy path route without a distribution through `familyViewers`, the
 explicit viewer of each API family. ESLint forbids comparing a standard-name literal anywhere in
 `src/domain/**` and `src/pages/**` outside tests: only the rows name standards.
 
@@ -134,12 +137,14 @@ apart from `registry.ts` because cells import the stores that read the registry.
 **API families.** `src/domain/catalog/adapters.ts` stays the small family module (`content`,
 `timeseries`: `standard`, `domain`, `combinableParameters`, `applyArea`). Its `adapterForDomain`
 callers stay as they are: `legacyRouteGuard.ts:84,120`, `distributionLookup.ts:113`, `apiLocation.ts:48`.
-`viewRegistry.standards` is derived from the rows whose viewer has a `family`, so the coverage check
-never claims GTFS.
+The view registry claims no standard itself: its coverage check takes `configuredStandards`, the
+standards of the rows whose viewer has a `family`, so it never claims GTFS.
 
-**Bodies, shell, routes.** The two catalog routes stay the only ones. `ViewerListPage` and
-`ViewerRecordPage` (in `shell/`) render `DatasetBaseLayout` and the record layout around
-`viewer.body.list` / `.record`, bound to `viewer.props`. A sub-page is a record body: the series page
+**Bodies, shell, routes.** The two catalog routes stay the only ones. Their pages
+(`pages/CatalogDistributionPage.vue`, `CatalogRecordPage.vue`) put `ViewerBody` (in `shell/`), which
+renders `viewer.body.list` / `.record` bound to `viewer.props`, in `DatasetBaseLayout` and the record
+layout. A record body that owns its navigation draws `RecordSubBar` (`datasets/ui/header/`), the bar
+the configured detail draws too. A sub-page is a record body: the series page
 is the record of a series, its id the series key. `/charts` is a top-level page of
 `src/domain/timeseries/`, fed by chart keys in its URL, `<distribution>@<series key>`, and
 `timeseriesApi.ts`. It is not a viewer, and the contract imports none of its types.
@@ -225,7 +230,8 @@ change with the reads and the address only. The home's live layer
 (`createLivePoller`, map features) and the viewers' document mode (`useLiveDocument`, the whole decoded
 feed) are both built on it.
 
-**Bodies.** One distribution is one page: the sub-bar (`live/ui/LiveBar.vue`) holds the views of the feed
+**Bodies.** One distribution is one page: the sub-bar (`live/ui/LivePageBar.vue`, `LiveBar` wired to the
+page's live document and its `tab`, `pause` and `refresh` keys) holds the views of the feed
 as tabs (Vehicles, Trips or Alerts, and Feed; GBFS: Stations, Free vehicles, System, Feeds), the read
 state, Pause and Read now. Tables are `TableContent` with registered cells (`LiveNameCell`, `LiveAgeCell`,
 `RealtimeDelayCell`, `RealtimePeriodCell`, `RealtimeRefsCell`, `GbfsAvailabilityCell`, `GbfsStateCell`);

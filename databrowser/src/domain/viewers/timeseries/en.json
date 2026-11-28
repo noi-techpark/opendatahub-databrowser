@@ -41,7 +41,6 @@
     "forecast": "Forecasts",
     "forecastOnly": "Forecasts only",
     "forecastNone": "Without forecasts",
-    "remove": "Remove the filter {filter}",
     "chip": {
       "q": "Station: {value}",
       "type": "Data type: {value}",
