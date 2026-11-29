@@ -58,6 +58,10 @@ Open Data Hub ecosystem serves at `http://catalog.localhost:8800`, set it in you
 VITE_APP_CATALOG_API_URL=http://catalog.localhost:8800/v1
 ```
 
+Links to a dataset's or distribution's catalog page, and old `/dataset-overview/<id>` links, open the
+discovery app. Its origin is set with `VITE_APP_DISCOVERY_URL` and defaults to
+`https://discovery.opendatahub.com`; locally it is `http://discovery.localhost:8800`.
+
 A distribution is opened by its id at `/catalog/distributions/<distributionId>`, optionally
 with an area `?bbox=west,south,east,north` (decimal degrees) and for a single record at
 `/catalog/distributions/<distributionId>/records/<recordId>`. The viewer of a distribution is the
