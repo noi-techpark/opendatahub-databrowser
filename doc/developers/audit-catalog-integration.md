@@ -267,3 +267,10 @@ with `npm run build`, lint and the touched test files.
     status; rewrite lens, layer and version copy; `index.html:21`, empty cells, empty tabs.
 12. **WP12 Home.** Split `useHomeSelection`, `HomeSearch`, `HomeMap`; one filter look; align the app bar;
     then correct `doc/developers/viewers.md` §4 and §7 to the delivered design.
+13. **WP13 Station reference on the series page (queued by the owner, 2026-11-29).** The station that owns a
+    series (`SeriesFacts.vue`, today plain text: name, type and code) becomes the reference component the
+    detail views use for references to another record, so the user reaches the station's detail from it. Reuse
+    the existing reference pieces (`ShowReferencesFields`, the reference cells); no new link style.
+14. **WP14 One timeseries table (queued by the owner, 2026-11-29).** The Timeseries category of a station's detail
+    (`config/mobility/timeseriesCategory.ts`, `SeriesTableCell`) renders the same table component as the
+    timeseries table view (the series list), for consistency, instead of its own table.
