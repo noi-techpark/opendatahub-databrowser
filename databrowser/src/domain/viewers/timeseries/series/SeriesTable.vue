@@ -5,9 +5,15 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 -->
 
 <template>
-  <div class="relative flex min-w-0 flex-1 flex-col" data-test="series-table">
+  <div
+    class="relative flex min-w-0 flex-1 flex-col text-black"
+    data-test="series-table"
+  >
+    <LoadingError v-if="error != null">{{
+      t(`timeseries.errors.${errorReason(error)}`)
+    }}</LoadingError>
     <p
-      v-if="loading && rows.length === 0"
+      v-else-if="loading && rows.length === 0"
       role="status"
       class="animate-pulse px-4 py-6 text-sm text-gray-700"
     >
@@ -34,7 +40,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
     </TableContent>
 
     <div
-      v-if="selected.length > 0"
+      v-if="selected.length > 0 && error == null"
       class="sticky bottom-0 z-10 flex flex-wrap items-center gap-3 border-t border-gray-300 bg-white px-4 py-2"
       data-test="series-selection-bar"
     >
@@ -84,6 +90,7 @@ import { useRouter } from 'vue-router';
 import ButtonCustom from '@/components/button/ButtonCustom.vue';
 import { Size, Variant } from '@/components/button/types';
 import CheckboxCustom from '@/components/checkbox/CheckboxCustom.vue';
+import LoadingError from '@/components/loading/LoadingError.vue';
 import TableContent from '../../../datasets/ui/tableView/TableContent.vue';
 import { computeRecordRows } from '../../../datasets/ui/tableView/load/tableRows';
 import { RecordLocation } from '../../../datasets/ui/tableView/types';
@@ -102,7 +109,7 @@ import { provideSeriesTable } from './seriesTableContext';
 import { leafRows, SeriesRow, seriesRows } from './seriesRows';
 
 // The one table of series, on the series list, in a station detail and, for
-// the leaves of a JSON series, on its page
+// the leaves of a JSON series, on its page; a failed load takes its place
 const props = withDefaults(
   defineProps<{
     series: readonly SeriesSummary[];
@@ -110,8 +117,14 @@ const props = withDefaults(
     mode?: 'series' | 'leaves';
     recordLocation?: RecordLocation;
     loading?: boolean;
+    error?: unknown;
   }>(),
-  { mode: 'series', recordLocation: undefined, loading: false }
+  {
+    mode: 'series',
+    recordLocation: undefined,
+    loading: false,
+    error: undefined,
+  }
 );
 
 const selected = defineModel<string[]>('selected', { default: () => [] });

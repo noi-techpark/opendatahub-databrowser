@@ -11,6 +11,7 @@ import type {
 import {
   detailCategory,
   detailSection,
+  internalReference,
   noticeProperty,
   type Translate,
 } from '../../datasets/ui/common/generatedDetail';
@@ -47,7 +48,6 @@ const valueCell = (title: string, path: string): PropertyConfig => ({
 const columnTitle = (type: TypeDescriptor, name: string) =>
   type.columns.find((c) => c.name === name)?.title ?? name;
 
-// The box's one link is the target itself, so it lists no Detail link
 const referenceProperty = (
   t: Translate,
   type: TypeDescriptor,
@@ -60,17 +60,15 @@ const referenceProperty = (
   const { url, list } = links.target(ref.type, ref.id);
   return {
     ...property,
-    referenceInfo: {
-      origin: '',
-      label: list
+    referenceInfo: internalReference(
+      list
         ? t('viewers.transit.detail.targetList', {
             type: links.titleOf(ref.type),
             id: ref.id,
           })
         : (ref.name ?? ref.id),
-      url,
-      referenceDetailViewUrls: [],
-    },
+      url
+    ),
   };
 };
 

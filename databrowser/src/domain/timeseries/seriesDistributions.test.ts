@@ -6,13 +6,26 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import type { DistributionSummary } from '../catalog/types';
 import {
   findSeriesDistribution,
+  findStationDistribution,
   seriesDistributionsOf,
+  stationDistributionsOf,
 } from './seriesDistributions';
+import type { SeriesScope } from './seriesScope';
 import type { LatestQuery } from './timeseriesApi';
+import {
+  TimeseriesQuotaError,
+  TimeseriesRequestError,
+} from './timeseriesErrors';
 
-const api = vi.hoisted(() => ({ fetchLatest: vi.fn() }));
+const api = vi.hoisted(() => ({
+  fetchLatest: vi.fn(),
+  fetchHasStation: vi.fn(),
+}));
 
-vi.mock('./timeseriesApi', () => ({ fetchLatest: api.fetchLatest }));
+vi.mock('./timeseriesApi', () => ({
+  fetchLatest: api.fetchLatest,
+  fetchHasStation: api.fetchHasStation,
+}));
 
 const MOBILITY = 'https://mobility.api.opendatahub.com/v2/flat';
 
@@ -36,6 +49,7 @@ const summary = (
 
 const summaries = [
   summary('parking-stations.sbb.static', 'static', 'ParkingStation', 'SBB'),
+  summary('parking-stations.a22.static', 'static', 'ParkingStation', 'A22'),
   summary(
     'parking-stations.sbb.timeseries',
     'realtime',
@@ -71,6 +85,11 @@ beforeEach(() => {
       .filter((scode) => query.filters?.stations?.includes(scode))
       .map((scode) => ({ key: scode })),
   }));
+  api.fetchHasStation.mockReset();
+  api.fetchHasStation.mockImplementation(
+    async (scope: SeriesScope, scode: string) =>
+      (stationsOf[String(scope.fixed.where)] ?? []).includes(scode)
+  );
 });
 
 describe('seriesDistributionsOf', () => {
@@ -134,5 +153,70 @@ describe('findSeriesDistribution', () => {
         scode: '9',
       })
     ).toBeUndefined();
+  });
+});
+
+describe('findStationDistribution', () => {
+  const distributions = stationDistributionsOf(summaries);
+
+  it('keeps the distributions whose records are stations', () => {
+    expect(distributions.map(({ id }) => id)).toEqual([
+      'parking-stations.sbb.static',
+      'parking-stations.a22.static',
+    ]);
+  });
+
+  it('asks each station distribution of the dataset for the station and takes the one that lists it', async () => {
+    const found = await findStationDistribution(distributions, {
+      stype: 'ParkingStation',
+      scode: '105',
+      datasetId: 'parking-stations',
+    });
+    expect(found?.id).toBe('parking-stations.a22.static');
+    expect(
+      api.fetchHasStation.mock.calls.map(([scope, scode]) => [scope, scode])
+    ).toEqual(distributions.map(({ scope }) => [scope, '105']));
+  });
+
+  it('finds none for a station no inventory lists, or that a closed origin refuses', async () => {
+    expect(
+      await findStationDistribution(distributions, {
+        stype: 'ParkingStation',
+        scode: '404',
+      })
+    ).toBeUndefined();
+    api.fetchHasStation.mockRejectedValue(
+      new TimeseriesRequestError('request-failed', { status: 403 })
+    );
+    expect(
+      await findStationDistribution(distributions, {
+        stype: 'ParkingStation',
+        scode: '9',
+      })
+    ).toBeUndefined();
+  });
+
+  it('fails when no inventory lists the station but one could not answer for a reason that may pass', async () => {
+    const outage = new TimeseriesRequestError('request-failed', {
+      status: 503,
+    });
+    api.fetchHasStation
+      .mockResolvedValueOnce(false)
+      .mockRejectedValueOnce(outage);
+    await expect(
+      findStationDistribution(distributions, {
+        stype: 'ParkingStation',
+        scode: '9',
+      })
+    ).rejects.toBe(outage);
+    api.fetchHasStation.mockRejectedValue(
+      new TimeseriesQuotaError('quota-exceeded')
+    );
+    await expect(
+      findStationDistribution(distributions, {
+        stype: 'ParkingStation',
+        scode: '9',
+      })
+    ).rejects.toBeInstanceOf(TimeseriesQuotaError);
   });
 });

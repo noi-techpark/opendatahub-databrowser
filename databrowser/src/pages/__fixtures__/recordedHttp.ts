@@ -96,8 +96,11 @@ export const http = {
   // History responses of a test for any range, by the path without the
   // range and the select: `/v2/flat/<stype>/<tname>?select=<fields>`
   histories: {} as Record<string, unknown>,
+  // Requests of a test that fail, by path and query as `served` lists them
+  failures: [] as string[],
   reset() {
     this.served = [];
+    this.failures = [];
     this.distributions = catalog.distributions;
     this.answers = {};
     this.histories = {};
@@ -117,8 +120,11 @@ export const recordedAdapter =
       : []) {
       url.searchParams.append(key, value);
     }
-    http.served.push(`${url.pathname}${url.search}`);
-    const data = answerRecorded(url);
+    const served = `${url.pathname}${url.search}`;
+    http.served.push(served);
+    const data = http.failures.includes(served)
+      ? undefined
+      : answerRecorded(url);
     if (data === undefined) {
       throw new Error(
         `No recorded response for ${url}`,

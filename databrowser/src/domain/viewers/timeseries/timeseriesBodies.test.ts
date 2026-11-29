@@ -287,6 +287,37 @@ describe('the series page', () => {
     ).toBe(false);
   });
 
+  it('names its station as a reference to the station in the inventory of the dataset', async () => {
+    answerHistory(ref('occupied'), [30, 33]);
+    const w = await openPage(recordUrl(seriesKey(ref('occupied'))));
+    const link = '[data-test="series-station"] a';
+    await settle((w) => w.find(link).exists());
+
+    expect(dataRequests()).toContain(
+      '/v2/flat/ParkingStation?where=scode.in.(%22105%22)&select=scode&limit=1'
+    );
+    const station = w.find('[data-test="series-station"]');
+    expect(station.text()).toContain('Reference');
+    expect(w.find(link).text()).toBe('P05 - Laurin');
+    expect(w.find(link).attributes('href')).toBe(
+      '/catalog/distributions/parking-stations.inventory/records/105'
+    );
+  });
+
+  it('names its station as text when no inventory lists it', async () => {
+    answerHistory(ref('occupied'), [30, 33]);
+    http.answers['/v2/flat/ParkingStation'] = { offset: 0, limit: 1, data: [] };
+    const w = await openPage(recordUrl(seriesKey(ref('occupied'))));
+    await settle(() =>
+      dataRequests().some((url) => url.startsWith('/v2/flat/ParkingStation?'))
+    );
+    await flushPromises();
+
+    const station = w.find('[data-test="series-station"]');
+    expect(station.text()).toContain('P05 - Laurin');
+    expect(station.find('a').exists()).toBe(false);
+  });
+
   it('shows the exact request and the response on the JSON tab', async () => {
     answerHistory(ref('free'), [57]);
     const w = await openPage(recordUrl(seriesKey(ref('free')), '?tab=json'));
@@ -390,6 +421,50 @@ describe('the Timeseries category of a station', () => {
     await settle(() => query().sel != null);
     expect(router.currentRoute.value.hash).toBe('#measurements');
     expect(dataRequests()).toHaveLength(before);
+  });
+});
+
+describe('the series table of the list and of a station', () => {
+  const header = async (url: string) => {
+    const w = await openPage(url);
+    await settle(tableReady);
+    const columns = text(w, '#dataset-table thead th');
+    closePage();
+    return columns;
+  };
+
+  it('has the same columns in both', async () => {
+    const list = await header('/catalog/distributions/parking-stations.latest');
+    const station = await header(
+      '/catalog/distributions/parking-stations.inventory/records/105#measurements'
+    );
+    // The last column is the list's Detail link, the station's actions
+    expect(station.slice(0, -1)).toEqual(list.slice(0, -1));
+  });
+
+  it.each([
+    [
+      'the list',
+      '/catalog/distributions/parking-stations.latest',
+      `${LATEST}?limit=15`,
+    ],
+    [
+      'a station',
+      '/catalog/distributions/parking-stations.inventory/records/105#measurements',
+      `${LATEST}?where=scode.in.(%22105%22)&limit=-1`,
+    ],
+  ])('shows a failed read in its place on %s', async (_, url, request) => {
+    http.failures.push(request);
+    const w = await openPage(url);
+    await settle(
+      (w) =>
+        w.find('[data-test="series-table"]').exists() &&
+        w.find('[data-test="series-table"]').text().includes('Error')
+    );
+    expect(w.find('[data-test="series-table"]').text()).toContain(
+      'Error while loading data'
+    );
+    expect(w.find('#dataset-table').exists()).toBe(false);
   });
 });
 

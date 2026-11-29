@@ -42,6 +42,7 @@ import {
   latestUrl,
   sparklineUrl,
   stationLatestUrl,
+  stationUrl,
   whereClause,
 } from './timeseriesApi';
 import type { SeriesScope } from './seriesScope';
@@ -158,6 +159,24 @@ describe('latestUrl', () => {
         'scode.in.("113")'
       )}&limit=-1`
     );
+  });
+});
+
+describe('stationUrl', () => {
+  it('asks the inventory for one row of the station, within the scope', () => {
+    expect(stationUrl(parking, '113')).toBe(
+      `${BASE}/ParkingStation?where=${encodeURIComponent(
+        'scode.in.("113")'
+      )}&select=scode&limit=1`
+    );
+    expect(
+      Object.fromEntries(new URL(stationUrl(sbb, '113')).searchParams)
+    ).toEqual({
+      where: 'and(sorigin.eq.SBB,scode.in.("113"))',
+      select: 'scode',
+      limit: '1',
+      language: 'en',
+    });
   });
 });
 
