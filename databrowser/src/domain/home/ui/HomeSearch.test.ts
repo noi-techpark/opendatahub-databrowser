@@ -409,7 +409,9 @@ describe('a pasted URL', () => {
   it('says it is being looked up while the catalog loads', async () => {
     api.summaries.mockReturnValue(new Promise(() => undefined));
     render();
-    await type('https://tourism.api.opendatahub.com/v1/Accommodation/abc');
+    await type(
+      'https://tourism.api.opendatahub.com/v1/Accommodation/abc?source=lts'
+    );
     expect(wrapper.get('[data-test="home-search-url-state"]').text()).toBe(
       'Looking up the URL in the catalog…'
     );
@@ -418,7 +420,9 @@ describe('a pasted URL', () => {
   it('says when the catalog cannot be read to look it up', async () => {
     api.summaries.mockRejectedValue(new Error('offline'));
     render();
-    await type('https://tourism.api.opendatahub.com/v1/Accommodation/abc');
+    await type(
+      'https://tourism.api.opendatahub.com/v1/Accommodation/abc?source=lts'
+    );
     // The summaries retry once
     await vi.advanceTimersByTimeAsync(5000);
     await flushPromises();
@@ -429,7 +433,9 @@ describe('a pasted URL', () => {
 
   it('opens a record of the distribution serving it', async () => {
     render();
-    await type('https://tourism.api.opendatahub.com/v1/Accommodation/abc');
+    await type(
+      'https://tourism.api.opendatahub.com/v1/Accommodation/abc?source=lts'
+    );
     expect(groupTitles()).toEqual(['Pasted URL']);
     expect(wrapper.get('[data-test="home-search-url-hint"]').text()).toBe(
       'Opens the record in its distribution.'
@@ -443,7 +449,7 @@ describe('a pasted URL', () => {
         {
           name: CatalogPage.RECORD,
           params: {
-            distributionId: 'accommodation.accommodations',
+            distributionId: 'accommodation.lts',
             recordId: 'abc',
           },
           query: {},

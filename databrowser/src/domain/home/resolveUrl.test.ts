@@ -14,16 +14,16 @@ const feeds = map.items as DistributionSummary[];
 
 it.each([
   [
-    'https://tourism.api.opendatahub.com/v1/Accommodation?rawfilter=active.eq.true&pagesize=25',
-    'accommodation.accommodations',
+    'https://tourism.api.opendatahub.com/v1/Accommodation?source=lts&pagesize=25',
+    'accommodation.lts',
   ],
   [
-    'https://mobility.api.opendatahub.com/v2/flat/ParkingStation',
-    'parking-stations.inventory',
+    'https://mobility.api.opendatahub.com/v2/flat/ParkingStation?where=sorigin.eq.SBB',
+    'parking-stations.sbb.static',
   ],
   [
-    'https://mobility.api.opendatahub.com/v2/flat/ParkingStation/*/latest',
-    'parking-stations.latest',
+    'https://mobility.api.opendatahub.com/v2/flat/ParkingStation/*/latest?where=sorigin.eq.SBB',
+    'parking-stations.sbb.timeseries',
   ],
 ])('resolves %s to its table', (url, id) => {
   const result = resolvePastedUrl(url, items);
@@ -87,17 +87,17 @@ it('opens the distribution page of a feed the map cannot show', () => {
 
 it('treats http and https of one host as the same API', () => {
   const result = resolvePastedUrl(
-    'http://tourism.api.opendatahub.com/v1/Accommodation',
+    'http://tourism.api.opendatahub.com/v1/Accommodation?source=lts',
     items
   );
   expect(result).toMatchObject({
     kind: 'match',
-    distribution: { id: 'accommodation.accommodations' },
+    distribution: { id: 'accommodation.lts' },
   });
 });
 
 it('returns a chooser for equally specific distributions', () => {
-  const first = items.find((d) => d.id === 'accommodation.accommodations')!;
+  const first = items.find((d) => d.id === 'accommodation.lts')!;
   const result = resolvePastedUrl(first.accessURL, [
     first,
     { ...first, id: 'duplicate' },
@@ -105,19 +105,19 @@ it('returns a chooser for equally specific distributions', () => {
   expect(result?.kind).toBe('chooser');
   if (result?.kind === 'chooser')
     expect(result.targets.map(({ distribution }) => distribution.id)).toEqual([
-      'accommodation.accommodations',
+      'accommodation.lts',
       'duplicate',
     ]);
 });
 
 it('opens a content record at the path of its distribution', () => {
   const result = resolvePastedUrl(
-    'https://tourism.api.opendatahub.com/v1/Accommodation/abc',
+    'https://tourism.api.opendatahub.com/v1/Accommodation/abc?source=lts',
     items
   );
   expect(result).toMatchObject({
     kind: 'match',
-    distribution: { id: 'accommodation.accommodations' },
+    distribution: { id: 'accommodation.lts' },
     location: { params: { recordId: 'abc' } },
   });
 });
@@ -143,7 +143,7 @@ it('rejects a malformed path', () => {
 
 it('preserves content user filters', () => {
   const result = resolvePastedUrl(
-    'https://tourism.api.opendatahub.com/v1/Accommodation?rawfilter=active.eq.true&pagesize=25',
+    'https://tourism.api.opendatahub.com/v1/Accommodation?rawfilter=active.eq.true&pagesize=25&source=lts',
     items
   );
   expect(result?.kind).toBe('match');

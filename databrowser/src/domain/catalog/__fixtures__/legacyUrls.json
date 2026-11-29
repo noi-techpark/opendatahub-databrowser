@@ -52,10 +52,7 @@
     "url": "/dataset/table/mobility/v2/flat/ParkingStation",
     "source": "src/config/mobility/stationTypes/stationTypes.route.ts on main",
     "expect": {
-      "to": "catalog",
-      "distributionId": "parking-stations.inventory",
-      "query": {},
-      "hash": ""
+      "to": "legacy"
     }
   },
   {
@@ -63,11 +60,7 @@
     "url": "/dataset/detail/mobility/v2/flat/ParkingStation/105",
     "source": "src/config/mobility/stationTypes/stationTypes.route.ts on main",
     "expect": {
-      "to": "catalog",
-      "distributionId": "parking-stations.inventory",
-      "query": {},
-      "hash": "",
-      "recordId": "105"
+      "to": "legacy"
     }
   },
   {
@@ -75,12 +68,7 @@
     "url": "/dataset/edit/mobility/v2/flat/ParkingStation/105",
     "source": "src/config/mobility/stationTypes/stationTypes.route.ts on main; typical user state of the old edit view",
     "expect": {
-      "to": "edit",
-      "distributionId": "parking-stations.inventory",
-      "query": {
-        "distributionId": "parking-stations.inventory"
-      },
-      "hash": ""
+      "to": "legacy"
     }
   },
   {
@@ -88,10 +76,7 @@
     "url": "/dataset/table/mobility/v2/flat/ParkingStation/*/latest",
     "source": "src/config/mobility/stationTypesLatest/stationTypesLatest.route.ts on main",
     "expect": {
-      "to": "catalog",
-      "distributionId": "parking-stations.latest",
-      "query": {},
-      "hash": ""
+      "to": "legacy"
     }
   },
   {
@@ -99,11 +84,7 @@
     "url": "/dataset/detail/mobility/v2/flat/ParkingStation/106",
     "source": "src/config/mobility/stationTypesLatest/stationTypesLatest.route.ts on main",
     "expect": {
-      "to": "catalog",
-      "distributionId": "parking-stations.inventory",
-      "query": {},
-      "hash": "",
-      "recordId": "106"
+      "to": "legacy"
     }
   },
   {
@@ -111,12 +92,7 @@
     "url": "/dataset/edit/mobility/v2/flat/ParkingStation/106",
     "source": "src/config/mobility/stationTypesLatest/stationTypesLatest.route.ts on main",
     "expect": {
-      "to": "edit",
-      "distributionId": "parking-stations.inventory",
-      "query": {
-        "distributionId": "parking-stations.inventory"
-      },
-      "hash": ""
+      "to": "legacy"
     }
   },
   {
@@ -124,10 +100,7 @@
     "url": "/dataset/table/tourism/v1/Accommodation",
     "source": "src/config/tourism/accommodation/accommodation.route.ts on main",
     "expect": {
-      "to": "catalog",
-      "distributionId": "accommodation.accommodations",
-      "query": {},
-      "hash": ""
+      "to": "legacy"
     }
   },
   {
@@ -135,11 +108,7 @@
     "url": "/dataset/detail/tourism/v1/Accommodation/715BD10E-0E7E-55D5-90E2-B96AB696C4F0",
     "source": "src/config/tourism/accommodation/accommodation.route.ts on main",
     "expect": {
-      "to": "catalog",
-      "distributionId": "accommodation.accommodations",
-      "query": {},
-      "hash": "",
-      "recordId": "715BD10E-0E7E-55D5-90E2-B96AB696C4F0"
+      "to": "legacy"
     }
   },
   {
@@ -147,12 +116,7 @@
     "url": "/dataset/edit/tourism/v1/Accommodation/715BD10E-0E7E-55D5-90E2-B96AB696C4F0",
     "source": "src/config/tourism/accommodation/accommodation.route.ts on main",
     "expect": {
-      "to": "edit",
-      "distributionId": "accommodation.accommodations",
-      "query": {
-        "distributionId": "accommodation.accommodations"
-      },
-      "hash": ""
+      "to": "legacy"
     }
   },
   {
@@ -160,10 +124,7 @@
     "url": "/dataset/table/tourism/v1/AccommodationRoom",
     "source": "src/config/tourism/accommodationRooms/accommodationRooms.route.ts on main",
     "expect": {
-      "to": "catalog",
-      "distributionId": "accommodation.rooms",
-      "query": {},
-      "hash": ""
+      "to": "legacy"
     }
   },
   {
@@ -171,11 +132,7 @@
     "url": "/dataset/detail/tourism/v1/AccommodationRoom/2C45E8C1-C33F-5C1B-A367-222DFD879BF0",
     "source": "src/config/tourism/accommodationRooms/accommodationRooms.route.ts on main",
     "expect": {
-      "to": "catalog",
-      "distributionId": "accommodation.rooms",
-      "query": {},
-      "hash": "",
-      "recordId": "2C45E8C1-C33F-5C1B-A367-222DFD879BF0"
+      "to": "legacy"
     }
   },
   {
@@ -183,12 +140,7 @@
     "url": "/dataset/edit/tourism/v1/AccommodationRoom/2C45E8C1-C33F-5C1B-A367-222DFD879BF0",
     "source": "src/config/tourism/accommodationRooms/accommodationRooms.route.ts on main",
     "expect": {
-      "to": "edit",
-      "distributionId": "accommodation.rooms",
-      "query": {
-        "distributionId": "accommodation.rooms"
-      },
-      "hash": ""
+      "to": "legacy"
     }
   },
   {
@@ -280,7 +232,10 @@
     "url": "/dataset/table/tourism/v1/District",
     "source": "src/config/tourism/district/district.route.ts on main",
     "expect": {
-      "to": "legacy"
+      "to": "catalog",
+      "distributionId": "municipalities.idm.districts",
+      "query": {},
+      "hash": ""
     }
   },
   {
@@ -288,7 +243,11 @@
     "url": "/dataset/detail/tourism/v1/District/A31F448A-0F1D-51D5-88B3-807B5F768825",
     "source": "src/config/tourism/district/district.route.ts on main",
     "expect": {
-      "to": "legacy"
+      "to": "catalog",
+      "distributionId": "municipalities.idm.districts",
+      "query": {},
+      "hash": "",
+      "recordId": "A31F448A-0F1D-51D5-88B3-807B5F768825"
     }
   },
   {
@@ -296,7 +255,12 @@
     "url": "/dataset/edit/tourism/v1/District/A31F448A-0F1D-51D5-88B3-807B5F768825",
     "source": "src/config/tourism/district/district.route.ts on main",
     "expect": {
-      "to": "legacy"
+      "to": "edit",
+      "distributionId": "municipalities.idm.districts",
+      "query": {
+        "distributionId": "municipalities.idm.districts"
+      },
+      "hash": ""
     }
   },
   {
@@ -376,7 +340,10 @@
     "url": "/dataset/table/tourism/v1/ExperienceArea",
     "source": "src/config/tourism/experienceArea/experienceArea.route.ts on main",
     "expect": {
-      "to": "legacy"
+      "to": "catalog",
+      "distributionId": "tourism-areas.idm.experience-areas",
+      "query": {},
+      "hash": ""
     }
   },
   {
@@ -384,7 +351,11 @@
     "url": "/dataset/detail/tourism/v1/ExperienceArea/74123AB9-CD96-57B8-90C8-95C02F53F023",
     "source": "src/config/tourism/experienceArea/experienceArea.route.ts on main",
     "expect": {
-      "to": "legacy"
+      "to": "catalog",
+      "distributionId": "tourism-areas.idm.experience-areas",
+      "query": {},
+      "hash": "",
+      "recordId": "74123AB9-CD96-57B8-90C8-95C02F53F023"
     }
   },
   {
@@ -392,7 +363,12 @@
     "url": "/dataset/edit/tourism/v1/ExperienceArea/74123AB9-CD96-57B8-90C8-95C02F53F023",
     "source": "src/config/tourism/experienceArea/experienceArea.route.ts on main",
     "expect": {
-      "to": "legacy"
+      "to": "edit",
+      "distributionId": "tourism-areas.idm.experience-areas",
+      "query": {
+        "distributionId": "tourism-areas.idm.experience-areas"
+      },
+      "hash": ""
     }
   },
   {
@@ -424,7 +400,10 @@
     "url": "/dataset/table/tourism/v1/Weather/Measuringpoint",
     "source": "src/config/tourism/measuringPoint/measuringPoint.route.ts on main",
     "expect": {
-      "to": "legacy"
+      "to": "catalog",
+      "distributionId": "snow-measuring-points.lts",
+      "query": {},
+      "hash": ""
     }
   },
   {
@@ -432,7 +411,11 @@
     "url": "/dataset/detail/tourism/v1/Weather/Measuringpoint/38B331D3-736D-5DD9-B67E-44ECEA20C433",
     "source": "src/config/tourism/measuringPoint/measuringPoint.route.ts on main",
     "expect": {
-      "to": "legacy"
+      "to": "catalog",
+      "distributionId": "snow-measuring-points.lts",
+      "query": {},
+      "hash": "",
+      "recordId": "38B331D3-736D-5DD9-B67E-44ECEA20C433"
     }
   },
   {
@@ -440,7 +423,12 @@
     "url": "/dataset/edit/tourism/v1/Weather/Measuringpoint/38B331D3-736D-5DD9-B67E-44ECEA20C433",
     "source": "src/config/tourism/measuringPoint/measuringPoint.route.ts on main",
     "expect": {
-      "to": "legacy"
+      "to": "edit",
+      "distributionId": "snow-measuring-points.lts",
+      "query": {
+        "distributionId": "snow-measuring-points.lts"
+      },
+      "hash": ""
     }
   },
   {
@@ -496,7 +484,10 @@
     "url": "/dataset/table/tourism/v1/Municipality",
     "source": "src/config/tourism/municipality/municipality.route.ts on main",
     "expect": {
-      "to": "legacy"
+      "to": "catalog",
+      "distributionId": "municipalities.idm",
+      "query": {},
+      "hash": ""
     }
   },
   {
@@ -504,7 +495,11 @@
     "url": "/dataset/detail/tourism/v1/Municipality/6DA3B1C8-BCCB-5E33-A06F-4CE4F3FD2744",
     "source": "src/config/tourism/municipality/municipality.route.ts on main",
     "expect": {
-      "to": "legacy"
+      "to": "catalog",
+      "distributionId": "municipalities.idm",
+      "query": {},
+      "hash": "",
+      "recordId": "6DA3B1C8-BCCB-5E33-A06F-4CE4F3FD2744"
     }
   },
   {
@@ -512,7 +507,12 @@
     "url": "/dataset/edit/tourism/v1/Municipality/6DA3B1C8-BCCB-5E33-A06F-4CE4F3FD2744",
     "source": "src/config/tourism/municipality/municipality.route.ts on main",
     "expect": {
-      "to": "legacy"
+      "to": "edit",
+      "distributionId": "municipalities.idm",
+      "query": {
+        "distributionId": "municipalities.idm"
+      },
+      "hash": ""
     }
   },
   {
@@ -520,10 +520,7 @@
     "url": "/dataset/table/tourism/v1/ODHActivityPoi",
     "source": "src/config/tourism/odhActivityPoi/odhActivityPoi.route.ts on main",
     "expect": {
-      "to": "catalog",
-      "distributionId": "activities-and-pois.pois",
-      "query": {},
-      "hash": ""
+      "to": "legacy"
     }
   },
   {
@@ -531,11 +528,7 @@
     "url": "/dataset/detail/tourism/v1/ODHActivityPoi/D80DA368-373D-5982-B2F9-9B1E17C08AA0",
     "source": "src/config/tourism/odhActivityPoi/odhActivityPoi.route.ts on main",
     "expect": {
-      "to": "catalog",
-      "distributionId": "activities-and-pois.pois",
-      "query": {},
-      "hash": "",
-      "recordId": "D80DA368-373D-5982-B2F9-9B1E17C08AA0"
+      "to": "legacy"
     }
   },
   {
@@ -543,12 +536,7 @@
     "url": "/dataset/edit/tourism/v1/ODHActivityPoi/D80DA368-373D-5982-B2F9-9B1E17C08AA0",
     "source": "src/config/tourism/odhActivityPoi/odhActivityPoi.route.ts on main",
     "expect": {
-      "to": "edit",
-      "distributionId": "activities-and-pois.pois",
-      "query": {
-        "distributionId": "activities-and-pois.pois"
-      },
-      "hash": ""
+      "to": "legacy"
     }
   },
   {
@@ -652,7 +640,10 @@
     "url": "/dataset/table/tourism/v1/Region",
     "source": "src/config/tourism/region/region.route.ts on main",
     "expect": {
-      "to": "legacy"
+      "to": "catalog",
+      "distributionId": "tourism-areas.idm.regions",
+      "query": {},
+      "hash": ""
     }
   },
   {
@@ -660,7 +651,11 @@
     "url": "/dataset/detail/tourism/v1/Region/6EBBDBF4-9B0C-53EF-BDC1-BEC6E56DEDFD",
     "source": "src/config/tourism/region/region.route.ts on main",
     "expect": {
-      "to": "legacy"
+      "to": "catalog",
+      "distributionId": "tourism-areas.idm.regions",
+      "query": {},
+      "hash": "",
+      "recordId": "6EBBDBF4-9B0C-53EF-BDC1-BEC6E56DEDFD"
     }
   },
   {
@@ -668,7 +663,12 @@
     "url": "/dataset/edit/tourism/v1/Region/6EBBDBF4-9B0C-53EF-BDC1-BEC6E56DEDFD",
     "source": "src/config/tourism/region/region.route.ts on main",
     "expect": {
-      "to": "legacy"
+      "to": "edit",
+      "distributionId": "tourism-areas.idm.regions",
+      "query": {
+        "distributionId": "tourism-areas.idm.regions"
+      },
+      "hash": ""
     }
   },
   {
@@ -820,7 +820,10 @@
     "url": "/dataset/table/tourism/v1/TourismAssociation",
     "source": "src/config/tourism/tourismAssociation/tourismAssociation.route.ts on main",
     "expect": {
-      "to": "legacy"
+      "to": "catalog",
+      "distributionId": "tourism-areas.idm.tourism-associations",
+      "query": {},
+      "hash": ""
     }
   },
   {
@@ -828,7 +831,11 @@
     "url": "/dataset/detail/tourism/v1/TourismAssociation/4C10C06E-A610-5342-93E3-C4BC585F01B2",
     "source": "src/config/tourism/tourismAssociation/tourismAssociation.route.ts on main",
     "expect": {
-      "to": "legacy"
+      "to": "catalog",
+      "distributionId": "tourism-areas.idm.tourism-associations",
+      "query": {},
+      "hash": "",
+      "recordId": "4C10C06E-A610-5342-93E3-C4BC585F01B2"
     }
   },
   {
@@ -836,7 +843,12 @@
     "url": "/dataset/edit/tourism/v1/TourismAssociation/4C10C06E-A610-5342-93E3-C4BC585F01B2",
     "source": "src/config/tourism/tourismAssociation/tourismAssociation.route.ts on main",
     "expect": {
-      "to": "legacy"
+      "to": "edit",
+      "distributionId": "tourism-areas.idm.tourism-associations",
+      "query": {
+        "distributionId": "tourism-areas.idm.tourism-associations"
+      },
+      "hash": ""
     }
   },
   {
@@ -844,7 +856,10 @@
     "url": "/dataset/table/tourism/v1/Trip",
     "source": "src/config/tourism/trip/trip.route.ts on main",
     "expect": {
-      "to": "legacy"
+      "to": "catalog",
+      "distributionId": "skyalps-flights.skyalps",
+      "query": {},
+      "hash": ""
     }
   },
   {
@@ -852,7 +867,11 @@
     "url": "/dataset/detail/tourism/v1/Trip/A159C1DC-C38C-5F58-B945-43F14028CFAE",
     "source": "src/config/tourism/trip/trip.route.ts on main",
     "expect": {
-      "to": "legacy"
+      "to": "catalog",
+      "distributionId": "skyalps-flights.skyalps",
+      "query": {},
+      "hash": "",
+      "recordId": "A159C1DC-C38C-5F58-B945-43F14028CFAE"
     }
   },
   {
@@ -860,7 +879,12 @@
     "url": "/dataset/edit/tourism/v1/Trip/A159C1DC-C38C-5F58-B945-43F14028CFAE",
     "source": "src/config/tourism/trip/trip.route.ts on main",
     "expect": {
-      "to": "legacy"
+      "to": "edit",
+      "distributionId": "skyalps-flights.skyalps",
+      "query": {
+        "distributionId": "skyalps-flights.skyalps"
+      },
+      "hash": ""
     }
   },
   {
@@ -892,7 +916,10 @@
     "url": "/dataset/table/tourism/v1/Weather",
     "source": "src/config/tourism/weather/weather.route.ts on main",
     "expect": {
-      "to": "legacy"
+      "to": "catalog",
+      "distributionId": "weather-forecasts.siag.bulletin",
+      "query": {},
+      "hash": ""
     }
   },
   {
@@ -900,7 +927,11 @@
     "url": "/dataset/detail/tourism/v1/Weather/329FA221-F29F-54FD-BDF6-88D7BFFDDF1C",
     "source": "src/config/tourism/weather/weather.route.ts on main",
     "expect": {
-      "to": "legacy"
+      "to": "catalog",
+      "distributionId": "weather-forecasts.siag.bulletin",
+      "query": {},
+      "hash": "",
+      "recordId": "329FA221-F29F-54FD-BDF6-88D7BFFDDF1C"
     }
   },
   {
@@ -908,7 +939,12 @@
     "url": "/dataset/edit/tourism/v1/Weather/329FA221-F29F-54FD-BDF6-88D7BFFDDF1C",
     "source": "src/config/tourism/weather/weather.route.ts on main",
     "expect": {
-      "to": "legacy"
+      "to": "edit",
+      "distributionId": "weather-forecasts.siag.bulletin",
+      "query": {
+        "distributionId": "weather-forecasts.siag.bulletin"
+      },
+      "hash": ""
     }
   },
   {
@@ -916,7 +952,10 @@
     "url": "/dataset/table/tourism/v1/Weather/District",
     "source": "src/config/tourism/weatherDistrict/weatherDistrict.route.ts on main",
     "expect": {
-      "to": "legacy"
+      "to": "catalog",
+      "distributionId": "weather-forecasts.siag.districts",
+      "query": {},
+      "hash": ""
     }
   },
   {
@@ -924,7 +963,11 @@
     "url": "/dataset/detail/tourism/v1/Weather/District/02760BA4-47D6-55CC-83DA-CEAB50E61FB7",
     "source": "src/config/tourism/weatherDistrict/weatherDistrict.route.ts on main",
     "expect": {
-      "to": "legacy"
+      "to": "catalog",
+      "distributionId": "weather-forecasts.siag.districts",
+      "query": {},
+      "hash": "",
+      "recordId": "02760BA4-47D6-55CC-83DA-CEAB50E61FB7"
     }
   },
   {
@@ -932,7 +975,12 @@
     "url": "/dataset/edit/tourism/v1/Weather/District/02760BA4-47D6-55CC-83DA-CEAB50E61FB7",
     "source": "src/config/tourism/weatherDistrict/weatherDistrict.route.ts on main",
     "expect": {
-      "to": "legacy"
+      "to": "edit",
+      "distributionId": "weather-forecasts.siag.districts",
+      "query": {
+        "distributionId": "weather-forecasts.siag.districts"
+      },
+      "hash": ""
     }
   },
   {
@@ -964,7 +1012,10 @@
     "url": "/dataset/table/tourism/v1/WeatherHistory",
     "source": "src/config/tourism/weatherInfo/weatherInfo.route.ts on main",
     "expect": {
-      "to": "legacy"
+      "to": "catalog",
+      "distributionId": "weather-forecasts.siag.history",
+      "query": {},
+      "hash": ""
     }
   },
   {
@@ -972,7 +1023,11 @@
     "url": "/dataset/detail/tourism/v1/WeatherHistory/01C77BAA-C0C0-585F-8417-6F45F617D164",
     "source": "src/config/tourism/weatherInfo/weatherInfo.route.ts on main",
     "expect": {
-      "to": "legacy"
+      "to": "catalog",
+      "distributionId": "weather-forecasts.siag.history",
+      "query": {},
+      "hash": "",
+      "recordId": "01C77BAA-C0C0-585F-8417-6F45F617D164"
     }
   },
   {
@@ -980,7 +1035,12 @@
     "url": "/dataset/edit/tourism/v1/WeatherHistory/01C77BAA-C0C0-585F-8417-6F45F617D164",
     "source": "src/config/tourism/weatherInfo/weatherInfo.route.ts on main",
     "expect": {
-      "to": "legacy"
+      "to": "edit",
+      "distributionId": "weather-forecasts.siag.history",
+      "query": {
+        "distributionId": "weather-forecasts.siag.history"
+      },
+      "hash": ""
     }
   },
   {
@@ -1036,7 +1096,10 @@
     "url": "/dataset/table/tourism/v1/WineAward",
     "source": "src/config/tourism/wineAward/wineAward.route.ts on main",
     "expect": {
-      "to": "legacy"
+      "to": "catalog",
+      "distributionId": "wine-awards.suedtirolwein",
+      "query": {},
+      "hash": ""
     }
   },
   {
@@ -1044,7 +1107,11 @@
     "url": "/dataset/detail/tourism/v1/WineAward/CA3A38F6-D86F-5581-A14D-68E4D69467D3",
     "source": "src/config/tourism/wineAward/wineAward.route.ts on main",
     "expect": {
-      "to": "legacy"
+      "to": "catalog",
+      "distributionId": "wine-awards.suedtirolwein",
+      "query": {},
+      "hash": "",
+      "recordId": "CA3A38F6-D86F-5581-A14D-68E4D69467D3"
     }
   },
   {
@@ -1052,7 +1119,12 @@
     "url": "/dataset/edit/tourism/v1/WineAward/CA3A38F6-D86F-5581-A14D-68E4D69467D3",
     "source": "src/config/tourism/wineAward/wineAward.route.ts on main",
     "expect": {
-      "to": "legacy"
+      "to": "edit",
+      "distributionId": "wine-awards.suedtirolwein",
+      "query": {
+        "distributionId": "wine-awards.suedtirolwein"
+      },
+      "hash": ""
     }
   },
   {
@@ -1096,10 +1168,7 @@
     "url": "/dataset/table/tourism/v1/ODHActivityPoi?tagfilter=activity",
     "source": "catalog snapshot activities.pois: the pathSegments and apiFilter the old dataset list linked to",
     "expect": {
-      "to": "catalog",
-      "distributionId": "activities.pois",
-      "query": {},
-      "hash": ""
+      "to": "legacy"
     }
   },
   {
@@ -1107,11 +1176,7 @@
     "url": "/dataset/detail/tourism/v1/ODHActivityPoi/545325D9-46F7-52CD-88B5-195872759D12?tagfilter=activity",
     "source": "catalog snapshot activities.pois: the pathSegments and apiFilter the old dataset list linked to; old detail/edit location of main (computeSingleRecordLocations)",
     "expect": {
-      "to": "catalog",
-      "distributionId": "activities.pois",
-      "query": {},
-      "hash": "",
-      "recordId": "545325D9-46F7-52CD-88B5-195872759D12"
+      "to": "legacy"
     }
   },
   {
@@ -1119,13 +1184,7 @@
     "url": "/dataset/edit/tourism/v1/ODHActivityPoi/545325D9-46F7-52CD-88B5-195872759D12?tagfilter=activity",
     "source": "catalog snapshot activities.pois: the pathSegments and apiFilter the old dataset list linked to; old detail/edit location of main (computeSingleRecordLocations)",
     "expect": {
-      "to": "edit",
-      "distributionId": "activities.pois",
-      "query": {
-        "tagfilter": "activity",
-        "distributionId": "activities.pois"
-      },
-      "hash": ""
+      "to": "legacy"
     }
   },
   {
@@ -1133,10 +1192,7 @@
     "url": "/dataset/table/mobility/v2/flat/EnvironmentStation",
     "source": "catalog snapshot air-quality.inventory: the pathSegments and apiFilter the old dataset list linked to",
     "expect": {
-      "to": "catalog",
-      "distributionId": "air-quality.inventory",
-      "query": {},
-      "hash": ""
+      "to": "legacy"
     }
   },
   {
@@ -1144,11 +1200,7 @@
     "url": "/dataset/detail/mobility/v2/flat/EnvironmentStation/103",
     "source": "catalog snapshot air-quality.inventory: the pathSegments and apiFilter the old dataset list linked to; old detail/edit location of main (computeSingleRecordLocations)",
     "expect": {
-      "to": "catalog",
-      "distributionId": "air-quality.inventory",
-      "query": {},
-      "hash": "",
-      "recordId": "103"
+      "to": "legacy"
     }
   },
   {
@@ -1156,12 +1208,7 @@
     "url": "/dataset/edit/mobility/v2/flat/EnvironmentStation/103",
     "source": "catalog snapshot air-quality.inventory: the pathSegments and apiFilter the old dataset list linked to; old detail/edit location of main (computeSingleRecordLocations)",
     "expect": {
-      "to": "edit",
-      "distributionId": "air-quality.inventory",
-      "query": {
-        "distributionId": "air-quality.inventory"
-      },
-      "hash": ""
+      "to": "legacy"
     }
   },
   {
@@ -1169,10 +1216,7 @@
     "url": "/dataset/table/mobility/v2/flat/EnvironmentStation/*/latest",
     "source": "catalog snapshot air-quality.latest: the pathSegments and apiFilter the old dataset list linked to",
     "expect": {
-      "to": "catalog",
-      "distributionId": "air-quality.latest",
-      "query": {},
-      "hash": ""
+      "to": "legacy"
     }
   },
   {
@@ -1180,10 +1224,7 @@
     "url": "/dataset/table/tourism/v1/ODHActivityPoi?tagfilter=associations",
     "source": "catalog snapshot associations.pois: the pathSegments and apiFilter the old dataset list linked to",
     "expect": {
-      "to": "catalog",
-      "distributionId": "associations.pois",
-      "query": {},
-      "hash": ""
+      "to": "legacy"
     }
   },
   {
@@ -1191,11 +1232,7 @@
     "url": "/dataset/detail/tourism/v1/ODHActivityPoi/FBF03ED4-011D-5718-8A57-4C19A8299F05?tagfilter=associations",
     "source": "catalog snapshot associations.pois: the pathSegments and apiFilter the old dataset list linked to; old detail/edit location of main (computeSingleRecordLocations)",
     "expect": {
-      "to": "catalog",
-      "distributionId": "associations.pois",
-      "query": {},
-      "hash": "",
-      "recordId": "FBF03ED4-011D-5718-8A57-4C19A8299F05"
+      "to": "legacy"
     }
   },
   {
@@ -1203,13 +1240,7 @@
     "url": "/dataset/edit/tourism/v1/ODHActivityPoi/FBF03ED4-011D-5718-8A57-4C19A8299F05?tagfilter=associations",
     "source": "catalog snapshot associations.pois: the pathSegments and apiFilter the old dataset list linked to; old detail/edit location of main (computeSingleRecordLocations)",
     "expect": {
-      "to": "edit",
-      "distributionId": "associations.pois",
-      "query": {
-        "tagfilter": "associations",
-        "distributionId": "associations.pois"
-      },
-      "hash": ""
+      "to": "legacy"
     }
   },
   {
@@ -1217,10 +1248,7 @@
     "url": "/dataset/table/tourism/v1/ODHActivityPoi?tagfilter=craft",
     "source": "catalog snapshot craft.pois: the pathSegments and apiFilter the old dataset list linked to",
     "expect": {
-      "to": "catalog",
-      "distributionId": "craft.pois",
-      "query": {},
-      "hash": ""
+      "to": "legacy"
     }
   },
   {
@@ -1228,11 +1256,7 @@
     "url": "/dataset/detail/tourism/v1/ODHActivityPoi/0AF1F38A-8157-5958-B80D-775DAEF44317?tagfilter=craft",
     "source": "catalog snapshot craft.pois: the pathSegments and apiFilter the old dataset list linked to; old detail/edit location of main (computeSingleRecordLocations)",
     "expect": {
-      "to": "catalog",
-      "distributionId": "craft.pois",
-      "query": {},
-      "hash": "",
-      "recordId": "0AF1F38A-8157-5958-B80D-775DAEF44317"
+      "to": "legacy"
     }
   },
   {
@@ -1240,13 +1264,7 @@
     "url": "/dataset/edit/tourism/v1/ODHActivityPoi/0AF1F38A-8157-5958-B80D-775DAEF44317?tagfilter=craft",
     "source": "catalog snapshot craft.pois: the pathSegments and apiFilter the old dataset list linked to; old detail/edit location of main (computeSingleRecordLocations)",
     "expect": {
-      "to": "edit",
-      "distributionId": "craft.pois",
-      "query": {
-        "tagfilter": "craft",
-        "distributionId": "craft.pois"
-      },
-      "hash": ""
+      "to": "legacy"
     }
   },
   {
@@ -1254,10 +1272,7 @@
     "url": "/dataset/table/tourism/v1/ODHActivityPoi?rawfilter=in(TagIds.[],'crosscountry+skitrack')",
     "source": "catalog snapshot cross-country-ski-tracks.pois: the pathSegments and apiFilter the old dataset list linked to",
     "expect": {
-      "to": "catalog",
-      "distributionId": "cross-country-ski-tracks.pois",
-      "query": {},
-      "hash": ""
+      "to": "legacy"
     }
   },
   {
@@ -1265,11 +1280,7 @@
     "url": "/dataset/detail/tourism/v1/ODHActivityPoi/91797401-AF95-5D43-BADC-035B7A9FD47F",
     "source": "catalog snapshot cross-country-ski-tracks.pois: the pathSegments and apiFilter the old dataset list linked to; old detail/edit location of main (computeSingleRecordLocations)",
     "expect": {
-      "to": "catalog",
-      "distributionId": "activities-and-pois.pois",
-      "query": {},
-      "hash": "",
-      "recordId": "91797401-AF95-5D43-BADC-035B7A9FD47F"
+      "to": "legacy"
     }
   },
   {
@@ -1277,12 +1288,7 @@
     "url": "/dataset/edit/tourism/v1/ODHActivityPoi/91797401-AF95-5D43-BADC-035B7A9FD47F",
     "source": "catalog snapshot cross-country-ski-tracks.pois: the pathSegments and apiFilter the old dataset list linked to; old detail/edit location of main (computeSingleRecordLocations)",
     "expect": {
-      "to": "edit",
-      "distributionId": "activities-and-pois.pois",
-      "query": {
-        "distributionId": "activities-and-pois.pois"
-      },
-      "hash": ""
+      "to": "legacy"
     }
   },
   {
@@ -1290,10 +1296,7 @@
     "url": "/dataset/table/tourism/v1/ODHActivityPoi?tagfilter=culture+and+sights",
     "source": "catalog snapshot culture-and-sights.pois: the pathSegments and apiFilter the old dataset list linked to",
     "expect": {
-      "to": "catalog",
-      "distributionId": "culture-and-sights.pois",
-      "query": {},
-      "hash": ""
+      "to": "legacy"
     }
   },
   {
@@ -1301,11 +1304,7 @@
     "url": "/dataset/detail/tourism/v1/ODHActivityPoi/C08D97A6-FB56-5660-A471-D839F8E8EE65?tagfilter=culture%20and%20sights",
     "source": "catalog snapshot culture-and-sights.pois: the pathSegments and apiFilter the old dataset list linked to; old detail/edit location of main (computeSingleRecordLocations)",
     "expect": {
-      "to": "catalog",
-      "distributionId": "culture-and-sights.pois",
-      "query": {},
-      "hash": "",
-      "recordId": "C08D97A6-FB56-5660-A471-D839F8E8EE65"
+      "to": "legacy"
     }
   },
   {
@@ -1313,13 +1312,7 @@
     "url": "/dataset/edit/tourism/v1/ODHActivityPoi/C08D97A6-FB56-5660-A471-D839F8E8EE65?tagfilter=culture%20and%20sights",
     "source": "catalog snapshot culture-and-sights.pois: the pathSegments and apiFilter the old dataset list linked to; old detail/edit location of main (computeSingleRecordLocations)",
     "expect": {
-      "to": "edit",
-      "distributionId": "culture-and-sights.pois",
-      "query": {
-        "tagfilter": "culture and sights",
-        "distributionId": "culture-and-sights.pois"
-      },
-      "hash": ""
+      "to": "legacy"
     }
   },
   {
@@ -1327,10 +1320,7 @@
     "url": "/dataset/table/tourism/v1/ODHActivityPoi?tagfilter=cycling",
     "source": "catalog snapshot cycling-routes.pois: the pathSegments and apiFilter the old dataset list linked to",
     "expect": {
-      "to": "catalog",
-      "distributionId": "cycling-routes.pois",
-      "query": {},
-      "hash": ""
+      "to": "legacy"
     }
   },
   {
@@ -1338,11 +1328,7 @@
     "url": "/dataset/detail/tourism/v1/ODHActivityPoi/E8758DA5-4265-555C-8DFA-E6B50B5AE860?tagfilter=cycling",
     "source": "catalog snapshot cycling-routes.pois: the pathSegments and apiFilter the old dataset list linked to; old detail/edit location of main (computeSingleRecordLocations)",
     "expect": {
-      "to": "catalog",
-      "distributionId": "cycling-routes.pois",
-      "query": {},
-      "hash": "",
-      "recordId": "E8758DA5-4265-555C-8DFA-E6B50B5AE860"
+      "to": "legacy"
     }
   },
   {
@@ -1350,13 +1336,7 @@
     "url": "/dataset/edit/tourism/v1/ODHActivityPoi/E8758DA5-4265-555C-8DFA-E6B50B5AE860?tagfilter=cycling",
     "source": "catalog snapshot cycling-routes.pois: the pathSegments and apiFilter the old dataset list linked to; old detail/edit location of main (computeSingleRecordLocations)",
     "expect": {
-      "to": "edit",
-      "distributionId": "cycling-routes.pois",
-      "query": {
-        "tagfilter": "cycling",
-        "distributionId": "cycling-routes.pois"
-      },
-      "hash": ""
+      "to": "legacy"
     }
   },
   {
@@ -1364,10 +1344,7 @@
     "url": "/dataset/table/tourism/v1/ODHActivityPoi?rawfilter=in(TagIds.[],'doctors+pharmacies')",
     "source": "catalog snapshot doctors-and-pharmacies.pois: the pathSegments and apiFilter the old dataset list linked to",
     "expect": {
-      "to": "catalog",
-      "distributionId": "doctors-and-pharmacies.pois",
-      "query": {},
-      "hash": ""
+      "to": "legacy"
     }
   },
   {
@@ -1375,11 +1352,7 @@
     "url": "/dataset/detail/tourism/v1/ODHActivityPoi/89FF0A3B-8826-5E5A-9093-0B6202E600B1",
     "source": "catalog snapshot doctors-and-pharmacies.pois: the pathSegments and apiFilter the old dataset list linked to; old detail/edit location of main (computeSingleRecordLocations)",
     "expect": {
-      "to": "catalog",
-      "distributionId": "activities-and-pois.pois",
-      "query": {},
-      "hash": "",
-      "recordId": "89FF0A3B-8826-5E5A-9093-0B6202E600B1"
+      "to": "legacy"
     }
   },
   {
@@ -1387,12 +1360,7 @@
     "url": "/dataset/edit/tourism/v1/ODHActivityPoi/89FF0A3B-8826-5E5A-9093-0B6202E600B1",
     "source": "catalog snapshot doctors-and-pharmacies.pois: the pathSegments and apiFilter the old dataset list linked to; old detail/edit location of main (computeSingleRecordLocations)",
     "expect": {
-      "to": "edit",
-      "distributionId": "activities-and-pois.pois",
-      "query": {
-        "distributionId": "activities-and-pois.pois"
-      },
-      "hash": ""
+      "to": "legacy"
     }
   },
   {
@@ -1400,10 +1368,7 @@
     "url": "/dataset/table/tourism/v1/ODHActivityPoi?tagfilter=electric+charging+stations",
     "source": "catalog snapshot e-charging-plug-accessibility.pois: the pathSegments and apiFilter the old dataset list linked to",
     "expect": {
-      "to": "catalog",
-      "distributionId": "e-charging-plug-accessibility.pois",
-      "query": {},
-      "hash": ""
+      "to": "legacy"
     }
   },
   {
@@ -1411,11 +1376,7 @@
     "url": "/dataset/detail/tourism/v1/ODHActivityPoi/4B840B4F-F688-5148-9D87-99B3BE1F827A?tagfilter=electric%20charging%20stations",
     "source": "catalog snapshot e-charging-plug-accessibility.pois: the pathSegments and apiFilter the old dataset list linked to; old detail/edit location of main (computeSingleRecordLocations)",
     "expect": {
-      "to": "catalog",
-      "distributionId": "e-charging-plug-accessibility.pois",
-      "query": {},
-      "hash": "",
-      "recordId": "4B840B4F-F688-5148-9D87-99B3BE1F827A"
+      "to": "legacy"
     }
   },
   {
@@ -1423,13 +1384,7 @@
     "url": "/dataset/edit/tourism/v1/ODHActivityPoi/4B840B4F-F688-5148-9D87-99B3BE1F827A?tagfilter=electric%20charging%20stations",
     "source": "catalog snapshot e-charging-plug-accessibility.pois: the pathSegments and apiFilter the old dataset list linked to; old detail/edit location of main (computeSingleRecordLocations)",
     "expect": {
-      "to": "edit",
-      "distributionId": "e-charging-plug-accessibility.pois",
-      "query": {
-        "tagfilter": "electric charging stations",
-        "distributionId": "e-charging-plug-accessibility.pois"
-      },
-      "hash": ""
+      "to": "legacy"
     }
   },
   {
@@ -1437,10 +1392,7 @@
     "url": "/dataset/table/mobility/v2/flat/EChargingStation",
     "source": "catalog snapshot e-charging-stations.inventory: the pathSegments and apiFilter the old dataset list linked to",
     "expect": {
-      "to": "catalog",
-      "distributionId": "e-charging-stations.inventory",
-      "query": {},
-      "hash": ""
+      "to": "legacy"
     }
   },
   {
@@ -1448,11 +1400,7 @@
     "url": "/dataset/detail/mobility/v2/flat/EChargingStation/111",
     "source": "catalog snapshot e-charging-stations.inventory: the pathSegments and apiFilter the old dataset list linked to; old detail/edit location of main (computeSingleRecordLocations)",
     "expect": {
-      "to": "catalog",
-      "distributionId": "e-charging-stations.inventory",
-      "query": {},
-      "hash": "",
-      "recordId": "111"
+      "to": "legacy"
     }
   },
   {
@@ -1460,12 +1408,7 @@
     "url": "/dataset/edit/mobility/v2/flat/EChargingStation/111",
     "source": "catalog snapshot e-charging-stations.inventory: the pathSegments and apiFilter the old dataset list linked to; old detail/edit location of main (computeSingleRecordLocations)",
     "expect": {
-      "to": "edit",
-      "distributionId": "e-charging-stations.inventory",
-      "query": {
-        "distributionId": "e-charging-stations.inventory"
-      },
-      "hash": ""
+      "to": "legacy"
     }
   },
   {
@@ -1473,10 +1416,7 @@
     "url": "/dataset/table/mobility/v2/flat/EChargingStation/*/latest",
     "source": "catalog snapshot e-charging-stations.latest: the pathSegments and apiFilter the old dataset list linked to",
     "expect": {
-      "to": "catalog",
-      "distributionId": "e-charging-stations.latest",
-      "query": {},
-      "hash": ""
+      "to": "legacy"
     }
   },
   {
@@ -1484,10 +1424,7 @@
     "url": "/dataset/table/tourism/v1/ODHActivityPoi?tagfilter=eating+drinking",
     "source": "catalog snapshot eating-and-drinking.pois: the pathSegments and apiFilter the old dataset list linked to",
     "expect": {
-      "to": "catalog",
-      "distributionId": "eating-and-drinking.pois",
-      "query": {},
-      "hash": ""
+      "to": "legacy"
     }
   },
   {
@@ -1495,11 +1432,7 @@
     "url": "/dataset/detail/tourism/v1/ODHActivityPoi/7B606451-2DDE-5BD3-95CA-454F4622163E?tagfilter=eating%20drinking",
     "source": "catalog snapshot eating-and-drinking.pois: the pathSegments and apiFilter the old dataset list linked to; old detail/edit location of main (computeSingleRecordLocations)",
     "expect": {
-      "to": "catalog",
-      "distributionId": "eating-and-drinking.pois",
-      "query": {},
-      "hash": "",
-      "recordId": "7B606451-2DDE-5BD3-95CA-454F4622163E"
+      "to": "legacy"
     }
   },
   {
@@ -1507,13 +1440,7 @@
     "url": "/dataset/edit/tourism/v1/ODHActivityPoi/7B606451-2DDE-5BD3-95CA-454F4622163E?tagfilter=eating%20drinking",
     "source": "catalog snapshot eating-and-drinking.pois: the pathSegments and apiFilter the old dataset list linked to; old detail/edit location of main (computeSingleRecordLocations)",
     "expect": {
-      "to": "edit",
-      "distributionId": "eating-and-drinking.pois",
-      "query": {
-        "tagfilter": "eating drinking",
-        "distributionId": "eating-and-drinking.pois"
-      },
-      "hash": ""
+      "to": "legacy"
     }
   },
   {
@@ -1521,10 +1448,7 @@
     "url": "/dataset/table/tourism/v1/ODHActivityPoi?tagfilter=gastronomy",
     "source": "catalog snapshot gastronomy.pois: the pathSegments and apiFilter the old dataset list linked to",
     "expect": {
-      "to": "catalog",
-      "distributionId": "gastronomy.pois",
-      "query": {},
-      "hash": ""
+      "to": "legacy"
     }
   },
   {
@@ -1532,11 +1456,7 @@
     "url": "/dataset/detail/tourism/v1/ODHActivityPoi/29A0E94F-2421-5A60-AC8A-59A342E34906?tagfilter=gastronomy",
     "source": "catalog snapshot gastronomy.pois: the pathSegments and apiFilter the old dataset list linked to; old detail/edit location of main (computeSingleRecordLocations)",
     "expect": {
-      "to": "catalog",
-      "distributionId": "gastronomy.pois",
-      "query": {},
-      "hash": "",
-      "recordId": "29A0E94F-2421-5A60-AC8A-59A342E34906"
+      "to": "legacy"
     }
   },
   {
@@ -1544,13 +1464,7 @@
     "url": "/dataset/edit/tourism/v1/ODHActivityPoi/29A0E94F-2421-5A60-AC8A-59A342E34906?tagfilter=gastronomy",
     "source": "catalog snapshot gastronomy.pois: the pathSegments and apiFilter the old dataset list linked to; old detail/edit location of main (computeSingleRecordLocations)",
     "expect": {
-      "to": "edit",
-      "distributionId": "gastronomy.pois",
-      "query": {
-        "tagfilter": "gastronomy",
-        "distributionId": "gastronomy.pois"
-      },
-      "hash": ""
+      "to": "legacy"
     }
   },
   {
@@ -1558,10 +1472,7 @@
     "url": "/dataset/table/tourism/v1/ODHActivityPoi?tagfilter=hiking",
     "source": "catalog snapshot hiking-trails.pois: the pathSegments and apiFilter the old dataset list linked to",
     "expect": {
-      "to": "catalog",
-      "distributionId": "hiking-trails.pois",
-      "query": {},
-      "hash": ""
+      "to": "legacy"
     }
   },
   {
@@ -1569,11 +1480,7 @@
     "url": "/dataset/detail/tourism/v1/ODHActivityPoi/B6124316-FBBF-549A-80F1-7D9A328CCA3A?tagfilter=hiking",
     "source": "catalog snapshot hiking-trails.pois: the pathSegments and apiFilter the old dataset list linked to; old detail/edit location of main (computeSingleRecordLocations)",
     "expect": {
-      "to": "catalog",
-      "distributionId": "hiking-trails.pois",
-      "query": {},
-      "hash": "",
-      "recordId": "B6124316-FBBF-549A-80F1-7D9A328CCA3A"
+      "to": "legacy"
     }
   },
   {
@@ -1581,13 +1488,7 @@
     "url": "/dataset/edit/tourism/v1/ODHActivityPoi/B6124316-FBBF-549A-80F1-7D9A328CCA3A?tagfilter=hiking",
     "source": "catalog snapshot hiking-trails.pois: the pathSegments and apiFilter the old dataset list linked to; old detail/edit location of main (computeSingleRecordLocations)",
     "expect": {
-      "to": "edit",
-      "distributionId": "hiking-trails.pois",
-      "query": {
-        "tagfilter": "hiking",
-        "distributionId": "hiking-trails.pois"
-      },
-      "hash": ""
+      "to": "legacy"
     }
   },
   {
@@ -1595,10 +1496,7 @@
     "url": "/dataset/table/tourism/v1/ODHActivityPoi?tagfilter=horses",
     "source": "catalog snapshot horses.pois: the pathSegments and apiFilter the old dataset list linked to",
     "expect": {
-      "to": "catalog",
-      "distributionId": "horses.pois",
-      "query": {},
-      "hash": ""
+      "to": "legacy"
     }
   },
   {
@@ -1606,11 +1504,7 @@
     "url": "/dataset/detail/tourism/v1/ODHActivityPoi/DB946D91-F6BD-5310-917A-DA93A935A268?tagfilter=horses",
     "source": "catalog snapshot horses.pois: the pathSegments and apiFilter the old dataset list linked to; old detail/edit location of main (computeSingleRecordLocations)",
     "expect": {
-      "to": "catalog",
-      "distributionId": "horses.pois",
-      "query": {},
-      "hash": "",
-      "recordId": "DB946D91-F6BD-5310-917A-DA93A935A268"
+      "to": "legacy"
     }
   },
   {
@@ -1618,13 +1512,7 @@
     "url": "/dataset/edit/tourism/v1/ODHActivityPoi/DB946D91-F6BD-5310-917A-DA93A935A268?tagfilter=horses",
     "source": "catalog snapshot horses.pois: the pathSegments and apiFilter the old dataset list linked to; old detail/edit location of main (computeSingleRecordLocations)",
     "expect": {
-      "to": "edit",
-      "distributionId": "horses.pois",
-      "query": {
-        "tagfilter": "horses",
-        "distributionId": "horses.pois"
-      },
-      "hash": ""
+      "to": "legacy"
     }
   },
   {
@@ -1632,10 +1520,7 @@
     "url": "/dataset/table/tourism/v1/ODHActivityPoi?rawfilter=in(TagIds.[],'lifts')",
     "source": "catalog snapshot lifts.pois: the pathSegments and apiFilter the old dataset list linked to",
     "expect": {
-      "to": "catalog",
-      "distributionId": "lifts.pois",
-      "query": {},
-      "hash": ""
+      "to": "legacy"
     }
   },
   {
@@ -1643,11 +1528,7 @@
     "url": "/dataset/detail/tourism/v1/ODHActivityPoi/0AFEA3AB-7919-5853-A23C-5D1D849447D5",
     "source": "catalog snapshot lifts.pois: the pathSegments and apiFilter the old dataset list linked to; old detail/edit location of main (computeSingleRecordLocations)",
     "expect": {
-      "to": "catalog",
-      "distributionId": "activities-and-pois.pois",
-      "query": {},
-      "hash": "",
-      "recordId": "0AFEA3AB-7919-5853-A23C-5D1D849447D5"
+      "to": "legacy"
     }
   },
   {
@@ -1655,12 +1536,7 @@
     "url": "/dataset/edit/tourism/v1/ODHActivityPoi/0AFEA3AB-7919-5853-A23C-5D1D849447D5",
     "source": "catalog snapshot lifts.pois: the pathSegments and apiFilter the old dataset list linked to; old detail/edit location of main (computeSingleRecordLocations)",
     "expect": {
-      "to": "edit",
-      "distributionId": "activities-and-pois.pois",
-      "query": {
-        "distributionId": "activities-and-pois.pois"
-      },
-      "hash": ""
+      "to": "legacy"
     }
   },
   {
@@ -1668,10 +1544,7 @@
     "url": "/dataset/table/tourism/v1/ODHActivityPoi?tagfilter=mountain+bike",
     "source": "catalog snapshot mountain-bike-routes.pois: the pathSegments and apiFilter the old dataset list linked to",
     "expect": {
-      "to": "catalog",
-      "distributionId": "mountain-bike-routes.pois",
-      "query": {},
-      "hash": ""
+      "to": "legacy"
     }
   },
   {
@@ -1679,11 +1552,7 @@
     "url": "/dataset/detail/tourism/v1/ODHActivityPoi/7C1CF1FB-5FB9-5D5B-95F3-31C46CFB7F05?tagfilter=mountain%20bike",
     "source": "catalog snapshot mountain-bike-routes.pois: the pathSegments and apiFilter the old dataset list linked to; old detail/edit location of main (computeSingleRecordLocations)",
     "expect": {
-      "to": "catalog",
-      "distributionId": "mountain-bike-routes.pois",
-      "query": {},
-      "hash": "",
-      "recordId": "7C1CF1FB-5FB9-5D5B-95F3-31C46CFB7F05"
+      "to": "legacy"
     }
   },
   {
@@ -1691,13 +1560,7 @@
     "url": "/dataset/edit/tourism/v1/ODHActivityPoi/7C1CF1FB-5FB9-5D5B-95F3-31C46CFB7F05?tagfilter=mountain%20bike",
     "source": "catalog snapshot mountain-bike-routes.pois: the pathSegments and apiFilter the old dataset list linked to; old detail/edit location of main (computeSingleRecordLocations)",
     "expect": {
-      "to": "edit",
-      "distributionId": "mountain-bike-routes.pois",
-      "query": {
-        "tagfilter": "mountain bike",
-        "distributionId": "mountain-bike-routes.pois"
-      },
-      "hash": ""
+      "to": "legacy"
     }
   },
   {
@@ -1705,10 +1568,7 @@
     "url": "/dataset/table/tourism/v1/ODHActivityPoi?tagfilter=mountains",
     "source": "catalog snapshot mountains.pois: the pathSegments and apiFilter the old dataset list linked to",
     "expect": {
-      "to": "catalog",
-      "distributionId": "mountains.pois",
-      "query": {},
-      "hash": ""
+      "to": "legacy"
     }
   },
   {
@@ -1716,11 +1576,7 @@
     "url": "/dataset/detail/tourism/v1/ODHActivityPoi/FA4D464A-A022-5B16-AC4A-03BC46AE7D58?tagfilter=mountains",
     "source": "catalog snapshot mountains.pois: the pathSegments and apiFilter the old dataset list linked to; old detail/edit location of main (computeSingleRecordLocations)",
     "expect": {
-      "to": "catalog",
-      "distributionId": "mountains.pois",
-      "query": {},
-      "hash": "",
-      "recordId": "FA4D464A-A022-5B16-AC4A-03BC46AE7D58"
+      "to": "legacy"
     }
   },
   {
@@ -1728,13 +1584,7 @@
     "url": "/dataset/edit/tourism/v1/ODHActivityPoi/FA4D464A-A022-5B16-AC4A-03BC46AE7D58?tagfilter=mountains",
     "source": "catalog snapshot mountains.pois: the pathSegments and apiFilter the old dataset list linked to; old detail/edit location of main (computeSingleRecordLocations)",
     "expect": {
-      "to": "edit",
-      "distributionId": "mountains.pois",
-      "query": {
-        "tagfilter": "mountains",
-        "distributionId": "mountains.pois"
-      },
-      "hash": ""
+      "to": "legacy"
     }
   },
   {
@@ -1742,10 +1592,7 @@
     "url": "/dataset/table/tourism/v1/ODHActivityPoi?tagfilter=museums",
     "source": "catalog snapshot museums.pois: the pathSegments and apiFilter the old dataset list linked to",
     "expect": {
-      "to": "catalog",
-      "distributionId": "museums.pois",
-      "query": {},
-      "hash": ""
+      "to": "legacy"
     }
   },
   {
@@ -1753,11 +1600,7 @@
     "url": "/dataset/detail/tourism/v1/ODHActivityPoi/7BF5C3D4-5E24-59C9-829C-25A2BCF9769B?tagfilter=museums",
     "source": "catalog snapshot museums.pois: the pathSegments and apiFilter the old dataset list linked to; old detail/edit location of main (computeSingleRecordLocations)",
     "expect": {
-      "to": "catalog",
-      "distributionId": "museums.pois",
-      "query": {},
-      "hash": "",
-      "recordId": "7BF5C3D4-5E24-59C9-829C-25A2BCF9769B"
+      "to": "legacy"
     }
   },
   {
@@ -1765,13 +1608,7 @@
     "url": "/dataset/edit/tourism/v1/ODHActivityPoi/7BF5C3D4-5E24-59C9-829C-25A2BCF9769B?tagfilter=museums",
     "source": "catalog snapshot museums.pois: the pathSegments and apiFilter the old dataset list linked to; old detail/edit location of main (computeSingleRecordLocations)",
     "expect": {
-      "to": "edit",
-      "distributionId": "museums.pois",
-      "query": {
-        "tagfilter": "museums",
-        "distributionId": "museums.pois"
-      },
-      "hash": ""
+      "to": "legacy"
     }
   },
   {
@@ -1779,10 +1616,7 @@
     "url": "/dataset/table/tourism/v1/ODHActivityPoi?tagfilter=nightlife+and+entertainment",
     "source": "catalog snapshot nightlife-and-entertainment.pois: the pathSegments and apiFilter the old dataset list linked to",
     "expect": {
-      "to": "catalog",
-      "distributionId": "nightlife-and-entertainment.pois",
-      "query": {},
-      "hash": ""
+      "to": "legacy"
     }
   },
   {
@@ -1790,11 +1624,7 @@
     "url": "/dataset/detail/tourism/v1/ODHActivityPoi/1A067A74-9EFC-55AE-8A1B-04021C9E69AB?tagfilter=nightlife%20and%20entertainment",
     "source": "catalog snapshot nightlife-and-entertainment.pois: the pathSegments and apiFilter the old dataset list linked to; old detail/edit location of main (computeSingleRecordLocations)",
     "expect": {
-      "to": "catalog",
-      "distributionId": "nightlife-and-entertainment.pois",
-      "query": {},
-      "hash": "",
-      "recordId": "1A067A74-9EFC-55AE-8A1B-04021C9E69AB"
+      "to": "legacy"
     }
   },
   {
@@ -1802,13 +1632,7 @@
     "url": "/dataset/edit/tourism/v1/ODHActivityPoi/1A067A74-9EFC-55AE-8A1B-04021C9E69AB?tagfilter=nightlife%20and%20entertainment",
     "source": "catalog snapshot nightlife-and-entertainment.pois: the pathSegments and apiFilter the old dataset list linked to; old detail/edit location of main (computeSingleRecordLocations)",
     "expect": {
-      "to": "edit",
-      "distributionId": "nightlife-and-entertainment.pois",
-      "query": {
-        "tagfilter": "nightlife and entertainment",
-        "distributionId": "nightlife-and-entertainment.pois"
-      },
-      "hash": ""
+      "to": "legacy"
     }
   },
   {
@@ -1816,10 +1640,7 @@
     "url": "/dataset/table/mobility/v2/flat/ParkingSensor",
     "source": "catalog snapshot parking-sensors.inventory: the pathSegments and apiFilter the old dataset list linked to",
     "expect": {
-      "to": "catalog",
-      "distributionId": "parking-sensors.inventory",
-      "query": {},
-      "hash": ""
+      "to": "legacy"
     }
   },
   {
@@ -1827,11 +1648,7 @@
     "url": "/dataset/detail/mobility/v2/flat/ParkingSensor/121",
     "source": "catalog snapshot parking-sensors.inventory: the pathSegments and apiFilter the old dataset list linked to; old detail/edit location of main (computeSingleRecordLocations)",
     "expect": {
-      "to": "catalog",
-      "distributionId": "parking-sensors.inventory",
-      "query": {},
-      "hash": "",
-      "recordId": "121"
+      "to": "legacy"
     }
   },
   {
@@ -1839,12 +1656,7 @@
     "url": "/dataset/edit/mobility/v2/flat/ParkingSensor/121",
     "source": "catalog snapshot parking-sensors.inventory: the pathSegments and apiFilter the old dataset list linked to; old detail/edit location of main (computeSingleRecordLocations)",
     "expect": {
-      "to": "edit",
-      "distributionId": "parking-sensors.inventory",
-      "query": {
-        "distributionId": "parking-sensors.inventory"
-      },
-      "hash": ""
+      "to": "legacy"
     }
   },
   {
@@ -1852,10 +1664,7 @@
     "url": "/dataset/table/mobility/v2/flat/ParkingSensor/*/latest",
     "source": "catalog snapshot parking-sensors.latest: the pathSegments and apiFilter the old dataset list linked to",
     "expect": {
-      "to": "catalog",
-      "distributionId": "parking-sensors.latest",
-      "query": {},
-      "hash": ""
+      "to": "legacy"
     }
   },
   {
@@ -1863,10 +1672,7 @@
     "url": "/dataset/table/mobility/v2/flat/ParkingFacility",
     "source": "catalog snapshot parking-stations.facilities-inventory: the pathSegments and apiFilter the old dataset list linked to",
     "expect": {
-      "to": "catalog",
-      "distributionId": "parking-stations.facilities-inventory",
-      "query": {},
-      "hash": ""
+      "to": "legacy"
     }
   },
   {
@@ -1874,11 +1680,7 @@
     "url": "/dataset/detail/mobility/v2/flat/ParkingFacility/122",
     "source": "catalog snapshot parking-stations.facilities-inventory: the pathSegments and apiFilter the old dataset list linked to; old detail/edit location of main (computeSingleRecordLocations)",
     "expect": {
-      "to": "catalog",
-      "distributionId": "parking-stations.facilities-inventory",
-      "query": {},
-      "hash": "",
-      "recordId": "122"
+      "to": "legacy"
     }
   },
   {
@@ -1886,12 +1688,7 @@
     "url": "/dataset/edit/mobility/v2/flat/ParkingFacility/122",
     "source": "catalog snapshot parking-stations.facilities-inventory: the pathSegments and apiFilter the old dataset list linked to; old detail/edit location of main (computeSingleRecordLocations)",
     "expect": {
-      "to": "edit",
-      "distributionId": "parking-stations.facilities-inventory",
-      "query": {
-        "distributionId": "parking-stations.facilities-inventory"
-      },
-      "hash": ""
+      "to": "legacy"
     }
   },
   {
@@ -1899,10 +1696,7 @@
     "url": "/dataset/table/mobility/v2/flat/ParkingFacility/*/latest",
     "source": "catalog snapshot parking-stations.facilities-latest: the pathSegments and apiFilter the old dataset list linked to",
     "expect": {
-      "to": "catalog",
-      "distributionId": "parking-stations.facilities-latest",
-      "query": {},
-      "hash": ""
+      "to": "legacy"
     }
   },
   {
@@ -1910,11 +1704,7 @@
     "url": "/dataset/detail/mobility/v2/flat/ParkingStation/123",
     "source": "catalog snapshot parking-stations.inventory: the pathSegments and apiFilter the old dataset list linked to; old detail/edit location of main (computeSingleRecordLocations)",
     "expect": {
-      "to": "catalog",
-      "distributionId": "parking-stations.inventory",
-      "query": {},
-      "hash": "",
-      "recordId": "123"
+      "to": "legacy"
     }
   },
   {
@@ -1922,12 +1712,7 @@
     "url": "/dataset/edit/mobility/v2/flat/ParkingStation/123",
     "source": "catalog snapshot parking-stations.inventory: the pathSegments and apiFilter the old dataset list linked to; old detail/edit location of main (computeSingleRecordLocations)",
     "expect": {
-      "to": "edit",
-      "distributionId": "parking-stations.inventory",
-      "query": {
-        "distributionId": "parking-stations.inventory"
-      },
-      "hash": ""
+      "to": "legacy"
     }
   },
   {
@@ -1935,10 +1720,7 @@
     "url": "/dataset/table/tourism/v1/ODHActivityPoi?tagfilter=poi",
     "source": "catalog snapshot points-of-interest.pois: the pathSegments and apiFilter the old dataset list linked to",
     "expect": {
-      "to": "catalog",
-      "distributionId": "points-of-interest.pois",
-      "query": {},
-      "hash": ""
+      "to": "legacy"
     }
   },
   {
@@ -1946,11 +1728,7 @@
     "url": "/dataset/detail/tourism/v1/ODHActivityPoi/EEB922A1-D6E8-51A2-BFC8-448F1E355824?tagfilter=poi",
     "source": "catalog snapshot points-of-interest.pois: the pathSegments and apiFilter the old dataset list linked to; old detail/edit location of main (computeSingleRecordLocations)",
     "expect": {
-      "to": "catalog",
-      "distributionId": "points-of-interest.pois",
-      "query": {},
-      "hash": "",
-      "recordId": "EEB922A1-D6E8-51A2-BFC8-448F1E355824"
+      "to": "legacy"
     }
   },
   {
@@ -1958,13 +1736,7 @@
     "url": "/dataset/edit/tourism/v1/ODHActivityPoi/EEB922A1-D6E8-51A2-BFC8-448F1E355824?tagfilter=poi",
     "source": "catalog snapshot points-of-interest.pois: the pathSegments and apiFilter the old dataset list linked to; old detail/edit location of main (computeSingleRecordLocations)",
     "expect": {
-      "to": "edit",
-      "distributionId": "points-of-interest.pois",
-      "query": {
-        "tagfilter": "poi",
-        "distributionId": "points-of-interest.pois"
-      },
-      "hash": ""
+      "to": "legacy"
     }
   },
   {
@@ -1972,10 +1744,7 @@
     "url": "/dataset/table/tourism/v1/ODHActivityPoi?tagfilter=public+institutions",
     "source": "catalog snapshot public-institutions.pois: the pathSegments and apiFilter the old dataset list linked to",
     "expect": {
-      "to": "catalog",
-      "distributionId": "public-institutions.pois",
-      "query": {},
-      "hash": ""
+      "to": "legacy"
     }
   },
   {
@@ -1983,11 +1752,7 @@
     "url": "/dataset/detail/tourism/v1/ODHActivityPoi/3CADE2FC-B425-54D6-BD20-D77EF23E2508?tagfilter=public%20institutions",
     "source": "catalog snapshot public-institutions.pois: the pathSegments and apiFilter the old dataset list linked to; old detail/edit location of main (computeSingleRecordLocations)",
     "expect": {
-      "to": "catalog",
-      "distributionId": "public-institutions.pois",
-      "query": {},
-      "hash": "",
-      "recordId": "3CADE2FC-B425-54D6-BD20-D77EF23E2508"
+      "to": "legacy"
     }
   },
   {
@@ -1995,13 +1760,7 @@
     "url": "/dataset/edit/tourism/v1/ODHActivityPoi/3CADE2FC-B425-54D6-BD20-D77EF23E2508?tagfilter=public%20institutions",
     "source": "catalog snapshot public-institutions.pois: the pathSegments and apiFilter the old dataset list linked to; old detail/edit location of main (computeSingleRecordLocations)",
     "expect": {
-      "to": "edit",
-      "distributionId": "public-institutions.pois",
-      "query": {
-        "tagfilter": "public institutions",
-        "distributionId": "public-institutions.pois"
-      },
-      "hash": ""
+      "to": "legacy"
     }
   },
   {
@@ -2009,10 +1768,7 @@
     "url": "/dataset/table/tourism/v1/ODHActivityPoi?tagfilter=running+fitness",
     "source": "catalog snapshot running-and-fitness.pois: the pathSegments and apiFilter the old dataset list linked to",
     "expect": {
-      "to": "catalog",
-      "distributionId": "running-and-fitness.pois",
-      "query": {},
-      "hash": ""
+      "to": "legacy"
     }
   },
   {
@@ -2020,11 +1776,7 @@
     "url": "/dataset/detail/tourism/v1/ODHActivityPoi/BC61B583-565E-5BF9-AB56-E4F564A7E7AA?tagfilter=running%20fitness",
     "source": "catalog snapshot running-and-fitness.pois: the pathSegments and apiFilter the old dataset list linked to; old detail/edit location of main (computeSingleRecordLocations)",
     "expect": {
-      "to": "catalog",
-      "distributionId": "running-and-fitness.pois",
-      "query": {},
-      "hash": "",
-      "recordId": "BC61B583-565E-5BF9-AB56-E4F564A7E7AA"
+      "to": "legacy"
     }
   },
   {
@@ -2032,13 +1784,7 @@
     "url": "/dataset/edit/tourism/v1/ODHActivityPoi/BC61B583-565E-5BF9-AB56-E4F564A7E7AA?tagfilter=running%20fitness",
     "source": "catalog snapshot running-and-fitness.pois: the pathSegments and apiFilter the old dataset list linked to; old detail/edit location of main (computeSingleRecordLocations)",
     "expect": {
-      "to": "edit",
-      "distributionId": "running-and-fitness.pois",
-      "query": {
-        "tagfilter": "running fitness",
-        "distributionId": "running-and-fitness.pois"
-      },
-      "hash": ""
+      "to": "legacy"
     }
   },
   {
@@ -2046,10 +1792,7 @@
     "url": "/dataset/table/tourism/v1/ODHActivityPoi?tagfilter=service+providers",
     "source": "catalog snapshot service-providers.pois: the pathSegments and apiFilter the old dataset list linked to",
     "expect": {
-      "to": "catalog",
-      "distributionId": "service-providers.pois",
-      "query": {},
-      "hash": ""
+      "to": "legacy"
     }
   },
   {
@@ -2057,11 +1800,7 @@
     "url": "/dataset/detail/tourism/v1/ODHActivityPoi/39A28121-3C89-5AE5-B02B-1000D51B24B7?tagfilter=service%20providers",
     "source": "catalog snapshot service-providers.pois: the pathSegments and apiFilter the old dataset list linked to; old detail/edit location of main (computeSingleRecordLocations)",
     "expect": {
-      "to": "catalog",
-      "distributionId": "service-providers.pois",
-      "query": {},
-      "hash": "",
-      "recordId": "39A28121-3C89-5AE5-B02B-1000D51B24B7"
+      "to": "legacy"
     }
   },
   {
@@ -2069,13 +1808,7 @@
     "url": "/dataset/edit/tourism/v1/ODHActivityPoi/39A28121-3C89-5AE5-B02B-1000D51B24B7?tagfilter=service%20providers",
     "source": "catalog snapshot service-providers.pois: the pathSegments and apiFilter the old dataset list linked to; old detail/edit location of main (computeSingleRecordLocations)",
     "expect": {
-      "to": "edit",
-      "distributionId": "service-providers.pois",
-      "query": {
-        "tagfilter": "service providers",
-        "distributionId": "service-providers.pois"
-      },
-      "hash": ""
+      "to": "legacy"
     }
   },
   {
@@ -2083,10 +1816,7 @@
     "url": "/dataset/table/tourism/v1/ODHActivityPoi?tagfilter=shops",
     "source": "catalog snapshot shops.pois: the pathSegments and apiFilter the old dataset list linked to",
     "expect": {
-      "to": "catalog",
-      "distributionId": "shops.pois",
-      "query": {},
-      "hash": ""
+      "to": "legacy"
     }
   },
   {
@@ -2094,11 +1824,7 @@
     "url": "/dataset/detail/tourism/v1/ODHActivityPoi/32558BAF-58E0-59DD-995B-0AD3CE825FC4?tagfilter=shops",
     "source": "catalog snapshot shops.pois: the pathSegments and apiFilter the old dataset list linked to; old detail/edit location of main (computeSingleRecordLocations)",
     "expect": {
-      "to": "catalog",
-      "distributionId": "shops.pois",
-      "query": {},
-      "hash": "",
-      "recordId": "32558BAF-58E0-59DD-995B-0AD3CE825FC4"
+      "to": "legacy"
     }
   },
   {
@@ -2106,13 +1832,7 @@
     "url": "/dataset/edit/tourism/v1/ODHActivityPoi/32558BAF-58E0-59DD-995B-0AD3CE825FC4?tagfilter=shops",
     "source": "catalog snapshot shops.pois: the pathSegments and apiFilter the old dataset list linked to; old detail/edit location of main (computeSingleRecordLocations)",
     "expect": {
-      "to": "edit",
-      "distributionId": "shops.pois",
-      "query": {
-        "tagfilter": "shops",
-        "distributionId": "shops.pois"
-      },
-      "hash": ""
+      "to": "legacy"
     }
   },
   {
@@ -2120,10 +1840,7 @@
     "url": "/dataset/table/mobility/v2/flat/Flight",
     "source": "catalog snapshot skyalps-flights.flights.inventory: the pathSegments and apiFilter the old dataset list linked to",
     "expect": {
-      "to": "catalog",
-      "distributionId": "skyalps-flights.flights.inventory",
-      "query": {},
-      "hash": ""
+      "to": "legacy"
     }
   },
   {
@@ -2131,11 +1848,7 @@
     "url": "/dataset/detail/mobility/v2/flat/Flight/129",
     "source": "catalog snapshot skyalps-flights.flights.inventory: the pathSegments and apiFilter the old dataset list linked to; old detail/edit location of main (computeSingleRecordLocations)",
     "expect": {
-      "to": "catalog",
-      "distributionId": "skyalps-flights.flights.inventory",
-      "query": {},
-      "hash": "",
-      "recordId": "129"
+      "to": "legacy"
     }
   },
   {
@@ -2143,12 +1856,7 @@
     "url": "/dataset/edit/mobility/v2/flat/Flight/129",
     "source": "catalog snapshot skyalps-flights.flights.inventory: the pathSegments and apiFilter the old dataset list linked to; old detail/edit location of main (computeSingleRecordLocations)",
     "expect": {
-      "to": "edit",
-      "distributionId": "skyalps-flights.flights.inventory",
-      "query": {
-        "distributionId": "skyalps-flights.flights.inventory"
-      },
-      "hash": ""
+      "to": "legacy"
     }
   },
   {
@@ -2156,10 +1864,7 @@
     "url": "/dataset/table/tourism/v1/ODHActivityPoi?tagfilter=slopes",
     "source": "catalog snapshot slopes.pois: the pathSegments and apiFilter the old dataset list linked to",
     "expect": {
-      "to": "catalog",
-      "distributionId": "slopes.pois",
-      "query": {},
-      "hash": ""
+      "to": "legacy"
     }
   },
   {
@@ -2167,11 +1872,7 @@
     "url": "/dataset/detail/tourism/v1/ODHActivityPoi/D081B700-A4C8-511F-B717-736CC629984C?tagfilter=slopes",
     "source": "catalog snapshot slopes.pois: the pathSegments and apiFilter the old dataset list linked to; old detail/edit location of main (computeSingleRecordLocations)",
     "expect": {
-      "to": "catalog",
-      "distributionId": "slopes.pois",
-      "query": {},
-      "hash": "",
-      "recordId": "D081B700-A4C8-511F-B717-736CC629984C"
+      "to": "legacy"
     }
   },
   {
@@ -2179,13 +1880,7 @@
     "url": "/dataset/edit/tourism/v1/ODHActivityPoi/D081B700-A4C8-511F-B717-736CC629984C?tagfilter=slopes",
     "source": "catalog snapshot slopes.pois: the pathSegments and apiFilter the old dataset list linked to; old detail/edit location of main (computeSingleRecordLocations)",
     "expect": {
-      "to": "edit",
-      "distributionId": "slopes.pois",
-      "query": {
-        "tagfilter": "slopes",
-        "distributionId": "slopes.pois"
-      },
-      "hash": ""
+      "to": "legacy"
     }
   },
   {
@@ -2193,10 +1888,7 @@
     "url": "/dataset/table/tourism/v1/ODHActivityPoi?rawfilter=in(TagIds.[],'snowpark')",
     "source": "catalog snapshot snowparks.pois: the pathSegments and apiFilter the old dataset list linked to",
     "expect": {
-      "to": "catalog",
-      "distributionId": "snowparks.pois",
-      "query": {},
-      "hash": ""
+      "to": "legacy"
     }
   },
   {
@@ -2204,11 +1896,7 @@
     "url": "/dataset/detail/tourism/v1/ODHActivityPoi/C3B4F837-41F5-56C0-B09A-86FF26E2648F",
     "source": "catalog snapshot snowparks.pois: the pathSegments and apiFilter the old dataset list linked to; old detail/edit location of main (computeSingleRecordLocations)",
     "expect": {
-      "to": "catalog",
-      "distributionId": "activities-and-pois.pois",
-      "query": {},
-      "hash": "",
-      "recordId": "C3B4F837-41F5-56C0-B09A-86FF26E2648F"
+      "to": "legacy"
     }
   },
   {
@@ -2216,12 +1904,7 @@
     "url": "/dataset/edit/tourism/v1/ODHActivityPoi/C3B4F837-41F5-56C0-B09A-86FF26E2648F",
     "source": "catalog snapshot snowparks.pois: the pathSegments and apiFilter the old dataset list linked to; old detail/edit location of main (computeSingleRecordLocations)",
     "expect": {
-      "to": "edit",
-      "distributionId": "activities-and-pois.pois",
-      "query": {
-        "distributionId": "activities-and-pois.pois"
-      },
-      "hash": ""
+      "to": "legacy"
     }
   },
   {
@@ -2229,10 +1912,7 @@
     "url": "/dataset/table/tourism/v1/ODHActivityPoi?tagfilter=sports+and+leisure",
     "source": "catalog snapshot sports-and-leisure.pois: the pathSegments and apiFilter the old dataset list linked to",
     "expect": {
-      "to": "catalog",
-      "distributionId": "sports-and-leisure.pois",
-      "query": {},
-      "hash": ""
+      "to": "legacy"
     }
   },
   {
@@ -2240,11 +1920,7 @@
     "url": "/dataset/detail/tourism/v1/ODHActivityPoi/DDC19D9F-3377-5B17-9717-EAC5EB3D747F?tagfilter=sports%20and%20leisure",
     "source": "catalog snapshot sports-and-leisure.pois: the pathSegments and apiFilter the old dataset list linked to; old detail/edit location of main (computeSingleRecordLocations)",
     "expect": {
-      "to": "catalog",
-      "distributionId": "sports-and-leisure.pois",
-      "query": {},
-      "hash": "",
-      "recordId": "DDC19D9F-3377-5B17-9717-EAC5EB3D747F"
+      "to": "legacy"
     }
   },
   {
@@ -2252,13 +1928,7 @@
     "url": "/dataset/edit/tourism/v1/ODHActivityPoi/DDC19D9F-3377-5B17-9717-EAC5EB3D747F?tagfilter=sports%20and%20leisure",
     "source": "catalog snapshot sports-and-leisure.pois: the pathSegments and apiFilter the old dataset list linked to; old detail/edit location of main (computeSingleRecordLocations)",
     "expect": {
-      "to": "edit",
-      "distributionId": "sports-and-leisure.pois",
-      "query": {
-        "tagfilter": "sports and leisure",
-        "distributionId": "sports-and-leisure.pois"
-      },
-      "hash": ""
+      "to": "legacy"
     }
   },
   {
@@ -2266,10 +1936,7 @@
     "url": "/dataset/table/tourism/v1/ODHActivityPoi?tagfilter=public+transport+ticket+vending+points",
     "source": "catalog snapshot ticket-vending-machines.pois: the pathSegments and apiFilter the old dataset list linked to",
     "expect": {
-      "to": "catalog",
-      "distributionId": "ticket-vending-machines.pois",
-      "query": {},
-      "hash": ""
+      "to": "legacy"
     }
   },
   {
@@ -2277,11 +1944,7 @@
     "url": "/dataset/detail/tourism/v1/ODHActivityPoi/12B1862D-8905-5256-8B66-D65813799091?tagfilter=public%20transport%20ticket%20vending%20points",
     "source": "catalog snapshot ticket-vending-machines.pois: the pathSegments and apiFilter the old dataset list linked to; old detail/edit location of main (computeSingleRecordLocations)",
     "expect": {
-      "to": "catalog",
-      "distributionId": "ticket-vending-machines.pois",
-      "query": {},
-      "hash": "",
-      "recordId": "12B1862D-8905-5256-8B66-D65813799091"
+      "to": "legacy"
     }
   },
   {
@@ -2289,13 +1952,7 @@
     "url": "/dataset/edit/tourism/v1/ODHActivityPoi/12B1862D-8905-5256-8B66-D65813799091?tagfilter=public%20transport%20ticket%20vending%20points",
     "source": "catalog snapshot ticket-vending-machines.pois: the pathSegments and apiFilter the old dataset list linked to; old detail/edit location of main (computeSingleRecordLocations)",
     "expect": {
-      "to": "edit",
-      "distributionId": "ticket-vending-machines.pois",
-      "query": {
-        "tagfilter": "public transport ticket vending points",
-        "distributionId": "ticket-vending-machines.pois"
-      },
-      "hash": ""
+      "to": "legacy"
     }
   },
   {
@@ -2303,10 +1960,7 @@
     "url": "/dataset/table/tourism/v1/ODHActivityPoi?rawfilter=in(TagIds.[],'tobbogan+run')",
     "source": "catalog snapshot toboggan-runs.pois: the pathSegments and apiFilter the old dataset list linked to",
     "expect": {
-      "to": "catalog",
-      "distributionId": "toboggan-runs.pois",
-      "query": {},
-      "hash": ""
+      "to": "legacy"
     }
   },
   {
@@ -2314,11 +1968,7 @@
     "url": "/dataset/detail/tourism/v1/ODHActivityPoi/A18B3A74-8CC3-5A4D-A643-7B1268D26C18",
     "source": "catalog snapshot toboggan-runs.pois: the pathSegments and apiFilter the old dataset list linked to; old detail/edit location of main (computeSingleRecordLocations)",
     "expect": {
-      "to": "catalog",
-      "distributionId": "activities-and-pois.pois",
-      "query": {},
-      "hash": "",
-      "recordId": "A18B3A74-8CC3-5A4D-A643-7B1268D26C18"
+      "to": "legacy"
     }
   },
   {
@@ -2326,12 +1976,7 @@
     "url": "/dataset/edit/tourism/v1/ODHActivityPoi/A18B3A74-8CC3-5A4D-A643-7B1268D26C18",
     "source": "catalog snapshot toboggan-runs.pois: the pathSegments and apiFilter the old dataset list linked to; old detail/edit location of main (computeSingleRecordLocations)",
     "expect": {
-      "to": "edit",
-      "distributionId": "activities-and-pois.pois",
-      "query": {
-        "distributionId": "activities-and-pois.pois"
-      },
-      "hash": ""
+      "to": "legacy"
     }
   },
   {
@@ -2339,10 +1984,7 @@
     "url": "/dataset/table/tourism/v1/ODHActivityPoi?tagfilter=traffic+and+transport",
     "source": "catalog snapshot transport-info-and-providers.pois: the pathSegments and apiFilter the old dataset list linked to",
     "expect": {
-      "to": "catalog",
-      "distributionId": "transport-info-and-providers.pois",
-      "query": {},
-      "hash": ""
+      "to": "legacy"
     }
   },
   {
@@ -2350,11 +1992,7 @@
     "url": "/dataset/detail/tourism/v1/ODHActivityPoi/047B9EF0-41FC-52E5-AFB2-0E857A23EE87?tagfilter=traffic%20and%20transport",
     "source": "catalog snapshot transport-info-and-providers.pois: the pathSegments and apiFilter the old dataset list linked to; old detail/edit location of main (computeSingleRecordLocations)",
     "expect": {
-      "to": "catalog",
-      "distributionId": "transport-info-and-providers.pois",
-      "query": {},
-      "hash": "",
-      "recordId": "047B9EF0-41FC-52E5-AFB2-0E857A23EE87"
+      "to": "legacy"
     }
   },
   {
@@ -2362,13 +2000,7 @@
     "url": "/dataset/edit/tourism/v1/ODHActivityPoi/047B9EF0-41FC-52E5-AFB2-0E857A23EE87?tagfilter=traffic%20and%20transport",
     "source": "catalog snapshot transport-info-and-providers.pois: the pathSegments and apiFilter the old dataset list linked to; old detail/edit location of main (computeSingleRecordLocations)",
     "expect": {
-      "to": "edit",
-      "distributionId": "transport-info-and-providers.pois",
-      "query": {
-        "tagfilter": "traffic and transport",
-        "distributionId": "transport-info-and-providers.pois"
-      },
-      "hash": ""
+      "to": "legacy"
     }
   },
   {
@@ -2376,13 +2008,7 @@
     "url": "/dataset/table/tourism/v1/Accommodation?pagenumber=3&pagesize=50",
     "source": "typical user state of the old table view",
     "expect": {
-      "to": "catalog",
-      "distributionId": "accommodation.accommodations",
-      "query": {
-        "pagenumber": "3",
-        "pagesize": "50"
-      },
-      "hash": ""
+      "to": "legacy"
     }
   },
   {
@@ -2390,13 +2016,7 @@
     "url": "/dataset/table/tourism/v1/Accommodation?searchfilter=hotel+bozen&language=de",
     "source": "typical user state of the old table view",
     "expect": {
-      "to": "catalog",
-      "distributionId": "accommodation.accommodations",
-      "query": {
-        "searchfilter": "hotel bozen",
-        "language": "de"
-      },
-      "hash": ""
+      "to": "legacy"
     }
   },
   {
@@ -2404,14 +2024,7 @@
     "url": "/dataset/table/tourism/v1/Accommodation?searchfilter=caf%C3%A9&language=it&pagesize=25",
     "source": "typical user state of the old table view",
     "expect": {
-      "to": "catalog",
-      "distributionId": "accommodation.accommodations",
-      "query": {
-        "searchfilter": "café",
-        "language": "it",
-        "pagesize": "25"
-      },
-      "hash": ""
+      "to": "legacy"
     }
   },
   {
@@ -2419,14 +2032,7 @@
     "url": "/dataset/table/tourism/v1/Accommodation?rawfilter=eq(Active,true)&rawsort=-Shortname&fields=Id,Shortname",
     "source": "typical user state of the old table view",
     "expect": {
-      "to": "catalog",
-      "distributionId": "accommodation.accommodations",
-      "query": {
-        "rawfilter": "eq(Active,true)",
-        "rawsort": "-Shortname",
-        "fields": "Id,Shortname"
-      },
-      "hash": ""
+      "to": "legacy"
     }
   },
   {
@@ -2434,14 +2040,7 @@
     "url": "/dataset/table/tourism/v1/Accommodation?rawfilter=and(eq(Active,true),in(AccoTypeId,%22HotelPension%22,%22BedBreakfast%22))&fields=Id,Shortname&rawsort=-Shortname#top",
     "source": "console tableUrl shape (opendatahub-design widgets databrowser/url.ts), with the v1 segment",
     "expect": {
-      "to": "catalog",
-      "distributionId": "accommodation.accommodations",
-      "query": {
-        "rawfilter": "and(eq(Active,true),in(AccoTypeId,\"HotelPension\",\"BedBreakfast\"))",
-        "fields": "Id,Shortname",
-        "rawsort": "-Shortname"
-      },
-      "hash": "#top"
+      "to": "legacy"
     }
   },
   {
@@ -2449,13 +2048,7 @@
     "url": "/dataset/table/tourism/v1/Accommodation?polygon=POLYGON((11.2+46.4,11.5+46.4,11.5+46.6,11.2+46.6,11.2+46.4))&pagesize=15",
     "source": "area filter of the old tourism table (polygon)",
     "expect": {
-      "to": "catalog",
-      "distributionId": "accommodation.accommodations",
-      "query": {
-        "polygon": "POLYGON((11.2 46.4,11.5 46.4,11.5 46.6,11.2 46.6,11.2 46.4))",
-        "pagesize": "15"
-      },
-      "hash": ""
+      "to": "legacy"
     }
   },
   {
@@ -2463,18 +2056,7 @@
     "url": "/dataset/table/tourism/v1/Accommodation?language=de&pagenumber=2&pagesize=100&searchfilter=meran&rawfilter=ge(Beds,100)&rawsort=Shortname&fields=Id,Shortname,Beds#row-7",
     "source": "typical user state of the old table view",
     "expect": {
-      "to": "catalog",
-      "distributionId": "accommodation.accommodations",
-      "query": {
-        "language": "de",
-        "pagenumber": "2",
-        "pagesize": "100",
-        "searchfilter": "meran",
-        "rawfilter": "ge(Beds,100)",
-        "rawsort": "Shortname",
-        "fields": "Id,Shortname,Beds"
-      },
-      "hash": "#row-7"
+      "to": "legacy"
     }
   },
   {
@@ -2482,12 +2064,7 @@
     "url": "/dataset/table/tourism/v1/Accommodation/?pagesize=50",
     "source": "typed address with a trailing slash",
     "expect": {
-      "to": "catalog",
-      "distributionId": "accommodation.accommodations",
-      "query": {
-        "pagesize": "50"
-      },
-      "hash": ""
+      "to": "legacy"
     }
   },
   {
@@ -2503,14 +2080,7 @@
     "url": "/dataset/table/tourism/v1/ODHActivityPoi?tagfilter=museums&pagenumber=2&pagesize=25&language=it",
     "source": "typical user state of the old table view",
     "expect": {
-      "to": "catalog",
-      "distributionId": "museums.pois",
-      "query": {
-        "pagenumber": "2",
-        "pagesize": "25",
-        "language": "it"
-      },
-      "hash": ""
+      "to": "legacy"
     }
   },
   {
@@ -2518,12 +2088,7 @@
     "url": "/dataset/table/tourism/v1/ODHActivityPoi?tagfilter=museums&rawfilter=eq(Active,true)#row-4",
     "source": "typical user state of the old table view",
     "expect": {
-      "to": "catalog",
-      "distributionId": "museums.pois",
-      "query": {
-        "rawfilter": "eq(Active,true)"
-      },
-      "hash": "#row-4"
+      "to": "legacy"
     }
   },
   {
@@ -2531,12 +2096,7 @@
     "url": "/dataset/table/tourism/v1/ODHActivityPoi?tagfilter=culture%20and%20sights&searchfilter=bozen",
     "source": "typical user state of the old table view",
     "expect": {
-      "to": "catalog",
-      "distributionId": "culture-and-sights.pois",
-      "query": {
-        "searchfilter": "bozen"
-      },
-      "hash": ""
+      "to": "legacy"
     }
   },
   {
@@ -2544,12 +2104,7 @@
     "url": "/dataset/table/tourism/v1/ODHActivityPoi?rawfilter=in(TagIds.[],'lifts')&pagesize=50",
     "source": "typical user state of the old table view",
     "expect": {
-      "to": "catalog",
-      "distributionId": "lifts.pois",
-      "query": {
-        "pagesize": "50"
-      },
-      "hash": ""
+      "to": "legacy"
     }
   },
   {
@@ -2557,12 +2112,7 @@
     "url": "/dataset/table/tourism/v1/ODHActivityPoi?rawfilter=in(TagIds.%5B%5D,%27lifts%27)&language=de",
     "source": "rawfilter as the API URL of the distribution spells it",
     "expect": {
-      "to": "catalog",
-      "distributionId": "lifts.pois",
-      "query": {
-        "language": "de"
-      },
-      "hash": ""
+      "to": "legacy"
     }
   },
   {
@@ -2570,10 +2120,7 @@
     "url": "/dataset/table/tourism/v1/ODHActivityPoi?rawfilter=in(TagIds.[],%20'lifts')",
     "source": "rawfilter of a lifts view with other blanks",
     "expect": {
-      "to": "catalog",
-      "distributionId": "lifts.pois",
-      "query": {},
-      "hash": ""
+      "to": "legacy"
     }
   },
   {
@@ -2581,13 +2128,7 @@
     "url": "/dataset/table/tourism/v1/ODHActivityPoi?rawfilter=eq(Active,true)&pagesize=25",
     "source": "typical user state of the old table view",
     "expect": {
-      "to": "catalog",
-      "distributionId": "activities-and-pois.pois",
-      "query": {
-        "rawfilter": "eq(Active,true)",
-        "pagesize": "25"
-      },
-      "hash": ""
+      "to": "legacy"
     }
   },
   {
@@ -2595,13 +2136,7 @@
     "url": "/dataset/table/tourism/v1/ODHActivityPoi?searchfilter=lift&rawsort=Shortname",
     "source": "typical user state of the old table view",
     "expect": {
-      "to": "catalog",
-      "distributionId": "activities-and-pois.pois",
-      "query": {
-        "searchfilter": "lift",
-        "rawsort": "Shortname"
-      },
-      "hash": ""
+      "to": "legacy"
     }
   },
   {
@@ -2657,13 +2192,7 @@
     "url": "/dataset/table/mobility/v2/flat/ParkingStation?limit=25&offset=50",
     "source": "typical user state of the old table view",
     "expect": {
-      "to": "catalog",
-      "distributionId": "parking-stations.inventory",
-      "query": {
-        "limit": "25",
-        "offset": "50"
-      },
-      "hash": ""
+      "to": "legacy"
     }
   },
   {
@@ -2671,13 +2200,7 @@
     "url": "/dataset/table/mobility/v2/flat/ParkingStation?where=sactive.eq.true&select=scode,sname,scoordinate",
     "source": "typical user state of the old table view",
     "expect": {
-      "to": "catalog",
-      "distributionId": "parking-stations.inventory",
-      "query": {
-        "where": "sactive.eq.true",
-        "select": "scode,sname,scoordinate"
-      },
-      "hash": ""
+      "to": "legacy"
     }
   },
   {
@@ -2685,13 +2208,7 @@
     "url": "/dataset/table/mobility/v2/flat/ParkingStation?where=scoordinate.bbi.(11.2,46.4,11.5,46.6)&limit=-1",
     "source": "area filter of the old mobility table (bbi)",
     "expect": {
-      "to": "catalog",
-      "distributionId": "parking-stations.inventory",
-      "query": {
-        "where": "scoordinate.bbi.(11.2,46.4,11.5,46.6)",
-        "limit": "-1"
-      },
-      "hash": ""
+      "to": "legacy"
     }
   },
   {
@@ -2699,14 +2216,7 @@
     "url": "/dataset/table/mobility/v2/flat/ParkingStation?where=and(sactive.eq.true,scoordinate.bbi.(11.2,46.4,11.5,46.6))&limit=100&offset=100#top",
     "source": "typical user state of the old table view",
     "expect": {
-      "to": "catalog",
-      "distributionId": "parking-stations.inventory",
-      "query": {
-        "where": "and(sactive.eq.true,scoordinate.bbi.(11.2,46.4,11.5,46.6))",
-        "limit": "100",
-        "offset": "100"
-      },
-      "hash": "#top"
+      "to": "legacy"
     }
   },
   {
@@ -2714,13 +2224,7 @@
     "url": "/dataset/table/mobility/v2/flat/ParkingStation/*/latest?limit=25&offset=0",
     "source": "typical user state of the old table view",
     "expect": {
-      "to": "catalog",
-      "distributionId": "parking-stations.latest",
-      "query": {
-        "limit": "25",
-        "offset": "0"
-      },
-      "hash": ""
+      "to": "legacy"
     }
   },
   {
@@ -2728,13 +2232,7 @@
     "url": "/dataset/table/mobility/v2/flat/ParkingStation/*/latest?where=sorigin.eq.%22FAMAS%22&select=scode,mvalue,mperiod",
     "source": "typical user state of the old table view",
     "expect": {
-      "to": "catalog",
-      "distributionId": "parking-stations.latest",
-      "query": {
-        "where": "sorigin.eq.\"FAMAS\"",
-        "select": "scode,mvalue,mperiod"
-      },
-      "hash": ""
+      "to": "legacy"
     }
   },
   {
@@ -2742,14 +2240,7 @@
     "url": "/dataset/table/mobility/v2/flat/EChargingStation?limit=15&offset=30&where=sactive.eq.true",
     "source": "typical user state of the old table view",
     "expect": {
-      "to": "catalog",
-      "distributionId": "e-charging-stations.inventory",
-      "query": {
-        "limit": "15",
-        "offset": "30",
-        "where": "sactive.eq.true"
-      },
-      "hash": ""
+      "to": "legacy"
     }
   },
   {
@@ -2757,12 +2248,7 @@
     "url": "/dataset/table/mobility/v2/flat/EChargingStation/*/latest?limit=50",
     "source": "typical user state of the old table view",
     "expect": {
-      "to": "catalog",
-      "distributionId": "e-charging-stations.latest",
-      "query": {
-        "limit": "50"
-      },
-      "hash": ""
+      "to": "legacy"
     }
   },
   {
@@ -2842,7 +2328,11 @@
     "url": "/dataset/detail/tourism/v1/Region/B3DBE6C2-A8B8-4B6B-9D61-5E1D3B1C7F11",
     "source": "reference link of a detail view (SubCategories.vue: /dataset/detail/<domain>/<first path segment>/<origin>/<id>)",
     "expect": {
-      "to": "legacy"
+      "to": "catalog",
+      "distributionId": "tourism-areas.idm.regions",
+      "query": {},
+      "hash": "",
+      "recordId": "B3DBE6C2-A8B8-4B6B-9D61-5E1D3B1C7F11"
     }
   },
   {
@@ -2850,7 +2340,11 @@
     "url": "/dataset/detail/tourism/v1/Municipality/3B1E8A4D-6C5B-4A8F-8E64-0E2B9E6A5D21",
     "source": "reference link of a detail view (SubCategories.vue)",
     "expect": {
-      "to": "legacy"
+      "to": "catalog",
+      "distributionId": "municipalities.idm",
+      "query": {},
+      "hash": "",
+      "recordId": "3B1E8A4D-6C5B-4A8F-8E64-0E2B9E6A5D21"
     }
   },
   {
@@ -2858,13 +2352,7 @@
     "url": "/dataset/detail/tourism/v1/Accommodation/0A4D0B1E-62C0-4C9E-9C3B-7B6E2F8D1A55?language=de",
     "source": "typical user state of the old detail view",
     "expect": {
-      "to": "catalog",
-      "distributionId": "accommodation.accommodations",
-      "query": {
-        "language": "de"
-      },
-      "hash": "",
-      "recordId": "0A4D0B1E-62C0-4C9E-9C3B-7B6E2F8D1A55"
+      "to": "legacy"
     }
   },
   {
@@ -2872,13 +2360,7 @@
     "url": "/dataset/detail/tourism/v1/Accommodation/0A4D0B1E-62C0-4C9E-9C3B-7B6E2F8D1A55?fields=Id,Shortname,Detail.en.Title#images",
     "source": "typical user state of the old detail view",
     "expect": {
-      "to": "catalog",
-      "distributionId": "accommodation.accommodations",
-      "query": {
-        "fields": "Id,Shortname,Detail.en.Title"
-      },
-      "hash": "#images",
-      "recordId": "0A4D0B1E-62C0-4C9E-9C3B-7B6E2F8D1A55"
+      "to": "legacy"
     }
   },
   {
@@ -2886,13 +2368,7 @@
     "url": "/dataset/detail/tourism/v1/ODHActivityPoi/5E4F4A8E4B2A4B8EAC7B2D7A4D3F4C11?tagfilter=museums&language=it",
     "source": "typical user state of the old detail view",
     "expect": {
-      "to": "catalog",
-      "distributionId": "museums.pois",
-      "query": {
-        "language": "it"
-      },
-      "hash": "",
-      "recordId": "5E4F4A8E4B2A4B8EAC7B2D7A4D3F4C11"
+      "to": "legacy"
     }
   },
   {
@@ -2900,13 +2376,7 @@
     "url": "/dataset/detail/tourism/v1/ODHActivityPoi/5E4F4A8E4B2A4B8EAC7B2D7A4D3F4C11?tagfilter=museums&rawfilter=eq(Active,true)",
     "source": "typical user state of the old detail view",
     "expect": {
-      "to": "catalog",
-      "distributionId": "museums.pois",
-      "query": {
-        "rawfilter": "eq(Active,true)"
-      },
-      "hash": "",
-      "recordId": "5E4F4A8E4B2A4B8EAC7B2D7A4D3F4C11"
+      "to": "legacy"
     }
   },
   {
@@ -2914,11 +2384,7 @@
     "url": "/dataset/detail/tourism/v1/ODHActivityPoi/5E4F4A8E4B2A4B8EAC7B2D7A4D3F4C11",
     "source": "typical user state of the old detail view",
     "expect": {
-      "to": "catalog",
-      "distributionId": "activities-and-pois.pois",
-      "query": {},
-      "hash": "",
-      "recordId": "5E4F4A8E4B2A4B8EAC7B2D7A4D3F4C11"
+      "to": "legacy"
     }
   },
   {
@@ -2942,13 +2408,7 @@
     "url": "/dataset/detail/mobility/v2/flat/ParkingStation/105?select=scode,sname",
     "source": "typical user state of the old detail view",
     "expect": {
-      "to": "catalog",
-      "distributionId": "parking-stations.inventory",
-      "query": {
-        "select": "scode,sname"
-      },
-      "hash": "",
-      "recordId": "105"
+      "to": "legacy"
     }
   },
   {
@@ -2956,11 +2416,7 @@
     "url": "/dataset/detail/mobility/v2/flat/ParkingStation/Bolzano%20Centro%2FP1",
     "source": "mobility station code with a space and a slash",
     "expect": {
-      "to": "catalog",
-      "distributionId": "parking-stations.inventory",
-      "query": {},
-      "hash": "",
-      "recordId": "Bolzano Centro/P1"
+      "to": "legacy"
     }
   },
   {
@@ -2968,11 +2424,7 @@
     "url": "/dataset/detail/mobility/v2/flat/ParkingStation/IT%3ABZ%3A105#history",
     "source": "mobility station code with colons",
     "expect": {
-      "to": "catalog",
-      "distributionId": "parking-stations.inventory",
-      "query": {},
-      "hash": "#history",
-      "recordId": "IT:BZ:105"
+      "to": "legacy"
     }
   },
   {
@@ -2980,11 +2432,7 @@
     "url": "/dataset/detail/mobility/v2/flat/EChargingStation/EC-0042",
     "source": "typical user state of the old detail view",
     "expect": {
-      "to": "catalog",
-      "distributionId": "e-charging-stations.inventory",
-      "query": {},
-      "hash": "",
-      "recordId": "EC-0042"
+      "to": "legacy"
     }
   },
   {
@@ -3000,13 +2448,7 @@
     "url": "/dataset/edit/tourism/v1/Accommodation/0A4D0B1E-62C0-4C9E-9C3B-7B6E2F8D1A55?language=de",
     "source": "typical user state of the old edit view",
     "expect": {
-      "to": "edit",
-      "distributionId": "accommodation.accommodations",
-      "query": {
-        "language": "de",
-        "distributionId": "accommodation.accommodations"
-      },
-      "hash": ""
+      "to": "legacy"
     }
   },
   {
@@ -3014,13 +2456,7 @@
     "url": "/dataset/edit/tourism/v1/Accommodation/0A4D0B1E-62C0-4C9E-9C3B-7B6E2F8D1A55?language=de#detail",
     "source": "typical user state of the old edit view",
     "expect": {
-      "to": "edit",
-      "distributionId": "accommodation.accommodations",
-      "query": {
-        "language": "de",
-        "distributionId": "accommodation.accommodations"
-      },
-      "hash": "#detail"
+      "to": "legacy"
     }
   },
   {
@@ -3028,14 +2464,7 @@
     "url": "/dataset/edit/tourism/v1/ODHActivityPoi/5E4F4A8E4B2A4B8EAC7B2D7A4D3F4C11?tagfilter=museums&language=it",
     "source": "typical user state of the old edit view",
     "expect": {
-      "to": "edit",
-      "distributionId": "museums.pois",
-      "query": {
-        "tagfilter": "museums",
-        "language": "it",
-        "distributionId": "museums.pois"
-      },
-      "hash": ""
+      "to": "legacy"
     }
   },
   {
@@ -3043,12 +2472,7 @@
     "url": "/dataset/edit/tourism/v1/ODHActivityPoi/5E4F4A8E4B2A4B8EAC7B2D7A4D3F4C11",
     "source": "typical user state of the old edit view",
     "expect": {
-      "to": "edit",
-      "distributionId": "activities-and-pois.pois",
-      "query": {
-        "distributionId": "activities-and-pois.pois"
-      },
-      "hash": ""
+      "to": "legacy"
     }
   },
   {
@@ -3061,13 +2485,13 @@
   },
   {
     "kind": "edit",
-    "url": "/dataset/edit/tourism/v1/Accommodation/0A4D0B1E-62C0-4C9E-9C3B-7B6E2F8D1A55?distributionId=accommodation.rooms&language=de",
+    "url": "/dataset/edit/tourism/v1/Accommodation/0A4D0B1E-62C0-4C9E-9C3B-7B6E2F8D1A55?distributionId=accommodation.lts.rooms&language=de",
     "source": "an edit address that already carries its distribution is left alone",
     "expect": {
       "to": "edit",
-      "distributionId": "accommodation.rooms",
+      "distributionId": "accommodation.lts.rooms",
       "query": {
-        "distributionId": "accommodation.rooms",
+        "distributionId": "accommodation.lts.rooms",
         "language": "de"
       },
       "hash": ""
@@ -3086,13 +2510,7 @@
     "url": "/dataset/raw/tourism/v1/Accommodation/0A4D0B1E-62C0-4C9E-9C3B-7B6E2F8D1A55?language=de",
     "source": "route DatasetRawPage of main",
     "expect": {
-      "to": "edit",
-      "distributionId": "accommodation.accommodations",
-      "query": {
-        "language": "de",
-        "distributionId": "accommodation.accommodations"
-      },
-      "hash": ""
+      "to": "legacy"
     }
   },
   {
@@ -3100,12 +2518,7 @@
     "url": "/dataset/new/tourism/v1/Accommodation",
     "source": "route DatasetNewPage of main",
     "expect": {
-      "to": "edit",
-      "distributionId": "accommodation.accommodations",
-      "query": {
-        "distributionId": "accommodation.accommodations"
-      },
-      "hash": ""
+      "to": "legacy"
     }
   },
   {
@@ -3121,10 +2534,158 @@
     "url": "/dataset/table/mobility/v2/flat/ParkingSensor/*/latest?where=sactive.eq.true&offset=200&limit=50&select=scode,mvalue",
     "source": "src/config/mobility/stationTypesLatest/stationTypesLatest.route.ts on main, with every key of the timeseries table query",
     "expect": {
+      "to": "legacy"
+    }
+  },
+  {
+    "kind": "raw",
+    "url": "/dataset/raw/tourism/v1/ODHActivityPoi/7BF5C3D4-5E24-59C9-829C-25A2BCF9769B?tagfilter=museums&language=it",
+    "source": "route DatasetRawPage of main, with the query the old raw link kept",
+    "expect": {
+      "to": "legacy"
+    }
+  },
+  {
+    "kind": "raw",
+    "url": "/dataset/raw/mobility/v2/flat/ParkingStation/105?language=en",
+    "source": "route DatasetRawPage of main, with the query the old raw link kept",
+    "expect": {
+      "to": "legacy"
+    }
+  },
+  {
+    "kind": "new",
+    "url": "/dataset/new/tourism/v1/ODHActivityPoi?tagfilter=museums&language=de",
+    "source": "route DatasetNewPage of main, with the query of the table it was opened from",
+    "expect": {
+      "to": "legacy"
+    }
+  },
+  {
+    "kind": "new",
+    "url": "/dataset/new/tourism/v1/AccommodationRoom?language=it",
+    "source": "route DatasetNewPage of main, with the query of the table it was opened from",
+    "expect": {
+      "to": "legacy"
+    }
+  },
+  {
+    "kind": "edit",
+    "url": "/dataset/edit/tourism/v1/ODHActivityPoi/7BF5C3D4-5E24-59C9-829C-25A2BCF9769B?tagfilter=museums&language=de#contact",
+    "source": "route DatasetEditPage of main, with the query the old edit link kept",
+    "expect": {
+      "to": "legacy"
+    }
+  },
+  {
+    "kind": "table",
+    "url": "/dataset/table/tourism/v1/Accommodation?source=lts",
+    "source": "the ADR 0042 seed: a URL that names the provider the old API call already filtered by",
+    "expect": {
       "to": "catalog",
-      "distributionId": "parking-sensors.latest",
+      "distributionId": "accommodation.lts",
+      "query": {},
+      "hash": ""
+    }
+  },
+  {
+    "kind": "detail",
+    "url": "/dataset/detail/tourism/v1/Accommodation/0A4D0B1E-62C0-4C9E-9C3B-7B6E2F8D1A55?source=lts",
+    "source": "the ADR 0042 seed: a URL that names the provider the old API call already filtered by",
+    "expect": {
+      "to": "catalog",
+      "distributionId": "accommodation.lts",
+      "query": {},
+      "hash": "",
+      "recordId": "0A4D0B1E-62C0-4C9E-9C3B-7B6E2F8D1A55"
+    }
+  },
+  {
+    "kind": "edit",
+    "url": "/dataset/edit/tourism/v1/Accommodation/0A4D0B1E-62C0-4C9E-9C3B-7B6E2F8D1A55?source=lts",
+    "source": "the ADR 0042 seed: a URL that names the provider the old API call already filtered by",
+    "expect": {
+      "to": "edit",
+      "distributionId": "accommodation.lts",
       "query": {
-        "where": "sactive.eq.true",
+        "source": "lts",
+        "distributionId": "accommodation.lts"
+      },
+      "hash": ""
+    }
+  },
+  {
+    "kind": "table",
+    "url": "/dataset/table/tourism/v1/ODHActivityPoi?tagfilter=museums&source=siag&language=it",
+    "source": "the ADR 0042 seed: a URL that names the provider the old API call already filtered by",
+    "expect": {
+      "to": "catalog",
+      "distributionId": "museums.siag",
+      "query": {
+        "language": "it"
+      },
+      "hash": ""
+    }
+  },
+  {
+    "kind": "table",
+    "url": "/dataset/table/mobility/v2/flat/ParkingStation?where=sorigin.eq.SBB&limit=25",
+    "source": "the ADR 0042 seed: a URL that names the provider the old API call already filtered by",
+    "expect": {
+      "to": "catalog",
+      "distributionId": "parking-stations.sbb.static",
+      "query": {
+        "limit": "25"
+      },
+      "hash": ""
+    }
+  },
+  {
+    "kind": "table",
+    "url": "/dataset/table/mobility/v2/flat/ParkingStation/*/latest?where=sorigin.eq.SBB",
+    "source": "the ADR 0042 seed: a URL that names the provider the old API call already filtered by",
+    "expect": {
+      "to": "catalog",
+      "distributionId": "parking-stations.sbb.timeseries",
+      "query": {},
+      "hash": ""
+    }
+  },
+  {
+    "kind": "table",
+    "url": "/dataset/table/mobility/v2/flat/ParkingStation/*/latest?where=sorigin.eq.SBB&limit=25&offset=50",
+    "source": "the ADR 0042 seed: a .latest URL that names the origin the old API call already filtered by, with its legacy paging keys",
+    "expect": {
+      "to": "catalog",
+      "distributionId": "parking-stations.sbb.timeseries",
+      "query": {
+        "limit": "25",
+        "offset": "50"
+      },
+      "hash": ""
+    }
+  },
+  {
+    "kind": "table",
+    "url": "/dataset/table/mobility/v2/flat/EChargingStation/*/latest?where=sorigin.eq.BFE&limit=50",
+    "source": "the ADR 0042 seed: a .latest URL that names the origin the old API call already filtered by, with its legacy paging keys",
+    "expect": {
+      "to": "catalog",
+      "distributionId": "e-charging-stations.bfe.timeseries",
+      "query": {
+        "limit": "50"
+      },
+      "hash": ""
+    }
+  },
+  {
+    "kind": "table",
+    "url": "/dataset/table/mobility/v2/flat/ParkingSensor/*/latest?where=sorigin.eq.AXIANS&offset=200&limit=50&select=scode,mvalue",
+    "source": "the ADR 0042 seed: a .latest URL that names the origin the old API call already filtered by, with its legacy paging keys",
+    "expect": {
+      "to": "catalog",
+      "distributionId": "parking-sensors.axians.timeseries",
+      "query": {
         "offset": "200",
         "limit": "50",
         "select": "scode,mvalue"
@@ -3133,76 +2694,17 @@
     }
   },
   {
-    "kind": "raw",
-    "url": "/dataset/raw/tourism/v1/ODHActivityPoi/7BF5C3D4-5E24-59C9-829C-25A2BCF9769B?tagfilter=museums&language=it",
-    "source": "route DatasetRawPage of main, with the query the old raw link kept",
+    "kind": "table",
+    "url": "/dataset/table/mobility/v2/flat/EnvironmentStation/*/latest?where=sorigin.eq.APPABZ&limit=10&offset=20",
+    "source": "the ADR 0042 seed: a .latest URL that names the origin the old API call already filtered by, with its legacy paging keys",
     "expect": {
-      "to": "edit",
-      "distributionId": "museums.pois",
+      "to": "catalog",
+      "distributionId": "air-quality.province-bolzano.timeseries",
       "query": {
-        "tagfilter": "museums",
-        "language": "it",
-        "distributionId": "museums.pois"
+        "limit": "10",
+        "offset": "20"
       },
       "hash": ""
-    }
-  },
-  {
-    "kind": "raw",
-    "url": "/dataset/raw/mobility/v2/flat/ParkingStation/105?language=en",
-    "source": "route DatasetRawPage of main, with the query the old raw link kept",
-    "expect": {
-      "to": "edit",
-      "distributionId": "parking-stations.inventory",
-      "query": {
-        "language": "en",
-        "distributionId": "parking-stations.inventory"
-      },
-      "hash": ""
-    }
-  },
-  {
-    "kind": "new",
-    "url": "/dataset/new/tourism/v1/ODHActivityPoi?tagfilter=museums&language=de",
-    "source": "route DatasetNewPage of main, with the query of the table it was opened from",
-    "expect": {
-      "to": "edit",
-      "distributionId": "museums.pois",
-      "query": {
-        "tagfilter": "museums",
-        "language": "de",
-        "distributionId": "museums.pois"
-      },
-      "hash": ""
-    }
-  },
-  {
-    "kind": "new",
-    "url": "/dataset/new/tourism/v1/AccommodationRoom?language=it",
-    "source": "route DatasetNewPage of main, with the query of the table it was opened from",
-    "expect": {
-      "to": "edit",
-      "distributionId": "accommodation.rooms",
-      "query": {
-        "language": "it",
-        "distributionId": "accommodation.rooms"
-      },
-      "hash": ""
-    }
-  },
-  {
-    "kind": "edit",
-    "url": "/dataset/edit/tourism/v1/ODHActivityPoi/7BF5C3D4-5E24-59C9-829C-25A2BCF9769B?tagfilter=museums&language=de#contact",
-    "source": "route DatasetEditPage of main, with the query the old edit link kept",
-    "expect": {
-      "to": "edit",
-      "distributionId": "museums.pois",
-      "query": {
-        "tagfilter": "museums",
-        "language": "de",
-        "distributionId": "museums.pois"
-      },
-      "hash": "#contact"
     }
   }
 ]

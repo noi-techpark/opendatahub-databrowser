@@ -48,7 +48,7 @@ const vehicle: HomeSelection = {
 };
 
 const accommodation: HomeSelection = {
-  distributionId: 'accommodation.accommodations',
+  distributionId: 'accommodation.lts',
   featureId: 'ABC123',
   title: 'Hotel Laurin',
   kind: 'accommodation',
@@ -210,7 +210,7 @@ it('forgets the charts state of the previous selection', async () => {
 it('opens the record page of a content record', async () => {
   await render(accommodation);
   expect(href('selection-openEntry')).toBe(
-    '/catalog/distributions/accommodation.accommodations/records/ABC123'
+    '/catalog/distributions/accommodation.lts/records/ABC123'
   );
 });
 
