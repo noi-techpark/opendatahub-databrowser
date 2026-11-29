@@ -33,14 +33,13 @@ one of them on a phone -->
           :show-detail="false"
           :selected-record-id="selected ?? null"
           @select="select"
-        />
-        <p
-          v-if="records.length === 0"
-          class="px-4 py-6 text-sm text-gray-700"
-          data-test="no-match"
         >
-          {{ t('viewers.realtime.noMatch', { noun, count }) }}
-        </p>
+          <template #empty>
+            <p class="py-4 text-sm text-gray-700" data-test="no-match">
+              {{ t('viewers.realtime.noMatch', { noun, count }) }}
+            </p>
+          </template>
+        </TableContent>
       </div>
       <div
         class="relative min-h-[60vh] min-w-0 flex-1 md:block md:min-h-0"

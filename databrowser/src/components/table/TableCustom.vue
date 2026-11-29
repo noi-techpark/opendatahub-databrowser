@@ -8,7 +8,11 @@ SPDX-License-Identifier: AGPL-3.0-or-later
   <div class="flex-1">
     <table
       :id="id"
-      class="data-table w-full table-fixed border-separate border-spacing-0"
+      :class="[
+        'data-table w-full',
+        layout === 'fixed' ? 'table-fixed' : 'table-auto',
+        'border-separate border-spacing-0',
+      ]"
       :data-test="id"
     >
       <slot></slot>
@@ -18,8 +22,14 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 
 <script setup lang="ts">
 import { randomId } from '../utils/random';
+import type { TableLayout } from './types';
 
-withDefaults(defineProps<{ id?: string }>(), { id: randomId() });
+// 'fixed' gives each column the width of its col; 'content' sizes the
+// columns to what they hold, a col's width being the least a column takes
+withDefaults(defineProps<{ id?: string; layout?: TableLayout }>(), {
+  id: randomId(),
+  layout: 'fixed',
+});
 </script>
 
 <style scoped>

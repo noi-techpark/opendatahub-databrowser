@@ -12,14 +12,20 @@ SPDX-License-Identifier: AGPL-3.0-or-later
     data-test="series-page-navigation"
   >
     <template #actions>
+      <!-- On a phone the sub-bar holds the action as its icon alone -->
       <ButtonCustom
         :size="Size.xs"
-        class="flex h-6 shrink-0 items-center px-3 py-1"
+        class="flex h-6 shrink-0 items-center px-2 py-1 sm:px-3"
         :disabled="toChart.length === 0"
+        :aria-label="t('viewers.timeseries.series.addToChart')"
+        :title="t('viewers.timeseries.series.addToChart')"
         data-test="series-page-add-to-chart"
         @click="router.push(chartsLocation(toChart))"
       >
-        {{ t('viewers.timeseries.series.addToChart') }}
+        <IconAdd class="size-4 sm:mr-1 sm:-ml-1" aria-hidden="true" />
+        <span class="hidden sm:inline">{{
+          t('viewers.timeseries.series.addToChart')
+        }}</span>
       </ButtonCustom>
     </template>
   </RecordSubBar>
@@ -83,6 +89,7 @@ import ButtonCustom from '@/components/button/ButtonCustom.vue';
 import { Size } from '@/components/button/types';
 import ContentAlignmentX from '@/components/content/ContentAlignmentX.vue';
 import ContentDivider from '@/components/content/ContentDivider.vue';
+import IconAdd from '@/components/svg/IconAdd.vue';
 import IconDownload from '@/components/svg/IconDownload.vue';
 import { provideBodyHeader } from '../../../datasets/ui/header/bodyHeader';
 import RecordSubBar from '../../../datasets/ui/header/RecordSubBar.vue';

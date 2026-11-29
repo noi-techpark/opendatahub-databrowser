@@ -10,6 +10,8 @@
     "feeds": "Feeds"
   },
   "noStations": "The system lists no stations ({file}). Its other parts are in System and Feeds.",
+  "noMatch": "No station matches the filters; the system lists {count}.",
+  "noVehicles": "The system lists no free vehicles.",
   "notListed": "no {name} listed",
   "columns": {
     "station": "Station",

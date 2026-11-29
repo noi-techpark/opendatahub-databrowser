@@ -8,81 +8,64 @@ import { timeseriesCell } from '../cells/names';
 
 type Title = (key: string) => string;
 
+// The table sizes its columns to their content, so it reads in the full
+// width of the list and in the content column of a station detail alike
 const column = (
   title: string,
   component: string,
-  objectMapping: Record<string, string>,
-  className: string
+  objectMapping: Record<string, string>
 ): Column => ({
   title,
   component,
   objectMapping,
-  class: className,
   sortable: false,
   filterable: false,
   firstPropertyPath: undefined,
 });
 
 const dataType = (title: string, withStation: boolean) =>
-  column(
-    title,
-    timeseriesCell.SeriesDataTypeCell,
-    {
-      seriesKey: 'key',
-      dataType: 'dataType',
-      tname: 'tname',
-      leaf: 'leaf',
-      leafCount: 'leafCount',
-      expanded: 'expanded',
-      forecast: 'forecast',
-      value: 'value',
-      kind: 'kind',
-      unit: 'unit',
-      ...(withStation ? { stationName: 'stationName' } : {}),
-    },
-    'w-48 md:w-64'
-  );
+  column(title, timeseriesCell.SeriesDataTypeCell, {
+    seriesKey: 'key',
+    dataType: 'dataType',
+    tname: 'tname',
+    leaf: 'leaf',
+    leafCount: 'leafCount',
+    expanded: 'expanded',
+    forecast: 'forecast',
+    value: 'value',
+    kind: 'kind',
+    unit: 'unit',
+    ...(withStation ? { stationName: 'stationName' } : {}),
+  });
 
 const value = (title: string) =>
-  column(
-    title,
-    timeseriesCell.SeriesValueCell,
-    { value: 'value', kind: 'kind' },
-    'w-44'
-  );
+  column(title, timeseriesCell.SeriesValueCell, {
+    value: 'value',
+    kind: 'kind',
+  });
 
 const validTime = (title: Title) =>
-  column(
-    title('validTime'),
-    CellComponent.StringCell,
-    { text: 'validTime' },
-    'w-40'
-  );
+  column(title('validTime'), CellComponent.StringCell, { text: 'validTime' });
 
 // The API sorts and counts nothing here, so no column sorts or filters
 export const seriesColumns = (title: Title): Column[] => [
   dataType(title('dataType'), true),
-  column(
-    title('station'),
-    timeseriesCell.SeriesStationCell,
-    {
-      name: 'stationName',
-      code: 'stationCode',
-      type: 'stationType',
-      active: 'stationActive',
-    },
-    'w-60'
-  ),
+  column(title('station'), timeseriesCell.SeriesStationCell, {
+    name: 'stationName',
+    code: 'stationCode',
+    type: 'stationType',
+    active: 'stationActive',
+  }),
   value(title('value')),
-  column(title('unit'), CellComponent.StringCell, { text: 'unit' }, 'w-28'),
+  column(title('unit'), CellComponent.StringCell, { text: 'unit' }),
   validTime(title),
-  column(title('period'), CellComponent.StringCell, { text: 'period' }, 'w-28'),
+  column(title('period'), CellComponent.StringCell, { text: 'period' }),
 ];
 
 // The leaves of one JSON series: its station and data type are the page's
 export const leafColumns = (title: Title): Column[] => [
   dataType(title('path'), false),
-  column(title('kind'), CellComponent.StringCell, { text: 'kindText' }, 'w-28'),
+  column(title('kind'), CellComponent.StringCell, { text: 'kindText' }),
   value(title('latest')),
   validTime(title),
 ];

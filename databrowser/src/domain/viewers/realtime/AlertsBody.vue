@@ -18,14 +18,13 @@ one row each, an alert opens as a record -->
         :cols="cols"
         :show-detail="true"
         :record-location="recordLocation"
-      />
-      <p
-        v-if="records.length === 0"
-        class="px-4 py-6 text-sm text-gray-700"
-        data-test="no-match"
       >
-        {{ t('viewers.realtime.noMatch', { noun, count }) }}
-      </p>
+        <template #empty>
+          <p class="py-4 text-sm text-gray-700" data-test="no-match">
+            {{ t('viewers.realtime.noMatch', { noun, count }) }}
+          </p>
+        </template>
+      </TableContent>
     </div>
     <template #filters>
       <AlertFilters

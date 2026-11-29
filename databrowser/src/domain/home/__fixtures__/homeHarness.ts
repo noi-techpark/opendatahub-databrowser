@@ -47,6 +47,9 @@ export const mapViewStub = defineComponent({
     selected: { type: String, default: undefined },
     labels: { type: Object, default: () => ({}) },
     featureStyle: { type: Function, default: undefined },
+    center: { type: Array as PropType<number[]>, default: undefined },
+    zoom: { type: Number, default: undefined },
+    bounds: { type: Array as PropType<number[]>, default: undefined },
   },
   emits: ['update:selected', 'select', 'state', 'ready', 'error'],
   setup(props, { slots, emit, expose }) {
