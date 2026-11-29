@@ -23,6 +23,14 @@ export const transitGraphUrl = (
   `${catalogApiUrl.replace(/\/v\d+$/, '')}/transit-graph`
 ).replace(/\/+$/, '');
 
+// The dataset and distribution pages are the discovery app's, on its own
+// origin; a local one is selected with VITE_APP_DISCOVERY_URL
+export const DEFAULT_DISCOVERY_URL = 'https://discovery.opendatahub.com';
+
+export const discoveryUrl = (
+  import.meta.env.VITE_APP_DISCOVERY_URL || DEFAULT_DISCOVERY_URL
+).replace(/\/+$/, '');
+
 export const catalogToolId =
   import.meta.env.VITE_APP_CATALOG_TOOL_ID || 'databrowser';
 
