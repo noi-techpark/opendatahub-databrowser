@@ -111,7 +111,12 @@ export interface CatalogTool {
   detail: Localized<CatalogDetail>;
   urlTemplate: string;
   recordUrlTemplate?: string;
-  appliesTo: { standards: string[]; natures: CatalogNature[] };
+  appliesTo: {
+    standards: string[];
+    natures: CatalogNature[];
+    // Compared exactly with `standard.entity`; absent or empty applies to any
+    entities?: string[];
+  };
 }
 
 export interface CatalogPage<T> {

@@ -291,10 +291,20 @@ stays text. The departures
 day defaults to today in the agency's timezone and is written into the URL.
 NeTEx adds node types (an `xml` column, whose cut XML is marked), paged references with "Load
 more" (the pages shown are `refpages` in the URL), ambiguous references listing their `candidates`,
-and the `passing-times` lens of a service journey. Referrers open with the `filter` the service
+and the `passing-times` lens of a service journey. Referrers open with the `where` the service
 names. A target keyed by several columns opens the entity when its type has `partialKey` (a NeTEx
 line: the id alone, escaped as a key part, or the `id~version` `/refs` names), else its tab
 filtered by the first key value; list cells of such a column are resolved through `/refs`.
+
+**Filters.** The list sends its filters as one `where` (catalog ADR 0045), the conditions joined by
+commas and each value quoted as the service's `Quote` does (`api/where.ts`): `"…"` when it holds
+`,` `(` `)` `'` `"` or `\`, or is the text `null`. The operators are `eq` `neq` `gt` `gteq` `lt`
+`lteq`, `like` on name fields, `has` on a NeTEx node's reference list (its value keeps the `%25` and
+`%7E` escapes of the id inside the quotes), and the empty tests `eq.null` and `neq.null`. The URL
+key `f` holds each filter as that one condition, the new names written. A link made before `where`
+still opens: `gte` `lte` `isnull` `isnotnull` read as `gteq` `lteq` `eq.null` `neq.null`, and a value
+the grammar does not read is taken as written. A former value that is exactly `null`, holds a
+backslash or is wrapped in `"` now reads as `where` reads it. No `or`, `in` or list is offered.
 
 **Entity.** Main holds the typed values; References (`/refs`) use the in-app reference box,
 labelled by the target's name; Referenced by (`/referrers`) opens the referring tab filtered to the

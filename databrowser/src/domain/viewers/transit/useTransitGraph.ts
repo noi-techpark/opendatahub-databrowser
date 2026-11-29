@@ -14,8 +14,8 @@ import {
 import { transitGraphApi } from './api/transitGraphApi';
 import type { Referrer, TypeDescriptor } from './api/types';
 import { presentTypes } from './listConfig';
+import { readCondition } from './api/where';
 import {
-  decodeFilter,
   recordIdOf,
   transitListSchema,
   type TransitListState,
@@ -73,9 +73,9 @@ export const useTransitLocations = (distribution: Ref<string>) => {
   const recordLocation = (type: string, id: string) =>
     computeCatalogRecordLocation(distribution.value, recordIdOf(type, id));
 
-  // The service names the filter that lists a referrer's entities
+  // The service names the condition that lists a referrer's entities
   const referrerLocation = (referrer: Referrer) => {
-    const filter = decodeFilter(referrer.filter);
+    const filter = readCondition(referrer.where);
     return filter == null
       ? undefined
       : listLocation({ tab: referrer.type, f: [filter] });

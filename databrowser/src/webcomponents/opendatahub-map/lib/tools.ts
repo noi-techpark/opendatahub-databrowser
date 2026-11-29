@@ -5,17 +5,20 @@
 import { localizedTitle } from './i18n';
 import type { DistributionMeta, Language, Tool } from './types';
 
-// An empty list in appliesTo matches any value.
+// An empty or absent list in appliesTo matches any value; entities are compared exactly with
+// standard.entity, and a distribution without one fails a non-empty list.
 export function toolApplies(
   tool: Tool,
   distribution: Pick<DistributionMeta, 'standard' | 'nature'>
 ) {
-  const { standards, natures } = tool.appliesTo;
-  const standardMatches =
-    !standards.length || standards.includes(distribution.standard.name);
+  const { standards, natures, entities = [] } = tool.appliesTo;
+  const { name, entity } = distribution.standard;
+  const standardMatches = !standards.length || standards.includes(name);
   const natureMatches =
     !natures.length || natures.includes(distribution.nature);
-  return standardMatches && natureMatches;
+  const entityMatches =
+    !entities.length || (entity != null && entities.includes(entity));
+  return standardMatches && natureMatches && entityMatches;
 }
 
 const placeholders = /\{(distributionId|datasetId|recordId)\}/g;

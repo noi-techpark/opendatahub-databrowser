@@ -48,12 +48,12 @@
     "eq": "=",
     "neq": "≠",
     "gt": ">",
-    "gte": "≥",
+    "gteq": "≥",
     "lt": "<",
-    "lte": "≤",
+    "lteq": "≤",
     "like": "contains",
-    "isnull": "is empty",
-    "isnotnull": "is not empty",
+    "eqNull": "is empty",
+    "neqNull": "is not empty",
     "has": "references"
   },
   "filters": {

@@ -69,6 +69,34 @@ describe('toolApplies', () => {
   });
 });
 
+describe('toolApplies with entities', () => {
+  const stations: Tool = {
+    ...anyTool,
+    id: 'analytics',
+    appliesTo: { standards: [], natures: [], entities: ['ParkingStation'] },
+  };
+  const entity = (name?: string): DistributionMeta => ({
+    ...parking,
+    standard: { name: 'opendatahub-timeseries', entity: name },
+  });
+
+  it('matches the entity exactly, and an empty or absent list any entity', () => {
+    expect(toolApplies(stations, entity('ParkingStation'))).toBe(true);
+    expect(toolApplies(stations, entity('parkingstation'))).toBe(false);
+    expect(toolApplies(anyTool, entity('Bicycle'))).toBe(true);
+    expect(
+      toolApplies(
+        { ...anyTool, appliesTo: { standards: [], natures: [], entities: [] } },
+        entity('Bicycle')
+      )
+    ).toBe(true);
+  });
+
+  it('fails a distribution without an entity on a non-empty list', () => {
+    expect(toolApplies(stations, entity(undefined))).toBe(false);
+  });
+});
+
 describe('fillRecordUrl', () => {
   it('fills and URL-encodes the three placeholders', () => {
     expect(

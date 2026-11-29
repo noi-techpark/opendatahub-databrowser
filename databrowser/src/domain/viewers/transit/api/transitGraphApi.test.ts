@@ -36,14 +36,14 @@ describe('the transit-graph client', () => {
     ]);
   });
 
-  it('sends every filter as its own parameter with sort, search and cursor', async () => {
+  it('sends the filters as one where with sort, search and cursor', async () => {
     transit.answers[`/${d}/stop_times`] = recorded<EntityPage>(
       'stop-times-filtered'
     );
     const page = await transitGraphApi.list(d, 'stop_times', {
       filters: [
         { column: 'pickup_type', operator: 'eq', value: '1' },
-        { column: 'arrival_time', operator: 'gte', value: '07:00:00' },
+        { column: 'arrival_time', operator: 'gteq', value: '07:00:00' },
       ],
       sort: '-arrival_time',
       q: 'walther',
@@ -51,12 +51,31 @@ describe('the transit-graph client', () => {
       limit: 2,
     });
     expect(transit.served).toEqual([
-      `/${d}/stop_times?limit=2&filter=pickup_type.eq.1&filter=arrival_time.gte.07:00:00&sort=-arrival_time&q=walther&cursor=eyJrIjpbXX0`,
+      `/${d}/stop_times?limit=2&where=pickup_type.eq.1,arrival_time.gteq.07:00:00&sort=-arrival_time&q=walther&cursor=eyJrIjpbXX0`,
     ]);
     expect([page.matched, page.estimated, page.items.length]).toEqual([
       12,
       false,
       2,
+    ]);
+  });
+
+  it('quotes a value holding a comma, so it stays one condition', async () => {
+    await Promise.allSettled([
+      transitGraphApi.list(d, 'stops', {
+        filters: [
+          {
+            column: 'stop_name',
+            operator: 'eq',
+            value: 'Bolzano, Piazza Walther (Stazione)',
+          },
+          { column: 'stop_code', operator: 'eq.null', value: '' },
+        ],
+        limit: 25,
+      }),
+    ]);
+    expect(transit.served).toEqual([
+      `/${d}/stops?limit=25&where=stop_name.eq."Bolzano,+Piazza+Walther+(Stazione)",stop_code.eq.null`,
     ]);
   });
 

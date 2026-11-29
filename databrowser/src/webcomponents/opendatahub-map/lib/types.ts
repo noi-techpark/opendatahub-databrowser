@@ -71,7 +71,7 @@ export interface Tool {
   urlTemplate: string;
   recordUrlTemplate?: string;
   areaUrlTemplate?: string;
-  appliesTo: { standards: string[]; natures: string[] };
+  appliesTo: { standards: string[]; natures: string[]; entities?: string[] };
 }
 
 export interface DistributionMeta {

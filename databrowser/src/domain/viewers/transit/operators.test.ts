@@ -12,9 +12,9 @@ const unnamed = { nameFields: [] };
 
 describe('the operators of a column', () => {
   it.each<[ColumnType, string[]]>([
-    ['time', ['eq', 'neq', 'gt', 'gte', 'lt', 'lte', 'isnull', 'isnotnull']],
-    ['string', ['eq', 'neq', 'isnull', 'isnotnull']],
-    ['enum', ['eq', 'neq', 'isnull', 'isnotnull']],
+    ['time', ['eq', 'neq', 'gt', 'gteq', 'lt', 'lteq', 'eq.null', 'neq.null']],
+    ['string', ['eq', 'neq', 'eq.null', 'neq.null']],
+    ['enum', ['eq', 'neq', 'eq.null', 'neq.null']],
     ['refs', ['has']],
   ])('of type %s are %j', (type, operators) => {
     expect(operatorsFor(column(type), unnamed)).toEqual(operators);
@@ -25,8 +25,8 @@ describe('the operators of a column', () => {
       'like',
       'eq',
       'neq',
-      'isnull',
-      'isnotnull',
+      'eq.null',
+      'neq.null',
     ]);
   });
 });
@@ -43,7 +43,7 @@ describe('a filter', () => {
   it('is sent once it has a value, or needs none', () => {
     expect(isApplied({ column: 'c', operator: 'eq', value: '' })).toBe(false);
     expect(isApplied({ column: 'c', operator: 'eq', value: '0' })).toBe(true);
-    expect(isApplied({ column: 'c', operator: 'isnull', value: '' })).toBe(
+    expect(isApplied({ column: 'c', operator: 'eq.null', value: '' })).toBe(
       true
     );
   });
