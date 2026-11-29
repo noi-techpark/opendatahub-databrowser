@@ -8,7 +8,7 @@ SPDX-License-Identifier: CC0-1.0
 
 This directory/project provides the [Open Data Hub](https://opendatahub.com/) Data Browser Application.
 
-It is part of a mono repository, together with the [Data Browser Web Components](../web-components).
+The map web component it also builds lives in `src/webcomponents/` (`npm run build:webcomponent`).
 
 ## Table of Contents
 
@@ -25,6 +25,9 @@ These instructions will get you a copy of the project up and running on your loc
 To build the project, the following prerequisites must be met:
 
 - Node.js v26 LTS or newer (see [https://nodejs.org/en/about/previous-releases](https://nodejs.org/en/about/previous-releases))
+- The Open Data Hub design system: `package.json` takes `@odh/design-system` from
+  `../../opendatahub-design/packages/ui`, a checkout of opendatahub-design next to this repository.
+  `npm install` fails without it.
 
 If you want to use Docker instead, take a look at the [Docker environment](#docker-environment) section.
 
@@ -47,19 +50,26 @@ npm install
 ### Catalog API
 
 The databrowser reads which datasets and distributions exist from the public, read-only
-OpenDataHub catalog API. The base URL is set with `VITE_APP_CATALOG_API_URL` and defaults to
-`https://catalog.opendatahub.com/v1`. To use a locally running catalog, set it in your `.env`:
+Open Data Hub catalog API. The base URL is set with `VITE_APP_CATALOG_API_URL` and defaults to
+`https://catalog.opendatahub.com/v1`. To use the local catalog stack, which the edge of the local
+Open Data Hub ecosystem serves at `http://catalog.localhost:8800`, set it in your `.env`:
 
 ```bash
-VITE_APP_CATALOG_API_URL=http://localhost:8000/v1
+VITE_APP_CATALOG_API_URL=http://catalog.localhost:8800/v1
 ```
 
 A distribution is opened by its id at `/catalog/distributions/<distributionId>`, optionally
 with an area `?bbox=west,south,east,north` (decimal degrees) and for a single record at
-`/catalog/distributions/<distributionId>/records/<recordId>`. The view of a distribution is
-picked from the registry in `src/domain/datasets/config/registry/viewRegistry.ts`:
-`distribution:<id>`, then `name/version/entity[/nature]`, then an explicit wildcard, otherwise the
-page says that no view is configured.
+`/catalog/distributions/<distributionId>/records/<recordId>`. The viewer of a distribution is the
+row of `viewerTable` in `src/domain/viewers/registry.ts` that its `standard.name`, `nature`,
+`standard.entity` and `mediaType` select; a distribution no row selects is "not supported (yet)".
+A content or timeseries viewer then picks its authored view from
+`src/domain/datasets/config/registry/viewRegistry.ts`: `distribution:<id>`, then
+`name/version/entity[/nature]`, then an explicit wildcard, otherwise the page says that no view is
+configured. How the two registries decide is explained in
+[`doc/developers/distribution-viewer-selection.html`](../doc/developers/distribution-viewer-selection.html),
+the viewer contract in
+[`doc/developers/distribution-viewer-adapter.html`](../doc/developers/distribution-viewer-adapter.html).
 
 The catalog route renders the table and the record itself, the URL stays on it while paging,
 filtering, sorting and switching language. Its query string holds only what the user added, in the
@@ -69,17 +79,23 @@ shown as a locked chip. A user filter in the same parameter is combined with it 
 allows (`rawfilter`, `where`), otherwise the fixed value wins and a notice is shown.
 
 The old `/dataset/table/...` and `/dataset/detail/...` routes keep working. Before they render they
-look up their distribution (exact `accessURL` path and fixed query) and, when exactly one matches,
-are redirected to the catalog route, the fixed query being dropped from the URL. Unknown or
-ambiguous ones, and URLs that changed a fixed parameter, stay legacy routes and are labelled so.
+look up their distribution (exact `accessURL` path, every fixed query pair present; the
+distribution with the most fixed pairs wins) and, when one wins alone, are redirected to the
+catalog route, the fixed query being dropped from the URL. The edit, raw and new routes stay and
+get the distribution as `distributionId` in their query. Unknown or ambiguous ones (an old URL that
+names no provider, where several per-provider distributions share the path), and URLs that changed a
+fixed parameter, stay legacy routes and are labelled so. The corpus
+`src/domain/catalog/__fixtures__/legacyUrls.json` pins the outcome of 311 old URLs against the frozen
+catalog snapshot `legacyUrls.catalog.json` (`legacyUrls.test.ts`).
 
-The registry is checked against the catalog by `npm run test`, which reads the committed snapshot
-`src/domain/datasets/config/registry/__fixtures__/catalog-distributions.json`. To refresh the
-snapshot from a catalog, or to run the check against the live catalog:
+The registries are checked against the catalog by `npm run test`, which reads the committed
+snapshot `src/domain/datasets/config/registry/__fixtures__/catalog-distributions.json` and the seed
+fixture `src/domain/viewers/__fixtures__/seed-distributions.json`. To refresh the snapshot from a
+catalog, or to run the view registry and viewer tests against a live catalog:
 
 ```bash
-CATALOG_API_URL=http://localhost:8000/v1 npm run catalog:snapshot
-CATALOG_API_URL=http://localhost:8000/v1 npm run catalog:check
+CATALOG_API_URL=http://catalog.localhost:8800/v1 npm run catalog:snapshot
+CATALOG_API_URL=http://catalog.localhost:8800/v1 npm run catalog:check
 ```
 
 A distribution that has no view yet is listed with a reason in `acknowledgedGaps` of the registry.
@@ -155,10 +171,10 @@ npm run build
 
 The result, found in the `./dist` folder, can be deployed to a web server.
 
-Launch local production server:
+Serve the production build locally:
 
 ```bash
-npm run start
+npm run preview
 ```
 
 ## Docker environment

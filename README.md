@@ -69,10 +69,10 @@ npm run build
 
 The result, found in the `./dist` folder, can be deployed to a web server.
 
-Launch local production server:
+Serve the production build locally:
 
 ```bash
-npm run start
+npm run preview
 ```
 
 ## Docker environment
@@ -133,6 +133,13 @@ For support, please contact [Christian Gapp](https://github.com/gappc) or
 Please take a look at the [Contributor Guidelines](https://github.com/noi-techpark/odh-docs/wiki/Contributor-Guidelines%3A-Getting-started).
 
 You can find an introduction on how to start developing in the [contribute-to-development](./doc/contribute-to-development.md) and [guideline](./databrowser/guideline.md) files.
+
+How a catalog distribution page is built, and how the databrowser decides what to show for a
+distribution, is explained in [doc/developers/distribution-viewer-adapter.html](./doc/developers/distribution-viewer-adapter.html)
+and [doc/developers/distribution-viewer-selection.html](./doc/developers/distribution-viewer-selection.html);
+the design rules are in [doc/developers/viewers.md](./doc/developers/viewers.md). The catalog
+integration (catalog API, transit graph, local settings) is described in
+[databrowser/README.md](./databrowser/README.md).
 
 ### Versioning
 

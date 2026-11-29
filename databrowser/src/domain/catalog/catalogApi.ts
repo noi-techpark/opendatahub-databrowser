@@ -3,7 +3,7 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
 import axios from 'axios';
-import { catalogApiUrl } from '../../config/utils';
+import { catalogApiUrl, discoveryUrl } from '../../config/utils';
 import { toError } from '../utils/convertError';
 import { listedStandards } from './viewerLookup';
 import {
@@ -121,10 +121,8 @@ export const loadDistributionSummaries = () => {
   return distributionSummaries;
 };
 
-const catalogOrigin = () => catalogApiUrl.replace(/\/v\d+$/, '');
-
 export const catalogDatasetUrl = (datasetId: string): string =>
-  `${catalogOrigin()}/datasets/${encodeURIComponent(datasetId)}`;
+  `${discoveryUrl}/datasets/${encodeURIComponent(datasetId)}`;
 
 export const catalogDistributionUrl = (distributionId: string): string =>
-  `${catalogOrigin()}/distributions/${encodeURIComponent(distributionId)}`;
+  `${discoveryUrl}/distributions/${encodeURIComponent(distributionId)}`;

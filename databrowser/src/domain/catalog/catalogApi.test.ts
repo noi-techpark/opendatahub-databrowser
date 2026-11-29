@@ -9,7 +9,12 @@ vi.mock('axios', () => ({
   default: { create: () => ({ get }), isAxiosError: () => false },
 }));
 
-import { catalogGet, fetchDatasetSummaries } from './catalogApi';
+import {
+  catalogDatasetUrl,
+  catalogDistributionUrl,
+  catalogGet,
+  fetchDatasetSummaries,
+} from './catalogApi';
 
 describe('fetchDatasetSummaries', () => {
   it('reads every page with pagenumber and pagesize', async () => {
@@ -43,4 +48,16 @@ it('sends an entry bearer only when supplied', async () => {
   });
   await catalogGet('/entries', { q: '103' });
   expect(get.mock.lastCall?.[1].headers).toBeUndefined();
+});
+
+describe('catalog page links', () => {
+  // The pages are the discovery app's, never the catalog API's origin
+  it('open the dataset and distribution pages of the discovery app', () => {
+    expect(catalogDatasetUrl('museums')).toBe(
+      'https://discovery.opendatahub.com/datasets/museums'
+    );
+    expect(catalogDistributionUrl('museums.siag')).toBe(
+      'https://discovery.opendatahub.com/distributions/museums.siag'
+    );
+  });
 });
