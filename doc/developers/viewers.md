@@ -320,8 +320,9 @@ request all show "–".
 `ui/tableView/rowActions/registerRowActions.ts` (`registeredRowActions`, a fixed name → action map, and
 `rowActionsOf(names)`, which skips unknown names; a test checks every name a config uses). Each action is
 `{ labelKey: string; run(row: unknown, ctx: { recordLocation?(id: string): RouteLocationRaw }): Promise<RouteLocationRaw> }`.
-`recordLocation` is optional: a table whose rows open no record (the series table of a station in a
-`static` distribution, which must not link into its `timeseries` sibling) still runs its actions and shows no detail link.
+`recordLocation` is optional: a table whose rows open no record still runs its actions and shows no detail
+link. The series table of a station opens each series in the series distribution that holds the station
+(`useSeriesSource().holder`, the one "Show in charts" reads), once it is found.
 `DetailsLinksDropdown` renders them after its fixed items. `viewers/timeseries/rowActions.ts` defines two:
 - `timeseries.showInCharts` reads the station's series with `fetchStationLatest` (`limit=-1`). It plots every
   number and text series, the first 16 (`MAX_SERIES`), and opens `/charts` through `chartsLocation`, which
@@ -339,7 +340,7 @@ The cell reads that station's series with `fetchStationLatest` (`limit=-1`, as `
 (`apiLocation.ts:149-153`) and the API cuts it at 200. It renders `viewers/timeseries/series/SeriesTable.vue`
 *(new)*. The SeriesList of a `timeseries` distribution renders the same component, fed page by page by `fetchLatest`. One
 component, so the columns, JSON leaves (`ex`), row actions, "Add to chart" bar, text colour and the
-failed read (its `error` prop) are the same in both; only the list links each row to its series page.
+failed read (its `error` prop) and the Detail link of each row to its series page are the same in both.
 
 `MeasurementsCell.vue`, `MeasurementsCellTable.vue`, their `CellComponent` entry
 (`cellComponents/types.ts:49`) and their registration (`registerCellComponents.ts:49,208-209`) are
@@ -442,8 +443,9 @@ supported yet" states.
 - No matching by id, id suffix (`.static`, `.timeseries`), access URL, record id shape or row order.
 - No route, page under `pages/`, or header fork per format. No copy of `TableView`, `TableContent` or
   `DatasetBaseLayout`. A second series table next to `SeriesTable` is a copy too.
-- No tabs between distributions, and no links between them except a record's reference to the record it
-  names in another distribution (the series page's station), found by asking the candidates, never by id.
+- No tabs between distributions, and no links between them except between a station and its series: the
+  series page's station reference and the station table's series rows, each target found by asking the
+  candidates, never by id.
 - No rewrite of `TableView` or the `DatasetConfig` machinery to unify content and timeseries.
 - No mandatory adapter interface or plugin hooks "for later". A viewer is the shape in §2, and its body owns its data.
 - The viewer registry stays out of the map web component, which keeps reading catalog data

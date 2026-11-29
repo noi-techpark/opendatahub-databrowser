@@ -11,11 +11,13 @@ SPDX-License-Identifier: AGPL-3.0-or-later
     :series="data ?? []"
     :loading="isPending"
     :error="error"
+    :record-location="recordLocation"
   />
 </template>
 
 <script setup lang="ts">
-import { computed, toRef } from 'vue';
+import { computed, ref, toRef, watch } from 'vue';
+import { computeCatalogRecordLocation } from '../../../catalog/catalogLocation';
 import { useStationLatest } from '../../../timeseries/useTimeseries';
 import SeriesTable from '../series/SeriesTable.vue';
 import { useSeriesSource } from '../useSeriesSource';
@@ -42,4 +44,29 @@ const { data, error, isPending } = useStationLatest(
 );
 
 const { selected, expanded } = useSeriesTableUrl();
+
+// Each row opens its series page in the series distribution that holds the
+// station, the one "Show in charts" reads; none until it is found
+const holderId = ref<string>();
+watch(
+  () => props.stationCode,
+  (scode, _, onCleanup) => {
+    holderId.value = undefined;
+    if (scode == null) return;
+    let current = true;
+    onCleanup(() => (current = false));
+    source.holder(scode).then(
+      (id) => current && (holderId.value = id),
+      () => undefined
+    );
+  },
+  { immediate: true }
+);
+
+const recordLocation = computed(() => {
+  const id = holderId.value;
+  return id == null
+    ? undefined
+    : (key: string) => computeCatalogRecordLocation(id, key);
+});
 </script>

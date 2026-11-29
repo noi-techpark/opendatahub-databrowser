@@ -404,7 +404,7 @@ describe('the series page', () => {
 });
 
 describe('the Timeseries category of a station', () => {
-  it('lists every series of the station, without links out of the distribution', async () => {
+  it('lists every series of the station, each row opening its series page', async () => {
     const w = await openPage(
       '/catalog/distributions/parking-stations.inventory/records/105#measurements'
     );
@@ -414,7 +414,12 @@ describe('the Timeseries category of a station', () => {
       `${LATEST}?where=scode.in.(%22105%22)&limit=-1`
     );
     expect(w.findAll('#dataset-table tbody tr')).toHaveLength(3);
-    expect(w.find('[data-test="dataset-detail-link"]').exists()).toBe(false);
+    await settle((w) => w.find('[data-test="dataset-detail-link"]').exists());
+    expect(
+      w.find('[data-test="dataset-detail-link"]').attributes('href')
+    ).toMatch(
+      /^\/catalog\/distributions\/parking-stations\.latest\/records\/ParkingStation~105~/
+    );
 
     const before = dataRequests().length;
     await w.findAll('[data-test="series-select"] input')[0].setValue(true);
@@ -438,8 +443,7 @@ describe('the series table of the list and of a station', () => {
     const station = await header(
       '/catalog/distributions/parking-stations.inventory/records/105#measurements'
     );
-    // The last column is the list's Detail link, the station's actions
-    expect(station.slice(0, -1)).toEqual(list.slice(0, -1));
+    expect(station).toEqual(list);
   });
 
   it.each([
