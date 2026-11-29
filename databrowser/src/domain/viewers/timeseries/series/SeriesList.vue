@@ -12,21 +12,16 @@ SPDX-License-Identifier: AGPL-3.0-or-later
     <FilterChips :chips="chips" @clear="update(clearOf($event))" />
 
     <div class="flex flex-1 overflow-y-auto">
-      <div v-if="error != null" class="grow">
-        <LoadingError>{{
-          t(`timeseries.errors.${errorReason(error)}`)
-        }}</LoadingError>
-      </div>
       <div
-        v-else
         class="flex flex-1 flex-col overflow-y-auto"
-        :class="{ 'opacity-60': isFetching && !isPending }"
+        :class="{ 'opacity-60': isFetching && !isPending && error == null }"
       >
         <SeriesTable
           :selected="state.selected"
           :expanded="state.expanded"
           :series="rows"
           :loading="isPending"
+          :error="error"
           :record-location="recordLocation"
           @update:selected="update({ selected: $event })"
           @update:expanded="update({ expanded: $event })"
@@ -60,7 +55,6 @@ import { storeToRefs } from 'pinia';
 import { computed, watch } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { useRoute } from 'vue-router';
-import LoadingError from '@/components/loading/LoadingError.vue';
 import IconDownload from '@/components/svg/IconDownload.vue';
 import IconFilter from '@/components/svg/IconFilter.vue';
 import { useCatalogContextStore } from '../../../catalog/catalogContextStore';
@@ -72,7 +66,6 @@ import ExportDatasetsToolBoxPanel from '../../../datasets/ui/toolBox/export/Expo
 import ToolBox from '../../../datasets/ui/toolBox/ToolBox.vue';
 import ToolBoxSection from '../../../datasets/ui/toolBox/ToolBoxSection.vue';
 import { ToolBoxSectionKey } from '../../../datasets/ui/toolBox/types';
-import { errorReason } from '../../../timeseries/timeseriesErrors';
 import { provideBodyHeader } from '@/domain/datasets/ui/header/bodyHeader';
 import SeriesFilters from './SeriesFilters.vue';
 import SeriesTable from './SeriesTable.vue';

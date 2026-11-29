@@ -28,7 +28,11 @@ SPDX-License-Identifier: AGPL-3.0-or-later
   <div class="flex flex-1 overflow-y-auto">
     <div class="flex min-w-0 flex-1 flex-col" data-test="series-page">
       <ContentAlignmentX class="flex flex-col gap-3 py-4">
-        <SeriesFacts :info="info" :error="summaryError" />
+        <SeriesFacts
+          :info="info"
+          :error="summaryError"
+          :station-url="stationUrl"
+        />
         <RangePicker
           :selection="selection"
           :presets="presets"
@@ -95,6 +99,7 @@ import SeriesFacts from './SeriesFacts.vue';
 import SeriesRequestPanel from './SeriesRequestPanel.vue';
 import { useSeriesNavigation } from './useSeriesNavigation';
 import { useSeriesPage } from './useSeriesPage';
+import { useStationUrl } from './useStationUrl';
 
 const props = defineProps<{ seriesRef: SeriesRef; scope: SeriesScope }>();
 
@@ -125,4 +130,6 @@ const { listLocation, recordLocation, tabs, toChart } = useSeriesNavigation(
   info,
   summary
 );
+
+const stationUrl = useStationUrl(toRef(props, 'seriesRef'));
 </script>

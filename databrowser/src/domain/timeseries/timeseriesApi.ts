@@ -145,6 +145,14 @@ export const latestUrl = ({
 export const stationLatestUrl = (scope: SeriesScope, scode: string): string =>
   latestUrl({ scope, filters: { stations: [scode] }, limit: -1 });
 
+// One row of the station inventory within the scope, its code alone
+export const stationUrl = (scope: SeriesScope, scode: string): string =>
+  `${typePath(scope.stype)}${scopedQuery(scope, {
+    where: whereClause({ stations: [scode] }),
+    select: 'scode',
+    limit: 1,
+  })}`;
+
 // One series: the station and the period are conditions, so two periods of one
 // data type never mix. The default limit of 200 would cut a day short
 export const historyUrl = (
@@ -220,6 +228,14 @@ export const fetchStationLatest = async (
     scope.stype,
     (await get<ApiPage<LatestRow>>(stationLatestUrl(scope, scode), signal)).data
   );
+
+export const fetchHasStation = async (
+  scope: SeriesScope,
+  scode: string,
+  signal?: AbortSignal
+): Promise<boolean> =>
+  (await get<ApiPage<unknown>>(stationUrl(scope, scode), signal)).data.length >
+  0;
 
 const refuseRange = (range: TimeRange) => {
   const check = checkRange(range);

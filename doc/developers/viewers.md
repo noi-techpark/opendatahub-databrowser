@@ -161,7 +161,9 @@ language narrows the fixed one, nothing reads `where` by name. A series on the c
 distribution that holds it, which the picker, the chart requests and the inspect link use. A link
 made before that, or a station of a `static` distribution sent to the charts, finds its distribution
 by asking each series distribution of the station type (of the dataset, when known) for the station,
-`limit=1` (`findSeriesDistribution`). A record of a series distribution is a series only when its
+`limit=1` (`findSeriesDistribution`). The series page finds the station of its series the same way,
+asking each station distribution of the dataset's station type for one inventory row
+(`findStationDistribution`). A record of a series distribution is a series only when its
 scoped latest value exists.
 
 **Data.** Each body owns its load composable (the series list's wraps `fetchLatest`), paging, area, errors and URL keys.
@@ -207,7 +209,10 @@ has used saved views yet.
 applies to everyone, and errors are shown by their `reason` code (`timeseriesErrors.ts`). A record id
 is a series when `parseSeriesKey` reads it and its station type is the distribution's
 `standard.entity`; any other id says "not a series of this distribution". Stations open in the
-inventory distribution, never in the series one. The series page renders its own Chart/JSON sub-bar.
+inventory distribution, never in the series one: `SeriesFacts` names the station with the reference
+box of the generated detail views (`SubCategoryItem` with `internalReference`), a router link to the
+station's record once `findStationDistribution` has found its inventory, plain text otherwise. The
+series page renders its own Chart/JSON sub-bar.
 
 ### Live feeds: GTFS-RT, SIRI and GBFS
 
@@ -333,7 +338,8 @@ The cell reads that station's series with `fetchStationLatest` (`limit=-1`, as `
 `toSeriesSummary`). It does not use the record's `data`: the detail request carries no limit
 (`apiLocation.ts:149-153`) and the API cuts it at 200. It renders `viewers/timeseries/series/SeriesTable.vue`
 *(new)*. The SeriesList of a `timeseries` distribution renders the same component, fed page by page by `fetchLatest`. One
-component, so the columns, JSON leaves (`ex`), row actions and "Add to chart" bar are the same in both.
+component, so the columns, JSON leaves (`ex`), row actions, "Add to chart" bar, text colour and the
+failed read (its `error` prop) are the same in both; only the list links each row to its series page.
 
 `MeasurementsCell.vue`, `MeasurementsCellTable.vue`, their `CellComponent` entry
 (`cellComponents/types.ts:49`) and their registration (`registerCellComponents.ts:49,208-209`) are
@@ -436,7 +442,8 @@ supported yet" states.
 - No matching by id, id suffix (`.static`, `.timeseries`), access URL, record id shape or row order.
 - No route, page under `pages/`, or header fork per format. No copy of `TableView`, `TableContent` or
   `DatasetBaseLayout`. A second series table next to `SeriesTable` is a copy too.
-- No tabs or links between distributions.
+- No tabs between distributions, and no links between them except a record's reference to the record it
+  names in another distribution (the series page's station), found by asking the candidates, never by id.
 - No rewrite of `TableView` or the `DatasetConfig` machinery to unify content and timeseries.
 - No mandatory adapter interface or plugin hooks "for later". A viewer is the shape in §2, and its body owns its data.
 - The viewer registry stays out of the map web component, which keeps reading catalog data
