@@ -244,6 +244,18 @@ Screenshots under the session scratchpad: `realtime-build/`, `transit-browser/`,
 Each package is one implementor round, keeps `legacyUrls.test.ts` and the render guards green, and ends
 with `npm run build`, lint and the touched test files.
 
+Status on 2026-11-29 (`feat/catalog-integration`). The findings above describe the code before these
+commits:
+
+| Package | Status |
+|---|---|
+| WP1 Registry table, WP2 Catalog facts, WP3 Realtime by declaration, WP5 Viewer-declared extensions | done, `82dacd18` |
+| WP4 One realtime adapter | open: no viewer declares `liveLayer`, and `live/liveFeed.ts` and `home/resolveUrl.ts` still choose feeds without the registry's declaration |
+| WP6 Dependency direction, WP7 Shared page parts, WP8 Transit record | done, `b161c8e2` |
+| WP9 Timeseries sizes, WP10 Detail consistency, WP11 Phone and copy, WP12 Home | done, `e40301f6` |
+| WP13 Station reference on the series page | done, `ae24cc66` |
+| WP14 One timeseries table | done, `299950ef` (row links) and `d77a56b8` (column sizing) |
+
 1. **WP1 Registry table.** The exact-key table of 2.3, rows written out, duplicate-key test, lookup only.
 2. **WP2 Catalog facts** (blocked on 2.4 items 1 to 4). Delete `distributionKind.ts` and the path fallback;
    normalise media type once in the catalog client.
