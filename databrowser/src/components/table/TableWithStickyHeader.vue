@@ -5,7 +5,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 -->
 
 <template>
-  <TableCustom :id="id" class="overflow-y-auto pb-12 md:pb-0">
+  <TableCustom :id="id" :layout="layout" class="overflow-y-auto pb-12 md:pb-0">
     <colgroup v-if="isColgroupColsSlotDefined">
       <slot name="colgroup-cols"></slot>
     </colgroup>
@@ -24,8 +24,12 @@ import TableBody from './TableBody.vue';
 import TableHeader from './TableHeader.vue';
 import TableCustom from './TableCustom.vue';
 import { randomId } from '../utils/random';
+import type { TableLayout } from './types';
 
-withDefaults(defineProps<{ id?: string }>(), { id: randomId() });
+withDefaults(defineProps<{ id?: string; layout?: TableLayout }>(), {
+  id: randomId(),
+  layout: 'fixed',
+});
 
 const slots = useSlots();
 

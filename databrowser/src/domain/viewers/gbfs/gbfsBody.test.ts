@@ -3,9 +3,11 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
 import { readFileSync } from 'node:fs';
-import { afterEach, beforeEach, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { router } from '@/routes';
+import { mapDefaultCoordinates, mapDefaultZoom } from '@/components/map/consts';
 import TableContent from '../../datasets/ui/tableView/TableContent.vue';
+import TableDataEmpty from '../../datasets/ui/tableView/TableDataEmpty.vue';
 import {
   closePage,
   openPage,
@@ -163,6 +165,48 @@ it('says a system lists no stations and leaves its other parts open', async () =
   expect(w.find('[data-test="gbfs-no-stations"]').text()).toContain(
     'station_information: read'
   );
+});
+
+it('keeps the empty table of a system with no stations to its own size', async () => {
+  const w = await openPage('/catalog/distributions/bike-sharing.bz');
+  await settle(() => w.find('[data-test="dataset-table-no-results"]').exists());
+  expect(w.findComponent(TableDataEmpty).exists()).toBe(false);
+  expect(w.find('[data-test="gbfs-no-match"]').exists()).toBe(false);
+});
+
+it('says the filters leave no station of those the system lists', async () => {
+  const w = await openPage('/catalog/distributions/bike-sharing.me?renting=1');
+  await settle(() => w.find('[data-test="gbfs-no-match"]').exists());
+  expect(w.find('[data-test="gbfs-no-match"]').text()).toBe(
+    'No station matches the filters; the system lists 6.'
+  );
+  expect(w.findComponent(TableDataEmpty).exists()).toBe(false);
+});
+
+describe('the map of a system that places nothing', () => {
+  const map = async () => {
+    const w = await openPage('/catalog/distributions/bike-sharing.bz');
+    await settle(() => w.find('[data-test="gbfs-no-stations"]').exists());
+    return w.findComponent({ name: 'MapView' });
+  };
+
+  it('frames the area of the distribution in the catalog', async () => {
+    const area = [11.3, 46.47, 11.39, 46.52];
+    http.distributions = http.distributions.map((d) =>
+      d.id === 'bike-sharing.bz' ? { ...d, enhancement: { bbox: area } } : d
+    );
+    expect((await map()).props('bounds')).toEqual(area);
+  });
+
+  it('opens on the default view without an area, not on the world', async () => {
+    const view = await map();
+    expect(view.props('bounds')).toBeUndefined();
+    expect(view.props('center')).toEqual([
+      mapDefaultCoordinates.lng,
+      mapDefaultCoordinates.lat,
+    ]);
+    expect(view.props('zoom')).toBe(mapDefaultZoom);
+  });
 });
 
 it('lists every feed with its state in the overview of the Feeds part', async () => {

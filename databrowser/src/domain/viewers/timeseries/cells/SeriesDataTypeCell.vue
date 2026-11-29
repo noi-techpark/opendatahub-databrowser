@@ -4,8 +4,13 @@ SPDX-FileCopyrightText: NOI Techpark <digital@noi.bz.it>
 SPDX-License-Identifier: AGPL-3.0-or-later
 -->
 
+<!-- On a phone the cell carries the row's station and value as well, and the
+table sizes its columns to their content, so it keeps the room for them -->
 <template>
-  <div v-if="leaf" class="flex flex-col items-start gap-1 pl-3">
+  <div
+    v-if="leaf"
+    class="flex min-w-40 flex-col items-start gap-1 pl-3 md:min-w-0"
+  >
     <div class="flex items-baseline gap-1 font-mono text-sm">
       <span aria-hidden="true">›</span>
       <span class="break-all">{{ leaf }}</span>
@@ -14,7 +19,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
       <SeriesValue :value="value" :kind="kind" :unit="unit" with-unit />
     </p>
   </div>
-  <div v-else class="flex flex-col items-start gap-1">
+  <div v-else class="flex min-w-40 flex-col items-start gap-1 md:min-w-0">
     <span class="font-semibold">{{ dataType }}</span>
     <p
       v-if="stationName != null || kind != null"

@@ -447,6 +447,18 @@ describe('the series table of the list and of a station', () => {
   });
 
   it.each([
+    ['the list', '/catalog/distributions/parking-stations.latest'],
+    [
+      'a station',
+      '/catalog/distributions/parking-stations.inventory/records/105#measurements',
+    ],
+  ])('sizes its columns to their content on %s', async (_, url) => {
+    const w = await openPage(url);
+    await settle(tableReady);
+    expect(w.find('#dataset-table').classes()).toContain('table-auto');
+  });
+
+  it.each([
     [
       'the list',
       '/catalog/distributions/parking-stations.latest',

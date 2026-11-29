@@ -32,7 +32,12 @@ the one page, never pages of their own -->
 
     <template v-else-if="mapped">
       <LiveStaleNotice :live="live" />
-      <GbfsMap :gbfs="gbfs" :url="url" :read-at="live.updatedAt.value" />
+      <GbfsMap
+        :gbfs="gbfs"
+        :url="url"
+        :read-at="live.updatedAt.value"
+        :area="distribution?.enhancement?.bbox"
+      />
     </template>
 
     <GbfsSystem v-else-if="state.tab === 'system'" :gbfs="gbfs" />

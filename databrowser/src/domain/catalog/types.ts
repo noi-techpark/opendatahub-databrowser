@@ -64,7 +64,12 @@ export interface Distribution {
   lifecycle: CatalogLifecycle;
   accessURL: string;
   accessService?: string;
-  enhancement?: { recordCount?: number; preview?: CatalogPreview };
+  enhancement?: {
+    recordCount?: number;
+    preview?: CatalogPreview;
+    // West, south, east and north of the distribution's geometry
+    bbox?: [number, number, number, number];
+  };
 }
 
 // Vector tiles of the distribution's geometry; realtime distributions have none

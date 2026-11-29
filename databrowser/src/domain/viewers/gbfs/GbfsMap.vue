@@ -32,13 +32,31 @@ a row selects its pin and a pin its row -->
           :show-detail="false"
           :selected-record-id="selectedId ?? null"
           @select="select"
-        />
+        >
+          <!-- A system that lists no stations is said above the table -->
+          <template #empty>
+            <p
+              v-if="stations && gbfs.stations.length > 0"
+              class="py-4 text-sm text-gray-700"
+              data-test="gbfs-no-match"
+            >
+              {{ t('viewers.gbfs.noMatch', { count: gbfs.stations.length }) }}
+            </p>
+            <p
+              v-else-if="!stations"
+              class="py-4 text-sm text-gray-700"
+              data-test="gbfs-no-vehicles"
+            >
+              {{ t('viewers.gbfs.noVehicles') }}
+            </p>
+          </template>
+        </TableContent>
       </div>
       <div
         class="relative min-h-[60vh] min-w-0 flex-1 md:block md:min-h-0"
         :class="url.state.value.mode === 'map' ? 'block' : 'hidden'"
       >
-        <LiveMap :layers="rows.layers.value" :url="url" />
+        <LiveMap :layers="rows.layers.value" :url="url" :area="area" />
       </div>
     </div>
     <ToolBox>
@@ -54,6 +72,7 @@ a row selects its pin and a pin its row -->
 </template>
 
 <script setup lang="ts">
+import type { Bbox } from '@odh/design-system/map';
 import { computed, toRef } from 'vue';
 import { useI18n } from 'vue-i18n';
 import IconFilter from '@/components/svg/IconFilter.vue';
@@ -69,9 +88,10 @@ import GbfsFilters from './GbfsFilters.vue';
 import type { GbfsUrl } from './urlState';
 import { useGbfsRows } from './useGbfsRows';
 
+// `area` frames the map while the system places nothing on it
 const props = withDefaults(
-  defineProps<{ gbfs: Gbfs; url: GbfsUrl; readAt?: number }>(),
-  { readAt: undefined }
+  defineProps<{ gbfs: Gbfs; url: GbfsUrl; readAt?: number; area?: Bbox }>(),
+  { readAt: undefined, area: undefined }
 );
 
 const { t } = useI18n();

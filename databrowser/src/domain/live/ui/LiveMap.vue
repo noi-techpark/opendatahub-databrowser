@@ -14,10 +14,10 @@ map with the same feature chosen -->
     v-model:visible="visible"
     class="h-full w-full"
     :layers="layers"
-    :center="initial.center"
-    :zoom="initial.zoom"
+    :center="initial.center ?? defaultView.center"
+    :zoom="initial.zoom ?? defaultView.zoom"
     :fit="initial.center == null"
-    :bounds="initial.center == null ? frame : undefined"
+    :bounds="initial.center == null ? (frame ?? area) : undefined"
     :feature-style="featureStyle"
     :show-list="false"
     :labels="labels"
@@ -34,10 +34,12 @@ import type {
   MapFeatureStyle,
   MapLayerFeature,
   MapLayerSpec,
+  Position,
 } from '@odh/design-system/map';
 import type { MapUrlSource } from '@odh/design-system/url-state/vue';
 import { mapUrlState } from '@odh/design-system/url-state/vue';
 import { ref, watch } from 'vue';
+import { mapDefaultCoordinates, mapDefaultZoom } from '@/components/map/consts';
 import { MapView } from '@/designSystem/map';
 import { useDesignLabels } from '@/designSystem/designLabels';
 
@@ -46,9 +48,18 @@ const props = withDefaults(
     layers: MapLayerSpec[];
     url: MapUrlSource<'layers', 'map', 'sel'>;
     featureStyle?: (feature: MapLayerFeature) => MapFeatureStyle | undefined;
+    // Framed while the layers hold no position, as a feed that lists none
+    area?: Bbox;
   }>(),
-  { featureStyle: undefined }
+  { featureStyle: undefined, area: undefined }
 );
+
+// A map with neither positions nor an area opens on the app's default view,
+// not on the whole world
+const defaultView = {
+  center: [mapDefaultCoordinates.lng, mapDefaultCoordinates.lat] as Position,
+  zoom: mapDefaultZoom,
+};
 
 const labels = useDesignLabels('designSystem.map');
 

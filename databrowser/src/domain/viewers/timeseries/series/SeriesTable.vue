@@ -23,6 +23,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
       v-else
       :rows="records"
       :cols="cols"
+      layout="content"
       :show-detail="true"
       :record-location="recordLocation"
       :row-actions="rowActions"

@@ -11,6 +11,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import en from '@/locales/en.json';
 import { useHeaderAlert } from '@/layouts/useHeaderAlert';
 import TableContent from './TableContent.vue';
+import TableDataEmpty from './TableDataEmpty.vue';
 import { Column, RowAction } from './types';
 import { RecordValues } from './load/types';
 
@@ -278,6 +279,43 @@ describe('TableContent', () => {
     expect(wrapper.find('tbody tr td input').attributes('value')).toBe('105');
     expect(wrapper.find('tr.leaf td').attributes('colspan')).toBe('3');
     expect(wrapper.find('tr.leaf').text()).toBe('leaves of 105');
+  });
+
+  describe('without rows', () => {
+    const noResults = (w: Awaited<ReturnType<typeof render>>['wrapper']) =>
+      w.find('[data-test="dataset-table-no-results"]');
+
+    it('shows the page-wide empty state', async () => {
+      const { wrapper } = await render({ rows: [] });
+      expect(noResults(wrapper).findComponent(TableDataEmpty).exists()).toBe(
+        true
+      );
+    });
+
+    it('shows its empty slot in place of the page-wide one', async () => {
+      const { wrapper } = await render(
+        { rows: [] },
+        { empty: () => h('p', 'No station matches the filters') }
+      );
+      expect(noResults(wrapper).findComponent(TableDataEmpty).exists()).toBe(
+        false
+      );
+      expect(noResults(wrapper).text()).toBe('No station matches the filters');
+    });
+
+    it('stays compact when its empty slot renders nothing', async () => {
+      const { wrapper } = await render({ rows: [] }, { empty: () => [] });
+      expect(noResults(wrapper).findComponent(TableDataEmpty).exists()).toBe(
+        false
+      );
+    });
+  });
+
+  it('fixes its columns to their widths unless it sizes them to their content', async () => {
+    const fixed = await render();
+    expect(fixed.wrapper.find('table').classes()).toContain('table-fixed');
+    const content = await render({ layout: 'content' });
+    expect(content.wrapper.find('table').classes()).toContain('table-auto');
   });
 
   describe('on a phone', () => {

@@ -5,7 +5,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 -->
 
 <template>
-  <TableWithStickyHeader id="dataset-table">
+  <TableWithStickyHeader id="dataset-table" :layout="layout">
     <template #colgroup-cols>
       <col v-if="!!slots['row-start']" class="w-12" />
       <col
@@ -45,7 +45,8 @@ SPDX-License-Identifier: AGPL-3.0-or-later
           class="border-none"
           data-test="dataset-table-no-results"
         >
-          <TableDataEmpty />
+          <slot v-if="!!slots.empty" name="empty"></slot>
+          <TableDataEmpty v-else />
         </TableCell>
       </tr>
       <template v-for="(row, rowIndex) in rows" :key="row.recordId ?? rowIndex">
@@ -147,6 +148,7 @@ import ComponentRenderer from '../../../../components/componentRenderer/Componen
 import TableCell from '../../../../components/table/TableCell.vue';
 import TableHeaderCell from '../../../../components/table/TableHeaderCell.vue';
 import TableWithStickyHeader from '../../../../components/table/TableWithStickyHeader.vue';
+import type { TableLayout } from '../../../../components/table/types';
 import { RecordId } from '../../types';
 import SortAndFilterHeader from './SortAndFilterHeader.vue';
 import TableDataEmpty from './TableDataEmpty.vue';
@@ -176,6 +178,7 @@ const props = withDefaults(
     // A row selected from outside, such as a pin on a map beside the table;
     // null is no selection, undefined leaves the selection to the table
     selectedRecordId?: RecordId | null;
+    layout?: TableLayout;
   }>(),
   {
     recordLocation: undefined,
@@ -186,6 +189,7 @@ const props = withDefaults(
     canForceSync: () => false,
     rowActions: () => [],
     selectedRecordId: undefined,
+    layout: 'fixed',
   }
 );
 
@@ -199,7 +203,11 @@ const emit = defineEmits<{
   select: [recordId: string];
 }>();
 
+// `empty` takes the place of the page-wide empty state, for a table that
+// shares the page with other parts; given, it replaces it even when it
+// renders nothing
 defineSlots<{
+  empty?: () => unknown;
   'row-start'?: (props: { row: RecordValues; rowIndex: number }) => unknown;
   'row-after'?: (props: {
     row: RecordValues;

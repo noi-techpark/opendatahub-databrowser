@@ -244,7 +244,8 @@ as tabs (Vehicles, Trips or Alerts, and Feed; GBFS: Stations, Free vehicles, Sys
 state, Pause and Read now. Tables are `TableContent` with registered cells (`LiveNameCell`, `LiveAgeCell`,
 `RealtimeDelayCell`, `RealtimePeriodCell`, `RealtimeRefsCell`, `GbfsAvailabilityCell`, `GbfsStateCell`);
 a table beside a map selects through `selectedRecordId` and `select`, and the map's selection is the URL's
-`sel`. Vehicle maps draw `marker: 'callout'` with `liveFeatureStyle`, as the home does. A trip or an alert
+`sel`. A table with no rows says so in its `#empty` slot. A map with nothing to place frames the `area` it is
+given (GBFS: the distribution's catalog `bbox`), else the app's default view. Vehicle maps draw `marker: 'callout'` with `liveFeatureStyle`, as the home does. A trip or an alert
 is a record with its own sub-bar. The alert texts are shown in a language of the feed (`lang`, Ladin
 included), chosen in the Filters panel. Ids stay raw: names would need the static timetable.
 
@@ -383,7 +384,8 @@ Each step lands green with both guards of §6. The realtime table snapshot is re
    at lines 141-150). Tests: header mount test per viewer (which controls show, what they bind).
 4. **Table and footer reuse.** `TableContent` takes `recordLocation` and `rowActions` as props instead of
    reading stores in `TableLinks`. Its header cells read the `sortable`/`filterable` column flags (§3A). It gets `#row-start`
-   (selection) and `#row-after` (leaf rows) slots. `TableFooter` takes `recordCount` and an optional
+   (selection) and `#row-after` (leaf rows) slots, and an `#empty` slot that replaces the page-wide empty state
+   in a table that shares its page; `layout="content"` sizes its columns to their content (the series table). `TableFooter` takes `recordCount` and an optional
    `totalItems`, with "Next page" when it is absent. TableView passes today's values. Tests: render guard
    unchanged, component tests of the new props.
 5. **Domain switches into the family**, only where a configured body needs it, one per PR. Each switch
