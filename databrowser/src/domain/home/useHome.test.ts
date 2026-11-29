@@ -2,7 +2,7 @@
 //
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
-import type { MapErrorEvent, MapLayerFeature } from '@odh/design-system/map';
+import type { MapErrorEvent, MapLayerFeature } from 'opendatahub-vue-design/map';
 import { QueryClient, VueQueryPlugin } from '@tanstack/vue-query';
 import { enableAutoUnmount, flushPromises, mount } from '@vue/test-utils';
 import { createPinia } from 'pinia';

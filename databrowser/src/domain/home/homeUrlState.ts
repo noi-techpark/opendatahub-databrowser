@@ -11,7 +11,7 @@ import {
   selection,
   text,
   type Codec,
-} from '@odh/design-system/url-state';
+} from 'opendatahub-vue-design/url-state';
 import { largeFeedChoices } from '../live/liveFeed';
 
 const catalogId = text({ pattern: /^[^\s,]+$/, maxLength: 200 });

@@ -2,7 +2,7 @@
 //
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
-import { useUrlState } from '@odh/design-system/url-state/vue';
+import { useUrlState } from 'opendatahub-vue-design/url-state/vue';
 import { computed, ref, watch } from 'vue';
 import { useRouter } from 'vue-router';
 import { useUserSettings } from '../user/userSettings';

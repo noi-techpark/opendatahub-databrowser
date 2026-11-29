@@ -2,8 +2,8 @@
 //
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
-import type { MapErrorEvent, MapLayerFeature } from '@odh/design-system/map';
-import type { UrlState } from '@odh/design-system/url-state/vue';
+import type { MapErrorEvent, MapLayerFeature } from 'opendatahub-vue-design/map';
+import type { UrlState } from 'opendatahub-vue-design/url-state/vue';
 import { computed, shallowRef, type Ref } from 'vue';
 import type { homeUrl } from './homeUrlState';
 import type { Entry } from './search';

@@ -35,9 +35,9 @@ import type {
   MapLayerFeature,
   MapLayerSpec,
   Position,
-} from '@odh/design-system/map';
-import type { MapUrlSource } from '@odh/design-system/url-state/vue';
-import { mapUrlState } from '@odh/design-system/url-state/vue';
+} from 'opendatahub-vue-design/map';
+import type { MapUrlSource } from 'opendatahub-vue-design/url-state/vue';
+import { mapUrlState } from 'opendatahub-vue-design/url-state/vue';
 import { ref, watch } from 'vue';
 import { mapDefaultCoordinates, mapDefaultZoom } from '@/components/map/consts';
 import { MapView } from '@/designSystem/map';

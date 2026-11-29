@@ -2,7 +2,7 @@
 //
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
-import type { MapFeatureStyle, MapLayerFeature } from '@odh/design-system/map';
+import type { MapFeatureStyle, MapLayerFeature } from 'opendatahub-vue-design/map';
 import { liveLabel } from './liveLabel';
 
 /** A position older than this is drawn dimmed: the vehicle may have left the feed's coverage. */

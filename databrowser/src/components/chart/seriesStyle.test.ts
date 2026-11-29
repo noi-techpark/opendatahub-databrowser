@@ -14,7 +14,7 @@ const read = (path: string) =>
 
 // --color-chart-N: r g b; in the design system's tokens
 const chartColours = (): Record<number, Rgb> => {
-  const css = read('../../../node_modules/@odh/design-system/dist/tokens.css');
+  const css = read('../../../node_modules/opendatahub-vue-design/dist/tokens.css');
   const colours: Record<number, Rgb> = {};
   for (const m of css.matchAll(/--color-chart-(\d): (\d+) (\d+) (\d+);/g)) {
     colours[Number(m[1])] = [Number(m[2]), Number(m[3]), Number(m[4])];

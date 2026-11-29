@@ -2,7 +2,7 @@
 //
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
-import { configureMap } from '@odh/design-system/map';
+import { configureMap } from 'opendatahub-vue-design/map';
 import { mapStyleUrl } from '@/components/map/consts';
 import { maplibreWorkerUrl } from '@/components/map/workerUrl';
 

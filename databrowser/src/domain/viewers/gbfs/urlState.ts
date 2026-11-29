@@ -10,8 +10,8 @@ import {
   oneOf,
   selection,
   text,
-} from '@odh/design-system/url-state';
-import { useUrlState } from '@odh/design-system/url-state/vue';
+} from 'opendatahub-vue-design/url-state';
+import { useUrlState } from 'opendatahub-vue-design/url-state/vue';
 import { useRouter } from 'vue-router';
 import { largeFeedChoices } from '../../live/liveFeed';
 

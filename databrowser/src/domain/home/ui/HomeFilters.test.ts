@@ -8,8 +8,8 @@ import { nextTick } from 'vue';
 import { i18n, layerFiltersStub } from '../__fixtures__/homeHarness';
 import HomeFilters from './HomeFilters.vue';
 
-vi.mock('@odh/design-system/map', async (importOriginal) => ({
-  ...(await importOriginal<typeof import('@odh/design-system/map')>()),
+vi.mock('opendatahub-vue-design/map', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('opendatahub-vue-design/map')>()),
   MapLayerFilters: (await import('../__fixtures__/homeHarness'))
     .layerFiltersStub,
 }));

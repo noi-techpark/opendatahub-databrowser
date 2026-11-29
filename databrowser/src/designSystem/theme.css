@@ -10,8 +10,8 @@
   prebuilt components use. No component restyles the core.
 */
 
-@import '@odh/design-system/tokens.css';
-@import '@odh/design-system/tailwind4.css';
+@import 'opendatahub-vue-design/tokens.css';
+@import 'opendatahub-vue-design/tailwind4.css';
 
 /*
   Channels, as tokens.css holds them. `ink` and the kind colours stay the
