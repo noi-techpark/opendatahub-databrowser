@@ -59,7 +59,7 @@ one of them on a phone -->
 </template>
 
 <script setup lang="ts">
-import type { MapLayerSpec } from '@odh/design-system/map';
+import type { MapLayerSpec } from 'opendatahub-vue-design/map';
 import { computed, nextTick, useTemplateRef, watch } from 'vue';
 import { useI18n } from 'vue-i18n';
 import TableContent from '../../datasets/ui/tableView/TableContent.vue';

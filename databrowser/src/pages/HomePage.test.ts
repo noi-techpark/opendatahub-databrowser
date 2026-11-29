@@ -22,8 +22,8 @@ vi.mock('@/designSystem/map', async () => ({
   MapView: (await import('@/domain/home/__fixtures__/homeHarness')).mapViewStub,
 }));
 
-vi.mock('@odh/design-system/map', async (importOriginal) => ({
-  ...(await importOriginal<typeof import('@odh/design-system/map')>()),
+vi.mock('opendatahub-vue-design/map', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('opendatahub-vue-design/map')>()),
   MapLayerFilters: (await import('@/domain/home/__fixtures__/homeHarness'))
     .layerFiltersStub,
 }));

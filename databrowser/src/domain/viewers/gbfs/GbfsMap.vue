@@ -72,7 +72,7 @@ a row selects its pin and a pin its row -->
 </template>
 
 <script setup lang="ts">
-import type { Bbox } from '@odh/design-system/map';
+import type { Bbox } from 'opendatahub-vue-design/map';
 import { computed, toRef } from 'vue';
 import { useI18n } from 'vue-i18n';
 import IconFilter from '@/components/svg/IconFilter.vue';

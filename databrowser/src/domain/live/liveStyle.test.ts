@@ -2,7 +2,7 @@
 //
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
-import type { MapLayerFeature } from '@odh/design-system/map';
+import type { MapLayerFeature } from 'opendatahub-vue-design/map';
 import { describe, expect, it } from 'vitest';
 import { liveLabel } from './liveLabel';
 import { liveFeatureStyle, staleAfterMs } from './liveStyle';

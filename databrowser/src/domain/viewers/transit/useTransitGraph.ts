@@ -2,7 +2,7 @@
 //
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
-import { toQueryRecord } from '@odh/design-system/url-state';
+import { toQueryRecord } from 'opendatahub-vue-design/url-state';
 import { useQuery } from '@tanstack/vue-query';
 import { storeToRefs } from 'pinia';
 import { computed, type Ref } from 'vue';

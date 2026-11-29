@@ -2,7 +2,7 @@
 //
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
-import { serialize } from '@odh/design-system/url-state';
+import { serialize } from 'opendatahub-vue-design/url-state';
 import { describe, expect, it } from 'vitest';
 import { homeUrl } from './homeUrlState';
 

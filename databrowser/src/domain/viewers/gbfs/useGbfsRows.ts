@@ -2,7 +2,7 @@
 //
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
-import type { MapLayerSpec } from '@odh/design-system/map';
+import type { MapLayerSpec } from 'opendatahub-vue-design/map';
 import { computed, type Ref } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { CellComponent } from '../../cellComponents/types';

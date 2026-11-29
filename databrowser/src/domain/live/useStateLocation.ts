@@ -7,7 +7,7 @@ import {
   type Fields,
   type UrlSchema,
   type UrlStateOf,
-} from '@odh/design-system/url-state';
+} from 'opendatahub-vue-design/url-state';
 import { useRoute } from 'vue-router';
 
 /**

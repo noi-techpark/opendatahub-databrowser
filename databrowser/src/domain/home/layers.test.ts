@@ -2,7 +2,7 @@
 //
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
-import type { MapLayerSpec } from '@odh/design-system/map';
+import type { MapLayerSpec } from 'opendatahub-vue-design/map';
 import { expect, it } from 'vitest';
 import type { DatasetSummary, DistributionSummary } from '../catalog/types';
 import datasets from './__fixtures__/datasets.json';

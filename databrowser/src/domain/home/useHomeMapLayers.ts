@@ -2,7 +2,7 @@
 //
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
-import type { LayerFilter, MapLayerSpec } from '@odh/design-system/map';
+import type { LayerFilter, MapLayerSpec } from 'opendatahub-vue-design/map';
 import { computed, shallowRef } from 'vue';
 import { filteredLayers } from './layers';
 import type { useHomeMapLive } from './useHomeMapLive';

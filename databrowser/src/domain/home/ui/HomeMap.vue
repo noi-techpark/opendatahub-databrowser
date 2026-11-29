@@ -64,11 +64,11 @@ import type {
   MapErrorEvent,
   MapLayerFeature,
   Position,
-} from '@odh/design-system/map';
+} from 'opendatahub-vue-design/map';
 import {
   mapUrlState,
   type MapFlyTarget,
-} from '@odh/design-system/url-state/vue';
+} from 'opendatahub-vue-design/url-state/vue';
 import { computed, nextTick, onMounted, ref } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { MapView } from '@/designSystem/map';

@@ -7,7 +7,7 @@ import {
   flag,
   oneOf,
   text,
-} from '@odh/design-system/url-state';
+} from 'opendatahub-vue-design/url-state';
 import { mount } from '@vue/test-utils';
 import { defineComponent, h } from 'vue';
 import { createMemoryHistory, createRouter } from 'vue-router';

@@ -2,7 +2,7 @@
 //
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
-import type { MapTilesSource } from '@odh/design-system/map';
+import type { MapTilesSource } from 'opendatahub-vue-design/map';
 import type { CatalogPreview } from './types';
 
 // geo-api clusters the points of a preview itself, so the map asks it for

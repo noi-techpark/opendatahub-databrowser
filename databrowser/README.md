@@ -25,9 +25,11 @@ These instructions will get you a copy of the project up and running on your loc
 To build the project, the following prerequisites must be met:
 
 - Node.js v26 LTS or newer (see [https://nodejs.org/en/about/previous-releases](https://nodejs.org/en/about/previous-releases))
-- The Open Data Hub design system: `package.json` takes `@odh/design-system` from
-  `../../opendatahub-design/packages/ui`, a checkout of opendatahub-design next to this repository.
-  `npm install` fails without it.
+
+The Open Data Hub design system, `opendatahub-vue-design`, is a git dependency on a release tag of
+[noi-techpark/opendatahub-vue-design](https://github.com/noi-techpark/opendatahub-vue-design); `npm install`
+fetches it, and no checkout is needed. To try unreleased design-system changes, link a checkout with
+`npm link` as its README describes.
 
 If you want to use Docker instead, take a look at the [Docker environment](#docker-environment) section.
 

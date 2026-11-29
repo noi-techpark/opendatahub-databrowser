@@ -2,7 +2,7 @@
 //
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
-import type { MapFeatureInput } from '@odh/design-system/map';
+import type { MapFeatureInput } from 'opendatahub-vue-design/map';
 import type { RealtimeEntity } from './format';
 
 // What the three realtime views show, read from GTFS-RT or SIRI. Nothing is
