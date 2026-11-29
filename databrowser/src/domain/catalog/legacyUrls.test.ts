@@ -239,7 +239,7 @@ describe.each([
 });
 
 describe('a legacy URL that two distributions fit equally', () => {
-  const twinned = ['museums.pois', 'accommodation.accommodations'];
+  const twinned = ['municipalities.idm', 'wine-awards.suedtirolwein'];
   const twins = distributions
     .filter(({ id }) => twinned.includes(id))
     .map((distribution) => ({
@@ -249,6 +249,10 @@ describe('a legacy URL that two distributions fit equally', () => {
 
   beforeEach(() => {
     lookup.mockResolvedValue([...distributions, ...twins]);
+  });
+
+  it('twins every distribution it names', () => {
+    expect(twins).toHaveLength(twinned.length);
   });
 
   it.each(

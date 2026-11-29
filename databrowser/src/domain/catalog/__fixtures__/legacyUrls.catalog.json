@@ -1,11 +1,11 @@
 {
   "items": [
     {
-      "accessURL": "https://tourism.api.opendatahub.com/v1/Accommodation",
+      "accessURL": "https://tourism.api.opendatahub.com/v1/Accommodation?source=discoverswiss",
       "closed": false,
       "datasetId": "accommodation",
       "health": "reachable",
-      "id": "accommodation.accommodations",
+      "id": "accommodation.discoverswiss",
       "lifecycle": "supported",
       "mediaType": "application/json",
       "nature": "static",
@@ -15,7 +15,7 @@
         "version": "v1"
       },
       "title": {
-        "en": "Accommodations"
+        "en": "Accommodations by Discover.swiss"
       }
     },
     {
@@ -37,11 +37,11 @@
       }
     },
     {
-      "accessURL": "https://tourism.api.opendatahub.com/v1/AccommodationRoom",
-      "closed": false,
+      "accessURL": "https://tourism.api.opendatahub.com/v1/AccommodationRoom?source=hgv",
+      "closed": true,
       "datasetId": "accommodation",
       "health": "reachable",
-      "id": "accommodation.rooms",
+      "id": "accommodation.hgv.rooms",
       "lifecycle": "supported",
       "mediaType": "application/json",
       "nature": "static",
@@ -51,7 +51,43 @@
         "version": "v1"
       },
       "title": {
-        "en": "Accommodation rooms"
+        "en": "Accommodation rooms by HGV"
+      }
+    },
+    {
+      "accessURL": "https://tourism.api.opendatahub.com/v1/Accommodation?source=lts",
+      "closed": false,
+      "datasetId": "accommodation",
+      "health": "reachable",
+      "id": "accommodation.lts",
+      "lifecycle": "supported",
+      "mediaType": "application/json",
+      "nature": "static",
+      "standard": {
+        "entity": "Accommodation",
+        "name": "opendatahub-content",
+        "version": "v1"
+      },
+      "title": {
+        "en": "Accommodations by LTS"
+      }
+    },
+    {
+      "accessURL": "https://tourism.api.opendatahub.com/v1/AccommodationRoom?source=lts",
+      "closed": true,
+      "datasetId": "accommodation",
+      "health": "reachable",
+      "id": "accommodation.lts.rooms",
+      "lifecycle": "supported",
+      "mediaType": "application/json",
+      "nature": "static",
+      "standard": {
+        "entity": "AccommodationRoom",
+        "name": "opendatahub-content",
+        "version": "v1"
+      },
+      "title": {
+        "en": "Accommodation rooms by LTS"
       }
     },
     {
@@ -73,11 +109,47 @@
       }
     },
     {
-      "accessURL": "https://tourism.api.opendatahub.com/v1/ODHActivityPoi",
+      "accessURL": "https://tourism.api.opendatahub.com/v1/ODHActivityPoi?source=alperia",
+      "closed": false,
+      "datasetId": "activities-and-pois",
+      "health": "reachable",
+      "id": "activities-and-pois.alperia",
+      "lifecycle": "supported",
+      "mediaType": "application/json",
+      "nature": "static",
+      "standard": {
+        "entity": "ODHActivityPoi",
+        "name": "opendatahub-content",
+        "version": "v1"
+      },
+      "title": {
+        "en": "Activities and points of interest by Alperia"
+      }
+    },
+    {
+      "accessURL": "https://tourism.api.opendatahub.com/v1/ODHActivityPoi?source=archapp",
+      "closed": false,
+      "datasetId": "activities-and-pois",
+      "health": "reachable",
+      "id": "activities-and-pois.archapp",
+      "lifecycle": "supported",
+      "mediaType": "application/json",
+      "nature": "static",
+      "standard": {
+        "entity": "ODHActivityPoi",
+        "name": "opendatahub-content",
+        "version": "v1"
+      },
+      "title": {
+        "en": "Activities and points of interest by Stiftung Architektur Südtirol"
+      }
+    },
+    {
+      "accessURL": "https://tourism.api.opendatahub.com/v1/ODHActivityPoi?source=bfe",
       "closed": true,
       "datasetId": "activities-and-pois",
       "health": "reachable",
-      "id": "activities-and-pois.pois",
+      "id": "activities-and-pois.bfe",
       "lifecycle": "supported",
       "mediaType": "application/json",
       "nature": "static",
@@ -87,15 +159,195 @@
         "version": "v1"
       },
       "title": {
-        "en": "Activities and points of interest"
+        "en": "Activities and points of interest by Swiss Federal Office of Energy"
       }
     },
     {
-      "accessURL": "https://tourism.api.opendatahub.com/v1/ODHActivityPoi?tagfilter=activity",
+      "accessURL": "https://tourism.api.opendatahub.com/v1/ODHActivityPoi?source=dss",
+      "closed": false,
+      "datasetId": "activities-and-pois",
+      "health": "reachable",
+      "id": "activities-and-pois.dss",
+      "lifecycle": "supported",
+      "mediaType": "application/json",
+      "nature": "static",
+      "standard": {
+        "entity": "ODHActivityPoi",
+        "name": "opendatahub-content",
+        "version": "v1"
+      },
+      "title": {
+        "en": "Activities and points of interest by Dolomiti Superski"
+      }
+    },
+    {
+      "accessURL": "https://tourism.api.opendatahub.com/v1/ODHActivityPoi?source=echargingspreadsheet",
+      "closed": false,
+      "datasetId": "activities-and-pois",
+      "health": "reachable",
+      "id": "activities-and-pois.echargingspreadsheet",
+      "lifecycle": "supported",
+      "mediaType": "application/json",
+      "nature": "static",
+      "standard": {
+        "entity": "ODHActivityPoi",
+        "name": "opendatahub-content",
+        "version": "v1"
+      },
+      "title": {
+        "en": "Activities and points of interest by various charging operators"
+      }
+    },
+    {
+      "accessURL": "https://tourism.api.opendatahub.com/v1/ODHActivityPoi?source=idm",
+      "closed": true,
+      "datasetId": "activities-and-pois",
+      "health": "reachable",
+      "id": "activities-and-pois.idm",
+      "lifecycle": "supported",
+      "mediaType": "application/json",
+      "nature": "static",
+      "standard": {
+        "entity": "ODHActivityPoi",
+        "name": "opendatahub-content",
+        "version": "v1"
+      },
+      "title": {
+        "en": "Activities and points of interest by IDM"
+      }
+    },
+    {
+      "accessURL": "https://tourism.api.opendatahub.com/v1/ODHActivityPoi?source=lts",
+      "closed": false,
+      "datasetId": "activities-and-pois",
+      "health": "reachable",
+      "id": "activities-and-pois.lts",
+      "lifecycle": "supported",
+      "mediaType": "application/json",
+      "nature": "static",
+      "standard": {
+        "entity": "ODHActivityPoi",
+        "name": "opendatahub-content",
+        "version": "v1"
+      },
+      "title": {
+        "en": "Activities and points of interest by LTS"
+      }
+    },
+    {
+      "accessURL": "https://tourism.api.opendatahub.com/v1/ODHActivityPoi?rawfilter=eq(Source,%27neogy%27)",
+      "closed": false,
+      "datasetId": "activities-and-pois",
+      "health": "reachable",
+      "id": "activities-and-pois.neogy",
+      "lifecycle": "supported",
+      "mediaType": "application/json",
+      "nature": "static",
+      "standard": {
+        "entity": "ODHActivityPoi",
+        "name": "opendatahub-content",
+        "version": "v1"
+      },
+      "title": {
+        "en": "Activities and points of interest by Neogy"
+      }
+    },
+    {
+      "accessURL": "https://tourism.api.opendatahub.com/v1/ODHActivityPoi?source=neogy-ampeco",
+      "closed": true,
+      "datasetId": "activities-and-pois",
+      "health": "reachable",
+      "id": "activities-and-pois.neogy-ampeco",
+      "lifecycle": "supported",
+      "mediaType": "application/json",
+      "nature": "static",
+      "standard": {
+        "entity": "ODHActivityPoi",
+        "name": "opendatahub-content",
+        "version": "v1"
+      },
+      "title": {
+        "en": "Activities and points of interest by Neogy (AMPECO)"
+      }
+    },
+    {
+      "accessURL": "https://tourism.api.opendatahub.com/v1/ODHActivityPoi?source=route220",
+      "closed": false,
+      "datasetId": "activities-and-pois",
+      "health": "reachable",
+      "id": "activities-and-pois.route220",
+      "lifecycle": "supported",
+      "mediaType": "application/json",
+      "nature": "static",
+      "standard": {
+        "entity": "ODHActivityPoi",
+        "name": "opendatahub-content",
+        "version": "v1"
+      },
+      "title": {
+        "en": "Activities and points of interest by Route220"
+      }
+    },
+    {
+      "accessURL": "https://tourism.api.opendatahub.com/v1/ODHActivityPoi?source=siag",
+      "closed": false,
+      "datasetId": "activities-and-pois",
+      "health": "reachable",
+      "id": "activities-and-pois.siag",
+      "lifecycle": "supported",
+      "mediaType": "application/json",
+      "nature": "static",
+      "standard": {
+        "entity": "ODHActivityPoi",
+        "name": "opendatahub-content",
+        "version": "v1"
+      },
+      "title": {
+        "en": "Activities and points of interest by SIAG"
+      }
+    },
+    {
+      "accessURL": "https://tourism.api.opendatahub.com/v1/ODHActivityPoi?source=sta",
+      "closed": false,
+      "datasetId": "activities-and-pois",
+      "health": "reachable",
+      "id": "activities-and-pois.sta",
+      "lifecycle": "supported",
+      "mediaType": "application/json",
+      "nature": "static",
+      "standard": {
+        "entity": "ODHActivityPoi",
+        "name": "opendatahub-content",
+        "version": "v1"
+      },
+      "title": {
+        "en": "Activities and points of interest by STA"
+      }
+    },
+    {
+      "accessURL": "https://tourism.api.opendatahub.com/v1/ODHActivityPoi?source=suedtirolwein",
+      "closed": false,
+      "datasetId": "activities-and-pois",
+      "health": "reachable",
+      "id": "activities-and-pois.suedtirolwein",
+      "lifecycle": "supported",
+      "mediaType": "application/json",
+      "nature": "static",
+      "standard": {
+        "entity": "ODHActivityPoi",
+        "name": "opendatahub-content",
+        "version": "v1"
+      },
+      "title": {
+        "en": "Activities and points of interest by Suedtirol Wein"
+      }
+    },
+    {
+      "accessURL": "https://tourism.api.opendatahub.com/v1/ODHActivityPoi?tagfilter=activity&source=dss",
       "closed": false,
       "datasetId": "activities",
       "health": "reachable",
-      "id": "activities.pois",
+      "id": "activities.dss",
       "lifecycle": "supported",
       "mediaType": "application/json",
       "nature": "static",
@@ -105,15 +357,51 @@
         "version": "v1"
       },
       "title": {
-        "en": "Activities"
+        "en": "Activities by Dolomiti Superski"
       }
     },
     {
-      "accessURL": "https://mobility.api.opendatahub.com/v2/flat/EnvironmentStation",
+      "accessURL": "https://tourism.api.opendatahub.com/v1/ODHActivityPoi?tagfilter=activity&source=idm",
+      "closed": false,
+      "datasetId": "activities",
+      "health": "reachable",
+      "id": "activities.idm",
+      "lifecycle": "supported",
+      "mediaType": "application/json",
+      "nature": "static",
+      "standard": {
+        "entity": "ODHActivityPoi",
+        "name": "opendatahub-content",
+        "version": "v1"
+      },
+      "title": {
+        "en": "Activities by IDM"
+      }
+    },
+    {
+      "accessURL": "https://tourism.api.opendatahub.com/v1/ODHActivityPoi?tagfilter=activity&source=lts",
+      "closed": false,
+      "datasetId": "activities",
+      "health": "reachable",
+      "id": "activities.lts",
+      "lifecycle": "supported",
+      "mediaType": "application/json",
+      "nature": "static",
+      "standard": {
+        "entity": "ODHActivityPoi",
+        "name": "opendatahub-content",
+        "version": "v1"
+      },
+      "title": {
+        "en": "Activities by LTS"
+      }
+    },
+    {
+      "accessURL": "https://mobility.api.opendatahub.com/v2/flat/EnvironmentStation?where=sorigin.eq.a22-algorab",
       "closed": false,
       "datasetId": "air-quality",
       "health": "reachable",
-      "id": "air-quality.inventory",
+      "id": "air-quality.a22.static",
       "lifecycle": "supported",
       "mediaType": "application/json",
       "nature": "static",
@@ -123,15 +411,15 @@
         "version": "v2"
       },
       "title": {
-        "en": "Air quality stations, inventory"
+        "en": "Air quality stations by A22, static"
       }
     },
     {
-      "accessURL": "https://mobility.api.opendatahub.com/v2/flat/EnvironmentStation/*/latest",
+      "accessURL": "https://mobility.api.opendatahub.com/v2/flat/EnvironmentStation/*/latest?where=sorigin.eq.a22-algorab",
       "closed": false,
       "datasetId": "air-quality",
       "health": "reachable",
-      "id": "air-quality.latest",
+      "id": "air-quality.a22.timeseries",
       "lifecycle": "supported",
       "mediaType": "application/json",
       "nature": "realtime",
@@ -141,15 +429,159 @@
         "version": "v2"
       },
       "title": {
-        "en": "Air quality, latest measurements"
+        "en": "Air quality stations by A22, timeseries"
       }
     },
     {
-      "accessURL": "https://tourism.api.opendatahub.com/v1/ODHActivityPoi?tagfilter=associations",
+      "accessURL": "https://mobility.api.opendatahub.com/v2/flat/EnvironmentStation?where=sorigin.eq.FAMAS-traffic",
+      "closed": false,
+      "datasetId": "air-quality",
+      "health": "reachable",
+      "id": "air-quality.bolzano.static",
+      "lifecycle": "supported",
+      "mediaType": "application/json",
+      "nature": "static",
+      "standard": {
+        "entity": "EnvironmentStation",
+        "name": "opendatahub-timeseries",
+        "version": "v2"
+      },
+      "title": {
+        "en": "Air quality stations by the Municipality of Bolzano, static"
+      }
+    },
+    {
+      "accessURL": "https://mobility.api.opendatahub.com/v2/flat/EnvironmentStation/*/latest?where=sorigin.eq.FAMAS-traffic",
+      "closed": true,
+      "datasetId": "air-quality",
+      "health": "reachable",
+      "id": "air-quality.bolzano.timeseries",
+      "lifecycle": "supported",
+      "mediaType": "application/json",
+      "nature": "realtime",
+      "standard": {
+        "entity": "EnvironmentStation",
+        "name": "opendatahub-timeseries",
+        "version": "v2"
+      },
+      "title": {
+        "en": "Air quality stations by the Municipality of Bolzano, timeseries"
+      }
+    },
+    {
+      "accessURL": "https://mobility.api.opendatahub.com/v2/flat/EnvironmentStation?where=sorigin.eq.APPABZ",
+      "closed": false,
+      "datasetId": "air-quality",
+      "health": "reachable",
+      "id": "air-quality.province-bolzano.static",
+      "lifecycle": "supported",
+      "mediaType": "application/json",
+      "nature": "static",
+      "standard": {
+        "entity": "EnvironmentStation",
+        "name": "opendatahub-timeseries",
+        "version": "v2"
+      },
+      "title": {
+        "en": "Air quality stations by the Province of Bolzano, static"
+      }
+    },
+    {
+      "accessURL": "https://mobility.api.opendatahub.com/v2/flat/EnvironmentStation/*/latest?where=sorigin.eq.APPABZ",
+      "closed": false,
+      "datasetId": "air-quality",
+      "health": "reachable",
+      "id": "air-quality.province-bolzano.timeseries",
+      "lifecycle": "supported",
+      "mediaType": "application/json",
+      "nature": "realtime",
+      "standard": {
+        "entity": "EnvironmentStation",
+        "name": "opendatahub-timeseries",
+        "version": "v2"
+      },
+      "title": {
+        "en": "Air quality stations by the Province of Bolzano, timeseries"
+      }
+    },
+    {
+      "accessURL": "https://mobility.api.opendatahub.com/v2/flat/EnvironmentStation?where=sorigin.in.(APPATN-open,APPATN)",
+      "closed": false,
+      "datasetId": "air-quality",
+      "health": "reachable",
+      "id": "air-quality.province-trento.static",
+      "lifecycle": "supported",
+      "mediaType": "application/json",
+      "nature": "static",
+      "standard": {
+        "entity": "EnvironmentStation",
+        "name": "opendatahub-timeseries",
+        "version": "v2"
+      },
+      "title": {
+        "en": "Air quality stations by the Province of Trento, static"
+      }
+    },
+    {
+      "accessURL": "https://mobility.api.opendatahub.com/v2/flat/EnvironmentStation/*/latest?where=sorigin.in.(APPATN-open,APPATN)",
+      "closed": false,
+      "datasetId": "air-quality",
+      "health": "reachable",
+      "id": "air-quality.province-trento.timeseries",
+      "lifecycle": "supported",
+      "mediaType": "application/json",
+      "nature": "realtime",
+      "standard": {
+        "entity": "EnvironmentStation",
+        "name": "opendatahub-timeseries",
+        "version": "v2"
+      },
+      "title": {
+        "en": "Air quality stations by the Province of Trento, timeseries"
+      }
+    },
+    {
+      "accessURL": "https://tourism.api.opendatahub.com/v1/Article?source=idm",
+      "closed": true,
+      "datasetId": "articles",
+      "health": "reachable",
+      "id": "articles.idm",
+      "lifecycle": "supported",
+      "mediaType": "application/json",
+      "nature": "static",
+      "standard": {
+        "entity": "Article",
+        "name": "opendatahub-content",
+        "version": "v1"
+      },
+      "title": {
+        "en": "Articles by IDM"
+      }
+    },
+    {
+      "accessURL": "https://tourism.api.opendatahub.com/v1/Article?source=noi",
+      "closed": false,
+      "datasetId": "articles",
+      "health": "reachable",
+      "id": "articles.noi",
+      "lifecycle": "supported",
+      "mediaType": "application/json",
+      "nature": "static",
+      "standard": {
+        "entity": "Article",
+        "name": "opendatahub-content",
+        "version": "v1"
+      },
+      "title": {
+        "en": "Articles by NOI Techpark"
+      }
+    },
+    {
+      "accessURL": "https://tourism.api.opendatahub.com/v1/ODHActivityPoi?tagfilter=associations&source=lts",
       "closed": false,
       "datasetId": "associations",
       "health": "reachable",
-      "id": "associations.pois",
+      "id": "associations.lts",
       "lifecycle": "supported",
       "mediaType": "application/json",
       "nature": "static",
@@ -159,15 +591,843 @@
         "version": "v1"
       },
       "title": {
-        "en": "Associations"
+        "en": "Associations by LTS"
       }
     },
     {
-      "accessURL": "https://tourism.api.opendatahub.com/v1/ODHActivityPoi?tagfilter=craft",
+      "accessURL": "https://mobility.api.opendatahub.com/v2/flat/BIKE_CHARGER_BAY?where=sorigin.eq.ECOSPAZIO",
+      "closed": false,
+      "datasetId": "bike-chargers",
+      "health": "reachable",
+      "id": "bike-chargers.ecospazio.bays-static",
+      "lifecycle": "supported",
+      "mediaType": "application/json",
+      "nature": "static",
+      "standard": {
+        "entity": "BIKE_CHARGER_BAY",
+        "name": "opendatahub-timeseries",
+        "version": "v2"
+      },
+      "title": {
+        "en": "Bike charger bays by Ecospazio, static"
+      }
+    },
+    {
+      "accessURL": "https://mobility.api.opendatahub.com/v2/flat/BIKE_CHARGER_BAY/*/latest?where=sorigin.eq.ECOSPAZIO",
+      "closed": false,
+      "datasetId": "bike-chargers",
+      "health": "reachable",
+      "id": "bike-chargers.ecospazio.bays-timeseries",
+      "lifecycle": "supported",
+      "mediaType": "application/json",
+      "nature": "realtime",
+      "standard": {
+        "entity": "BIKE_CHARGER_BAY",
+        "name": "opendatahub-timeseries",
+        "version": "v2"
+      },
+      "title": {
+        "en": "Bike charger bays by Ecospazio, timeseries"
+      }
+    },
+    {
+      "accessURL": "https://mobility.api.opendatahub.com/v2/flat/BIKE_CHARGER?where=sorigin.eq.ECOSPAZIO",
+      "closed": false,
+      "datasetId": "bike-chargers",
+      "health": "reachable",
+      "id": "bike-chargers.ecospazio.static",
+      "lifecycle": "supported",
+      "mediaType": "application/json",
+      "nature": "static",
+      "standard": {
+        "entity": "BIKE_CHARGER",
+        "name": "opendatahub-timeseries",
+        "version": "v2"
+      },
+      "title": {
+        "en": "Bike chargers by Ecospazio, static"
+      }
+    },
+    {
+      "accessURL": "https://mobility.api.opendatahub.com/v2/flat/BIKE_CHARGER/*/latest?where=sorigin.eq.ECOSPAZIO",
+      "closed": false,
+      "datasetId": "bike-chargers",
+      "health": "reachable",
+      "id": "bike-chargers.ecospazio.timeseries",
+      "lifecycle": "supported",
+      "mediaType": "application/json",
+      "nature": "realtime",
+      "standard": {
+        "entity": "BIKE_CHARGER",
+        "name": "opendatahub-timeseries",
+        "version": "v2"
+      },
+      "title": {
+        "en": "Bike chargers by Ecospazio, timeseries"
+      }
+    },
+    {
+      "accessURL": "https://mobility.api.opendatahub.com/v2/flat/BikeCounter?where=sorigin.eq.FAMAS",
+      "closed": false,
+      "datasetId": "bike-counters",
+      "health": "reachable",
+      "id": "bike-counters.bolzano.static",
+      "lifecycle": "deprecated",
+      "mediaType": "application/json",
+      "nature": "static",
+      "standard": {
+        "entity": "BikeCounter",
+        "name": "opendatahub-timeseries",
+        "version": "v2"
+      },
+      "title": {
+        "en": "Bike counters by the Municipality of Bolzano, static"
+      }
+    },
+    {
+      "accessURL": "https://mobility.api.opendatahub.com/v2/flat/BikeCounter/*/latest?where=sorigin.eq.FAMAS",
+      "closed": false,
+      "datasetId": "bike-counters",
+      "health": "reachable",
+      "id": "bike-counters.bolzano.timeseries",
+      "lifecycle": "deprecated",
+      "mediaType": "application/json",
+      "nature": "realtime",
+      "standard": {
+        "entity": "BikeCounter",
+        "name": "opendatahub-timeseries",
+        "version": "v2"
+      },
+      "title": {
+        "en": "Bike counters by the Municipality of Bolzano, timeseries"
+      }
+    },
+    {
+      "accessURL": "https://mobility.api.opendatahub.com/v2/flat/BikeCounter?where=sorigin.eq.Ecocounter",
+      "closed": false,
+      "datasetId": "bike-counters",
+      "health": "reachable",
+      "id": "bike-counters.ecocounter.static",
+      "lifecycle": "supported",
+      "mediaType": "application/json",
+      "nature": "static",
+      "standard": {
+        "entity": "BikeCounter",
+        "name": "opendatahub-timeseries",
+        "version": "v2"
+      },
+      "title": {
+        "en": "Bike counters by Ecocounter, static"
+      }
+    },
+    {
+      "accessURL": "https://mobility.api.opendatahub.com/v2/flat/BikeCounter/*/latest?where=sorigin.eq.Ecocounter",
+      "closed": false,
+      "datasetId": "bike-counters",
+      "health": "reachable",
+      "id": "bike-counters.ecocounter.timeseries",
+      "lifecycle": "supported",
+      "mediaType": "application/json",
+      "nature": "realtime",
+      "standard": {
+        "entity": "BikeCounter",
+        "name": "opendatahub-timeseries",
+        "version": "v2"
+      },
+      "title": {
+        "en": "Bike counters by Ecocounter, timeseries"
+      }
+    },
+    {
+      "accessURL": "https://mobility.api.opendatahub.com/v2/flat/BikeParking?where=sorigin.eq.SBB",
+      "closed": false,
+      "datasetId": "bike-parking",
+      "health": "reachable",
+      "id": "bike-parking.sbb.static",
+      "lifecycle": "supported",
+      "mediaType": "application/json",
+      "nature": "static",
+      "standard": {
+        "entity": "BikeParking",
+        "name": "opendatahub-timeseries",
+        "version": "v2"
+      },
+      "title": {
+        "en": "Bike parking by SBB, static"
+      }
+    },
+    {
+      "accessURL": "https://mobility.api.opendatahub.com/v2/flat/BikeParkingBay?where=sorigin.in.(bicincitta,loewenbytes)",
+      "closed": false,
+      "datasetId": "bike-parking",
+      "health": "reachable",
+      "id": "bike-parking.sta.bays-static",
+      "lifecycle": "supported",
+      "mediaType": "application/json",
+      "nature": "static",
+      "standard": {
+        "entity": "BikeParkingBay",
+        "name": "opendatahub-timeseries",
+        "version": "v2"
+      },
+      "title": {
+        "en": "Bike parking bays by STA, static"
+      }
+    },
+    {
+      "accessURL": "https://mobility.api.opendatahub.com/v2/flat/BikeParkingBay/*/latest?where=sorigin.in.(bicincitta,loewenbytes)",
+      "closed": false,
+      "datasetId": "bike-parking",
+      "health": "reachable",
+      "id": "bike-parking.sta.bays-timeseries",
+      "lifecycle": "supported",
+      "mediaType": "application/json",
+      "nature": "realtime",
+      "standard": {
+        "entity": "BikeParkingBay",
+        "name": "opendatahub-timeseries",
+        "version": "v2"
+      },
+      "title": {
+        "en": "Bike parking bays by STA, timeseries"
+      }
+    },
+    {
+      "accessURL": "https://mobility.api.opendatahub.com/v2/flat/BikeParkingLocation?where=sorigin.in.(bicincitta,loewenbytes)",
+      "closed": false,
+      "datasetId": "bike-parking",
+      "health": "reachable",
+      "id": "bike-parking.sta.locations-static",
+      "lifecycle": "supported",
+      "mediaType": "application/json",
+      "nature": "static",
+      "standard": {
+        "entity": "BikeParkingLocation",
+        "name": "opendatahub-timeseries",
+        "version": "v2"
+      },
+      "title": {
+        "en": "Bike parking locations by STA, static"
+      }
+    },
+    {
+      "accessURL": "https://mobility.api.opendatahub.com/v2/flat/BikeParkingLocation/*/latest?where=sorigin.in.(bicincitta,loewenbytes)",
+      "closed": false,
+      "datasetId": "bike-parking",
+      "health": "reachable",
+      "id": "bike-parking.sta.locations-timeseries",
+      "lifecycle": "supported",
+      "mediaType": "application/json",
+      "nature": "realtime",
+      "standard": {
+        "entity": "BikeParkingLocation",
+        "name": "opendatahub-timeseries",
+        "version": "v2"
+      },
+      "title": {
+        "en": "Bike parking locations by STA, timeseries"
+      }
+    },
+    {
+      "accessURL": "https://mobility.api.opendatahub.com/v2/flat/BikeParking?where=sorigin.in.(bicincitta,loewenbytes)",
+      "closed": false,
+      "datasetId": "bike-parking",
+      "health": "reachable",
+      "id": "bike-parking.sta.static",
+      "lifecycle": "supported",
+      "mediaType": "application/json",
+      "nature": "static",
+      "standard": {
+        "entity": "BikeParking",
+        "name": "opendatahub-timeseries",
+        "version": "v2"
+      },
+      "title": {
+        "en": "Bike parking by STA, static"
+      }
+    },
+    {
+      "accessURL": "https://mobility.api.opendatahub.com/v2/flat/BikeParking/*/latest?where=sorigin.in.(bicincitta,loewenbytes)",
+      "closed": false,
+      "datasetId": "bike-parking",
+      "health": "reachable",
+      "id": "bike-parking.sta.timeseries",
+      "lifecycle": "supported",
+      "mediaType": "application/json",
+      "nature": "realtime",
+      "standard": {
+        "entity": "BikeParking",
+        "name": "opendatahub-timeseries",
+        "version": "v2"
+      },
+      "title": {
+        "en": "Bike parking by STA, timeseries"
+      }
+    },
+    {
+      "accessURL": "https://mobility.api.opendatahub.com/v2/flat/BikeSharingService?where=sorigin.eq.sharedmobility-ch",
+      "closed": false,
+      "datasetId": "bike-sharing",
+      "health": "reachable",
+      "id": "bike-sharing.bfe.services-static",
+      "lifecycle": "supported",
+      "mediaType": "application/json",
+      "nature": "static",
+      "standard": {
+        "entity": "BikeSharingService",
+        "name": "opendatahub-timeseries",
+        "version": "v2"
+      },
+      "title": {
+        "en": "Bike sharing services by the Swiss Federal Office of Energy, static"
+      }
+    },
+    {
+      "accessURL": "https://mobility.api.opendatahub.com/v2/flat/BikeSharingService/*/latest?where=sorigin.eq.sharedmobility-ch",
+      "closed": false,
+      "datasetId": "bike-sharing",
+      "health": "reachable",
+      "id": "bike-sharing.bfe.services-timeseries",
+      "lifecycle": "supported",
+      "mediaType": "application/json",
+      "nature": "realtime",
+      "standard": {
+        "entity": "BikeSharingService",
+        "name": "opendatahub-timeseries",
+        "version": "v2"
+      },
+      "title": {
+        "en": "Bike sharing services by the Swiss Federal Office of Energy, timeseries"
+      }
+    },
+    {
+      "accessURL": "https://mobility.api.opendatahub.com/v2/flat/BikesharingStation?where=sorigin.eq.sharedmobility-ch",
+      "closed": false,
+      "datasetId": "bike-sharing",
+      "health": "reachable",
+      "id": "bike-sharing.bfe.static",
+      "lifecycle": "supported",
+      "mediaType": "application/json",
+      "nature": "static",
+      "standard": {
+        "entity": "BikesharingStation",
+        "name": "opendatahub-timeseries",
+        "version": "v2"
+      },
+      "title": {
+        "en": "Bike sharing stations by the Swiss Federal Office of Energy, static"
+      }
+    },
+    {
+      "accessURL": "https://mobility.api.opendatahub.com/v2/flat/BikesharingStation/*/latest?where=sorigin.eq.sharedmobility-ch",
+      "closed": false,
+      "datasetId": "bike-sharing",
+      "health": "reachable",
+      "id": "bike-sharing.bfe.timeseries",
+      "lifecycle": "supported",
+      "mediaType": "application/json",
+      "nature": "realtime",
+      "standard": {
+        "entity": "BikesharingStation",
+        "name": "opendatahub-timeseries",
+        "version": "v2"
+      },
+      "title": {
+        "en": "Bike sharing stations by the Swiss Federal Office of Energy, timeseries"
+      }
+    },
+    {
+      "accessURL": "https://mobility.api.opendatahub.com/v2/flat/Bicyclestationbay?where=sorigin.eq.BIKE_SHARING_BOLZANO",
+      "closed": false,
+      "datasetId": "bike-sharing",
+      "health": "reachable",
+      "id": "bike-sharing.bolzano.bays-static",
+      "lifecycle": "supported",
+      "mediaType": "application/json",
+      "nature": "static",
+      "standard": {
+        "entity": "Bicyclestationbay",
+        "name": "opendatahub-timeseries",
+        "version": "v2"
+      },
+      "title": {
+        "en": "Bike sharing station bays by the Municipality of Bolzano, static"
+      }
+    },
+    {
+      "accessURL": "https://mobility.api.opendatahub.com/v2/flat/Bicyclestationbay/*/latest?where=sorigin.eq.BIKE_SHARING_BOLZANO",
+      "closed": false,
+      "datasetId": "bike-sharing",
+      "health": "reachable",
+      "id": "bike-sharing.bolzano.bays-timeseries",
+      "lifecycle": "supported",
+      "mediaType": "application/json",
+      "nature": "realtime",
+      "standard": {
+        "entity": "Bicyclestationbay",
+        "name": "opendatahub-timeseries",
+        "version": "v2"
+      },
+      "title": {
+        "en": "Bike sharing station bays by the Municipality of Bolzano, timeseries"
+      }
+    },
+    {
+      "accessURL": "https://mobility.api.opendatahub.com/v2/flat/Bicycle?where=sorigin.eq.BIKE_SHARING_BOLZANO",
+      "closed": false,
+      "datasetId": "bike-sharing",
+      "health": "reachable",
+      "id": "bike-sharing.bolzano.bicycles-static",
+      "lifecycle": "supported",
+      "mediaType": "application/json",
+      "nature": "static",
+      "standard": {
+        "entity": "Bicycle",
+        "name": "opendatahub-timeseries",
+        "version": "v2"
+      },
+      "title": {
+        "en": "Shared bicycles by the Municipality of Bolzano, static"
+      }
+    },
+    {
+      "accessURL": "https://mobility.api.opendatahub.com/v2/flat/Bicycle/*/latest?where=sorigin.eq.BIKE_SHARING_BOLZANO",
+      "closed": false,
+      "datasetId": "bike-sharing",
+      "health": "reachable",
+      "id": "bike-sharing.bolzano.bicycles-timeseries",
+      "lifecycle": "supported",
+      "mediaType": "application/json",
+      "nature": "realtime",
+      "standard": {
+        "entity": "Bicycle",
+        "name": "opendatahub-timeseries",
+        "version": "v2"
+      },
+      "title": {
+        "en": "Shared bicycles by the Municipality of Bolzano, timeseries"
+      }
+    },
+    {
+      "accessURL": "https://mobility.api.opendatahub.com/v2/flat/BikesharingStation?where=sorigin.eq.BIKE_SHARING_BOLZANO",
+      "closed": false,
+      "datasetId": "bike-sharing",
+      "health": "reachable",
+      "id": "bike-sharing.bolzano.static",
+      "lifecycle": "supported",
+      "mediaType": "application/json",
+      "nature": "static",
+      "standard": {
+        "entity": "BikesharingStation",
+        "name": "opendatahub-timeseries",
+        "version": "v2"
+      },
+      "title": {
+        "en": "Bike sharing stations by the Municipality of Bolzano, static"
+      }
+    },
+    {
+      "accessURL": "https://mobility.api.opendatahub.com/v2/flat/BikesharingStation/*/latest?where=sorigin.eq.BIKE_SHARING_BOLZANO",
+      "closed": false,
+      "datasetId": "bike-sharing",
+      "health": "reachable",
+      "id": "bike-sharing.bolzano.timeseries",
+      "lifecycle": "supported",
+      "mediaType": "application/json",
+      "nature": "realtime",
+      "standard": {
+        "entity": "BikesharingStation",
+        "name": "opendatahub-timeseries",
+        "version": "v2"
+      },
+      "title": {
+        "en": "Bike sharing stations by the Municipality of Bolzano, timeseries"
+      }
+    },
+    {
+      "accessURL": "https://mobility.api.opendatahub.com/v2/flat/Bicycle?where=sorigin.in.(BIKE_SHARING_MERANO,ALGORAB)",
+      "closed": false,
+      "datasetId": "bike-sharing",
+      "health": "reachable",
+      "id": "bike-sharing.merano.bicycles-static",
+      "lifecycle": "deprecated",
+      "mediaType": "application/json",
+      "nature": "static",
+      "standard": {
+        "entity": "Bicycle",
+        "name": "opendatahub-timeseries",
+        "version": "v2"
+      },
+      "title": {
+        "en": "Shared bicycles by the Municipality of Merano, static"
+      }
+    },
+    {
+      "accessURL": "https://mobility.api.opendatahub.com/v2/flat/Bicycle/*/latest?where=sorigin.in.(BIKE_SHARING_MERANO,ALGORAB)",
+      "closed": false,
+      "datasetId": "bike-sharing",
+      "health": "reachable",
+      "id": "bike-sharing.merano.bicycles-timeseries",
+      "lifecycle": "deprecated",
+      "mediaType": "application/json",
+      "nature": "realtime",
+      "standard": {
+        "entity": "Bicycle",
+        "name": "opendatahub-timeseries",
+        "version": "v2"
+      },
+      "title": {
+        "en": "Shared bicycles by the Municipality of Merano, timeseries"
+      }
+    },
+    {
+      "accessURL": "https://mobility.api.opendatahub.com/v2/flat/BikesharingStation?where=sorigin.eq.ALGORAB",
+      "closed": false,
+      "datasetId": "bike-sharing",
+      "health": "reachable",
+      "id": "bike-sharing.merano.static",
+      "lifecycle": "deprecated",
+      "mediaType": "application/json",
+      "nature": "static",
+      "standard": {
+        "entity": "BikesharingStation",
+        "name": "opendatahub-timeseries",
+        "version": "v2"
+      },
+      "title": {
+        "en": "Bike sharing stations by the Municipality of Merano, static"
+      }
+    },
+    {
+      "accessURL": "https://mobility.api.opendatahub.com/v2/flat/BikesharingStation/*/latest?where=sorigin.eq.ALGORAB",
+      "closed": false,
+      "datasetId": "bike-sharing",
+      "health": "reachable",
+      "id": "bike-sharing.merano.timeseries",
+      "lifecycle": "deprecated",
+      "mediaType": "application/json",
+      "nature": "realtime",
+      "standard": {
+        "entity": "BikesharingStation",
+        "name": "opendatahub-timeseries",
+        "version": "v2"
+      },
+      "title": {
+        "en": "Bike sharing stations by the Municipality of Merano, timeseries"
+      }
+    },
+    {
+      "accessURL": "https://mobility.api.opendatahub.com/v2/flat/BikesharingStation?where=sorigin.eq.BIKE_SHARING_PAPIN",
+      "closed": false,
+      "datasetId": "bike-sharing",
+      "health": "reachable",
+      "id": "bike-sharing.papin.static",
+      "lifecycle": "supported",
+      "mediaType": "application/json",
+      "nature": "static",
+      "standard": {
+        "entity": "BikesharingStation",
+        "name": "opendatahub-timeseries",
+        "version": "v2"
+      },
+      "title": {
+        "en": "Bike sharing stations by Papin Sport, static"
+      }
+    },
+    {
+      "accessURL": "https://mobility.api.opendatahub.com/v2/flat/BikesharingStation/*/latest?where=sorigin.eq.BIKE_SHARING_PAPIN",
+      "closed": false,
+      "datasetId": "bike-sharing",
+      "health": "reachable",
+      "id": "bike-sharing.papin.timeseries",
+      "lifecycle": "supported",
+      "mediaType": "application/json",
+      "nature": "realtime",
+      "standard": {
+        "entity": "BikesharingStation",
+        "name": "opendatahub-timeseries",
+        "version": "v2"
+      },
+      "title": {
+        "en": "Bike sharing stations by Papin Sport, timeseries"
+      }
+    },
+    {
+      "accessURL": "https://mobility.api.opendatahub.com/v2/flat/CarsharingCar?where=sorigin.eq.AlpsGo",
+      "closed": false,
+      "datasetId": "car-sharing",
+      "health": "reachable",
+      "id": "car-sharing.alpsgo.cars-static",
+      "lifecycle": "supported",
+      "mediaType": "application/json",
+      "nature": "static",
+      "standard": {
+        "entity": "CarsharingCar",
+        "name": "opendatahub-timeseries",
+        "version": "v2"
+      },
+      "title": {
+        "en": "Car sharing cars by AlpsGo, static"
+      }
+    },
+    {
+      "accessURL": "https://mobility.api.opendatahub.com/v2/flat/CarsharingCar/*/latest?where=sorigin.eq.AlpsGo",
+      "closed": false,
+      "datasetId": "car-sharing",
+      "health": "reachable",
+      "id": "car-sharing.alpsgo.cars-timeseries",
+      "lifecycle": "supported",
+      "mediaType": "application/json",
+      "nature": "realtime",
+      "standard": {
+        "entity": "CarsharingCar",
+        "name": "opendatahub-timeseries",
+        "version": "v2"
+      },
+      "title": {
+        "en": "Car sharing cars by AlpsGo, timeseries"
+      }
+    },
+    {
+      "accessURL": "https://mobility.api.opendatahub.com/v2/flat/CarsharingStation?where=sorigin.eq.AlpsGo",
+      "closed": false,
+      "datasetId": "car-sharing",
+      "health": "reachable",
+      "id": "car-sharing.alpsgo.static",
+      "lifecycle": "supported",
+      "mediaType": "application/json",
+      "nature": "static",
+      "standard": {
+        "entity": "CarsharingStation",
+        "name": "opendatahub-timeseries",
+        "version": "v2"
+      },
+      "title": {
+        "en": "Car sharing stations by AlpsGo, static"
+      }
+    },
+    {
+      "accessURL": "https://mobility.api.opendatahub.com/v2/flat/CarsharingStation/*/latest?where=sorigin.eq.AlpsGo",
+      "closed": false,
+      "datasetId": "car-sharing",
+      "health": "reachable",
+      "id": "car-sharing.alpsgo.timeseries",
+      "lifecycle": "supported",
+      "mediaType": "application/json",
+      "nature": "realtime",
+      "standard": {
+        "entity": "CarsharingStation",
+        "name": "opendatahub-timeseries",
+        "version": "v2"
+      },
+      "title": {
+        "en": "Car sharing stations by AlpsGo, timeseries"
+      }
+    },
+    {
+      "accessURL": "https://mobility.api.opendatahub.com/v2/flat/CarSharingService?where=sorigin.eq.sharedmobility-ch",
+      "closed": false,
+      "datasetId": "car-sharing",
+      "health": "reachable",
+      "id": "car-sharing.bfe.services-static",
+      "lifecycle": "supported",
+      "mediaType": "application/json",
+      "nature": "static",
+      "standard": {
+        "entity": "CarSharingService",
+        "name": "opendatahub-timeseries",
+        "version": "v2"
+      },
+      "title": {
+        "en": "Car sharing services by the Swiss Federal Office of Energy, static"
+      }
+    },
+    {
+      "accessURL": "https://mobility.api.opendatahub.com/v2/flat/CarSharingService/*/latest?where=sorigin.eq.sharedmobility-ch",
+      "closed": false,
+      "datasetId": "car-sharing",
+      "health": "reachable",
+      "id": "car-sharing.bfe.services-timeseries",
+      "lifecycle": "supported",
+      "mediaType": "application/json",
+      "nature": "realtime",
+      "standard": {
+        "entity": "CarSharingService",
+        "name": "opendatahub-timeseries",
+        "version": "v2"
+      },
+      "title": {
+        "en": "Car sharing services by the Swiss Federal Office of Energy, timeseries"
+      }
+    },
+    {
+      "accessURL": "https://mobility.api.opendatahub.com/v2/flat/CarsharingStation?where=sorigin.eq.sharedmobility-ch",
+      "closed": false,
+      "datasetId": "car-sharing",
+      "health": "reachable",
+      "id": "car-sharing.bfe.static",
+      "lifecycle": "supported",
+      "mediaType": "application/json",
+      "nature": "static",
+      "standard": {
+        "entity": "CarsharingStation",
+        "name": "opendatahub-timeseries",
+        "version": "v2"
+      },
+      "title": {
+        "en": "Car sharing stations by the Swiss Federal Office of Energy, static"
+      }
+    },
+    {
+      "accessURL": "https://mobility.api.opendatahub.com/v2/flat/CarsharingStation/*/latest?where=sorigin.eq.sharedmobility-ch",
+      "closed": false,
+      "datasetId": "car-sharing",
+      "health": "reachable",
+      "id": "car-sharing.bfe.timeseries",
+      "lifecycle": "supported",
+      "mediaType": "application/json",
+      "nature": "realtime",
+      "standard": {
+        "entity": "CarsharingStation",
+        "name": "opendatahub-timeseries",
+        "version": "v2"
+      },
+      "title": {
+        "en": "Car sharing stations by the Swiss Federal Office of Energy, timeseries"
+      }
+    },
+    {
+      "accessURL": "https://mobility.api.opendatahub.com/v2/flat/CarsharingCar?where=sorigin.eq.HAL-API",
+      "closed": false,
+      "datasetId": "car-sharing",
+      "health": "reachable",
+      "id": "car-sharing.carsharing-suedtirol.cars-static",
+      "lifecycle": "deprecated",
+      "mediaType": "application/json",
+      "nature": "static",
+      "standard": {
+        "entity": "CarsharingCar",
+        "name": "opendatahub-timeseries",
+        "version": "v2"
+      },
+      "title": {
+        "en": "Car sharing cars by Car Sharing Südtirol Alto Adige, static"
+      }
+    },
+    {
+      "accessURL": "https://mobility.api.opendatahub.com/v2/flat/CarsharingCar/*/latest?where=sorigin.eq.HAL-API",
+      "closed": false,
+      "datasetId": "car-sharing",
+      "health": "reachable",
+      "id": "car-sharing.carsharing-suedtirol.cars-timeseries",
+      "lifecycle": "deprecated",
+      "mediaType": "application/json",
+      "nature": "realtime",
+      "standard": {
+        "entity": "CarsharingCar",
+        "name": "opendatahub-timeseries",
+        "version": "v2"
+      },
+      "title": {
+        "en": "Car sharing cars by Car Sharing Südtirol Alto Adige, timeseries"
+      }
+    },
+    {
+      "accessURL": "https://mobility.api.opendatahub.com/v2/flat/CarsharingStation?where=sorigin.in.(HAL-API,CARSHARINGBZ)",
+      "closed": false,
+      "datasetId": "car-sharing",
+      "health": "reachable",
+      "id": "car-sharing.carsharing-suedtirol.static",
+      "lifecycle": "deprecated",
+      "mediaType": "application/json",
+      "nature": "static",
+      "standard": {
+        "entity": "CarsharingStation",
+        "name": "opendatahub-timeseries",
+        "version": "v2"
+      },
+      "title": {
+        "en": "Car sharing stations by Car Sharing Südtirol Alto Adige, static"
+      }
+    },
+    {
+      "accessURL": "https://mobility.api.opendatahub.com/v2/flat/CarsharingStation/*/latest?where=sorigin.in.(HAL-API,CARSHARINGBZ)",
+      "closed": false,
+      "datasetId": "car-sharing",
+      "health": "reachable",
+      "id": "car-sharing.carsharing-suedtirol.timeseries",
+      "lifecycle": "deprecated",
+      "mediaType": "application/json",
+      "nature": "realtime",
+      "standard": {
+        "entity": "CarsharingStation",
+        "name": "opendatahub-timeseries",
+        "version": "v2"
+      },
+      "title": {
+        "en": "Car sharing stations by Car Sharing Südtirol Alto Adige, timeseries"
+      }
+    },
+    {
+      "accessURL": "https://mobility.api.opendatahub.com/v2/flat/CarpoolingHub?where=sorigin.eq.FLOOTA",
+      "closed": false,
+      "datasetId": "carpooling",
+      "health": "reachable",
+      "id": "carpooling.floota.hubs-static",
+      "lifecycle": "deprecated",
+      "mediaType": "application/json",
+      "nature": "static",
+      "standard": {
+        "entity": "CarpoolingHub",
+        "name": "opendatahub-timeseries",
+        "version": "v2"
+      },
+      "title": {
+        "en": "Carpooling hubs by Inno.vie, static"
+      }
+    },
+    {
+      "accessURL": "https://mobility.api.opendatahub.com/v2/flat/CarpoolingService?where=sorigin.eq.FLOOTA",
+      "closed": false,
+      "datasetId": "carpooling",
+      "health": "reachable",
+      "id": "carpooling.floota.services-static",
+      "lifecycle": "deprecated",
+      "mediaType": "application/json",
+      "nature": "static",
+      "standard": {
+        "entity": "CarpoolingService",
+        "name": "opendatahub-timeseries",
+        "version": "v2"
+      },
+      "title": {
+        "en": "Carpooling services by Inno.vie, static"
+      }
+    },
+    {
+      "accessURL": "https://mobility.api.opendatahub.com/v2/flat/CarpoolingService/*/latest?where=sorigin.eq.FLOOTA",
+      "closed": false,
+      "datasetId": "carpooling",
+      "health": "reachable",
+      "id": "carpooling.floota.services-timeseries",
+      "lifecycle": "deprecated",
+      "mediaType": "application/json",
+      "nature": "realtime",
+      "standard": {
+        "entity": "CarpoolingService",
+        "name": "opendatahub-timeseries",
+        "version": "v2"
+      },
+      "title": {
+        "en": "Carpooling services by Inno.vie, timeseries"
+      }
+    },
+    {
+      "accessURL": "https://tourism.api.opendatahub.com/v1/ODHActivityPoi?tagfilter=craft&source=lts",
       "closed": false,
       "datasetId": "craft",
       "health": "reachable",
-      "id": "craft.pois",
+      "id": "craft.lts",
       "lifecycle": "supported",
       "mediaType": "application/json",
       "nature": "static",
@@ -177,15 +1437,69 @@
         "version": "v1"
       },
       "title": {
-        "en": "Craft"
+        "en": "Craft by LTS"
       }
     },
     {
-      "accessURL": "https://tourism.api.opendatahub.com/v1/ODHActivityPoi?rawfilter=in(TagIds.%5B%5D,%27crosscountry%20skitrack%27)",
+      "accessURL": "https://mobility.api.opendatahub.com/v2/flat/Culture?where=sorigin.eq.1aJW6sEGo40hWeL_B2yK4N7CIGwRlmwVpAkwqxjF1ruA",
+      "closed": false,
+      "datasetId": "creative-industries",
+      "health": "reachable",
+      "id": "creative-industries.noi.culture-static",
+      "lifecycle": "supported",
+      "mediaType": "application/json",
+      "nature": "static",
+      "standard": {
+        "entity": "Culture",
+        "name": "opendatahub-timeseries",
+        "version": "v2"
+      },
+      "title": {
+        "en": "Culture rooms by NOI Techpark, static"
+      }
+    },
+    {
+      "accessURL": "https://mobility.api.opendatahub.com/v2/flat/Culture/*/latest?where=sorigin.eq.1aJW6sEGo40hWeL_B2yK4N7CIGwRlmwVpAkwqxjF1ruA",
+      "closed": false,
+      "datasetId": "creative-industries",
+      "health": "reachable",
+      "id": "creative-industries.noi.culture-timeseries",
+      "lifecycle": "supported",
+      "mediaType": "application/json",
+      "nature": "realtime",
+      "standard": {
+        "entity": "Culture",
+        "name": "opendatahub-timeseries",
+        "version": "v2"
+      },
+      "title": {
+        "en": "Culture rooms by NOI Techpark, timeseries"
+      }
+    },
+    {
+      "accessURL": "https://mobility.api.opendatahub.com/v2/flat/CreativeIndustry?where=sorigin.in.(1I5Zj7JHprwLhzl9ktXJO-7v7x3rh1ysGbiblZgZYCXU,1aJW6sEGo40hWeL_B2yK4N7CIGwRlmwVpAkwqxjF1ruA)",
+      "closed": false,
+      "datasetId": "creative-industries",
+      "health": "reachable",
+      "id": "creative-industries.noi.static",
+      "lifecycle": "supported",
+      "mediaType": "application/json",
+      "nature": "static",
+      "standard": {
+        "entity": "CreativeIndustry",
+        "name": "opendatahub-timeseries",
+        "version": "v2"
+      },
+      "title": {
+        "en": "Creative industries by NOI Techpark, static"
+      }
+    },
+    {
+      "accessURL": "https://tourism.api.opendatahub.com/v1/ODHActivityPoi?rawfilter=in(TagIds.%5B%5D,%27crosscountry%20skitrack%27)&source=lts",
       "closed": false,
       "datasetId": "cross-country-ski-tracks",
       "health": "reachable",
-      "id": "cross-country-ski-tracks.pois",
+      "id": "cross-country-ski-tracks.lts",
       "lifecycle": "supported",
       "mediaType": "application/json",
       "nature": "static",
@@ -195,15 +1509,15 @@
         "version": "v1"
       },
       "title": {
-        "en": "Cross-country ski tracks"
+        "en": "Cross-country ski tracks by LTS"
       }
     },
     {
-      "accessURL": "https://tourism.api.opendatahub.com/v1/ODHActivityPoi?tagfilter=culture%20and%20sights",
+      "accessURL": "https://tourism.api.opendatahub.com/v1/ODHActivityPoi?tagfilter=culture%20and%20sights&source=lts",
       "closed": false,
       "datasetId": "culture-and-sights",
       "health": "reachable",
-      "id": "culture-and-sights.pois",
+      "id": "culture-and-sights.lts",
       "lifecycle": "supported",
       "mediaType": "application/json",
       "nature": "static",
@@ -213,15 +1527,33 @@
         "version": "v1"
       },
       "title": {
-        "en": "Culture and sights"
+        "en": "Culture and sights by LTS"
       }
     },
     {
-      "accessURL": "https://tourism.api.opendatahub.com/v1/ODHActivityPoi?tagfilter=cycling",
-      "closed": true,
+      "accessURL": "https://tourism.api.opendatahub.com/v1/SpatialData?tagfilter=cycling&source=dservices3.arcgis.com",
+      "closed": false,
       "datasetId": "cycling-routes",
       "health": "reachable",
-      "id": "cycling-routes.pois",
+      "id": "cycling-routes.land-tirol",
+      "lifecycle": "supported",
+      "mediaType": "application/json",
+      "nature": "static",
+      "standard": {
+        "entity": "SpatialData",
+        "name": "opendatahub-content",
+        "version": "v1"
+      },
+      "title": {
+        "en": "Cycling routes by Land Tirol"
+      }
+    },
+    {
+      "accessURL": "https://tourism.api.opendatahub.com/v1/ODHActivityPoi?tagfilter=cycling&source=lts",
+      "closed": false,
+      "datasetId": "cycling-routes",
+      "health": "reachable",
+      "id": "cycling-routes.lts",
       "lifecycle": "supported",
       "mediaType": "application/json",
       "nature": "static",
@@ -231,15 +1563,51 @@
         "version": "v1"
       },
       "title": {
-        "en": "Cycling routes"
+        "en": "Cycling routes by LTS"
       }
     },
     {
-      "accessURL": "https://tourism.api.opendatahub.com/v1/ODHActivityPoi?rawfilter=in(TagIds.%5B%5D,%27doctors%20pharmacies%27)",
+      "accessURL": "https://tourism.api.opendatahub.com/v1/SpatialData?tagfilter=cycling&source=civis.geoserver",
+      "closed": false,
+      "datasetId": "cycling-routes",
+      "health": "reachable",
+      "id": "cycling-routes.province-bolzano",
+      "lifecycle": "supported",
+      "mediaType": "application/json",
+      "nature": "static",
+      "standard": {
+        "entity": "SpatialData",
+        "name": "opendatahub-content",
+        "version": "v1"
+      },
+      "title": {
+        "en": "Cycling routes by Province of Bolzano"
+      }
+    },
+    {
+      "accessURL": "https://tourism.api.opendatahub.com/v1/SpatialData?tagfilter=cycling&source=siat.provincia.tn.it",
+      "closed": false,
+      "datasetId": "cycling-routes",
+      "health": "reachable",
+      "id": "cycling-routes.province-trento",
+      "lifecycle": "supported",
+      "mediaType": "application/json",
+      "nature": "static",
+      "standard": {
+        "entity": "SpatialData",
+        "name": "opendatahub-content",
+        "version": "v1"
+      },
+      "title": {
+        "en": "Cycling routes by Province of Trento"
+      }
+    },
+    {
+      "accessURL": "https://tourism.api.opendatahub.com/v1/ODHActivityPoi?rawfilter=in(TagIds.%5B%5D,%27doctors%20pharmacies%27)&source=lts",
       "closed": false,
       "datasetId": "doctors-and-pharmacies",
       "health": "reachable",
-      "id": "doctors-and-pharmacies.pois",
+      "id": "doctors-and-pharmacies.lts",
       "lifecycle": "supported",
       "mediaType": "application/json",
       "nature": "static",
@@ -249,15 +1617,15 @@
         "version": "v1"
       },
       "title": {
-        "en": "Doctors and pharmacies"
+        "en": "Doctors and pharmacies by LTS"
       }
     },
     {
-      "accessURL": "https://tourism.api.opendatahub.com/v1/ODHActivityPoi?tagfilter=electric%20charging%20stations",
+      "accessURL": "https://tourism.api.opendatahub.com/v1/ODHActivityPoi?tagfilter=electric%20charging%20stations&source=alperia",
       "closed": false,
       "datasetId": "e-charging-plug-accessibility",
       "health": "reachable",
-      "id": "e-charging-plug-accessibility.pois",
+      "id": "e-charging-plug-accessibility.alperia",
       "lifecycle": "supported",
       "mediaType": "application/json",
       "nature": "static",
@@ -267,15 +1635,195 @@
         "version": "v1"
       },
       "title": {
-        "en": "E-charging plug accessibility"
+        "en": "E-charging plug accessibility by Alperia"
       }
     },
     {
-      "accessURL": "https://mobility.api.opendatahub.com/v2/flat/EChargingStation",
+      "accessURL": "https://tourism.api.opendatahub.com/v1/ODHActivityPoi?tagfilter=electric%20charging%20stations&source=echargingspreadsheet",
+      "closed": false,
+      "datasetId": "e-charging-plug-accessibility",
+      "health": "reachable",
+      "id": "e-charging-plug-accessibility.echargingspreadsheet",
+      "lifecycle": "supported",
+      "mediaType": "application/json",
+      "nature": "static",
+      "standard": {
+        "entity": "ODHActivityPoi",
+        "name": "opendatahub-content",
+        "version": "v1"
+      },
+      "title": {
+        "en": "E-charging plug accessibility by various charging operators"
+      }
+    },
+    {
+      "accessURL": "https://tourism.api.opendatahub.com/v1/ODHActivityPoi?tagfilter=electric%20charging%20stations&source=lts",
+      "closed": false,
+      "datasetId": "e-charging-plug-accessibility",
+      "health": "reachable",
+      "id": "e-charging-plug-accessibility.lts",
+      "lifecycle": "supported",
+      "mediaType": "application/json",
+      "nature": "static",
+      "standard": {
+        "entity": "ODHActivityPoi",
+        "name": "opendatahub-content",
+        "version": "v1"
+      },
+      "title": {
+        "en": "E-charging plug accessibility by LTS"
+      }
+    },
+    {
+      "accessURL": "https://tourism.api.opendatahub.com/v1/ODHActivityPoi?tagfilter=electric%20charging%20stations&rawfilter=eq(Source,%27neogy%27)",
+      "closed": false,
+      "datasetId": "e-charging-plug-accessibility",
+      "health": "reachable",
+      "id": "e-charging-plug-accessibility.neogy",
+      "lifecycle": "supported",
+      "mediaType": "application/json",
+      "nature": "static",
+      "standard": {
+        "entity": "ODHActivityPoi",
+        "name": "opendatahub-content",
+        "version": "v1"
+      },
+      "title": {
+        "en": "E-charging plug accessibility by Neogy"
+      }
+    },
+    {
+      "accessURL": "https://tourism.api.opendatahub.com/v1/ODHActivityPoi?tagfilter=electric%20charging%20stations&source=route220",
+      "closed": false,
+      "datasetId": "e-charging-plug-accessibility",
+      "health": "reachable",
+      "id": "e-charging-plug-accessibility.route220",
+      "lifecycle": "supported",
+      "mediaType": "application/json",
+      "nature": "static",
+      "standard": {
+        "entity": "ODHActivityPoi",
+        "name": "opendatahub-content",
+        "version": "v1"
+      },
+      "title": {
+        "en": "E-charging plug accessibility by Route220"
+      }
+    },
+    {
+      "accessURL": "https://mobility.api.opendatahub.com/v2/flat/EChargingPlug?where=sorigin.eq.ALPERIA",
       "closed": false,
       "datasetId": "e-charging-stations",
       "health": "reachable",
-      "id": "e-charging-stations.inventory",
+      "id": "e-charging-stations.alperia.plugs-static",
+      "lifecycle": "deprecated",
+      "mediaType": "application/json",
+      "nature": "static",
+      "standard": {
+        "entity": "EChargingPlug",
+        "name": "opendatahub-timeseries",
+        "version": "v2"
+      },
+      "title": {
+        "en": "E-charging plugs by Alperia, static"
+      }
+    },
+    {
+      "accessURL": "https://mobility.api.opendatahub.com/v2/flat/EChargingPlug/*/latest?where=sorigin.eq.ALPERIA",
+      "closed": false,
+      "datasetId": "e-charging-stations",
+      "health": "reachable",
+      "id": "e-charging-stations.alperia.plugs-timeseries",
+      "lifecycle": "deprecated",
+      "mediaType": "application/json",
+      "nature": "realtime",
+      "standard": {
+        "entity": "EChargingPlug",
+        "name": "opendatahub-timeseries",
+        "version": "v2"
+      },
+      "title": {
+        "en": "E-charging plugs by Alperia, timeseries"
+      }
+    },
+    {
+      "accessURL": "https://mobility.api.opendatahub.com/v2/flat/EChargingStation?where=sorigin.eq.ALPERIA",
+      "closed": false,
+      "datasetId": "e-charging-stations",
+      "health": "reachable",
+      "id": "e-charging-stations.alperia.static",
+      "lifecycle": "deprecated",
+      "mediaType": "application/json",
+      "nature": "static",
+      "standard": {
+        "entity": "EChargingStation",
+        "name": "opendatahub-timeseries",
+        "version": "v2"
+      },
+      "title": {
+        "en": "E-charging stations by Alperia, static"
+      }
+    },
+    {
+      "accessURL": "https://mobility.api.opendatahub.com/v2/flat/EChargingStation/*/latest?where=sorigin.eq.ALPERIA",
+      "closed": false,
+      "datasetId": "e-charging-stations",
+      "health": "reachable",
+      "id": "e-charging-stations.alperia.timeseries",
+      "lifecycle": "deprecated",
+      "mediaType": "application/json",
+      "nature": "realtime",
+      "standard": {
+        "entity": "EChargingStation",
+        "name": "opendatahub-timeseries",
+        "version": "v2"
+      },
+      "title": {
+        "en": "E-charging stations by Alperia, timeseries"
+      }
+    },
+    {
+      "accessURL": "https://mobility.api.opendatahub.com/v2/flat/EChargingPlug?where=sorigin.eq.BFE",
+      "closed": false,
+      "datasetId": "e-charging-stations",
+      "health": "reachable",
+      "id": "e-charging-stations.bfe.plugs-static",
+      "lifecycle": "supported",
+      "mediaType": "application/json",
+      "nature": "static",
+      "standard": {
+        "entity": "EChargingPlug",
+        "name": "opendatahub-timeseries",
+        "version": "v2"
+      },
+      "title": {
+        "en": "E-charging plugs by the Swiss Federal Office of Energy, static"
+      }
+    },
+    {
+      "accessURL": "https://mobility.api.opendatahub.com/v2/flat/EChargingPlug/*/latest?where=sorigin.eq.BFE",
+      "closed": false,
+      "datasetId": "e-charging-stations",
+      "health": "reachable",
+      "id": "e-charging-stations.bfe.plugs-timeseries",
+      "lifecycle": "supported",
+      "mediaType": "application/json",
+      "nature": "realtime",
+      "standard": {
+        "entity": "EChargingPlug",
+        "name": "opendatahub-timeseries",
+        "version": "v2"
+      },
+      "title": {
+        "en": "E-charging plugs by the Swiss Federal Office of Energy, timeseries"
+      }
+    },
+    {
+      "accessURL": "https://mobility.api.opendatahub.com/v2/flat/EChargingStation?where=sorigin.eq.BFE",
+      "closed": false,
+      "datasetId": "e-charging-stations",
+      "health": "reachable",
+      "id": "e-charging-stations.bfe.static",
       "lifecycle": "supported",
       "mediaType": "application/json",
       "nature": "static",
@@ -285,15 +1833,15 @@
         "version": "v2"
       },
       "title": {
-        "en": "E-charging stations, inventory"
+        "en": "E-charging stations by the Swiss Federal Office of Energy, static"
       }
     },
     {
-      "accessURL": "https://mobility.api.opendatahub.com/v2/flat/EChargingStation/*/latest",
+      "accessURL": "https://mobility.api.opendatahub.com/v2/flat/EChargingStation/*/latest?where=sorigin.eq.BFE",
       "closed": false,
       "datasetId": "e-charging-stations",
       "health": "reachable",
-      "id": "e-charging-stations.latest",
+      "id": "e-charging-stations.bfe.timeseries",
       "lifecycle": "supported",
       "mediaType": "application/json",
       "nature": "realtime",
@@ -303,15 +1851,501 @@
         "version": "v2"
       },
       "title": {
-        "en": "E-charging stations, latest availability"
+        "en": "E-charging stations by the Swiss Federal Office of Energy, timeseries"
       }
     },
     {
-      "accessURL": "https://tourism.api.opendatahub.com/v1/ODHActivityPoi?tagfilter=eating%20drinking",
+      "accessURL": "https://mobility.api.opendatahub.com/v2/flat/EChargingPlug?where=sorigin.in.(DRIWE,DRIWE-OCPI)",
+      "closed": false,
+      "datasetId": "e-charging-stations",
+      "health": "reachable",
+      "id": "e-charging-stations.driwe.plugs-static",
+      "lifecycle": "supported",
+      "mediaType": "application/json",
+      "nature": "static",
+      "standard": {
+        "entity": "EChargingPlug",
+        "name": "opendatahub-timeseries",
+        "version": "v2"
+      },
+      "title": {
+        "en": "E-charging plugs by Driwe, static"
+      }
+    },
+    {
+      "accessURL": "https://mobility.api.opendatahub.com/v2/flat/EChargingPlug/*/latest?where=sorigin.in.(DRIWE,DRIWE-OCPI)",
+      "closed": false,
+      "datasetId": "e-charging-stations",
+      "health": "reachable",
+      "id": "e-charging-stations.driwe.plugs-timeseries",
+      "lifecycle": "supported",
+      "mediaType": "application/json",
+      "nature": "realtime",
+      "standard": {
+        "entity": "EChargingPlug",
+        "name": "opendatahub-timeseries",
+        "version": "v2"
+      },
+      "title": {
+        "en": "E-charging plugs by Driwe, timeseries"
+      }
+    },
+    {
+      "accessURL": "https://mobility.api.opendatahub.com/v2/flat/EChargingStation?where=sorigin.in.(DRIWE,DRIWE-OCPI)",
+      "closed": false,
+      "datasetId": "e-charging-stations",
+      "health": "reachable",
+      "id": "e-charging-stations.driwe.static",
+      "lifecycle": "supported",
+      "mediaType": "application/json",
+      "nature": "static",
+      "standard": {
+        "entity": "EChargingStation",
+        "name": "opendatahub-timeseries",
+        "version": "v2"
+      },
+      "title": {
+        "en": "E-charging stations by Driwe, static"
+      }
+    },
+    {
+      "accessURL": "https://mobility.api.opendatahub.com/v2/flat/EChargingStation/*/latest?where=sorigin.in.(DRIWE,DRIWE-OCPI)",
+      "closed": false,
+      "datasetId": "e-charging-stations",
+      "health": "reachable",
+      "id": "e-charging-stations.driwe.timeseries",
+      "lifecycle": "supported",
+      "mediaType": "application/json",
+      "nature": "realtime",
+      "standard": {
+        "entity": "EChargingStation",
+        "name": "opendatahub-timeseries",
+        "version": "v2"
+      },
+      "title": {
+        "en": "E-charging stations by Driwe, timeseries"
+      }
+    },
+    {
+      "accessURL": "https://mobility.api.opendatahub.com/v2/flat/EChargingPlug?where=sorigin.eq.IIT",
+      "closed": false,
+      "datasetId": "e-charging-stations",
+      "health": "reachable",
+      "id": "e-charging-stations.iit.plugs-static",
+      "lifecycle": "supported",
+      "mediaType": "application/json",
+      "nature": "static",
+      "standard": {
+        "entity": "EChargingPlug",
+        "name": "opendatahub-timeseries",
+        "version": "v2"
+      },
+      "title": {
+        "en": "E-charging plugs by H2 Suedtirol Alto Adige, static"
+      }
+    },
+    {
+      "accessURL": "https://mobility.api.opendatahub.com/v2/flat/EChargingPlug/*/latest?where=sorigin.eq.IIT",
+      "closed": false,
+      "datasetId": "e-charging-stations",
+      "health": "reachable",
+      "id": "e-charging-stations.iit.plugs-timeseries",
+      "lifecycle": "supported",
+      "mediaType": "application/json",
+      "nature": "realtime",
+      "standard": {
+        "entity": "EChargingPlug",
+        "name": "opendatahub-timeseries",
+        "version": "v2"
+      },
+      "title": {
+        "en": "E-charging plugs by H2 Suedtirol Alto Adige, timeseries"
+      }
+    },
+    {
+      "accessURL": "https://mobility.api.opendatahub.com/v2/flat/EChargingStation?where=sorigin.eq.IIT",
+      "closed": false,
+      "datasetId": "e-charging-stations",
+      "health": "reachable",
+      "id": "e-charging-stations.iit.static",
+      "lifecycle": "supported",
+      "mediaType": "application/json",
+      "nature": "static",
+      "standard": {
+        "entity": "EChargingStation",
+        "name": "opendatahub-timeseries",
+        "version": "v2"
+      },
+      "title": {
+        "en": "E-charging stations by H2 Suedtirol Alto Adige, static"
+      }
+    },
+    {
+      "accessURL": "https://mobility.api.opendatahub.com/v2/flat/EChargingStation/*/latest?where=sorigin.eq.IIT",
+      "closed": false,
+      "datasetId": "e-charging-stations",
+      "health": "reachable",
+      "id": "e-charging-stations.iit.timeseries",
+      "lifecycle": "supported",
+      "mediaType": "application/json",
+      "nature": "realtime",
+      "standard": {
+        "entity": "EChargingStation",
+        "name": "opendatahub-timeseries",
+        "version": "v2"
+      },
+      "title": {
+        "en": "E-charging stations by H2 Suedtirol Alto Adige, timeseries"
+      }
+    },
+    {
+      "accessURL": "https://mobility.api.opendatahub.com/v2/flat/EChargingPlug?where=sorigin.eq.Neogy-AMPECO",
+      "closed": false,
+      "datasetId": "e-charging-stations",
+      "health": "reachable",
+      "id": "e-charging-stations.neogy-ampeco.plugs-static",
+      "lifecycle": "supported",
+      "mediaType": "application/json",
+      "nature": "static",
+      "standard": {
+        "entity": "EChargingPlug",
+        "name": "opendatahub-timeseries",
+        "version": "v2"
+      },
+      "title": {
+        "en": "E-charging plugs by Neogy (AMPECO), static"
+      }
+    },
+    {
+      "accessURL": "https://mobility.api.opendatahub.com/v2/flat/EChargingPlug/*/latest?where=sorigin.eq.Neogy-AMPECO",
+      "closed": false,
+      "datasetId": "e-charging-stations",
+      "health": "reachable",
+      "id": "e-charging-stations.neogy-ampeco.plugs-timeseries",
+      "lifecycle": "supported",
+      "mediaType": "application/json",
+      "nature": "realtime",
+      "standard": {
+        "entity": "EChargingPlug",
+        "name": "opendatahub-timeseries",
+        "version": "v2"
+      },
+      "title": {
+        "en": "E-charging plugs by Neogy (AMPECO), timeseries"
+      }
+    },
+    {
+      "accessURL": "https://mobility.api.opendatahub.com/v2/flat/EChargingStation?where=sorigin.eq.Neogy-AMPECO",
+      "closed": false,
+      "datasetId": "e-charging-stations",
+      "health": "reachable",
+      "id": "e-charging-stations.neogy-ampeco.static",
+      "lifecycle": "supported",
+      "mediaType": "application/json",
+      "nature": "static",
+      "standard": {
+        "entity": "EChargingStation",
+        "name": "opendatahub-timeseries",
+        "version": "v2"
+      },
+      "title": {
+        "en": "E-charging stations by Neogy (AMPECO), static"
+      }
+    },
+    {
+      "accessURL": "https://mobility.api.opendatahub.com/v2/flat/EChargingStation/*/latest?where=sorigin.eq.Neogy-AMPECO",
+      "closed": false,
+      "datasetId": "e-charging-stations",
+      "health": "reachable",
+      "id": "e-charging-stations.neogy-ampeco.timeseries",
+      "lifecycle": "supported",
+      "mediaType": "application/json",
+      "nature": "realtime",
+      "standard": {
+        "entity": "EChargingStation",
+        "name": "opendatahub-timeseries",
+        "version": "v2"
+      },
+      "title": {
+        "en": "E-charging stations by Neogy (AMPECO), timeseries"
+      }
+    },
+    {
+      "accessURL": "https://mobility.api.opendatahub.com/v2/flat/EChargingPlug?where=sorigin.eq.Neogy",
+      "closed": false,
+      "datasetId": "e-charging-stations",
+      "health": "reachable",
+      "id": "e-charging-stations.neogy.plugs-static",
+      "lifecycle": "deprecated",
+      "mediaType": "application/json",
+      "nature": "static",
+      "standard": {
+        "entity": "EChargingPlug",
+        "name": "opendatahub-timeseries",
+        "version": "v2"
+      },
+      "title": {
+        "en": "E-charging plugs by Neogy, static"
+      }
+    },
+    {
+      "accessURL": "https://mobility.api.opendatahub.com/v2/flat/EChargingPlug/*/latest?where=sorigin.eq.Neogy",
+      "closed": false,
+      "datasetId": "e-charging-stations",
+      "health": "reachable",
+      "id": "e-charging-stations.neogy.plugs-timeseries",
+      "lifecycle": "deprecated",
+      "mediaType": "application/json",
+      "nature": "realtime",
+      "standard": {
+        "entity": "EChargingPlug",
+        "name": "opendatahub-timeseries",
+        "version": "v2"
+      },
+      "title": {
+        "en": "E-charging plugs by Neogy, timeseries"
+      }
+    },
+    {
+      "accessURL": "https://mobility.api.opendatahub.com/v2/flat/EChargingStation?where=sorigin.eq.Neogy",
+      "closed": false,
+      "datasetId": "e-charging-stations",
+      "health": "reachable",
+      "id": "e-charging-stations.neogy.static",
+      "lifecycle": "deprecated",
+      "mediaType": "application/json",
+      "nature": "static",
+      "standard": {
+        "entity": "EChargingStation",
+        "name": "opendatahub-timeseries",
+        "version": "v2"
+      },
+      "title": {
+        "en": "E-charging stations by Neogy, static"
+      }
+    },
+    {
+      "accessURL": "https://mobility.api.opendatahub.com/v2/flat/EChargingStation/*/latest?where=sorigin.eq.Neogy",
+      "closed": false,
+      "datasetId": "e-charging-stations",
+      "health": "reachable",
+      "id": "e-charging-stations.neogy.timeseries",
+      "lifecycle": "deprecated",
+      "mediaType": "application/json",
+      "nature": "realtime",
+      "standard": {
+        "entity": "EChargingStation",
+        "name": "opendatahub-timeseries",
+        "version": "v2"
+      },
+      "title": {
+        "en": "E-charging stations by Neogy, timeseries"
+      }
+    },
+    {
+      "accessURL": "https://mobility.api.opendatahub.com/v2/flat/EChargingPlug?where=sorigin.eq.Nevicam",
+      "closed": false,
+      "datasetId": "e-charging-stations",
+      "health": "reachable",
+      "id": "e-charging-stations.nevicam.plugs-static",
+      "lifecycle": "deprecated",
+      "mediaType": "application/json",
+      "nature": "static",
+      "standard": {
+        "entity": "EChargingPlug",
+        "name": "opendatahub-timeseries",
+        "version": "v2"
+      },
+      "title": {
+        "en": "E-charging plugs by Nevicam, static"
+      }
+    },
+    {
+      "accessURL": "https://mobility.api.opendatahub.com/v2/flat/EChargingPlug/*/latest?where=sorigin.eq.Nevicam",
+      "closed": false,
+      "datasetId": "e-charging-stations",
+      "health": "reachable",
+      "id": "e-charging-stations.nevicam.plugs-timeseries",
+      "lifecycle": "deprecated",
+      "mediaType": "application/json",
+      "nature": "realtime",
+      "standard": {
+        "entity": "EChargingPlug",
+        "name": "opendatahub-timeseries",
+        "version": "v2"
+      },
+      "title": {
+        "en": "E-charging plugs by Nevicam, timeseries"
+      }
+    },
+    {
+      "accessURL": "https://mobility.api.opendatahub.com/v2/flat/EChargingStation?where=sorigin.eq.Nevicam",
+      "closed": false,
+      "datasetId": "e-charging-stations",
+      "health": "reachable",
+      "id": "e-charging-stations.nevicam.static",
+      "lifecycle": "deprecated",
+      "mediaType": "application/json",
+      "nature": "static",
+      "standard": {
+        "entity": "EChargingStation",
+        "name": "opendatahub-timeseries",
+        "version": "v2"
+      },
+      "title": {
+        "en": "E-charging stations by Nevicam, static"
+      }
+    },
+    {
+      "accessURL": "https://mobility.api.opendatahub.com/v2/flat/EChargingStation/*/latest?where=sorigin.eq.Nevicam",
+      "closed": false,
+      "datasetId": "e-charging-stations",
+      "health": "reachable",
+      "id": "e-charging-stations.nevicam.timeseries",
+      "lifecycle": "deprecated",
+      "mediaType": "application/json",
+      "nature": "realtime",
+      "standard": {
+        "entity": "EChargingStation",
+        "name": "opendatahub-timeseries",
+        "version": "v2"
+      },
+      "title": {
+        "en": "E-charging stations by Nevicam, timeseries"
+      }
+    },
+    {
+      "accessURL": "https://mobility.api.opendatahub.com/v2/flat/EChargingPlug?where=sorigin.eq.route220",
+      "closed": false,
+      "datasetId": "e-charging-stations",
+      "health": "reachable",
+      "id": "e-charging-stations.route220.plugs-static",
+      "lifecycle": "supported",
+      "mediaType": "application/json",
+      "nature": "static",
+      "standard": {
+        "entity": "EChargingPlug",
+        "name": "opendatahub-timeseries",
+        "version": "v2"
+      },
+      "title": {
+        "en": "E-charging plugs by Route220, static"
+      }
+    },
+    {
+      "accessURL": "https://mobility.api.opendatahub.com/v2/flat/EChargingPlug/*/latest?where=sorigin.eq.route220",
+      "closed": false,
+      "datasetId": "e-charging-stations",
+      "health": "reachable",
+      "id": "e-charging-stations.route220.plugs-timeseries",
+      "lifecycle": "supported",
+      "mediaType": "application/json",
+      "nature": "realtime",
+      "standard": {
+        "entity": "EChargingPlug",
+        "name": "opendatahub-timeseries",
+        "version": "v2"
+      },
+      "title": {
+        "en": "E-charging plugs by Route220, timeseries"
+      }
+    },
+    {
+      "accessURL": "https://mobility.api.opendatahub.com/v2/flat/EChargingStation?where=sorigin.eq.route220",
+      "closed": false,
+      "datasetId": "e-charging-stations",
+      "health": "reachable",
+      "id": "e-charging-stations.route220.static",
+      "lifecycle": "supported",
+      "mediaType": "application/json",
+      "nature": "static",
+      "standard": {
+        "entity": "EChargingStation",
+        "name": "opendatahub-timeseries",
+        "version": "v2"
+      },
+      "title": {
+        "en": "E-charging stations by Route220, static"
+      }
+    },
+    {
+      "accessURL": "https://mobility.api.opendatahub.com/v2/flat/EChargingStation/*/latest?where=sorigin.eq.route220",
+      "closed": false,
+      "datasetId": "e-charging-stations",
+      "health": "reachable",
+      "id": "e-charging-stations.route220.timeseries",
+      "lifecycle": "supported",
+      "mediaType": "application/json",
+      "nature": "realtime",
+      "standard": {
+        "entity": "EChargingStation",
+        "name": "opendatahub-timeseries",
+        "version": "v2"
+      },
+      "title": {
+        "en": "E-charging stations by Route220, timeseries"
+      }
+    },
+    {
+      "accessURL": "https://mobility.api.opendatahub.com/v2/flat/EChargingPlug?where=sorigin.eq.1ucCQzAVGmvyRpeq-lIPffALQaWcG4LfPakc2mjt79fY",
+      "closed": false,
+      "datasetId": "e-charging-stations",
+      "health": "reachable",
+      "id": "e-charging-stations.various-operators.plugs-static",
+      "lifecycle": "supported",
+      "mediaType": "application/json",
+      "nature": "static",
+      "standard": {
+        "entity": "EChargingPlug",
+        "name": "opendatahub-timeseries",
+        "version": "v2"
+      },
+      "title": {
+        "en": "E-charging plugs by various charging operators, static"
+      }
+    },
+    {
+      "accessURL": "https://mobility.api.opendatahub.com/v2/flat/EChargingStation?where=sorigin.eq.1ucCQzAVGmvyRpeq-lIPffALQaWcG4LfPakc2mjt79fY",
+      "closed": false,
+      "datasetId": "e-charging-stations",
+      "health": "reachable",
+      "id": "e-charging-stations.various-operators.static",
+      "lifecycle": "supported",
+      "mediaType": "application/json",
+      "nature": "static",
+      "standard": {
+        "entity": "EChargingStation",
+        "name": "opendatahub-timeseries",
+        "version": "v2"
+      },
+      "title": {
+        "en": "E-charging stations by various charging operators, static"
+      }
+    },
+    {
+      "accessURL": "https://tourism.api.opendatahub.com/v1/ODHActivityPoi?tagfilter=eating%20drinking&source=idm",
+      "closed": true,
+      "datasetId": "eating-and-drinking",
+      "health": "reachable",
+      "id": "eating-and-drinking.idm",
+      "lifecycle": "supported",
+      "mediaType": "application/json",
+      "nature": "static",
+      "standard": {
+        "entity": "ODHActivityPoi",
+        "name": "opendatahub-content",
+        "version": "v1"
+      },
+      "title": {
+        "en": "Eating and drinking by IDM"
+      }
+    },
+    {
+      "accessURL": "https://tourism.api.opendatahub.com/v1/ODHActivityPoi?tagfilter=eating%20drinking&source=lts",
       "closed": false,
       "datasetId": "eating-and-drinking",
       "health": "reachable",
-      "id": "eating-and-drinking.pois",
+      "id": "eating-and-drinking.lts",
       "lifecycle": "supported",
       "mediaType": "application/json",
       "nature": "static",
@@ -321,15 +2355,267 @@
         "version": "v1"
       },
       "title": {
-        "en": "Eating and drinking"
+        "en": "Eating and drinking by LTS"
       }
     },
     {
-      "accessURL": "https://tourism.api.opendatahub.com/v1/ODHActivityPoi?tagfilter=gastronomy",
+      "accessURL": "https://tourism.api.opendatahub.com/v1/ODHActivityPoi?tagfilter=eating%20drinking&source=suedtirolwein",
+      "closed": false,
+      "datasetId": "eating-and-drinking",
+      "health": "reachable",
+      "id": "eating-and-drinking.suedtirolwein",
+      "lifecycle": "supported",
+      "mediaType": "application/json",
+      "nature": "static",
+      "standard": {
+        "entity": "ODHActivityPoi",
+        "name": "opendatahub-content",
+        "version": "v1"
+      },
+      "title": {
+        "en": "Eating and drinking by Suedtirol Wein"
+      }
+    },
+    {
+      "accessURL": "https://tourism.api.opendatahub.com/v1/Event?source=drin",
+      "closed": false,
+      "datasetId": "events",
+      "health": "reachable",
+      "id": "events.drin",
+      "lifecycle": "supported",
+      "mediaType": "application/json",
+      "nature": "static",
+      "standard": {
+        "entity": "Event",
+        "name": "opendatahub-content",
+        "version": "v1"
+      },
+      "title": {
+        "en": "Events by DRIN"
+      }
+    },
+    {
+      "accessURL": "https://tourism.api.opendatahub.com/v1/Event?source=ebms",
+      "closed": false,
+      "datasetId": "events",
+      "health": "reachable",
+      "id": "events.ebms",
+      "lifecycle": "supported",
+      "mediaType": "application/json",
+      "nature": "static",
+      "standard": {
+        "entity": "Event",
+        "name": "opendatahub-content",
+        "version": "v1"
+      },
+      "title": {
+        "en": "Events by Eurac Research (EBMS)"
+      }
+    },
+    {
+      "accessURL": "https://tourism.api.opendatahub.com/v1/EventShort?source=eurac",
+      "closed": false,
+      "datasetId": "events",
+      "health": "reachable",
+      "id": "events.eurac.short",
+      "lifecycle": "deprecated",
+      "mediaType": "application/json",
+      "nature": "static",
+      "standard": {
+        "entity": "EventShort",
+        "name": "opendatahub-content",
+        "version": "v1"
+      },
+      "title": {
+        "en": "Short events by Eurac Research"
+      }
+    },
+    {
+      "accessURL": "https://tourism.api.opendatahub.com/v1/Event?source=lts",
+      "closed": false,
+      "datasetId": "events",
+      "health": "reachable",
+      "id": "events.lts",
+      "lifecycle": "supported",
+      "mediaType": "application/json",
+      "nature": "static",
+      "standard": {
+        "entity": "Event",
+        "name": "opendatahub-content",
+        "version": "v1"
+      },
+      "title": {
+        "en": "Events by LTS"
+      }
+    },
+    {
+      "accessURL": "https://tourism.api.opendatahub.com/v1/Event?source=momentus",
+      "closed": false,
+      "datasetId": "events",
+      "health": "reachable",
+      "id": "events.momentus",
+      "lifecycle": "supported",
+      "mediaType": "application/json",
+      "nature": "static",
+      "standard": {
+        "entity": "Event",
+        "name": "opendatahub-content",
+        "version": "v1"
+      },
+      "title": {
+        "en": "Events by Eurac Research (Momentus)"
+      }
+    },
+    {
+      "accessURL": "https://tourism.api.opendatahub.com/v1/Event?source=nobis",
+      "closed": false,
+      "datasetId": "events",
+      "health": "reachable",
+      "id": "events.nobis",
+      "lifecycle": "supported",
+      "mediaType": "application/json",
+      "nature": "static",
+      "standard": {
+        "entity": "Event",
+        "name": "opendatahub-content",
+        "version": "v1"
+      },
+      "title": {
+        "en": "Events by NOBIS"
+      }
+    },
+    {
+      "accessURL": "https://tourism.api.opendatahub.com/v1/EventShort?source=nobis",
+      "closed": false,
+      "datasetId": "events",
+      "health": "reachable",
+      "id": "events.nobis.short",
+      "lifecycle": "deprecated",
+      "mediaType": "application/json",
+      "nature": "static",
+      "standard": {
+        "entity": "EventShort",
+        "name": "opendatahub-content",
+        "version": "v1"
+      },
+      "title": {
+        "en": "Short events by NOBIS"
+      }
+    },
+    {
+      "accessURL": "https://tourism.api.opendatahub.com/v1/Event?source=noi",
+      "closed": false,
+      "datasetId": "events",
+      "health": "reachable",
+      "id": "events.noi",
+      "lifecycle": "supported",
+      "mediaType": "application/json",
+      "nature": "static",
+      "standard": {
+        "entity": "Event",
+        "name": "opendatahub-content",
+        "version": "v1"
+      },
+      "title": {
+        "en": "Events by NOI Techpark"
+      }
+    },
+    {
+      "accessURL": "https://tourism.api.opendatahub.com/v1/EventShort?source=noi",
+      "closed": false,
+      "datasetId": "events",
+      "health": "reachable",
+      "id": "events.noi.short",
+      "lifecycle": "deprecated",
+      "mediaType": "application/json",
+      "nature": "static",
+      "standard": {
+        "entity": "EventShort",
+        "name": "opendatahub-content",
+        "version": "v1"
+      },
+      "title": {
+        "en": "Short events by NOI Techpark"
+      }
+    },
+    {
+      "accessURL": "https://tourism.api.opendatahub.com/v1/Event?source=peer",
+      "closed": false,
+      "datasetId": "events",
+      "health": "reachable",
+      "id": "events.peer",
+      "lifecycle": "supported",
+      "mediaType": "application/json",
+      "nature": "static",
+      "standard": {
+        "entity": "Event",
+        "name": "opendatahub-content",
+        "version": "v1"
+      },
+      "title": {
+        "en": "Events by Peer"
+      }
+    },
+    {
+      "accessURL": "https://tourism.api.opendatahub.com/v1/Event?source=trevilab",
+      "closed": false,
+      "datasetId": "events",
+      "health": "reachable",
+      "id": "events.trevilab",
+      "lifecycle": "supported",
+      "mediaType": "application/json",
+      "nature": "static",
+      "standard": {
+        "entity": "Event",
+        "name": "opendatahub-content",
+        "version": "v1"
+      },
+      "title": {
+        "en": "Events by TreviLab"
+      }
+    },
+    {
+      "accessURL": "https://tourism.api.opendatahub.com/v1/Event?source=unibz",
+      "closed": false,
+      "datasetId": "events",
+      "health": "reachable",
+      "id": "events.unibz",
+      "lifecycle": "supported",
+      "mediaType": "application/json",
+      "nature": "static",
+      "standard": {
+        "entity": "Event",
+        "name": "opendatahub-content",
+        "version": "v1"
+      },
+      "title": {
+        "en": "Events by the Free University of Bozen-Bolzano"
+      }
+    },
+    {
+      "accessURL": "https://tourism.api.opendatahub.com/v1/EventShort?source=unibz",
+      "closed": false,
+      "datasetId": "events",
+      "health": "reachable",
+      "id": "events.unibz.short",
+      "lifecycle": "deprecated",
+      "mediaType": "application/json",
+      "nature": "static",
+      "standard": {
+        "entity": "EventShort",
+        "name": "opendatahub-content",
+        "version": "v1"
+      },
+      "title": {
+        "en": "Short events by the Free University of Bozen-Bolzano"
+      }
+    },
+    {
+      "accessURL": "https://tourism.api.opendatahub.com/v1/ODHActivityPoi?tagfilter=gastronomy&source=lts",
       "closed": false,
       "datasetId": "gastronomy",
       "health": "reachable",
-      "id": "gastronomy.pois",
+      "id": "gastronomy.lts",
       "lifecycle": "supported",
       "mediaType": "application/json",
       "nature": "static",
@@ -339,15 +2625,51 @@
         "version": "v1"
       },
       "title": {
-        "en": "Gastronomy"
+        "en": "Gastronomy by LTS"
       }
     },
     {
-      "accessURL": "https://tourism.api.opendatahub.com/v1/ODHActivityPoi?tagfilter=hiking",
+      "accessURL": "https://tourism.api.opendatahub.com/v1/ODHActivityPoi?tagfilter=gastronomy&source=suedtirolwein",
+      "closed": false,
+      "datasetId": "gastronomy",
+      "health": "reachable",
+      "id": "gastronomy.suedtirolwein",
+      "lifecycle": "supported",
+      "mediaType": "application/json",
+      "nature": "static",
+      "standard": {
+        "entity": "ODHActivityPoi",
+        "name": "opendatahub-content",
+        "version": "v1"
+      },
+      "title": {
+        "en": "Gastronomy by Suedtirol Wein"
+      }
+    },
+    {
+      "accessURL": "https://tourism.api.opendatahub.com/v1/ODHActivityPoi?tagfilter=hiking&source=idm",
+      "closed": true,
+      "datasetId": "hiking-trails",
+      "health": "reachable",
+      "id": "hiking-trails.idm",
+      "lifecycle": "supported",
+      "mediaType": "application/json",
+      "nature": "static",
+      "standard": {
+        "entity": "ODHActivityPoi",
+        "name": "opendatahub-content",
+        "version": "v1"
+      },
+      "title": {
+        "en": "Hiking trails by IDM"
+      }
+    },
+    {
+      "accessURL": "https://tourism.api.opendatahub.com/v1/ODHActivityPoi?tagfilter=hiking&source=lts",
       "closed": false,
       "datasetId": "hiking-trails",
       "health": "reachable",
-      "id": "hiking-trails.pois",
+      "id": "hiking-trails.lts",
       "lifecycle": "supported",
       "mediaType": "application/json",
       "nature": "static",
@@ -357,15 +2679,51 @@
         "version": "v1"
       },
       "title": {
-        "en": "Hiking trails"
+        "en": "Hiking trails by LTS"
       }
     },
     {
-      "accessURL": "https://tourism.api.opendatahub.com/v1/ODHActivityPoi?tagfilter=horses",
+      "accessURL": "https://tourism.api.opendatahub.com/v1/SpatialData?tagfilter=hiking&source=civis.geoserver",
+      "closed": false,
+      "datasetId": "hiking-trails",
+      "health": "reachable",
+      "id": "hiking-trails.province-bolzano",
+      "lifecycle": "supported",
+      "mediaType": "application/json",
+      "nature": "static",
+      "standard": {
+        "entity": "SpatialData",
+        "name": "opendatahub-content",
+        "version": "v1"
+      },
+      "title": {
+        "en": "Hiking trails by Province of Bolzano"
+      }
+    },
+    {
+      "accessURL": "https://tourism.api.opendatahub.com/v1/SpatialData?tagfilter=hiking&source=siat.provincia.tn.it",
+      "closed": false,
+      "datasetId": "hiking-trails",
+      "health": "reachable",
+      "id": "hiking-trails.province-trento",
+      "lifecycle": "supported",
+      "mediaType": "application/json",
+      "nature": "static",
+      "standard": {
+        "entity": "SpatialData",
+        "name": "opendatahub-content",
+        "version": "v1"
+      },
+      "title": {
+        "en": "Hiking trails by Province of Trento"
+      }
+    },
+    {
+      "accessURL": "https://tourism.api.opendatahub.com/v1/ODHActivityPoi?tagfilter=horses&source=lts",
       "closed": false,
       "datasetId": "horses",
       "health": "reachable",
-      "id": "horses.pois",
+      "id": "horses.lts",
       "lifecycle": "supported",
       "mediaType": "application/json",
       "nature": "static",
@@ -375,15 +2733,15 @@
         "version": "v1"
       },
       "title": {
-        "en": "Horses"
+        "en": "Horses by LTS"
       }
     },
     {
-      "accessURL": "https://tourism.api.opendatahub.com/v1/ODHActivityPoi?rawfilter=in(TagIds.%5B%5D,%27lifts%27)",
+      "accessURL": "https://tourism.api.opendatahub.com/v1/ODHActivityPoi?rawfilter=in(TagIds.%5B%5D,%27lifts%27)&source=dss",
       "closed": false,
       "datasetId": "lifts",
       "health": "reachable",
-      "id": "lifts.pois",
+      "id": "lifts.dss",
       "lifecycle": "supported",
       "mediaType": "application/json",
       "nature": "static",
@@ -393,15 +2751,51 @@
         "version": "v1"
       },
       "title": {
-        "en": "Lifts"
+        "en": "Lifts by Dolomiti Superski"
       }
     },
     {
-      "accessURL": "https://tourism.api.opendatahub.com/v1/ODHActivityPoi?tagfilter=mountain%20bike",
-      "closed": true,
+      "accessURL": "https://tourism.api.opendatahub.com/v1/ODHActivityPoi?rawfilter=in(TagIds.%5B%5D,%27lifts%27)&source=lts",
+      "closed": false,
+      "datasetId": "lifts",
+      "health": "reachable",
+      "id": "lifts.lts",
+      "lifecycle": "supported",
+      "mediaType": "application/json",
+      "nature": "static",
+      "standard": {
+        "entity": "ODHActivityPoi",
+        "name": "opendatahub-content",
+        "version": "v1"
+      },
+      "title": {
+        "en": "Lifts by LTS"
+      }
+    },
+    {
+      "accessURL": "https://tourism.api.opendatahub.com/v1/SpatialData?tagfilter=mountain%20bike&source=dservices3.arcgis.com",
+      "closed": false,
       "datasetId": "mountain-bike-routes",
       "health": "reachable",
-      "id": "mountain-bike-routes.pois",
+      "id": "mountain-bike-routes.land-tirol",
+      "lifecycle": "supported",
+      "mediaType": "application/json",
+      "nature": "static",
+      "standard": {
+        "entity": "SpatialData",
+        "name": "opendatahub-content",
+        "version": "v1"
+      },
+      "title": {
+        "en": "Mountain bike routes by Land Tirol"
+      }
+    },
+    {
+      "accessURL": "https://tourism.api.opendatahub.com/v1/ODHActivityPoi?tagfilter=mountain%20bike&source=lts",
+      "closed": false,
+      "datasetId": "mountain-bike-routes",
+      "health": "reachable",
+      "id": "mountain-bike-routes.lts",
       "lifecycle": "supported",
       "mediaType": "application/json",
       "nature": "static",
@@ -411,15 +2805,51 @@
         "version": "v1"
       },
       "title": {
-        "en": "Mountain bike routes"
+        "en": "Mountain bike routes by LTS"
       }
     },
     {
-      "accessURL": "https://tourism.api.opendatahub.com/v1/ODHActivityPoi?tagfilter=mountains",
+      "accessURL": "https://tourism.api.opendatahub.com/v1/SpatialData?tagfilter=mountain%20bike&source=civis.geoserver",
+      "closed": false,
+      "datasetId": "mountain-bike-routes",
+      "health": "reachable",
+      "id": "mountain-bike-routes.province-bolzano",
+      "lifecycle": "supported",
+      "mediaType": "application/json",
+      "nature": "static",
+      "standard": {
+        "entity": "SpatialData",
+        "name": "opendatahub-content",
+        "version": "v1"
+      },
+      "title": {
+        "en": "Mountain bike routes by Province of Bolzano"
+      }
+    },
+    {
+      "accessURL": "https://tourism.api.opendatahub.com/v1/SpatialData?tagfilter=mountain%20bike&source=siat.provincia.tn.it",
+      "closed": false,
+      "datasetId": "mountain-bike-routes",
+      "health": "reachable",
+      "id": "mountain-bike-routes.province-trento",
+      "lifecycle": "supported",
+      "mediaType": "application/json",
+      "nature": "static",
+      "standard": {
+        "entity": "SpatialData",
+        "name": "opendatahub-content",
+        "version": "v1"
+      },
+      "title": {
+        "en": "Mountain bike routes by Province of Trento"
+      }
+    },
+    {
+      "accessURL": "https://tourism.api.opendatahub.com/v1/ODHActivityPoi?tagfilter=mountains&source=lts",
       "closed": false,
       "datasetId": "mountains",
       "health": "reachable",
-      "id": "mountains.pois",
+      "id": "mountains.lts",
       "lifecycle": "supported",
       "mediaType": "application/json",
       "nature": "static",
@@ -429,15 +2859,51 @@
         "version": "v1"
       },
       "title": {
-        "en": "Mountains"
+        "en": "Mountains by LTS"
       }
     },
     {
-      "accessURL": "https://tourism.api.opendatahub.com/v1/ODHActivityPoi?tagfilter=museums",
+      "accessURL": "https://tourism.api.opendatahub.com/v1/Municipality",
+      "closed": false,
+      "datasetId": "municipalities",
+      "health": "reachable",
+      "id": "municipalities.idm",
+      "lifecycle": "supported",
+      "mediaType": "application/json",
+      "nature": "static",
+      "standard": {
+        "entity": "Municipality",
+        "name": "opendatahub-content",
+        "version": "v1"
+      },
+      "title": {
+        "en": "Municipalities by IDM"
+      }
+    },
+    {
+      "accessURL": "https://tourism.api.opendatahub.com/v1/District",
+      "closed": false,
+      "datasetId": "municipalities",
+      "health": "reachable",
+      "id": "municipalities.idm.districts",
+      "lifecycle": "supported",
+      "mediaType": "application/json",
+      "nature": "static",
+      "standard": {
+        "entity": "District",
+        "name": "opendatahub-content",
+        "version": "v1"
+      },
+      "title": {
+        "en": "Districts by IDM"
+      }
+    },
+    {
+      "accessURL": "https://tourism.api.opendatahub.com/v1/ODHActivityPoi?tagfilter=museums&source=lts",
       "closed": false,
       "datasetId": "museums",
       "health": "reachable",
-      "id": "museums.pois",
+      "id": "museums.lts",
       "lifecycle": "supported",
       "mediaType": "application/json",
       "nature": "static",
@@ -447,15 +2913,33 @@
         "version": "v1"
       },
       "title": {
-        "en": "Museums"
+        "en": "Museums by LTS"
       }
     },
     {
-      "accessURL": "https://tourism.api.opendatahub.com/v1/ODHActivityPoi?tagfilter=nightlife%20and%20entertainment",
+      "accessURL": "https://tourism.api.opendatahub.com/v1/ODHActivityPoi?tagfilter=museums&source=siag",
+      "closed": false,
+      "datasetId": "museums",
+      "health": "reachable",
+      "id": "museums.siag",
+      "lifecycle": "supported",
+      "mediaType": "application/json",
+      "nature": "static",
+      "standard": {
+        "entity": "ODHActivityPoi",
+        "name": "opendatahub-content",
+        "version": "v1"
+      },
+      "title": {
+        "en": "Museums by SIAG"
+      }
+    },
+    {
+      "accessURL": "https://tourism.api.opendatahub.com/v1/ODHActivityPoi?tagfilter=nightlife%20and%20entertainment&source=lts",
       "closed": false,
       "datasetId": "nightlife-and-entertainment",
       "health": "reachable",
-      "id": "nightlife-and-entertainment.pois",
+      "id": "nightlife-and-entertainment.lts",
       "lifecycle": "supported",
       "mediaType": "application/json",
       "nature": "static",
@@ -465,15 +2949,303 @@
         "version": "v1"
       },
       "title": {
-        "en": "Nightlife and entertainment"
+        "en": "Nightlife and entertainment by LTS"
       }
     },
     {
-      "accessURL": "https://mobility.api.opendatahub.com/v2/flat/ParkingSensor",
+      "accessURL": "https://mobility.api.opendatahub.com/v2/flat/IndoorStation?where=sorigin.eq.NOI",
+      "closed": false,
+      "datasetId": "noi-places",
+      "health": "reachable",
+      "id": "noi-places.noi.indoor-static",
+      "lifecycle": "supported",
+      "mediaType": "application/json",
+      "nature": "static",
+      "standard": {
+        "entity": "IndoorStation",
+        "name": "opendatahub-timeseries",
+        "version": "v2"
+      },
+      "title": {
+        "en": "Indoor monitoring stations by NOI Techpark, static"
+      }
+    },
+    {
+      "accessURL": "https://mobility.api.opendatahub.com/v2/flat/IndoorStation/*/latest?where=sorigin.eq.NOI",
+      "closed": false,
+      "datasetId": "noi-places",
+      "health": "reachable",
+      "id": "noi-places.noi.indoor-timeseries",
+      "lifecycle": "supported",
+      "mediaType": "application/json",
+      "nature": "realtime",
+      "standard": {
+        "entity": "IndoorStation",
+        "name": "opendatahub-timeseries",
+        "version": "v2"
+      },
+      "title": {
+        "en": "Indoor monitoring stations by NOI Techpark, timeseries"
+      }
+    },
+    {
+      "accessURL": "https://mobility.api.opendatahub.com/v2/flat/NOI-Place?where=sorigin.eq.office365",
+      "closed": false,
+      "datasetId": "noi-places",
+      "health": "reachable",
+      "id": "noi-places.noi.static",
+      "lifecycle": "supported",
+      "mediaType": "application/json",
+      "nature": "static",
+      "standard": {
+        "entity": "NOI-Place",
+        "name": "opendatahub-timeseries",
+        "version": "v2"
+      },
+      "title": {
+        "en": "NOI Techpark places by NOI Techpark, static"
+      }
+    },
+    {
+      "accessURL": "https://mobility.api.opendatahub.com/v2/flat/NOI-Place/*/latest?where=sorigin.eq.office365",
+      "closed": false,
+      "datasetId": "noi-places",
+      "health": "reachable",
+      "id": "noi-places.noi.timeseries",
+      "lifecycle": "supported",
+      "mediaType": "application/json",
+      "nature": "realtime",
+      "standard": {
+        "entity": "NOI-Place",
+        "name": "opendatahub-timeseries",
+        "version": "v2"
+      },
+      "title": {
+        "en": "NOI Techpark places by NOI Techpark, timeseries"
+      }
+    },
+    {
+      "accessURL": "https://mobility.api.opendatahub.com/v2/flat/ON_DEMAND_ITINERARY?where=sorigin.eq.ON_DEMAND_BADIA",
+      "closed": false,
+      "datasetId": "on-demand-transport",
+      "health": "reachable",
+      "id": "on-demand-transport.alta-badia.itineraries-static",
+      "lifecycle": "deprecated",
+      "mediaType": "application/json",
+      "nature": "static",
+      "standard": {
+        "entity": "ON_DEMAND_ITINERARY",
+        "name": "opendatahub-timeseries",
+        "version": "v2"
+      },
+      "title": {
+        "en": "On-demand bus itineraries by Konsortium Taxi Alta Badia, static"
+      }
+    },
+    {
+      "accessURL": "https://mobility.api.opendatahub.com/v2/flat/ON_DEMAND_ITINERARY/*/latest?where=sorigin.eq.ON_DEMAND_BADIA",
+      "closed": false,
+      "datasetId": "on-demand-transport",
+      "health": "reachable",
+      "id": "on-demand-transport.alta-badia.itineraries-timeseries",
+      "lifecycle": "deprecated",
+      "mediaType": "application/json",
+      "nature": "realtime",
+      "standard": {
+        "entity": "ON_DEMAND_ITINERARY",
+        "name": "opendatahub-timeseries",
+        "version": "v2"
+      },
+      "title": {
+        "en": "On-demand bus itineraries by Konsortium Taxi Alta Badia, timeseries"
+      }
+    },
+    {
+      "accessURL": "https://mobility.api.opendatahub.com/v2/flat/ON_DEMAND_VEHICLE?where=sorigin.eq.ON_DEMAND_BADIA",
+      "closed": false,
+      "datasetId": "on-demand-transport",
+      "health": "reachable",
+      "id": "on-demand-transport.alta-badia.static",
+      "lifecycle": "deprecated",
+      "mediaType": "application/json",
+      "nature": "static",
+      "standard": {
+        "entity": "ON_DEMAND_VEHICLE",
+        "name": "opendatahub-timeseries",
+        "version": "v2"
+      },
+      "title": {
+        "en": "On-demand buses by Konsortium Taxi Alta Badia, static"
+      }
+    },
+    {
+      "accessURL": "https://mobility.api.opendatahub.com/v2/flat/ON_DEMAND_STOP?where=sorigin.eq.ON_DEMAND_BADIA",
+      "closed": false,
+      "datasetId": "on-demand-transport",
+      "health": "reachable",
+      "id": "on-demand-transport.alta-badia.stops-static",
+      "lifecycle": "deprecated",
+      "mediaType": "application/json",
+      "nature": "static",
+      "standard": {
+        "entity": "ON_DEMAND_STOP",
+        "name": "opendatahub-timeseries",
+        "version": "v2"
+      },
+      "title": {
+        "en": "On-demand bus stops by Konsortium Taxi Alta Badia, static"
+      }
+    },
+    {
+      "accessURL": "https://mobility.api.opendatahub.com/v2/flat/ON_DEMAND_VEHICLE/*/latest?where=sorigin.eq.ON_DEMAND_BADIA",
+      "closed": false,
+      "datasetId": "on-demand-transport",
+      "health": "reachable",
+      "id": "on-demand-transport.alta-badia.timeseries",
+      "lifecycle": "deprecated",
+      "mediaType": "application/json",
+      "nature": "realtime",
+      "standard": {
+        "entity": "ON_DEMAND_VEHICLE",
+        "name": "opendatahub-timeseries",
+        "version": "v2"
+      },
+      "title": {
+        "en": "On-demand buses by Konsortium Taxi Alta Badia, timeseries"
+      }
+    },
+    {
+      "accessURL": "https://mobility.api.opendatahub.com/v2/flat/ON_DEMAND_ITINERARY?where=sorigin.eq.ON_DEMAND_MERANO",
+      "closed": false,
+      "datasetId": "on-demand-transport",
+      "health": "reachable",
+      "id": "on-demand-transport.easymobil.itineraries-static",
+      "lifecycle": "deprecated",
+      "mediaType": "application/json",
+      "nature": "static",
+      "standard": {
+        "entity": "ON_DEMAND_ITINERARY",
+        "name": "opendatahub-timeseries",
+        "version": "v2"
+      },
+      "title": {
+        "en": "On-demand bus itineraries by Easymobil, static"
+      }
+    },
+    {
+      "accessURL": "https://mobility.api.opendatahub.com/v2/flat/ON_DEMAND_ITINERARY/*/latest?where=sorigin.eq.ON_DEMAND_MERANO",
+      "closed": false,
+      "datasetId": "on-demand-transport",
+      "health": "reachable",
+      "id": "on-demand-transport.easymobil.itineraries-timeseries",
+      "lifecycle": "deprecated",
+      "mediaType": "application/json",
+      "nature": "realtime",
+      "standard": {
+        "entity": "ON_DEMAND_ITINERARY",
+        "name": "opendatahub-timeseries",
+        "version": "v2"
+      },
+      "title": {
+        "en": "On-demand bus itineraries by Easymobil, timeseries"
+      }
+    },
+    {
+      "accessURL": "https://mobility.api.opendatahub.com/v2/flat/ON_DEMAND_VEHICLE?where=sorigin.eq.ON_DEMAND_MERANO",
+      "closed": false,
+      "datasetId": "on-demand-transport",
+      "health": "reachable",
+      "id": "on-demand-transport.easymobil.static",
+      "lifecycle": "deprecated",
+      "mediaType": "application/json",
+      "nature": "static",
+      "standard": {
+        "entity": "ON_DEMAND_VEHICLE",
+        "name": "opendatahub-timeseries",
+        "version": "v2"
+      },
+      "title": {
+        "en": "On-demand buses by Easymobil, static"
+      }
+    },
+    {
+      "accessURL": "https://mobility.api.opendatahub.com/v2/flat/ON_DEMAND_STOP?where=sorigin.eq.ON_DEMAND_MERANO",
+      "closed": false,
+      "datasetId": "on-demand-transport",
+      "health": "reachable",
+      "id": "on-demand-transport.easymobil.stops-static",
+      "lifecycle": "deprecated",
+      "mediaType": "application/json",
+      "nature": "static",
+      "standard": {
+        "entity": "ON_DEMAND_STOP",
+        "name": "opendatahub-timeseries",
+        "version": "v2"
+      },
+      "title": {
+        "en": "On-demand bus stops by Easymobil, static"
+      }
+    },
+    {
+      "accessURL": "https://mobility.api.opendatahub.com/v2/flat/ON_DEMAND_VEHICLE/*/latest?where=sorigin.eq.ON_DEMAND_MERANO",
+      "closed": false,
+      "datasetId": "on-demand-transport",
+      "health": "reachable",
+      "id": "on-demand-transport.easymobil.timeseries",
+      "lifecycle": "deprecated",
+      "mediaType": "application/json",
+      "nature": "realtime",
+      "standard": {
+        "entity": "ON_DEMAND_VEHICLE",
+        "name": "opendatahub-timeseries",
+        "version": "v2"
+      },
+      "title": {
+        "en": "On-demand buses by Easymobil, timeseries"
+      }
+    },
+    {
+      "accessURL": "https://mobility.api.opendatahub.com/v2/flat/ON_DEMAND_VEHICLE?where=sorigin.eq.smart-taxi-merano",
+      "closed": false,
+      "datasetId": "on-demand-transport",
+      "health": "reachable",
+      "id": "on-demand-transport.smart-taxi-merano.static",
+      "lifecycle": "supported",
+      "mediaType": "application/json",
+      "nature": "static",
+      "standard": {
+        "entity": "ON_DEMAND_VEHICLE",
+        "name": "opendatahub-timeseries",
+        "version": "v2"
+      },
+      "title": {
+        "en": "Taxis by Smart Taxi Merano, static"
+      }
+    },
+    {
+      "accessURL": "https://mobility.api.opendatahub.com/v2/flat/ON_DEMAND_VEHICLE/*/latest?where=sorigin.eq.smart-taxi-merano",
+      "closed": false,
+      "datasetId": "on-demand-transport",
+      "health": "reachable",
+      "id": "on-demand-transport.smart-taxi-merano.timeseries",
+      "lifecycle": "supported",
+      "mediaType": "application/json",
+      "nature": "realtime",
+      "standard": {
+        "entity": "ON_DEMAND_VEHICLE",
+        "name": "opendatahub-timeseries",
+        "version": "v2"
+      },
+      "title": {
+        "en": "Taxis by Smart Taxi Merano, timeseries"
+      }
+    },
+    {
+      "accessURL": "https://mobility.api.opendatahub.com/v2/flat/ParkingSensor?where=sorigin.eq.AXIANS",
       "closed": false,
       "datasetId": "parking-sensors",
       "health": "reachable",
-      "id": "parking-sensors.inventory",
+      "id": "parking-sensors.axians.static",
       "lifecycle": "supported",
       "mediaType": "application/json",
       "nature": "static",
@@ -483,15 +3255,15 @@
         "version": "v2"
       },
       "title": {
-        "en": "Parking sensors, inventory"
+        "en": "Parking sensors by Axians, static"
       }
     },
     {
-      "accessURL": "https://mobility.api.opendatahub.com/v2/flat/ParkingSensor/*/latest",
+      "accessURL": "https://mobility.api.opendatahub.com/v2/flat/ParkingSensor/*/latest?where=sorigin.eq.AXIANS",
       "closed": false,
       "datasetId": "parking-sensors",
       "health": "reachable",
-      "id": "parking-sensors.latest",
+      "id": "parking-sensors.axians.timeseries",
       "lifecycle": "supported",
       "mediaType": "application/json",
       "nature": "realtime",
@@ -501,51 +3273,51 @@
         "version": "v2"
       },
       "title": {
-        "en": "Parking sensors, latest occupancy"
+        "en": "Parking sensors by Axians, timeseries"
       }
     },
     {
-      "accessURL": "https://mobility.api.opendatahub.com/v2/flat/ParkingFacility",
+      "accessURL": "https://mobility.api.opendatahub.com/v2/flat/ParkingSensor?where=sorigin.eq.systems",
       "closed": false,
-      "datasetId": "parking-stations",
+      "datasetId": "parking-sensors",
       "health": "reachable",
-      "id": "parking-stations.facilities-inventory",
-      "lifecycle": "supported",
+      "id": "parking-sensors.systems.static",
+      "lifecycle": "deprecated",
       "mediaType": "application/json",
       "nature": "static",
       "standard": {
-        "entity": "ParkingFacility",
+        "entity": "ParkingSensor",
         "name": "opendatahub-timeseries",
         "version": "v2"
       },
       "title": {
-        "en": "Parking facilities, inventory"
+        "en": "Parking sensors by the origin systems, static"
       }
     },
     {
-      "accessURL": "https://mobility.api.opendatahub.com/v2/flat/ParkingFacility/*/latest",
+      "accessURL": "https://mobility.api.opendatahub.com/v2/flat/ParkingSensor/*/latest?where=sorigin.eq.systems",
       "closed": false,
-      "datasetId": "parking-stations",
+      "datasetId": "parking-sensors",
       "health": "reachable",
-      "id": "parking-stations.facilities-latest",
-      "lifecycle": "supported",
+      "id": "parking-sensors.systems.timeseries",
+      "lifecycle": "deprecated",
       "mediaType": "application/json",
       "nature": "realtime",
       "standard": {
-        "entity": "ParkingFacility",
+        "entity": "ParkingSensor",
         "name": "opendatahub-timeseries",
         "version": "v2"
       },
       "title": {
-        "en": "Parking facilities, latest occupancy"
+        "en": "Parking sensors by the origin systems, timeseries"
       }
     },
     {
-      "accessURL": "https://mobility.api.opendatahub.com/v2/flat/ParkingStation",
+      "accessURL": "https://mobility.api.opendatahub.com/v2/flat/ParkingStation?where=sorigin.eq.A22",
       "closed": false,
       "datasetId": "parking-stations",
       "health": "reachable",
-      "id": "parking-stations.inventory",
+      "id": "parking-stations.a22.static",
       "lifecycle": "supported",
       "mediaType": "application/json",
       "nature": "static",
@@ -555,15 +3327,15 @@
         "version": "v2"
       },
       "title": {
-        "en": "Parking stations, inventory"
+        "en": "Parking stations by A22, static"
       }
     },
     {
-      "accessURL": "https://mobility.api.opendatahub.com/v2/flat/ParkingStation/*/latest",
-      "closed": false,
+      "accessURL": "https://mobility.api.opendatahub.com/v2/flat/ParkingStation/*/latest?where=sorigin.eq.A22",
+      "closed": true,
       "datasetId": "parking-stations",
       "health": "reachable",
-      "id": "parking-stations.latest",
+      "id": "parking-stations.a22.timeseries",
       "lifecycle": "supported",
       "mediaType": "application/json",
       "nature": "realtime",
@@ -573,15 +3345,375 @@
         "version": "v2"
       },
       "title": {
-        "en": "Parking stations, latest occupancy"
+        "en": "Parking stations by A22, timeseries"
       }
     },
     {
-      "accessURL": "https://tourism.api.opendatahub.com/v1/ODHActivityPoi?tagfilter=poi",
+      "accessURL": "https://mobility.api.opendatahub.com/v2/flat/ParkingStation?where=sorigin.eq.Affluences",
+      "closed": false,
+      "datasetId": "parking-stations",
+      "health": "reachable",
+      "id": "parking-stations.affluences.static",
+      "lifecycle": "supported",
+      "mediaType": "application/json",
+      "nature": "static",
+      "standard": {
+        "entity": "ParkingStation",
+        "name": "opendatahub-timeseries",
+        "version": "v2"
+      },
+      "title": {
+        "en": "Parking stations by Affluences, static"
+      }
+    },
+    {
+      "accessURL": "https://mobility.api.opendatahub.com/v2/flat/ParkingStation/*/latest?where=sorigin.eq.Affluences",
+      "closed": false,
+      "datasetId": "parking-stations",
+      "health": "reachable",
+      "id": "parking-stations.affluences.timeseries",
+      "lifecycle": "supported",
+      "mediaType": "application/json",
+      "nature": "realtime",
+      "standard": {
+        "entity": "ParkingStation",
+        "name": "opendatahub-timeseries",
+        "version": "v2"
+      },
+      "title": {
+        "en": "Parking stations by Affluences, timeseries"
+      }
+    },
+    {
+      "accessURL": "https://mobility.api.opendatahub.com/v2/flat/ParkingStation?where=sorigin.in.(FAMAS,%22Municipality%20Bolzano%22)",
+      "closed": false,
+      "datasetId": "parking-stations",
+      "health": "reachable",
+      "id": "parking-stations.bolzano.static",
+      "lifecycle": "supported",
+      "mediaType": "application/json",
+      "nature": "static",
+      "standard": {
+        "entity": "ParkingStation",
+        "name": "opendatahub-timeseries",
+        "version": "v2"
+      },
+      "title": {
+        "en": "Parking stations by the Municipality of Bolzano, static"
+      }
+    },
+    {
+      "accessURL": "https://mobility.api.opendatahub.com/v2/flat/ParkingStation/*/latest?where=sorigin.in.(FAMAS,%22Municipality%20Bolzano%22)",
+      "closed": false,
+      "datasetId": "parking-stations",
+      "health": "reachable",
+      "id": "parking-stations.bolzano.timeseries",
+      "lifecycle": "supported",
+      "mediaType": "application/json",
+      "nature": "realtime",
+      "standard": {
+        "entity": "ParkingStation",
+        "name": "opendatahub-timeseries",
+        "version": "v2"
+      },
+      "title": {
+        "en": "Parking stations by the Municipality of Bolzano, timeseries"
+      }
+    },
+    {
+      "accessURL": "https://mobility.api.opendatahub.com/v2/flat/ParkingStation?where=sorigin.eq.GARDENA",
+      "closed": false,
+      "datasetId": "parking-stations",
+      "health": "reachable",
+      "id": "parking-stations.gardena.static",
+      "lifecycle": "supported",
+      "mediaType": "application/json",
+      "nature": "static",
+      "standard": {
+        "entity": "ParkingStation",
+        "name": "opendatahub-timeseries",
+        "version": "v2"
+      },
+      "title": {
+        "en": "Parking stations by DOLOMITES Val Gardena, static"
+      }
+    },
+    {
+      "accessURL": "https://mobility.api.opendatahub.com/v2/flat/ParkingStation/*/latest?where=sorigin.eq.GARDENA",
+      "closed": false,
+      "datasetId": "parking-stations",
+      "health": "reachable",
+      "id": "parking-stations.gardena.timeseries",
+      "lifecycle": "supported",
+      "mediaType": "application/json",
+      "nature": "realtime",
+      "standard": {
+        "entity": "ParkingStation",
+        "name": "opendatahub-timeseries",
+        "version": "v2"
+      },
+      "title": {
+        "en": "Parking stations by DOLOMITES Val Gardena, timeseries"
+      }
+    },
+    {
+      "accessURL": "https://mobility.api.opendatahub.com/v2/flat/ParkingStation?where=sorigin.eq.%22Municipality%20Merano%22",
+      "closed": false,
+      "datasetId": "parking-stations",
+      "health": "reachable",
+      "id": "parking-stations.merano.static",
+      "lifecycle": "supported",
+      "mediaType": "application/json",
+      "nature": "static",
+      "standard": {
+        "entity": "ParkingStation",
+        "name": "opendatahub-timeseries",
+        "version": "v2"
+      },
+      "title": {
+        "en": "Parking stations by the Municipality of Merano, static"
+      }
+    },
+    {
+      "accessURL": "https://mobility.api.opendatahub.com/v2/flat/ParkingStation/*/latest?where=sorigin.eq.%22Municipality%20Merano%22",
+      "closed": false,
+      "datasetId": "parking-stations",
+      "health": "reachable",
+      "id": "parking-stations.merano.timeseries",
+      "lifecycle": "supported",
+      "mediaType": "application/json",
+      "nature": "realtime",
+      "standard": {
+        "entity": "ParkingStation",
+        "name": "opendatahub-timeseries",
+        "version": "v2"
+      },
+      "title": {
+        "en": "Parking stations by the Municipality of Merano, timeseries"
+      }
+    },
+    {
+      "accessURL": "https://mobility.api.opendatahub.com/v2/flat/ParkingStation?where=sorigin.eq.SBB",
+      "closed": false,
+      "datasetId": "parking-stations",
+      "health": "reachable",
+      "id": "parking-stations.sbb.static",
+      "lifecycle": "supported",
+      "mediaType": "application/json",
+      "nature": "static",
+      "standard": {
+        "entity": "ParkingStation",
+        "name": "opendatahub-timeseries",
+        "version": "v2"
+      },
+      "title": {
+        "en": "Parking stations by SBB, static"
+      }
+    },
+    {
+      "accessURL": "https://mobility.api.opendatahub.com/v2/flat/ParkingStation/*/latest?where=sorigin.eq.SBB",
+      "closed": false,
+      "datasetId": "parking-stations",
+      "health": "reachable",
+      "id": "parking-stations.sbb.timeseries",
+      "lifecycle": "supported",
+      "mediaType": "application/json",
+      "nature": "realtime",
+      "standard": {
+        "entity": "ParkingStation",
+        "name": "opendatahub-timeseries",
+        "version": "v2"
+      },
+      "title": {
+        "en": "Parking stations by SBB, timeseries"
+      }
+    },
+    {
+      "accessURL": "https://mobility.api.opendatahub.com/v2/flat/ParkingFacility?where=sorigin.in.(skidata,skidata_dynamicdata)",
+      "closed": false,
+      "datasetId": "parking-stations",
+      "health": "reachable",
+      "id": "parking-stations.sta.facilities-static",
+      "lifecycle": "supported",
+      "mediaType": "application/json",
+      "nature": "static",
+      "standard": {
+        "entity": "ParkingFacility",
+        "name": "opendatahub-timeseries",
+        "version": "v2"
+      },
+      "title": {
+        "en": "Parking facilities by STA, static"
+      }
+    },
+    {
+      "accessURL": "https://mobility.api.opendatahub.com/v2/flat/ParkingFacility/*/latest?where=sorigin.in.(skidata,skidata_dynamicdata)",
+      "closed": false,
+      "datasetId": "parking-stations",
+      "health": "reachable",
+      "id": "parking-stations.sta.facilities-timeseries",
+      "lifecycle": "supported",
+      "mediaType": "application/json",
+      "nature": "realtime",
+      "standard": {
+        "entity": "ParkingFacility",
+        "name": "opendatahub-timeseries",
+        "version": "v2"
+      },
+      "title": {
+        "en": "Parking facilities by STA, timeseries"
+      }
+    },
+    {
+      "accessURL": "https://mobility.api.opendatahub.com/v2/flat/ParkingStation?where=sorigin.in.(skidata,skidata_dynamicdata,STA)",
+      "closed": false,
+      "datasetId": "parking-stations",
+      "health": "reachable",
+      "id": "parking-stations.sta.static",
+      "lifecycle": "supported",
+      "mediaType": "application/json",
+      "nature": "static",
+      "standard": {
+        "entity": "ParkingStation",
+        "name": "opendatahub-timeseries",
+        "version": "v2"
+      },
+      "title": {
+        "en": "Parking stations by STA, static"
+      }
+    },
+    {
+      "accessURL": "https://mobility.api.opendatahub.com/v2/flat/ParkingStation/*/latest?where=sorigin.in.(skidata,skidata_dynamicdata,STA)",
+      "closed": false,
+      "datasetId": "parking-stations",
+      "health": "reachable",
+      "id": "parking-stations.sta.timeseries",
+      "lifecycle": "supported",
+      "mediaType": "application/json",
+      "nature": "realtime",
+      "standard": {
+        "entity": "ParkingStation",
+        "name": "opendatahub-timeseries",
+        "version": "v2"
+      },
+      "title": {
+        "en": "Parking stations by STA, timeseries"
+      }
+    },
+    {
+      "accessURL": "https://mobility.api.opendatahub.com/v2/flat/ParkingStation?where=sorigin.eq.Swarco",
+      "closed": false,
+      "datasetId": "parking-stations",
+      "health": "reachable",
+      "id": "parking-stations.swarco.static",
+      "lifecycle": "supported",
+      "mediaType": "application/json",
+      "nature": "static",
+      "standard": {
+        "entity": "ParkingStation",
+        "name": "opendatahub-timeseries",
+        "version": "v2"
+      },
+      "title": {
+        "en": "Parking stations by SWARCO, static"
+      }
+    },
+    {
+      "accessURL": "https://mobility.api.opendatahub.com/v2/flat/ParkingStation/*/latest?where=sorigin.eq.Swarco",
+      "closed": false,
+      "datasetId": "parking-stations",
+      "health": "reachable",
+      "id": "parking-stations.swarco.timeseries",
+      "lifecycle": "supported",
+      "mediaType": "application/json",
+      "nature": "realtime",
+      "standard": {
+        "entity": "ParkingStation",
+        "name": "opendatahub-timeseries",
+        "version": "v2"
+      },
+      "title": {
+        "en": "Parking stations by SWARCO, timeseries"
+      }
+    },
+    {
+      "accessURL": "https://mobility.api.opendatahub.com/v2/flat/ParkingStation?where=sorigin.eq.FBK",
+      "closed": false,
+      "datasetId": "parking-stations",
+      "health": "reachable",
+      "id": "parking-stations.trento-rovereto.static",
+      "lifecycle": "deprecated",
+      "mediaType": "application/json",
+      "nature": "static",
+      "standard": {
+        "entity": "ParkingStation",
+        "name": "opendatahub-timeseries",
+        "version": "v2"
+      },
+      "title": {
+        "en": "Parking stations by the Municipalities of Trento and Rovereto, static"
+      }
+    },
+    {
+      "accessURL": "https://mobility.api.opendatahub.com/v2/flat/ParkingStation/*/latest?where=sorigin.eq.FBK",
+      "closed": false,
+      "datasetId": "parking-stations",
+      "health": "reachable",
+      "id": "parking-stations.trento-rovereto.timeseries",
+      "lifecycle": "deprecated",
+      "mediaType": "application/json",
+      "nature": "realtime",
+      "standard": {
+        "entity": "ParkingStation",
+        "name": "opendatahub-timeseries",
+        "version": "v2"
+      },
+      "title": {
+        "en": "Parking stations by the Municipalities of Trento and Rovereto, timeseries"
+      }
+    },
+    {
+      "accessURL": "https://mobility.api.opendatahub.com/v2/flat/PeopleCounter?where=sorigin.eq.systems-merano",
+      "closed": false,
+      "datasetId": "people-counters",
+      "health": "reachable",
+      "id": "people-counters.merano.static",
+      "lifecycle": "deprecated",
+      "mediaType": "application/json",
+      "nature": "static",
+      "standard": {
+        "entity": "PeopleCounter",
+        "name": "opendatahub-timeseries",
+        "version": "v2"
+      },
+      "title": {
+        "en": "People counters by the Municipality of Merano, static"
+      }
+    },
+    {
+      "accessURL": "https://mobility.api.opendatahub.com/v2/flat/PeopleCounter/*/latest?where=sorigin.eq.systems-merano",
+      "closed": false,
+      "datasetId": "people-counters",
+      "health": "reachable",
+      "id": "people-counters.merano.timeseries",
+      "lifecycle": "deprecated",
+      "mediaType": "application/json",
+      "nature": "realtime",
+      "standard": {
+        "entity": "PeopleCounter",
+        "name": "opendatahub-timeseries",
+        "version": "v2"
+      },
+      "title": {
+        "en": "People counters by the Municipality of Merano, timeseries"
+      }
+    },
+    {
+      "accessURL": "https://tourism.api.opendatahub.com/v1/ODHActivityPoi?tagfilter=poi&source=alperia",
       "closed": false,
       "datasetId": "points-of-interest",
       "health": "reachable",
-      "id": "points-of-interest.pois",
+      "id": "points-of-interest.alperia",
       "lifecycle": "supported",
       "mediaType": "application/json",
       "nature": "static",
@@ -591,15 +3723,177 @@
         "version": "v1"
       },
       "title": {
-        "en": "Points of interest"
+        "en": "Points of interest by Alperia"
       }
     },
     {
-      "accessURL": "https://tourism.api.opendatahub.com/v1/ODHActivityPoi?tagfilter=public%20institutions",
+      "accessURL": "https://tourism.api.opendatahub.com/v1/ODHActivityPoi?tagfilter=poi&source=archapp",
+      "closed": false,
+      "datasetId": "points-of-interest",
+      "health": "reachable",
+      "id": "points-of-interest.archapp",
+      "lifecycle": "supported",
+      "mediaType": "application/json",
+      "nature": "static",
+      "standard": {
+        "entity": "ODHActivityPoi",
+        "name": "opendatahub-content",
+        "version": "v1"
+      },
+      "title": {
+        "en": "Points of interest by Stiftung Architektur Südtirol"
+      }
+    },
+    {
+      "accessURL": "https://tourism.api.opendatahub.com/v1/ODHActivityPoi?tagfilter=poi&source=echargingspreadsheet",
+      "closed": false,
+      "datasetId": "points-of-interest",
+      "health": "reachable",
+      "id": "points-of-interest.echargingspreadsheet",
+      "lifecycle": "supported",
+      "mediaType": "application/json",
+      "nature": "static",
+      "standard": {
+        "entity": "ODHActivityPoi",
+        "name": "opendatahub-content",
+        "version": "v1"
+      },
+      "title": {
+        "en": "Points of interest by various charging operators"
+      }
+    },
+    {
+      "accessURL": "https://tourism.api.opendatahub.com/v1/ODHActivityPoi?tagfilter=poi&source=idm",
+      "closed": true,
+      "datasetId": "points-of-interest",
+      "health": "reachable",
+      "id": "points-of-interest.idm",
+      "lifecycle": "supported",
+      "mediaType": "application/json",
+      "nature": "static",
+      "standard": {
+        "entity": "ODHActivityPoi",
+        "name": "opendatahub-content",
+        "version": "v1"
+      },
+      "title": {
+        "en": "Points of interest by IDM"
+      }
+    },
+    {
+      "accessURL": "https://tourism.api.opendatahub.com/v1/ODHActivityPoi?tagfilter=poi&source=lts",
+      "closed": false,
+      "datasetId": "points-of-interest",
+      "health": "reachable",
+      "id": "points-of-interest.lts",
+      "lifecycle": "supported",
+      "mediaType": "application/json",
+      "nature": "static",
+      "standard": {
+        "entity": "ODHActivityPoi",
+        "name": "opendatahub-content",
+        "version": "v1"
+      },
+      "title": {
+        "en": "Points of interest by LTS"
+      }
+    },
+    {
+      "accessURL": "https://tourism.api.opendatahub.com/v1/ODHActivityPoi?tagfilter=poi&rawfilter=eq(Source,%27neogy%27)",
+      "closed": false,
+      "datasetId": "points-of-interest",
+      "health": "reachable",
+      "id": "points-of-interest.neogy",
+      "lifecycle": "supported",
+      "mediaType": "application/json",
+      "nature": "static",
+      "standard": {
+        "entity": "ODHActivityPoi",
+        "name": "opendatahub-content",
+        "version": "v1"
+      },
+      "title": {
+        "en": "Points of interest by Neogy"
+      }
+    },
+    {
+      "accessURL": "https://tourism.api.opendatahub.com/v1/ODHActivityPoi?tagfilter=poi&source=route220",
+      "closed": false,
+      "datasetId": "points-of-interest",
+      "health": "reachable",
+      "id": "points-of-interest.route220",
+      "lifecycle": "supported",
+      "mediaType": "application/json",
+      "nature": "static",
+      "standard": {
+        "entity": "ODHActivityPoi",
+        "name": "opendatahub-content",
+        "version": "v1"
+      },
+      "title": {
+        "en": "Points of interest by Route220"
+      }
+    },
+    {
+      "accessURL": "https://tourism.api.opendatahub.com/v1/ODHActivityPoi?tagfilter=poi&source=siag",
+      "closed": false,
+      "datasetId": "points-of-interest",
+      "health": "reachable",
+      "id": "points-of-interest.siag",
+      "lifecycle": "supported",
+      "mediaType": "application/json",
+      "nature": "static",
+      "standard": {
+        "entity": "ODHActivityPoi",
+        "name": "opendatahub-content",
+        "version": "v1"
+      },
+      "title": {
+        "en": "Points of interest by SIAG"
+      }
+    },
+    {
+      "accessURL": "https://tourism.api.opendatahub.com/v1/ODHActivityPoi?tagfilter=poi&source=sta",
+      "closed": false,
+      "datasetId": "points-of-interest",
+      "health": "reachable",
+      "id": "points-of-interest.sta",
+      "lifecycle": "supported",
+      "mediaType": "application/json",
+      "nature": "static",
+      "standard": {
+        "entity": "ODHActivityPoi",
+        "name": "opendatahub-content",
+        "version": "v1"
+      },
+      "title": {
+        "en": "Points of interest by STA"
+      }
+    },
+    {
+      "accessURL": "https://tourism.api.opendatahub.com/v1/Event?rawfilter=and(like(Tags,%27public%20holiday%27))&source=peer",
+      "closed": false,
+      "datasetId": "public-holidays",
+      "health": "reachable",
+      "id": "public-holidays.peer",
+      "lifecycle": "supported",
+      "mediaType": "application/json",
+      "nature": "static",
+      "standard": {
+        "entity": "Event",
+        "name": "opendatahub-content",
+        "version": "v1"
+      },
+      "title": {
+        "en": "Public holidays by Peer"
+      }
+    },
+    {
+      "accessURL": "https://tourism.api.opendatahub.com/v1/ODHActivityPoi?tagfilter=public%20institutions&source=lts",
       "closed": false,
       "datasetId": "public-institutions",
       "health": "reachable",
-      "id": "public-institutions.pois",
+      "id": "public-institutions.lts",
       "lifecycle": "supported",
       "mediaType": "application/json",
       "nature": "static",
@@ -609,15 +3903,123 @@
         "version": "v1"
       },
       "title": {
-        "en": "Public institutions"
+        "en": "Public institutions by LTS"
       }
     },
     {
-      "accessURL": "https://tourism.api.opendatahub.com/v1/ODHActivityPoi?tagfilter=running%20fitness",
+      "accessURL": "https://tourism.api.opendatahub.com/v1/Article?rawfilter=eq(Type,%27rezeptartikel%27)&source=idm",
+      "closed": false,
+      "datasetId": "recipes",
+      "health": "reachable",
+      "id": "recipes.idm",
+      "lifecycle": "supported",
+      "mediaType": "application/json",
+      "nature": "static",
+      "standard": {
+        "entity": "Article",
+        "name": "opendatahub-content",
+        "version": "v1"
+      },
+      "title": {
+        "en": "Recipes by IDM"
+      }
+    },
+    {
+      "accessURL": "https://mobility.api.opendatahub.com/v2/flat/RWISstation?where=sorigin.eq.A22",
+      "closed": false,
+      "datasetId": "road-weather",
+      "health": "reachable",
+      "id": "road-weather.a22.static",
+      "lifecycle": "supported",
+      "mediaType": "application/json",
+      "nature": "static",
+      "standard": {
+        "entity": "RWISstation",
+        "name": "opendatahub-timeseries",
+        "version": "v2"
+      },
+      "title": {
+        "en": "Road weather stations by A22, static"
+      }
+    },
+    {
+      "accessURL": "https://mobility.api.opendatahub.com/v2/flat/RWISstation/*/latest?where=sorigin.eq.A22",
+      "closed": true,
+      "datasetId": "road-weather",
+      "health": "reachable",
+      "id": "road-weather.a22.timeseries",
+      "lifecycle": "supported",
+      "mediaType": "application/json",
+      "nature": "realtime",
+      "standard": {
+        "entity": "RWISstation",
+        "name": "opendatahub-timeseries",
+        "version": "v2"
+      },
+      "title": {
+        "en": "Road weather stations by A22, timeseries"
+      }
+    },
+    {
+      "accessURL": "https://mobility.api.opendatahub.com/v2/flat/RWISstation?where=sorigin.eq.InfoMobility",
+      "closed": false,
+      "datasetId": "road-weather",
+      "health": "reachable",
+      "id": "road-weather.province-trento.static",
+      "lifecycle": "deprecated",
+      "mediaType": "application/json",
+      "nature": "static",
+      "standard": {
+        "entity": "RWISstation",
+        "name": "opendatahub-timeseries",
+        "version": "v2"
+      },
+      "title": {
+        "en": "Road weather stations by the Province of Trento, static"
+      }
+    },
+    {
+      "accessURL": "https://mobility.api.opendatahub.com/v2/flat/RWISstation/*/latest?where=sorigin.eq.InfoMobility",
+      "closed": false,
+      "datasetId": "road-weather",
+      "health": "reachable",
+      "id": "road-weather.province-trento.timeseries",
+      "lifecycle": "deprecated",
+      "mediaType": "application/json",
+      "nature": "realtime",
+      "standard": {
+        "entity": "RWISstation",
+        "name": "opendatahub-timeseries",
+        "version": "v2"
+      },
+      "title": {
+        "en": "Road weather stations by the Province of Trento, timeseries"
+      }
+    },
+    {
+      "accessURL": "https://tourism.api.opendatahub.com/v1/ODHActivityPoi?tagfilter=running%20fitness&source=idm",
+      "closed": true,
+      "datasetId": "running-and-fitness",
+      "health": "reachable",
+      "id": "running-and-fitness.idm",
+      "lifecycle": "supported",
+      "mediaType": "application/json",
+      "nature": "static",
+      "standard": {
+        "entity": "ODHActivityPoi",
+        "name": "opendatahub-content",
+        "version": "v1"
+      },
+      "title": {
+        "en": "Running and fitness by IDM"
+      }
+    },
+    {
+      "accessURL": "https://tourism.api.opendatahub.com/v1/ODHActivityPoi?tagfilter=running%20fitness&source=lts",
       "closed": false,
       "datasetId": "running-and-fitness",
       "health": "reachable",
-      "id": "running-and-fitness.pois",
+      "id": "running-and-fitness.lts",
       "lifecycle": "supported",
       "mediaType": "application/json",
       "nature": "static",
@@ -627,15 +4029,105 @@
         "version": "v1"
       },
       "title": {
-        "en": "Running and fitness"
+        "en": "Running and fitness by LTS"
       }
     },
     {
-      "accessURL": "https://tourism.api.opendatahub.com/v1/ODHActivityPoi?tagfilter=service%20providers",
+      "accessURL": "https://tourism.api.opendatahub.com/v1/Event?rawfilter=and(like(Tags,%27school%20holiday%27))&source=peer",
+      "closed": false,
+      "datasetId": "school-holidays",
+      "health": "reachable",
+      "id": "school-holidays.peer",
+      "lifecycle": "supported",
+      "mediaType": "application/json",
+      "nature": "static",
+      "standard": {
+        "entity": "Event",
+        "name": "opendatahub-content",
+        "version": "v1"
+      },
+      "title": {
+        "en": "School holidays by Peer"
+      }
+    },
+    {
+      "accessURL": "https://mobility.api.opendatahub.com/v2/flat/ScooterSharingService?where=sorigin.eq.sharedmobility-ch",
+      "closed": false,
+      "datasetId": "scooter-sharing",
+      "health": "reachable",
+      "id": "scooter-sharing.bfe.services-static",
+      "lifecycle": "supported",
+      "mediaType": "application/json",
+      "nature": "static",
+      "standard": {
+        "entity": "ScooterSharingService",
+        "name": "opendatahub-timeseries",
+        "version": "v2"
+      },
+      "title": {
+        "en": "Scooter sharing services by the Swiss Federal Office of Energy, static"
+      }
+    },
+    {
+      "accessURL": "https://mobility.api.opendatahub.com/v2/flat/ScooterSharingService/*/latest?where=sorigin.eq.sharedmobility-ch",
+      "closed": false,
+      "datasetId": "scooter-sharing",
+      "health": "reachable",
+      "id": "scooter-sharing.bfe.services-timeseries",
+      "lifecycle": "supported",
+      "mediaType": "application/json",
+      "nature": "realtime",
+      "standard": {
+        "entity": "ScooterSharingService",
+        "name": "opendatahub-timeseries",
+        "version": "v2"
+      },
+      "title": {
+        "en": "Scooter sharing services by the Swiss Federal Office of Energy, timeseries"
+      }
+    },
+    {
+      "accessURL": "https://mobility.api.opendatahub.com/v2/flat/ScooterSharingStation?where=sorigin.eq.sharedmobility-ch",
+      "closed": false,
+      "datasetId": "scooter-sharing",
+      "health": "reachable",
+      "id": "scooter-sharing.bfe.static",
+      "lifecycle": "supported",
+      "mediaType": "application/json",
+      "nature": "static",
+      "standard": {
+        "entity": "ScooterSharingStation",
+        "name": "opendatahub-timeseries",
+        "version": "v2"
+      },
+      "title": {
+        "en": "Scooter sharing stations by the Swiss Federal Office of Energy, static"
+      }
+    },
+    {
+      "accessURL": "https://mobility.api.opendatahub.com/v2/flat/ScooterSharingStation/*/latest?where=sorigin.eq.sharedmobility-ch",
+      "closed": false,
+      "datasetId": "scooter-sharing",
+      "health": "reachable",
+      "id": "scooter-sharing.bfe.timeseries",
+      "lifecycle": "supported",
+      "mediaType": "application/json",
+      "nature": "realtime",
+      "standard": {
+        "entity": "ScooterSharingStation",
+        "name": "opendatahub-timeseries",
+        "version": "v2"
+      },
+      "title": {
+        "en": "Scooter sharing stations by the Swiss Federal Office of Energy, timeseries"
+      }
+    },
+    {
+      "accessURL": "https://tourism.api.opendatahub.com/v1/ODHActivityPoi?tagfilter=service%20providers&source=lts",
       "closed": false,
       "datasetId": "service-providers",
       "health": "reachable",
-      "id": "service-providers.pois",
+      "id": "service-providers.lts",
       "lifecycle": "supported",
       "mediaType": "application/json",
       "nature": "static",
@@ -645,15 +4137,51 @@
         "version": "v1"
       },
       "title": {
-        "en": "Service providers"
+        "en": "Service providers by LTS"
       }
     },
     {
-      "accessURL": "https://tourism.api.opendatahub.com/v1/ODHActivityPoi?tagfilter=shops",
+      "accessURL": "https://mobility.api.opendatahub.com/v2/flat/SharingMobilityStation?where=sorigin.eq.sharedmobility-ch",
+      "closed": false,
+      "datasetId": "shared-mobility",
+      "health": "reachable",
+      "id": "shared-mobility.bfe.static",
+      "lifecycle": "supported",
+      "mediaType": "application/json",
+      "nature": "static",
+      "standard": {
+        "entity": "SharingMobilityStation",
+        "name": "opendatahub-timeseries",
+        "version": "v2"
+      },
+      "title": {
+        "en": "Shared mobility stations by the Swiss Federal Office of Energy, static"
+      }
+    },
+    {
+      "accessURL": "https://mobility.api.opendatahub.com/v2/flat/SharingMobilityStation/*/latest?where=sorigin.eq.sharedmobility-ch",
+      "closed": false,
+      "datasetId": "shared-mobility",
+      "health": "reachable",
+      "id": "shared-mobility.bfe.timeseries",
+      "lifecycle": "supported",
+      "mediaType": "application/json",
+      "nature": "realtime",
+      "standard": {
+        "entity": "SharingMobilityStation",
+        "name": "opendatahub-timeseries",
+        "version": "v2"
+      },
+      "title": {
+        "en": "Shared mobility stations by the Swiss Federal Office of Energy, timeseries"
+      }
+    },
+    {
+      "accessURL": "https://tourism.api.opendatahub.com/v1/ODHActivityPoi?tagfilter=shops&source=lts",
       "closed": false,
       "datasetId": "shops",
       "health": "reachable",
-      "id": "shops.pois",
+      "id": "shops.lts",
       "lifecycle": "supported",
       "mediaType": "application/json",
       "nature": "static",
@@ -663,16 +4191,52 @@
         "version": "v1"
       },
       "title": {
-        "en": "Shops"
+        "en": "Shops by LTS"
       }
     },
     {
-      "accessURL": "https://mobility.api.opendatahub.com/v2/flat/Flight",
+      "accessURL": "https://tourism.api.opendatahub.com/v1/SkiArea?source=idm",
+      "closed": false,
+      "datasetId": "ski-areas",
+      "health": "reachable",
+      "id": "ski-areas.idm",
+      "lifecycle": "supported",
+      "mediaType": "application/json",
+      "nature": "static",
+      "standard": {
+        "entity": "SkiArea",
+        "name": "opendatahub-content",
+        "version": "v1"
+      },
+      "title": {
+        "en": "Ski areas by IDM"
+      }
+    },
+    {
+      "accessURL": "https://tourism.api.opendatahub.com/v1/Trip",
       "closed": false,
       "datasetId": "skyalps-flights",
       "health": "reachable",
-      "id": "skyalps-flights.flights.inventory",
+      "id": "skyalps-flights.skyalps",
       "lifecycle": "supported",
+      "mediaType": "application/json",
+      "nature": "static",
+      "standard": {
+        "entity": "Trip",
+        "name": "opendatahub-content",
+        "version": "v1"
+      },
+      "title": {
+        "en": "Flights by SkyAlps"
+      }
+    },
+    {
+      "accessURL": "https://mobility.api.opendatahub.com/v2/flat/Flight?where=sorigin.eq.SKYALPS",
+      "closed": false,
+      "datasetId": "skyalps-flights",
+      "health": "reachable",
+      "id": "skyalps-flights.skyalps.static",
+      "lifecycle": "deprecated",
       "mediaType": "application/json",
       "nature": "static",
       "standard": {
@@ -681,15 +4245,33 @@
         "version": "v2"
       },
       "title": {
-        "en": "SkyAlps flights, inventory"
+        "en": "Flights by SkyAlps, static"
       }
     },
     {
-      "accessURL": "https://tourism.api.opendatahub.com/v1/ODHActivityPoi?tagfilter=slopes",
+      "accessURL": "https://mobility.api.opendatahub.com/v2/flat/Flight/*/latest?where=sorigin.eq.SKYALPS",
+      "closed": false,
+      "datasetId": "skyalps-flights",
+      "health": "reachable",
+      "id": "skyalps-flights.skyalps.timeseries",
+      "lifecycle": "deprecated",
+      "mediaType": "application/json",
+      "nature": "realtime",
+      "standard": {
+        "entity": "Flight",
+        "name": "opendatahub-timeseries",
+        "version": "v2"
+      },
+      "title": {
+        "en": "Flights by SkyAlps, timeseries"
+      }
+    },
+    {
+      "accessURL": "https://tourism.api.opendatahub.com/v1/ODHActivityPoi?tagfilter=slopes&source=dss",
       "closed": false,
       "datasetId": "slopes",
       "health": "reachable",
-      "id": "slopes.pois",
+      "id": "slopes.dss",
       "lifecycle": "supported",
       "mediaType": "application/json",
       "nature": "static",
@@ -699,15 +4281,51 @@
         "version": "v1"
       },
       "title": {
-        "en": "Slopes"
+        "en": "Slopes by Dolomiti Superski"
       }
     },
     {
-      "accessURL": "https://tourism.api.opendatahub.com/v1/ODHActivityPoi?rawfilter=in(TagIds.%5B%5D,%27snowpark%27)",
+      "accessURL": "https://tourism.api.opendatahub.com/v1/ODHActivityPoi?tagfilter=slopes&source=lts",
+      "closed": false,
+      "datasetId": "slopes",
+      "health": "reachable",
+      "id": "slopes.lts",
+      "lifecycle": "supported",
+      "mediaType": "application/json",
+      "nature": "static",
+      "standard": {
+        "entity": "ODHActivityPoi",
+        "name": "opendatahub-content",
+        "version": "v1"
+      },
+      "title": {
+        "en": "Slopes by LTS"
+      }
+    },
+    {
+      "accessURL": "https://tourism.api.opendatahub.com/v1/Weather/Measuringpoint",
+      "closed": false,
+      "datasetId": "snow-measuring-points",
+      "health": "reachable",
+      "id": "snow-measuring-points.lts",
+      "lifecycle": "supported",
+      "mediaType": "application/json",
+      "nature": "static",
+      "standard": {
+        "entity": "Measuringpoint",
+        "name": "opendatahub-content",
+        "version": "v1"
+      },
+      "title": {
+        "en": "Snow measuring points by LTS"
+      }
+    },
+    {
+      "accessURL": "https://tourism.api.opendatahub.com/v1/ODHActivityPoi?rawfilter=in(TagIds.%5B%5D,%27snowpark%27)&source=dss",
       "closed": false,
       "datasetId": "snowparks",
       "health": "reachable",
-      "id": "snowparks.pois",
+      "id": "snowparks.dss",
       "lifecycle": "supported",
       "mediaType": "application/json",
       "nature": "static",
@@ -717,15 +4335,33 @@
         "version": "v1"
       },
       "title": {
-        "en": "Snowparks"
+        "en": "Snowparks by Dolomiti Superski"
       }
     },
     {
-      "accessURL": "https://tourism.api.opendatahub.com/v1/ODHActivityPoi?tagfilter=sports%20and%20leisure",
+      "accessURL": "https://tourism.api.opendatahub.com/v1/ODHActivityPoi?rawfilter=in(TagIds.%5B%5D,%27snowpark%27)&source=lts",
+      "closed": false,
+      "datasetId": "snowparks",
+      "health": "reachable",
+      "id": "snowparks.lts",
+      "lifecycle": "supported",
+      "mediaType": "application/json",
+      "nature": "static",
+      "standard": {
+        "entity": "ODHActivityPoi",
+        "name": "opendatahub-content",
+        "version": "v1"
+      },
+      "title": {
+        "en": "Snowparks by LTS"
+      }
+    },
+    {
+      "accessURL": "https://tourism.api.opendatahub.com/v1/ODHActivityPoi?tagfilter=sports%20and%20leisure&source=lts",
       "closed": false,
       "datasetId": "sports-and-leisure",
       "health": "reachable",
-      "id": "sports-and-leisure.pois",
+      "id": "sports-and-leisure.lts",
       "lifecycle": "supported",
       "mediaType": "application/json",
       "nature": "static",
@@ -735,15 +4371,87 @@
         "version": "v1"
       },
       "title": {
-        "en": "Sports and leisure"
+        "en": "Sports and leisure by LTS"
       }
     },
     {
-      "accessURL": "https://tourism.api.opendatahub.com/v1/ODHActivityPoi?tagfilter=public%20transport%20ticket%20vending%20points",
+      "accessURL": "https://mobility.api.opendatahub.com/v2/flat/CompanyGamificationAction?where=sorigin.eq.SuedtirolRadelt_AltoAdigePedala",
+      "closed": false,
+      "datasetId": "suedtirol-radelt",
+      "health": "reachable",
+      "id": "suedtirol-radelt.sta.companies-static",
+      "lifecycle": "supported",
+      "mediaType": "application/json",
+      "nature": "static",
+      "standard": {
+        "entity": "CompanyGamificationAction",
+        "name": "opendatahub-timeseries",
+        "version": "v2"
+      },
+      "title": {
+        "en": "Südtirol radelt company actions by STA, static"
+      }
+    },
+    {
+      "accessURL": "https://mobility.api.opendatahub.com/v2/flat/CompanyGamificationAction/*/latest?where=sorigin.eq.SuedtirolRadelt_AltoAdigePedala",
+      "closed": false,
+      "datasetId": "suedtirol-radelt",
+      "health": "reachable",
+      "id": "suedtirol-radelt.sta.companies-timeseries",
+      "lifecycle": "supported",
+      "mediaType": "application/json",
+      "nature": "realtime",
+      "standard": {
+        "entity": "CompanyGamificationAction",
+        "name": "opendatahub-timeseries",
+        "version": "v2"
+      },
+      "title": {
+        "en": "Südtirol radelt company actions by STA, timeseries"
+      }
+    },
+    {
+      "accessURL": "https://mobility.api.opendatahub.com/v2/flat/GamificationAction?where=sorigin.eq.SuedtirolRadelt_AltoAdigePedala",
+      "closed": false,
+      "datasetId": "suedtirol-radelt",
+      "health": "reachable",
+      "id": "suedtirol-radelt.sta.static",
+      "lifecycle": "supported",
+      "mediaType": "application/json",
+      "nature": "static",
+      "standard": {
+        "entity": "GamificationAction",
+        "name": "opendatahub-timeseries",
+        "version": "v2"
+      },
+      "title": {
+        "en": "Südtirol radelt actions by STA, static"
+      }
+    },
+    {
+      "accessURL": "https://mobility.api.opendatahub.com/v2/flat/GamificationAction/*/latest?where=sorigin.eq.SuedtirolRadelt_AltoAdigePedala",
+      "closed": false,
+      "datasetId": "suedtirol-radelt",
+      "health": "reachable",
+      "id": "suedtirol-radelt.sta.timeseries",
+      "lifecycle": "supported",
+      "mediaType": "application/json",
+      "nature": "realtime",
+      "standard": {
+        "entity": "GamificationAction",
+        "name": "opendatahub-timeseries",
+        "version": "v2"
+      },
+      "title": {
+        "en": "Südtirol radelt actions by STA, timeseries"
+      }
+    },
+    {
+      "accessURL": "https://tourism.api.opendatahub.com/v1/ODHActivityPoi?tagfilter=public%20transport%20ticket%20vending%20points&source=sta",
       "closed": false,
       "datasetId": "ticket-vending-machines",
       "health": "reachable",
-      "id": "ticket-vending-machines.pois",
+      "id": "ticket-vending-machines.sta",
       "lifecycle": "supported",
       "mediaType": "application/json",
       "nature": "static",
@@ -753,15 +4461,15 @@
         "version": "v1"
       },
       "title": {
-        "en": "Public transport ticket vending machines"
+        "en": "Public transport ticket vending machines by STA"
       }
     },
     {
-      "accessURL": "https://tourism.api.opendatahub.com/v1/ODHActivityPoi?rawfilter=in(TagIds.%5B%5D,%27tobbogan%20run%27)",
+      "accessURL": "https://tourism.api.opendatahub.com/v1/ODHActivityPoi?rawfilter=in(TagIds.%5B%5D,%27tobbogan%20run%27)&source=lts",
       "closed": false,
       "datasetId": "toboggan-runs",
       "health": "reachable",
-      "id": "toboggan-runs.pois",
+      "id": "toboggan-runs.lts",
       "lifecycle": "supported",
       "mediaType": "application/json",
       "nature": "static",
@@ -771,15 +4479,339 @@
         "version": "v1"
       },
       "title": {
-        "en": "Toboggan runs"
+        "en": "Toboggan runs by LTS"
       }
     },
     {
-      "accessURL": "https://tourism.api.opendatahub.com/v1/ODHActivityPoi?tagfilter=traffic%20and%20transport",
+      "accessURL": "https://tourism.api.opendatahub.com/v1/ExperienceArea",
+      "closed": false,
+      "datasetId": "tourism-areas",
+      "health": "reachable",
+      "id": "tourism-areas.idm.experience-areas",
+      "lifecycle": "supported",
+      "mediaType": "application/json",
+      "nature": "static",
+      "standard": {
+        "entity": "ExperienceArea",
+        "name": "opendatahub-content",
+        "version": "v1"
+      },
+      "title": {
+        "en": "Experience areas by IDM"
+      }
+    },
+    {
+      "accessURL": "https://tourism.api.opendatahub.com/v1/Region",
+      "closed": false,
+      "datasetId": "tourism-areas",
+      "health": "reachable",
+      "id": "tourism-areas.idm.regions",
+      "lifecycle": "supported",
+      "mediaType": "application/json",
+      "nature": "static",
+      "standard": {
+        "entity": "Region",
+        "name": "opendatahub-content",
+        "version": "v1"
+      },
+      "title": {
+        "en": "Regions by IDM"
+      }
+    },
+    {
+      "accessURL": "https://tourism.api.opendatahub.com/v1/TourismAssociation",
+      "closed": false,
+      "datasetId": "tourism-areas",
+      "health": "reachable",
+      "id": "tourism-areas.idm.tourism-associations",
+      "lifecycle": "supported",
+      "mediaType": "application/json",
+      "nature": "static",
+      "standard": {
+        "entity": "TourismAssociation",
+        "name": "opendatahub-content",
+        "version": "v1"
+      },
+      "title": {
+        "en": "Tourism associations by IDM"
+      }
+    },
+    {
+      "accessURL": "https://tourism.api.opendatahub.com/v1/Announcement?rawfilter=in(TagIds.%5B*%5D,%27announcement:traffic-event%27)&source=a22",
+      "closed": false,
+      "datasetId": "traffic-events",
+      "health": "reachable",
+      "id": "traffic-events.a22",
+      "lifecycle": "supported",
+      "mediaType": "application/json",
+      "nature": "static",
+      "standard": {
+        "entity": "Announcement",
+        "name": "opendatahub-content",
+        "version": "v1"
+      },
+      "title": {
+        "en": "Traffic events by A22"
+      }
+    },
+    {
+      "accessURL": "https://tourism.api.opendatahub.com/v1/Announcement?rawfilter=in(TagIds.%5B*%5D,%27announcement:traffic-event%27)&source=PROVINCE_BZ",
+      "closed": false,
+      "datasetId": "traffic-events",
+      "health": "reachable",
+      "id": "traffic-events.province-bolzano",
+      "lifecycle": "supported",
+      "mediaType": "application/json",
+      "nature": "static",
+      "standard": {
+        "entity": "Announcement",
+        "name": "opendatahub-content",
+        "version": "v1"
+      },
+      "title": {
+        "en": "Traffic events by the Province of Bolzano"
+      }
+    },
+    {
+      "accessURL": "https://mobility.api.opendatahub.com/v2/flat/TrafficForecast?where=sorigin.eq.a22-web-site",
+      "closed": false,
+      "datasetId": "traffic-forecast",
+      "health": "reachable",
+      "id": "traffic-forecast.a22.static",
+      "lifecycle": "supported",
+      "mediaType": "application/json",
+      "nature": "static",
+      "standard": {
+        "entity": "TrafficForecast",
+        "name": "opendatahub-timeseries",
+        "version": "v2"
+      },
+      "title": {
+        "en": "Traffic forecasts by A22, static"
+      }
+    },
+    {
+      "accessURL": "https://mobility.api.opendatahub.com/v2/flat/TrafficForecast/*/latest?where=sorigin.eq.a22-web-site",
+      "closed": false,
+      "datasetId": "traffic-forecast",
+      "health": "reachable",
+      "id": "traffic-forecast.a22.timeseries",
+      "lifecycle": "supported",
+      "mediaType": "application/json",
+      "nature": "realtime",
+      "standard": {
+        "entity": "TrafficForecast",
+        "name": "opendatahub-timeseries",
+        "version": "v2"
+      },
+      "title": {
+        "en": "Traffic forecasts by A22, timeseries"
+      }
+    },
+    {
+      "accessURL": "https://mobility.api.opendatahub.com/v2/flat/TrafficDirection?where=sorigin.eq.A22",
+      "closed": false,
+      "datasetId": "traffic",
+      "health": "reachable",
+      "id": "traffic.a22.directions-static",
+      "lifecycle": "supported",
+      "mediaType": "application/json",
+      "nature": "static",
+      "standard": {
+        "entity": "TrafficDirection",
+        "name": "opendatahub-timeseries",
+        "version": "v2"
+      },
+      "title": {
+        "en": "Traffic directions by A22, static"
+      }
+    },
+    {
+      "accessURL": "https://mobility.api.opendatahub.com/v2/flat/TrafficDirection/*/latest?where=sorigin.eq.A22",
+      "closed": true,
+      "datasetId": "traffic",
+      "health": "reachable",
+      "id": "traffic.a22.directions-timeseries",
+      "lifecycle": "supported",
+      "mediaType": "application/json",
+      "nature": "realtime",
+      "standard": {
+        "entity": "TrafficDirection",
+        "name": "opendatahub-timeseries",
+        "version": "v2"
+      },
+      "title": {
+        "en": "Traffic directions by A22, timeseries"
+      }
+    },
+    {
+      "accessURL": "https://mobility.api.opendatahub.com/v2/flat/TrafficSensor?where=sorigin.eq.A22",
+      "closed": false,
+      "datasetId": "traffic",
+      "health": "reachable",
+      "id": "traffic.a22.static",
+      "lifecycle": "supported",
+      "mediaType": "application/json",
+      "nature": "static",
+      "standard": {
+        "entity": "TrafficSensor",
+        "name": "opendatahub-timeseries",
+        "version": "v2"
+      },
+      "title": {
+        "en": "Traffic sensors by A22, static"
+      }
+    },
+    {
+      "accessURL": "https://mobility.api.opendatahub.com/v2/flat/TrafficSensor/*/latest?where=sorigin.eq.A22",
+      "closed": false,
+      "datasetId": "traffic",
+      "health": "reachable",
+      "id": "traffic.a22.timeseries",
+      "lifecycle": "supported",
+      "mediaType": "application/json",
+      "nature": "realtime",
+      "standard": {
+        "entity": "TrafficSensor",
+        "name": "opendatahub-timeseries",
+        "version": "v2"
+      },
+      "title": {
+        "en": "Traffic sensors by A22, timeseries"
+      }
+    },
+    {
+      "accessURL": "https://mobility.api.opendatahub.com/v2/flat/TrafficSensor?where=sorigin.eq.FAMAS-traffic",
+      "closed": false,
+      "datasetId": "traffic",
+      "health": "reachable",
+      "id": "traffic.bolzano.static",
+      "lifecycle": "supported",
+      "mediaType": "application/json",
+      "nature": "static",
+      "standard": {
+        "entity": "TrafficSensor",
+        "name": "opendatahub-timeseries",
+        "version": "v2"
+      },
+      "title": {
+        "en": "Traffic sensors by the Municipality of Bolzano, static"
+      }
+    },
+    {
+      "accessURL": "https://mobility.api.opendatahub.com/v2/flat/TrafficSensor/*/latest?where=sorigin.eq.FAMAS-traffic",
+      "closed": true,
+      "datasetId": "traffic",
+      "health": "reachable",
+      "id": "traffic.bolzano.timeseries",
+      "lifecycle": "supported",
+      "mediaType": "application/json",
+      "nature": "realtime",
+      "standard": {
+        "entity": "TrafficSensor",
+        "name": "opendatahub-timeseries",
+        "version": "v2"
+      },
+      "title": {
+        "en": "Traffic sensors by the Municipality of Bolzano, timeseries"
+      }
+    },
+    {
+      "accessURL": "https://mobility.api.opendatahub.com/v2/flat/TrafficSensor?where=sorigin.eq.%22Municipality%20of%20Merano%22",
+      "closed": false,
+      "datasetId": "traffic",
+      "health": "reachable",
+      "id": "traffic.merano.static",
+      "lifecycle": "supported",
+      "mediaType": "application/json",
+      "nature": "static",
+      "standard": {
+        "entity": "TrafficSensor",
+        "name": "opendatahub-timeseries",
+        "version": "v2"
+      },
+      "title": {
+        "en": "Traffic sensors by the Municipality of Merano, static"
+      }
+    },
+    {
+      "accessURL": "https://mobility.api.opendatahub.com/v2/flat/TrafficSensor/*/latest?where=sorigin.eq.%22Municipality%20of%20Merano%22",
+      "closed": true,
+      "datasetId": "traffic",
+      "health": "reachable",
+      "id": "traffic.merano.timeseries",
+      "lifecycle": "supported",
+      "mediaType": "application/json",
+      "nature": "realtime",
+      "standard": {
+        "entity": "TrafficSensor",
+        "name": "opendatahub-timeseries",
+        "version": "v2"
+      },
+      "title": {
+        "en": "Traffic sensors by the Municipality of Merano, timeseries"
+      }
+    },
+    {
+      "accessURL": "https://mobility.api.opendatahub.com/v2/flat/TrafficSensor?where=sorigin.eq.FAMAS-traffic-provinceBZ",
+      "closed": false,
+      "datasetId": "traffic",
+      "health": "reachable",
+      "id": "traffic.province-bolzano.static",
+      "lifecycle": "supported",
+      "mediaType": "application/json",
+      "nature": "static",
+      "standard": {
+        "entity": "TrafficSensor",
+        "name": "opendatahub-timeseries",
+        "version": "v2"
+      },
+      "title": {
+        "en": "Traffic sensors by the Province of Bolzano, static"
+      }
+    },
+    {
+      "accessURL": "https://mobility.api.opendatahub.com/v2/flat/TrafficSensor/*/latest?where=sorigin.eq.FAMAS-traffic-provinceBZ",
+      "closed": true,
+      "datasetId": "traffic",
+      "health": "reachable",
+      "id": "traffic.province-bolzano.timeseries",
+      "lifecycle": "supported",
+      "mediaType": "application/json",
+      "nature": "realtime",
+      "standard": {
+        "entity": "TrafficSensor",
+        "name": "opendatahub-timeseries",
+        "version": "v2"
+      },
+      "title": {
+        "en": "Traffic sensors by the Province of Bolzano, timeseries"
+      }
+    },
+    {
+      "accessURL": "https://tourism.api.opendatahub.com/v1/Announcement?rawfilter=in(TagIds.%5B*%5D,%27announcement:trail-closure%27)&source=tirol.mapservices.eu",
+      "closed": false,
+      "datasetId": "trail-closures",
+      "health": "reachable",
+      "id": "trail-closures.tirol",
+      "lifecycle": "supported",
+      "mediaType": "application/json",
+      "nature": "static",
+      "standard": {
+        "entity": "Announcement",
+        "name": "opendatahub-content",
+        "version": "v1"
+      },
+      "title": {
+        "en": "Trail closures by General Solutions"
+      }
+    },
+    {
+      "accessURL": "https://tourism.api.opendatahub.com/v1/ODHActivityPoi?tagfilter=traffic%20and%20transport&source=lts",
       "closed": false,
       "datasetId": "transport-info-and-providers",
       "health": "reachable",
-      "id": "transport-info-and-providers.pois",
+      "id": "transport-info-and-providers.lts",
       "lifecycle": "supported",
       "mediaType": "application/json",
       "nature": "static",
@@ -789,7 +4821,637 @@
         "version": "v1"
       },
       "title": {
-        "en": "Transport information and providers"
+        "en": "Transport information and providers by LTS"
+      }
+    },
+    {
+      "accessURL": "https://mobility.api.opendatahub.com/v2/flat/LinkStation?where=sorigin.eq.A22",
+      "closed": false,
+      "datasetId": "travel-times",
+      "health": "reachable",
+      "id": "travel-times.a22.static",
+      "lifecycle": "supported",
+      "mediaType": "application/json",
+      "nature": "static",
+      "standard": {
+        "entity": "LinkStation",
+        "name": "opendatahub-timeseries",
+        "version": "v2"
+      },
+      "title": {
+        "en": "Travel time links by A22, static"
+      }
+    },
+    {
+      "accessURL": "https://mobility.api.opendatahub.com/v2/flat/LinkStation/*/latest?where=sorigin.eq.A22",
+      "closed": false,
+      "datasetId": "travel-times",
+      "health": "reachable",
+      "id": "travel-times.a22.timeseries",
+      "lifecycle": "supported",
+      "mediaType": "application/json",
+      "nature": "realtime",
+      "standard": {
+        "entity": "LinkStation",
+        "name": "opendatahub-timeseries",
+        "version": "v2"
+      },
+      "title": {
+        "en": "Travel time links by A22, timeseries"
+      }
+    },
+    {
+      "accessURL": "https://mobility.api.opendatahub.com/v2/flat/BluetoothStation?where=sorigin.eq.bluetoothbox",
+      "closed": false,
+      "datasetId": "travel-times",
+      "health": "reachable",
+      "id": "travel-times.cisma.bluetooth-static",
+      "lifecycle": "supported",
+      "mediaType": "application/json",
+      "nature": "static",
+      "standard": {
+        "entity": "BluetoothStation",
+        "name": "opendatahub-timeseries",
+        "version": "v2"
+      },
+      "title": {
+        "en": "Bluetooth stations by CISMA, static"
+      }
+    },
+    {
+      "accessURL": "https://mobility.api.opendatahub.com/v2/flat/BluetoothStation/*/latest?where=sorigin.eq.bluetoothbox",
+      "closed": false,
+      "datasetId": "travel-times",
+      "health": "reachable",
+      "id": "travel-times.cisma.bluetooth-timeseries",
+      "lifecycle": "supported",
+      "mediaType": "application/json",
+      "nature": "realtime",
+      "standard": {
+        "entity": "BluetoothStation",
+        "name": "opendatahub-timeseries",
+        "version": "v2"
+      },
+      "title": {
+        "en": "Bluetooth stations by CISMA, timeseries"
+      }
+    },
+    {
+      "accessURL": "https://mobility.api.opendatahub.com/v2/flat/LinkStation?where=sorigin.eq.NOI",
+      "closed": false,
+      "datasetId": "travel-times",
+      "health": "reachable",
+      "id": "travel-times.noi.static",
+      "lifecycle": "supported",
+      "mediaType": "application/json",
+      "nature": "static",
+      "standard": {
+        "entity": "LinkStation",
+        "name": "opendatahub-timeseries",
+        "version": "v2"
+      },
+      "title": {
+        "en": "Travel time links by NOI Techpark, static"
+      }
+    },
+    {
+      "accessURL": "https://mobility.api.opendatahub.com/v2/flat/LinkStation/*/latest?where=sorigin.eq.NOI",
+      "closed": false,
+      "datasetId": "travel-times",
+      "health": "reachable",
+      "id": "travel-times.noi.timeseries",
+      "lifecycle": "supported",
+      "mediaType": "application/json",
+      "nature": "realtime",
+      "standard": {
+        "entity": "LinkStation",
+        "name": "opendatahub-timeseries",
+        "version": "v2"
+      },
+      "title": {
+        "en": "Travel time links by NOI Techpark, timeseries"
+      }
+    },
+    {
+      "accessURL": "https://mobility.api.opendatahub.com/v2/flat/BluetoothStation?where=sorigin.eq.FAMAS-traffic-provinceBZ",
+      "closed": false,
+      "datasetId": "travel-times",
+      "health": "reachable",
+      "id": "travel-times.province-bolzano.bluetooth-static",
+      "lifecycle": "supported",
+      "mediaType": "application/json",
+      "nature": "static",
+      "standard": {
+        "entity": "BluetoothStation",
+        "name": "opendatahub-timeseries",
+        "version": "v2"
+      },
+      "title": {
+        "en": "Bluetooth stations by the Province of Bolzano, static"
+      }
+    },
+    {
+      "accessURL": "https://mobility.api.opendatahub.com/v2/flat/BluetoothStation/*/latest?where=sorigin.eq.FAMAS-traffic-provinceBZ",
+      "closed": true,
+      "datasetId": "travel-times",
+      "health": "reachable",
+      "id": "travel-times.province-bolzano.bluetooth-timeseries",
+      "lifecycle": "supported",
+      "mediaType": "application/json",
+      "nature": "realtime",
+      "standard": {
+        "entity": "BluetoothStation",
+        "name": "opendatahub-timeseries",
+        "version": "v2"
+      },
+      "title": {
+        "en": "Bluetooth stations by the Province of Bolzano, timeseries"
+      }
+    },
+    {
+      "accessURL": "https://mobility.api.opendatahub.com/v2/flat/VMS?where=sorigin.eq.A22",
+      "closed": false,
+      "datasetId": "variable-message-signs",
+      "health": "reachable",
+      "id": "variable-message-signs.a22.static",
+      "lifecycle": "supported",
+      "mediaType": "application/json",
+      "nature": "static",
+      "standard": {
+        "entity": "VMS",
+        "name": "opendatahub-timeseries",
+        "version": "v2"
+      },
+      "title": {
+        "en": "Variable message signs by A22, static"
+      }
+    },
+    {
+      "accessURL": "https://mobility.api.opendatahub.com/v2/flat/VMS/*/latest?where=sorigin.eq.A22",
+      "closed": true,
+      "datasetId": "variable-message-signs",
+      "health": "reachable",
+      "id": "variable-message-signs.a22.timeseries",
+      "lifecycle": "supported",
+      "mediaType": "application/json",
+      "nature": "realtime",
+      "standard": {
+        "entity": "VMS",
+        "name": "opendatahub-timeseries",
+        "version": "v2"
+      },
+      "title": {
+        "en": "Variable message signs by A22, timeseries"
+      }
+    },
+    {
+      "accessURL": "https://tourism.api.opendatahub.com/v1/Venue?source=lts",
+      "closed": false,
+      "datasetId": "venues",
+      "health": "reachable",
+      "id": "venues.lts",
+      "lifecycle": "supported",
+      "mediaType": "application/json",
+      "nature": "static",
+      "standard": {
+        "entity": "Venue",
+        "name": "opendatahub-content",
+        "version": "v1"
+      },
+      "title": {
+        "en": "Venues by LTS"
+      }
+    },
+    {
+      "accessURL": "https://mobility.api.opendatahub.com/v2/flat/WeatherForecast?where=sorigin.eq.EUREGIO",
+      "closed": false,
+      "datasetId": "weather-forecasts",
+      "health": "reachable",
+      "id": "weather-forecasts.euregio.static",
+      "lifecycle": "supported",
+      "mediaType": "application/json",
+      "nature": "static",
+      "standard": {
+        "entity": "WeatherForecast",
+        "name": "opendatahub-timeseries",
+        "version": "v2"
+      },
+      "title": {
+        "en": "Weather forecasts by the Euregio, static"
+      }
+    },
+    {
+      "accessURL": "https://mobility.api.opendatahub.com/v2/flat/WeatherForecastService?where=sorigin.eq.province-bolzano",
+      "closed": false,
+      "datasetId": "weather-forecasts",
+      "health": "reachable",
+      "id": "weather-forecasts.province-bolzano.services-static",
+      "lifecycle": "supported",
+      "mediaType": "application/json",
+      "nature": "static",
+      "standard": {
+        "entity": "WeatherForecastService",
+        "name": "opendatahub-timeseries",
+        "version": "v2"
+      },
+      "title": {
+        "en": "Weather forecast model runs by the Province of Bolzano, static"
+      }
+    },
+    {
+      "accessURL": "https://mobility.api.opendatahub.com/v2/flat/WeatherForecastService/*/latest?where=sorigin.eq.province-bolzano",
+      "closed": false,
+      "datasetId": "weather-forecasts",
+      "health": "reachable",
+      "id": "weather-forecasts.province-bolzano.services-timeseries",
+      "lifecycle": "supported",
+      "mediaType": "application/json",
+      "nature": "realtime",
+      "standard": {
+        "entity": "WeatherForecastService",
+        "name": "opendatahub-timeseries",
+        "version": "v2"
+      },
+      "title": {
+        "en": "Weather forecast model runs by the Province of Bolzano, timeseries"
+      }
+    },
+    {
+      "accessURL": "https://mobility.api.opendatahub.com/v2/flat/WeatherForecast?where=sorigin.eq.province-bolzano",
+      "closed": false,
+      "datasetId": "weather-forecasts",
+      "health": "reachable",
+      "id": "weather-forecasts.province-bolzano.static",
+      "lifecycle": "supported",
+      "mediaType": "application/json",
+      "nature": "static",
+      "standard": {
+        "entity": "WeatherForecast",
+        "name": "opendatahub-timeseries",
+        "version": "v2"
+      },
+      "title": {
+        "en": "Weather forecasts by the Province of Bolzano, static"
+      }
+    },
+    {
+      "accessURL": "https://mobility.api.opendatahub.com/v2/flat/WeatherForecast/*/latest?where=sorigin.eq.province-bolzano",
+      "closed": false,
+      "datasetId": "weather-forecasts",
+      "health": "reachable",
+      "id": "weather-forecasts.province-bolzano.timeseries",
+      "lifecycle": "supported",
+      "mediaType": "application/json",
+      "nature": "realtime",
+      "standard": {
+        "entity": "WeatherForecast",
+        "name": "opendatahub-timeseries",
+        "version": "v2"
+      },
+      "title": {
+        "en": "Weather forecasts by the Province of Bolzano, timeseries"
+      }
+    },
+    {
+      "accessURL": "https://tourism.api.opendatahub.com/v1/Weather",
+      "closed": false,
+      "datasetId": "weather-forecasts",
+      "health": "reachable",
+      "id": "weather-forecasts.siag.bulletin",
+      "lifecycle": "supported",
+      "mediaType": "application/json",
+      "nature": "static",
+      "standard": {
+        "entity": "Weather",
+        "name": "opendatahub-content",
+        "version": "v1"
+      },
+      "title": {
+        "en": "Weather bulletin by SIAG"
+      }
+    },
+    {
+      "accessURL": "https://tourism.api.opendatahub.com/v1/Weather/District",
+      "closed": false,
+      "datasetId": "weather-forecasts",
+      "health": "reachable",
+      "id": "weather-forecasts.siag.districts",
+      "lifecycle": "supported",
+      "mediaType": "application/json",
+      "nature": "static",
+      "standard": {
+        "entity": "WeatherDistrict",
+        "name": "opendatahub-content",
+        "version": "v1"
+      },
+      "title": {
+        "en": "Weather forecast districts by SIAG"
+      }
+    },
+    {
+      "accessURL": "https://tourism.api.opendatahub.com/v1/WeatherHistory",
+      "closed": false,
+      "datasetId": "weather-forecasts",
+      "health": "reachable",
+      "id": "weather-forecasts.siag.history",
+      "lifecycle": "supported",
+      "mediaType": "application/json",
+      "nature": "static",
+      "standard": {
+        "entity": "WeatherHistory",
+        "name": "opendatahub-content",
+        "version": "v1"
+      },
+      "title": {
+        "en": "Weather forecast history by SIAG"
+      }
+    },
+    {
+      "accessURL": "https://mobility.api.opendatahub.com/v2/flat/MeteoStation?where=sorigin.eq.FAMAS-traffic",
+      "closed": false,
+      "datasetId": "weather-stations",
+      "health": "reachable",
+      "id": "weather-stations.bolzano.static",
+      "lifecycle": "supported",
+      "mediaType": "application/json",
+      "nature": "static",
+      "standard": {
+        "entity": "MeteoStation",
+        "name": "opendatahub-timeseries",
+        "version": "v2"
+      },
+      "title": {
+        "en": "Weather stations by the Municipality of Bolzano, static"
+      }
+    },
+    {
+      "accessURL": "https://mobility.api.opendatahub.com/v2/flat/MeteoStation/*/latest?where=sorigin.eq.FAMAS-traffic",
+      "closed": true,
+      "datasetId": "weather-stations",
+      "health": "reachable",
+      "id": "weather-stations.bolzano.timeseries",
+      "lifecycle": "supported",
+      "mediaType": "application/json",
+      "nature": "realtime",
+      "standard": {
+        "entity": "MeteoStation",
+        "name": "opendatahub-timeseries",
+        "version": "v2"
+      },
+      "title": {
+        "en": "Weather stations by the Municipality of Bolzano, timeseries"
+      }
+    },
+    {
+      "accessURL": "https://mobility.api.opendatahub.com/v2/flat/MeteoStation?where=sorigin.eq.EURAC",
+      "closed": false,
+      "datasetId": "weather-stations",
+      "health": "reachable",
+      "id": "weather-stations.eurac.static",
+      "lifecycle": "deprecated",
+      "mediaType": "application/json",
+      "nature": "static",
+      "standard": {
+        "entity": "MeteoStation",
+        "name": "opendatahub-timeseries",
+        "version": "v2"
+      },
+      "title": {
+        "en": "Weather stations by Eurac Research, static"
+      }
+    },
+    {
+      "accessURL": "https://mobility.api.opendatahub.com/v2/flat/MeteoStation/*/latest?where=sorigin.eq.EURAC",
+      "closed": false,
+      "datasetId": "weather-stations",
+      "health": "reachable",
+      "id": "weather-stations.eurac.timeseries",
+      "lifecycle": "deprecated",
+      "mediaType": "application/json",
+      "nature": "realtime",
+      "standard": {
+        "entity": "MeteoStation",
+        "name": "opendatahub-timeseries",
+        "version": "v2"
+      },
+      "title": {
+        "en": "Weather stations by Eurac Research, timeseries"
+      }
+    },
+    {
+      "accessURL": "https://mobility.api.opendatahub.com/v2/flat/MeteoStation?where=sorigin.eq.SIAG",
+      "closed": false,
+      "datasetId": "weather-stations",
+      "health": "reachable",
+      "id": "weather-stations.province-bolzano.static",
+      "lifecycle": "supported",
+      "mediaType": "application/json",
+      "nature": "static",
+      "standard": {
+        "entity": "MeteoStation",
+        "name": "opendatahub-timeseries",
+        "version": "v2"
+      },
+      "title": {
+        "en": "Weather stations by the Province of Bolzano, static"
+      }
+    },
+    {
+      "accessURL": "https://mobility.api.opendatahub.com/v2/flat/MeteoStation/*/latest?where=sorigin.eq.SIAG",
+      "closed": false,
+      "datasetId": "weather-stations",
+      "health": "reachable",
+      "id": "weather-stations.province-bolzano.timeseries",
+      "lifecycle": "supported",
+      "mediaType": "application/json",
+      "nature": "realtime",
+      "standard": {
+        "entity": "MeteoStation",
+        "name": "opendatahub-timeseries",
+        "version": "v2"
+      },
+      "title": {
+        "en": "Weather stations by the Province of Bolzano, timeseries"
+      }
+    },
+    {
+      "accessURL": "https://mobility.api.opendatahub.com/v2/flat/MeteoStation?where=sorigin.eq.meteotrentino",
+      "closed": false,
+      "datasetId": "weather-stations",
+      "health": "reachable",
+      "id": "weather-stations.province-trento.static",
+      "lifecycle": "supported",
+      "mediaType": "application/json",
+      "nature": "static",
+      "standard": {
+        "entity": "MeteoStation",
+        "name": "opendatahub-timeseries",
+        "version": "v2"
+      },
+      "title": {
+        "en": "Weather stations by the Province of Trento, static"
+      }
+    },
+    {
+      "accessURL": "https://mobility.api.opendatahub.com/v2/flat/MeteoStation/*/latest?where=sorigin.eq.meteotrentino",
+      "closed": false,
+      "datasetId": "weather-stations",
+      "health": "reachable",
+      "id": "weather-stations.province-trento.timeseries",
+      "lifecycle": "supported",
+      "mediaType": "application/json",
+      "nature": "realtime",
+      "standard": {
+        "entity": "MeteoStation",
+        "name": "opendatahub-timeseries",
+        "version": "v2"
+      },
+      "title": {
+        "en": "Weather stations by the Province of Trento, timeseries"
+      }
+    },
+    {
+      "accessURL": "https://mobility.api.opendatahub.com/v2/flat/WebStatistics?where=sorigin.in.(noibzit,matomo)",
+      "closed": false,
+      "datasetId": "web-statistics",
+      "health": "reachable",
+      "id": "web-statistics.noi.static",
+      "lifecycle": "supported",
+      "mediaType": "application/json",
+      "nature": "static",
+      "standard": {
+        "entity": "WebStatistics",
+        "name": "opendatahub-timeseries",
+        "version": "v2"
+      },
+      "title": {
+        "en": "Web statistics by NOI Techpark, static"
+      }
+    },
+    {
+      "accessURL": "https://mobility.api.opendatahub.com/v2/flat/WebStatistics/*/latest?where=sorigin.in.(noibzit,matomo)",
+      "closed": false,
+      "datasetId": "web-statistics",
+      "health": "reachable",
+      "id": "web-statistics.noi.timeseries",
+      "lifecycle": "supported",
+      "mediaType": "application/json",
+      "nature": "realtime",
+      "standard": {
+        "entity": "WebStatistics",
+        "name": "opendatahub-timeseries",
+        "version": "v2"
+      },
+      "title": {
+        "en": "Web statistics by NOI Techpark, timeseries"
+      }
+    },
+    {
+      "accessURL": "https://tourism.api.opendatahub.com/v1/WebcamInfo?source=a22",
+      "closed": false,
+      "datasetId": "webcams",
+      "health": "reachable",
+      "id": "webcams.a22",
+      "lifecycle": "supported",
+      "mediaType": "application/json",
+      "nature": "static",
+      "standard": {
+        "entity": "WebcamInfo",
+        "name": "opendatahub-content",
+        "version": "v1"
+      },
+      "title": {
+        "en": "Webcams by A22"
+      }
+    },
+    {
+      "accessURL": "https://tourism.api.opendatahub.com/v1/WebcamInfo?source=dss",
+      "closed": false,
+      "datasetId": "webcams",
+      "health": "reachable",
+      "id": "webcams.dss",
+      "lifecycle": "supported",
+      "mediaType": "application/json",
+      "nature": "static",
+      "standard": {
+        "entity": "WebcamInfo",
+        "name": "opendatahub-content",
+        "version": "v1"
+      },
+      "title": {
+        "en": "Webcams by Dolomiti Superski"
+      }
+    },
+    {
+      "accessURL": "https://tourism.api.opendatahub.com/v1/WebcamInfo?source=feratel",
+      "closed": false,
+      "datasetId": "webcams",
+      "health": "reachable",
+      "id": "webcams.feratel",
+      "lifecycle": "supported",
+      "mediaType": "application/json",
+      "nature": "static",
+      "standard": {
+        "entity": "WebcamInfo",
+        "name": "opendatahub-content",
+        "version": "v1"
+      },
+      "title": {
+        "en": "Webcams by Feratel"
+      }
+    },
+    {
+      "accessURL": "https://tourism.api.opendatahub.com/v1/WebcamInfo?source=idm",
+      "closed": false,
+      "datasetId": "webcams",
+      "health": "reachable",
+      "id": "webcams.idm",
+      "lifecycle": "supported",
+      "mediaType": "application/json",
+      "nature": "static",
+      "standard": {
+        "entity": "WebcamInfo",
+        "name": "opendatahub-content",
+        "version": "v1"
+      },
+      "title": {
+        "en": "Webcams by IDM"
+      }
+    },
+    {
+      "accessURL": "https://tourism.api.opendatahub.com/v1/WebcamInfo?source=lts",
+      "closed": false,
+      "datasetId": "webcams",
+      "health": "reachable",
+      "id": "webcams.lts",
+      "lifecycle": "supported",
+      "mediaType": "application/json",
+      "nature": "static",
+      "standard": {
+        "entity": "WebcamInfo",
+        "name": "opendatahub-content",
+        "version": "v1"
+      },
+      "title": {
+        "en": "Webcams by LTS"
+      }
+    },
+    {
+      "accessURL": "https://tourism.api.opendatahub.com/v1/WineAward",
+      "closed": false,
+      "datasetId": "wine-awards",
+      "health": "reachable",
+      "id": "wine-awards.suedtirolwein",
+      "lifecycle": "supported",
+      "mediaType": "application/json",
+      "nature": "static",
+      "standard": {
+        "entity": "WineAward",
+        "name": "opendatahub-content",
+        "version": "v1"
+      },
+      "title": {
+        "en": "Wine awards by Suedtirol Wein"
       }
     }
   ]

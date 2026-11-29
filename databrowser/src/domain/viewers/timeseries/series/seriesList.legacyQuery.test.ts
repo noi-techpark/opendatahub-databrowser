@@ -5,6 +5,8 @@
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { describe, expect, it } from 'vitest';
+import { computeAccessLocation } from '../../../catalog/accessLocation';
+import type { DistributionSummary } from '../../../catalog/types';
 import { defaultMobilityTableQueryParameters } from '../../../datasets/ui/tableView/defaultValues';
 import { computeApiFullUrl } from '../../../datasets/location/apiLocation';
 import { latestUrl } from '../../../timeseries/timeseriesApi';
@@ -19,7 +21,11 @@ import { seriesListQuery } from './useSeriesList';
 interface LegacyUrl {
   kind: string;
   url: string;
-  expect: { to: string; query?: Record<string, string> };
+  expect: {
+    to: string;
+    distributionId?: string;
+    query?: Record<string, string>;
+  };
 }
 
 const corpus = JSON.parse(
@@ -28,6 +34,25 @@ const corpus = JSON.parse(
     'utf8'
   )
 ) as LegacyUrl[];
+
+const distributions = (
+  JSON.parse(
+    readFileSync(
+      resolve(
+        __dirname,
+        '../../../catalog/__fixtures__/legacyUrls.catalog.json'
+      ),
+      'utf8'
+    )
+  ) as { items: DistributionSummary[] }
+).items;
+
+// The redirect drops the fixed query of the distribution from the address,
+// and the series list reads it back from the distribution
+const fixedQueryOf = (row: LegacyUrl): Record<string, string> =>
+  computeAccessLocation(
+    distributions.find(({ id }) => id === row.expect.distributionId)!.accessURL
+  ).query as Record<string, string>;
 
 const latestTables = corpus.filter(
   (row) =>
@@ -66,9 +91,9 @@ const records = (request: string) => {
 describe('the series list of a legacy .latest URL', () => {
   it('covers the corpus rows that carry a query', () => {
     expect(latestTables.length).toBeGreaterThanOrEqual(5);
-    expect(
-      latestTables.some((row) => row.url.includes('where=sactive.eq.true'))
-    ).toBe(true);
+    expect(latestTables.some((row) => row.url.includes('offset=200'))).toBe(
+      true
+    );
   });
 
   it.each(latestTables.map((row) => [row.url, row]))(
@@ -76,7 +101,9 @@ describe('the series list of a legacy .latest URL', () => {
     (_, row) => {
       const stype = row.url.split('/')[6];
       const state = decodeSeriesList(row.expect.query ?? {});
-      const request = latestUrl(seriesListQuery({ stype, fixed: {} }, state));
+      const request = latestUrl(
+        seriesListQuery({ stype, fixed: fixedQueryOf(row) }, state)
+      );
       expect(records(request)).toEqual(records(todaysRequest(row.url)));
     }
   );

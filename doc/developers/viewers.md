@@ -398,13 +398,25 @@ Each step lands green with both guards of §6. The realtime table snapshot is re
 
 **`legacyUrls.test.ts` (routing guard, exists).** Owned by a separate agent. It stubs the pages and
 asserts only route name, params, query and hash. Its corpus `src/domain/catalog/__fixtures__/legacyUrls.json`
-holds 301 URLs of the kinds `table|detail|edit|raw|new` (120, 90, 84, 3, 4), each with its source on
-`main`. They are checked against the frozen catalog snapshot `__fixtures__/legacyUrls.catalog.json`.
+holds 311 URLs of the kinds `table|detail|edit|raw|new` (128, 91, 85, 3, 4), each with its source on
+`main`. They are checked against the frozen catalog snapshot `__fixtures__/legacyUrls.catalog.json`, a copy
+of the distribution summaries of the catalog seed under ADR 0042 (303 distributions cut by provider). Under it an
+old URL that names no provider matches several distributions and stays on the legacy route, which keeps
+rendering it: 165 expectations changed from a redirect (or an `edit` with `distributionId`) to `legacy`
+(`Accommodation`, `AccommodationRoom`, `ODHActivityPoi` with or without `tagfilter`, `ParkingStation`,
+`ParkingSensor`, `EChargingStation`, `EnvironmentStation`, and their `*/latest`). `Flight` and `ParkingFacility`
+stay legacy too: their one distribution fixes a `where=sorigin…` the old URL does not carry. The endpoints that
+now have exactly one distribution without a fixed query redirect (`District`, `Municipality`, `Region`,
+`TourismAssociation`, `ExperienceArea`, `Trip`, `Weather`, `Weather/District`, `Weather/Measuringpoint`,
+`WeatherHistory`, `WineAward`: 35 rows moved from `legacy`). Ten rows were added that name the provider
+(`Accommodation?source=lts`, `ODHActivityPoi?tagfilter=museums&source=siag`, `ParkingStation?where=sorigin.eq.SBB`,
+four `*/latest` with an origin and paging keys) and keep the redirect with the fixed query dropped covered. The preset-`distributionId` edit row names
+`accommodation.lts.rooms`, as `accommodation.rooms` is gone.
 Rows to add:
 - the latest values of a station type with every legacy key, e.g.
   `/dataset/table/mobility/v2/flat/ParkingSensor/*/latest?where=sactive.eq.true&offset=200&limit=50&select=scode,mvalue`
-  → `/catalog/distributions/parking-sensors.axians.timeseries?where=sactive.eq.true&offset=200&limit=50&select=scode,mvalue`
-  (the corpus checks against its frozen catalog snapshot, whose ids predate ADR 0042 of the catalog);
+  (in the corpus; under ADR 0042 two origins share the path, so it stays on the legacy route, and with
+  `where=sorigin.eq.SBB` on `ParkingStation` it redirects to `parking-stations.sbb.timeseries`);
 - more `raw` and `new` rows, with a query (`tagfilter`, `language`), expecting the path route plus
   `distributionId`;
 - `edit` with a query;
