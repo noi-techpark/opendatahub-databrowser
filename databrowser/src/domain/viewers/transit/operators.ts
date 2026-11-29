@@ -2,14 +2,14 @@
 //
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
-import type {
-  ColumnDescriptor,
-  Filter,
-  FilterOperator,
-  TypeDescriptor,
+import {
+  emptyTests,
+  takesNoValue,
+  type ColumnDescriptor,
+  type Filter,
+  type FilterOperator,
+  type TypeDescriptor,
 } from './api/types';
-
-const empty: FilterOperator[] = ['isnull', 'isnotnull'];
 
 // The operators the service takes on a column of each type: comparisons on
 // ordered values, `like` on the name fields, which have a trigram index,
@@ -28,21 +28,36 @@ export const operatorsFor = (
     case 'datetime':
     case 'latitude':
     case 'longitude':
-      return ['eq', 'neq', 'gt', 'gte', 'lt', 'lte', ...empty];
+      return ['eq', 'neq', 'gt', 'gteq', 'lt', 'lteq', ...emptyTests];
     default:
       return type.nameFields.includes(column.name)
-        ? ['like', 'eq', 'neq', ...empty]
-        : ['eq', 'neq', ...empty];
+        ? ['like', 'eq', 'neq', ...emptyTests]
+        : ['eq', 'neq', ...emptyTests];
   }
 };
 
-export const takesValue = (operator: FilterOperator) =>
-  !empty.includes(operator);
+// The message of each operator's label; a message key cannot hold the dot of
+// an empty test
+const labels: Record<FilterOperator, string> = {
+  eq: 'eq',
+  neq: 'neq',
+  gt: 'gt',
+  gteq: 'gteq',
+  lt: 'lt',
+  lteq: 'lteq',
+  like: 'like',
+  'eq.null': 'eqNull',
+  'neq.null': 'neqNull',
+  has: 'has',
+};
+
+export const operatorLabel = (operator: FilterOperator) =>
+  `viewers.transit.operators.${labels[operator]}`;
 
 // A filter in the URL whose value was cleared in the Filters panel stays there
 // but is not sent
 export const isApplied = (filter: Filter) =>
-  filter.value !== '' || !takesValue(filter.operator);
+  filter.value !== '' || takesNoValue(filter.operator);
 
 // A filter as added from a column, before its value is written
 export const draftFilter = (

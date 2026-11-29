@@ -77,7 +77,7 @@ address, until Filter applies it complete -->
         </button>
       </div>
       <TransitFilterValue
-        v-if="takesValue(filter.operator)"
+        v-if="!takesNoValue(filter.operator)"
         :column="column"
         :model-value="filter.value"
         @update:model-value="setValue(index, $event)"
@@ -133,11 +133,17 @@ import ToolBoxField from '../../datasets/ui/toolBox/ToolBoxField.vue';
 import ToolBoxSectionLabel from '../../datasets/ui/toolBox/ToolBoxSectionLabel.vue';
 import {
   isFilterOperator,
+  takesNoValue,
   type ColumnDescriptor,
   type Filter,
   type TypeDescriptor,
 } from './api/types';
-import { draftFilter, isApplied, operatorsFor, takesValue } from './operators';
+import {
+  draftFilter,
+  isApplied,
+  operatorLabel,
+  operatorsFor,
+} from './operators';
 import { countText } from './present';
 import TransitFilterValue from './TransitFilterValue.vue';
 
@@ -177,7 +183,7 @@ const columnOptions = computed(() =>
 
 const operatorOptions = (column: ColumnDescriptor) =>
   operatorsFor(column, props.type).map((op) => ({
-    label: t(`viewers.transit.operators.${op}`),
+    label: t(operatorLabel(op)),
     value: op,
   }));
 

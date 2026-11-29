@@ -17,7 +17,12 @@ describe('the keys of a distribution page', () => {
       q: 'walther',
       f: [
         { column: 'trip_id', operator: 'eq' as const, value: '1.T0.1-111.9.R' },
-        { column: 'stop_headsign', operator: 'isnull' as const, value: '' },
+        { column: 'stop_headsign', operator: 'eq.null' as const, value: '' },
+        {
+          column: 'stop_name',
+          operator: 'eq' as const,
+          value: 'Bolzano,Piazza(Stazione)',
+        },
       ],
       sort: '-arrival_time',
       cursor: 'eyJrIjpbXX0',
@@ -26,7 +31,7 @@ describe('the keys of a distribution page', () => {
     };
     const query = transitListSchema.write(state);
     expect(decodeURIComponent(query.toString())).toBe(
-      'tab=stop_times&q=walther&f=trip_id.eq.1.T0.1-111.9.R&f=stop_headsign.isnull.&sort=-arrival_time&cursor=eyJrIjpbXX0&p=3&size=50'
+      'tab=stop_times&q=walther&f=trip_id.eq.1.T0.1-111.9.R&f=stop_headsign.eq.null&f=stop_name.eq."Bolzano,Piazza(Stazione)"&sort=-arrival_time&cursor=eyJrIjpbXX0&p=3&size=50'
     );
     expect(transitListSchema.read(query)).toEqual(state);
   });
@@ -35,6 +40,30 @@ describe('the keys of a distribution page', () => {
     expect(
       transitListSchema.write({ tab: 'routes', p: 1, size: 25 }).toString()
     ).toBe('tab=routes');
+  });
+
+  it('read a link made before where, its former operators renamed', () => {
+    expect(
+      transitListSchema.read(
+        'f=arrival_time.gte.07:00:00&f=arrival_time.lte.09:00:00' +
+          '&f=stop_code.isnull.&f=stop_desc.isnotnull' +
+          '&f=stop_name.like.Bolzano, Piazza&f=trip_id.eq.1.T0.1-111.9.R'
+      ).f
+    ).toEqual([
+      { column: 'arrival_time', operator: 'gteq', value: '07:00:00' },
+      { column: 'arrival_time', operator: 'lteq', value: '09:00:00' },
+      { column: 'stop_code', operator: 'eq.null', value: '' },
+      { column: 'stop_desc', operator: 'neq.null', value: '' },
+      { column: 'stop_name', operator: 'like', value: 'Bolzano, Piazza' },
+      { column: 'trip_id', operator: 'eq', value: '1.T0.1-111.9.R' },
+    ]);
+  });
+
+  it('write a link made before where in the new form', () => {
+    const { f } = transitListSchema.read('f=arrival_time.gte.07:00:00');
+    expect(decodeURIComponent(transitListSchema.write({ f }).toString())).toBe(
+      'f=arrival_time.gteq.07:00:00'
+    );
   });
 
   it('drop a filter with an operator the service does not take', () => {

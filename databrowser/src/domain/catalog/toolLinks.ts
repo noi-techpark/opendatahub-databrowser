@@ -4,9 +4,14 @@
 
 import { CatalogTool, DistributionSummary } from './types';
 
+// An empty or absent list applies to any value; a distribution without an
+// entity fails a non-empty `entities` list
+const applies = (list: readonly string[] | undefined, value?: string) =>
+  list == null || list.length === 0 || (value != null && list.includes(value));
+
 /**
- * Tools that can open a distribution. As in the catalog contract, an empty
- * `standards` or `natures` list applies to every standard or nature.
+ * Tools that can open a distribution, matched on its standard, nature and
+ * entity as in the catalog contract (`ToolAppliesTo`).
  */
 export const toolsForDistribution = (
   tools: CatalogTool[],
@@ -16,10 +21,9 @@ export const toolsForDistribution = (
   tools.filter(
     ({ id, appliesTo }) =>
       id !== excludeToolId &&
-      (appliesTo.standards.length === 0 ||
-        appliesTo.standards.includes(distribution.standard.name)) &&
-      (appliesTo.natures.length === 0 ||
-        appliesTo.natures.includes(distribution.nature))
+      applies(appliesTo.standards, distribution.standard.name) &&
+      applies(appliesTo.natures, distribution.nature) &&
+      applies(appliesTo.entities, distribution.standard.entity)
   );
 
 /**

@@ -7,7 +7,6 @@ import { transitGraphUrl } from '../../../../config/utils';
 import type {
   Entity,
   EntityPage,
-  Filter,
   GraphVersion,
   LensName,
   LensOf,
@@ -17,6 +16,7 @@ import type {
   ReferrerList,
   SearchResult,
 } from './types';
+import { writeWhere } from './where';
 
 // not-found: the distribution has no graph, or the type, entity or lens is
 // not in its current version. unavailable: the service is busy or down
@@ -69,12 +69,9 @@ export const paths = {
     `/${seg(d)}/${seg(type)}/${seg(id)}/lenses/${seg(lens)}`,
 };
 
-export const encodeFilter = (filter: Filter) =>
-  `${filter.column}.${filter.operator}.${filter.value}`;
-
 const listParams = (query: ListQuery) => {
   const params = new URLSearchParams({ limit: String(query.limit) });
-  query.filters.forEach((f) => params.append('filter', encodeFilter(f)));
+  if (query.filters.length > 0) params.set('where', writeWhere(query.filters));
   if (query.sort) params.set('sort', query.sort);
   if (query.q) params.set('q', query.q);
   if (query.cursor) params.set('cursor', query.cursor);

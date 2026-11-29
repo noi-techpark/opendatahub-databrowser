@@ -12,28 +12,56 @@ import {
 } from 'opendatahub-vue-design/url-state';
 import { useUrlState } from 'opendatahub-vue-design/url-state/vue';
 import { useRouter } from 'vue-router';
-import { encodeFilter } from './api/transitGraphApi';
-import { isFilterOperator, type Filter } from './api/types';
+import {
+  isFilterOperator,
+  takesNoValue,
+  type Filter,
+  type FilterOperator,
+} from './api/types';
+import {
+  columnName,
+  readCondition,
+  splitCondition,
+  writeCondition,
+} from './api/where';
 
 const typeName = /^[a-z][a-z0-9_]{0,62}$/;
 
-// A column name, `_row` the line of a file without a key
-const columnName = /^[a-z_][a-z0-9_]{0,63}$/;
-
-export const decodeFilter = (value: string): Filter | undefined => {
-  const [column, operator, ...rest] = value.split('.');
-  return columnName.test(column) && isFilterOperator(operator)
-    ? { column, operator, value: rest.join('.') }
-    : undefined;
+// The operators of the service's former `filter`, in links made before `where`
+const formerOperators: Partial<Record<string, FilterOperator>> = {
+  gte: 'gteq',
+  lte: 'lteq',
+  isnull: 'eq.null',
+  isnotnull: 'neq.null',
 };
 
-// A filter as the service takes it, `column.operator.value`; one without a
-// value is a filter still being written in the Filters panel
+// A filter of a link made before `where`, its value the text as it is
+const formerFilter = (text: string): Filter | undefined => {
+  const parts = splitCondition(text);
+  if (parts == null) return undefined;
+  const { column, operator, rest = '' } = parts;
+  const renamed =
+    formerOperators[operator] ??
+    (isFilterOperator(operator) ? operator : undefined);
+  return renamed == null
+    ? undefined
+    : { column, operator: renamed, value: takesNoValue(renamed) ? '' : rest };
+};
+
+// A link's filter is one condition of `where`. One the grammar does not read,
+// or with a former operator, is read as `filter` took it, so links made
+// before `where` keep opening; a former value of exactly `null` or holding a
+// backslash or wrapped in `"` is the one that now reads differently
+export const decodeFilter = (text: string): Filter | undefined =>
+  readCondition(text) ?? formerFilter(text);
+
+// A filter as the service takes it in `where`; one without a value is a
+// filter still being written in the Filters panel
 const filter: Codec<Filter | undefined> = {
   default: undefined,
   history: 'push',
   parse: ([value]) => decodeFilter(value),
-  format: (value) => (value == null ? [] : [encodeFilter(value)]),
+  format: (value) => (value == null ? [] : [writeCondition(value)]),
 };
 
 export const defaultPageSize = 25;
@@ -41,7 +69,8 @@ export const defaultPageSize = 25;
 // The keys of a distribution page:
 //   tab     the entity type shown; the first present type when absent
 //   q       name search across every type
-//   f       filters of the tab, repeated, `column.operator.value`
+//   f       filters of the tab, repeated, each one condition of `where`,
+//           `column.operator.value` with the value quoted as `where` quotes it
 //   sort    a filterable column, `-column` descending
 //   cursor  the keyset cursor of the page shown; p its number, for the footer
 //   size    entities per page

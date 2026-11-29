@@ -4,8 +4,8 @@
       "column": "route_id",
       "count": 5,
       "estimated": false,
-      "filter": "route_id.eq.1-110-26a-1",
-      "type": "trips"
+      "type": "trips",
+      "where": "route_id.eq.1-110-26a-1"
     }
   ],
   "version": "2026-11-27T00:06:12Z"

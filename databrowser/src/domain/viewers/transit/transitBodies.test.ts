@@ -215,7 +215,7 @@ describe('the list of an archive', () => {
     await openPage(`${page}?tab=translations&f=_row.gt.1`);
     await settle(() => lists().length > 1);
     expect(lists().at(-1)).toBe(
-      `/${gtfs}/translations?limit=25&filter=_row.gt.1`
+      `/${gtfs}/translations?limit=25&where=_row.gt.1`
     );
   });
 
@@ -226,12 +226,21 @@ describe('the list of an archive', () => {
     );
     await settle(() => rows(w).length > 0);
     expect(lists().at(-1)).toBe(
-      `/${gtfs}/stop_times?limit=2&filter=pickup_type.eq.1&sort=-arrival_time`
+      `/${gtfs}/stop_times?limit=2&where=pickup_type.eq.1&sort=-arrival_time`
     );
     expect(text(w, '[data-test="filter-chips"] li')).toEqual([
       'Pickup type = None (1)',
     ]);
     expect(w.text().replace(/\s+/g, ' ')).toContain('1 - 2 out of 12');
+  });
+
+  it('opens a link made before where with the former operator renamed', async () => {
+    transit.held = [`/${gtfs}/stop_times`];
+    await openPage(`${page}?tab=stop_times&f=arrival_time.gte.07:00:00`);
+    await settle(() => lists().length > 1);
+    expect(lists().at(-1)).toBe(
+      `/${gtfs}/stop_times?limit=25&where=arrival_time.gteq.07:00:00`
+    );
   });
 
   it('leaves out a filter and a sort of a column the type cannot filter', async () => {

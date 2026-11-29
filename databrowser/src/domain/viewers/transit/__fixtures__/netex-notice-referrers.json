@@ -4,8 +4,8 @@
       "column": "refs",
       "count": 5,
       "estimated": false,
-      "filter": "refs.has.notice~it:apb:Notice:TZL-O:",
-      "type": "notice_assignment"
+      "type": "notice_assignment",
+      "where": "refs.has.notice~it:apb:Notice:TZL-O:"
     }
   ],
   "version": "2026-11-27T00:53:00Z"

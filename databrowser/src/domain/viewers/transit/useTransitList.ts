@@ -12,7 +12,7 @@ import { useToolBoxStore } from '../../datasets/ui/toolBox/toolBoxStore';
 import { ToolBoxSectionKey } from '../../datasets/ui/toolBox/types';
 import { minSearchLength, transitGraphApi } from './api/transitGraphApi';
 import type { Filter, ListQuery } from './api/types';
-import { draftFilter, isApplied } from './operators';
+import { draftFilter, isApplied, operatorLabel } from './operators';
 import { displayOf, type Translate } from './present';
 import { useDistributionId, useGraphVersion } from './useTransitGraph';
 import { useTransitListUrl, type TransitListState } from './urlState';
@@ -231,7 +231,7 @@ export const useTransitList = (t: Translate) => {
               id: `f${i}`,
               text: t('viewers.transit.chips.filter', {
                 column: columnOf(f.column)?.title ?? f.column,
-                operator: t(`viewers.transit.operators.${f.operator}`),
+                operator: t(operatorLabel(f.operator)),
                 value: chipValue(f),
               }).trim(),
             },

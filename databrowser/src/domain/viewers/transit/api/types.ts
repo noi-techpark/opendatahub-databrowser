@@ -116,8 +116,8 @@ export interface ReferenceList {
 export interface Referrer {
   type: string;
   column: string;
-  // The list filter of the referring type that lists the entities counted
-  filter: string;
+  // The `where` of the referring type's list that lists the entities counted
+  where: string;
   count: number;
   estimated: boolean;
 }
@@ -251,16 +251,18 @@ export interface LensParams {
   date?: string;
 }
 
+// The operators of `where` the client offers; the empty tests `eq.null` and
+// `neq.null` take no value
 export const filterOperators = [
   'eq',
   'neq',
   'gt',
-  'gte',
+  'gteq',
   'lt',
-  'lte',
+  'lteq',
   'like',
-  'isnull',
-  'isnotnull',
+  'eq.null',
+  'neq.null',
   'has',
 ] as const;
 
@@ -268,6 +270,11 @@ export type FilterOperator = (typeof filterOperators)[number];
 
 export const isFilterOperator = (value: string): value is FilterOperator =>
   filterOperators.some((operator) => operator === value);
+
+export const emptyTests: readonly FilterOperator[] = ['eq.null', 'neq.null'];
+
+export const takesNoValue = (operator: FilterOperator) =>
+  emptyTests.includes(operator);
 
 export interface Filter {
   column: string;

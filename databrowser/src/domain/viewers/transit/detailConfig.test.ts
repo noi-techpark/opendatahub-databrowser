@@ -132,7 +132,7 @@ describe('the record of an entity', () => {
     entity: recorded<Entity>('route'),
     refs: [],
     referrers: [],
-    referrerLocation: (r) => `${r.type}?f=${r.filter}`,
+    referrerLocation: (r) => `${r.type}?f=${r.where}`,
     candidateLocation: (type, id) => `${type}/${id}`,
     titleOf: (name) =>
       [...graph.types, ...netex.types].find((x) => x.name === name)?.title ??

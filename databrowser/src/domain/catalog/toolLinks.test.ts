@@ -52,6 +52,38 @@ describe('toolsForDistribution', () => {
     ).toEqual([open]);
   });
 
+  it('matches entities exactly, and a distribution without one fails a non-empty list', () => {
+    const stations: CatalogTool = {
+      ...tool('analytics', ['opendatahub-timeseries']),
+      appliesTo: {
+        standards: ['opendatahub-timeseries'],
+        natures: [],
+        entities: ['ParkingStation', 'EChargingStation'],
+      },
+    };
+    const timeseries = (entity?: string) => ({
+      standard: { name: 'opendatahub-timeseries', entity },
+      nature: 'static' as const,
+    });
+    const matched = (entity?: string) =>
+      toolsForDistribution([stations], timeseries(entity)).map(({ id }) => id);
+    expect(matched('ParkingStation')).toEqual(['analytics']);
+    expect(matched('parkingstation')).toEqual([]);
+    expect(matched('Bicycle')).toEqual([]);
+    expect(matched(undefined)).toEqual([]);
+  });
+
+  it('treats an empty or absent entities list as any entity', () => {
+    const open = tool('open', []);
+    const empty = { ...open, appliesTo: { ...open.appliesTo, entities: [] } };
+    expect(
+      toolsForDistribution([open, empty], {
+        standard: { name: 'opendatahub-timeseries', entity: 'Bicycle' },
+        nature: 'static',
+      })
+    ).toEqual([open, empty]);
+  });
+
   it('leaves out the excluded tool', () => {
     expect(
       toolsForDistribution(tools, distribution, 'databrowser').map(

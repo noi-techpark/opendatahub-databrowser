@@ -26,15 +26,22 @@ describe('a referrer', () => {
       recorded<ReferrerList>('netex-notice-referrers').referrers[0],
       '/catalog/distributions/d.archive?tab=notice_assignment&f=refs.has.notice~it:apb:Notice:TZL-O:',
     ],
-  ])('opens with the filter the service names: %j', (referrer, url) => {
+    [
+      {
+        ...recorded<ReferrerList>('station-referrers').referrers[0],
+        where: 'stop_name.eq."a,b"',
+      },
+      '/catalog/distributions/d.archive?tab=stops&f=stop_name.eq."a,b"',
+    ],
+  ])('opens with the condition the service names: %j', (referrer, url) => {
     expect(href(locations.referrerLocation(referrer)!)).toBe(url);
   });
 
-  it('has no link when its filter does not read', () => {
+  it('has no link when its condition does not read', () => {
     const referrer: Referrer = {
       type: 'trips',
       column: 'route_id',
-      filter: 'route_id.between.1',
+      where: 'route_id.between.1',
       count: 1,
       estimated: false,
     };
