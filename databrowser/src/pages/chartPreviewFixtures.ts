@@ -6,7 +6,7 @@ import type {
   NumberPoint,
   NumberSeries,
   StringSeries,
-} from '@/components/chart/types';
+} from 'opendatahub-vue-design';
 
 // A fixed clock, so screenshots of the preview compare
 export const NOW = Date.UTC(2026, 10, 25, 12, 0);

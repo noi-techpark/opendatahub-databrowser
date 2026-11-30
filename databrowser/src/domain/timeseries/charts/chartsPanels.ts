@@ -2,8 +2,9 @@
 //
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
-import type { ChartSeries } from '@/components/chart/types';
+import type { ChartSeries } from 'opendatahub-vue-design';
 import { ChartsState } from '../chartsUrlState';
+import { pinSeries, type ChartPinned } from './chartPin';
 import { CsvSeries } from '../csv';
 import { HistoryPoint } from '../rows';
 import { SeriesInfo } from '../seriesInfo';
@@ -33,6 +34,7 @@ export interface PanelView {
   failed: string[];
   // JSON series, drawn only by their leaves
   notDrawn: string[];
+  pinned: ChartPinned;
 }
 
 /** The history of one series as its query holds it. */
@@ -104,6 +106,7 @@ const panelView = (
     loading: false,
     failed: [],
     notDrawn: [],
+    pinned: { series: [], labels: [] },
   };
   const fail = (info: SeriesInfo, error: unknown) =>
     view.failed.push(
@@ -113,6 +116,13 @@ const panelView = (
   for (const key of panel.keys) {
     const info = model.infos.get(key);
     if (info == null) continue;
+    const pinned = pinSeries(info, model.distributionOf(key));
+    if (pinned != null) {
+      view.pinned.series.push(pinned);
+      if (!view.pinned.labels.includes(info.dataType)) {
+        view.pinned.labels.push(info.dataType);
+      }
+    }
     if (model.homeless.has(key)) {
       lastError = new TimeseriesRequestError('no-distribution');
       fail(info, lastError);

@@ -5,6 +5,7 @@
 import { describe, expect, it } from 'vitest';
 import {
   MAX_PAYLOAD_CHARS,
+  chartPinLink,
   encodePayload,
   tableViewPinLink,
   withoutTrailingSlash,
@@ -91,5 +92,45 @@ describe('withoutTrailingSlash', () => {
     ],
   ])('%s -> %s', (href, expected) => {
     expect(withoutTrailingSlash(href)).toBe(expected);
+  });
+});
+
+describe('chartPinLink', () => {
+  const series = {
+    distribution: 'parking-stations.sbb.timeseries',
+    stationType: 'ParkingStation',
+    station: '105',
+    dataType: 'occupied',
+    period: 300,
+  };
+
+  it('builds the contract with the kind chart', () => {
+    const payload = {
+      title: 'Occupancy – Südtirol',
+      range: {
+        from: '2026-11-25T12:00:00.000Z',
+        to: '2026-11-26T12:00:00.000Z',
+      },
+      series: [series],
+    };
+    const parsed = new URL(chartPinLink(consoleUrl, payload)!);
+    expect(parsed.origin + parsed.pathname).toBe(`${consoleUrl}/pin`);
+    expect(parsed.searchParams.get('v')).toBe('1');
+    expect(parsed.searchParams.get('tool')).toBe('databrowser');
+    expect(parsed.searchParams.get('kind')).toBe('chart');
+    expect(decodePayload(parsed.searchParams.get('payload')!)).toEqual(payload);
+  });
+
+  it('refuses a payload above the limit', () => {
+    const many = Array.from({ length: 16 }, (_, i) => ({
+      ...series,
+      station: `station-${i}`.padEnd(40, 'x'),
+    }));
+    expect(
+      chartPinLink(consoleUrl, { range: { preset: '3d' }, series: many })
+    ).toBeUndefined();
+    expect(
+      chartPinLink(consoleUrl, { range: { preset: '3d' }, series: [series] })
+    ).toBeDefined();
   });
 });

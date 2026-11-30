@@ -5,7 +5,7 @@
 import { computed, MaybeRef, ref, toValue, watch } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { useRoute, useRouter } from 'vue-router';
-import type { ChartSeries } from '@/components/chart/types';
+import type { ChartSeries } from 'opendatahub-vue-design';
 import {
   clampRange,
   currentMinute,

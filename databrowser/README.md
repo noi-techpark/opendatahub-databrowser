@@ -142,6 +142,16 @@ reason.
 VITE_APP_CONSOLE_URL=https://console.opendatahub.com
 ```
 
+#### Pin a chart
+
+Each chart of the charts page has a "Pin to console" action with the kind `chart`
+(`<console>/pin?v=1&tool=databrowser&kind=chart&payload=...`). The payload is
+`{ title?, range, series }`: `range` is `{ preset: '24h' | '3d' | '5d' }` when the page uses one of
+those presets, else `{ from, to }` in ISO 8601; each series names its catalog `distribution`,
+`stationType`, `station` (scode), `dataType` (tname) and `period`. JSON leaves are not pinned. A chart
+with no pinnable series, or whose link exceeds 2048 characters, shows the action as unavailable with
+the reason. See `doc/developers/viewers.md` for the payload and where it is built.
+
 ### Data API authentication
 
 A signed-in person's token is sent to the data APIs (the tourism API). A build whose Keycloak is

@@ -9,7 +9,11 @@ SPDX-License-Identifier: AGPL-3.0-or-later
     class="flex items-start gap-2 rounded-sm border border-gray-300 bg-white py-2 pr-1 pl-2"
     data-test="charts-series-card"
   >
-    <ChartSwatch :entry="swatch" class="mt-1" />
+    <ChartSwatch
+      :kind="swatchKind"
+      :look="seriesStyle(card.styleIndex)"
+      class="mt-1"
+    />
     <div class="min-w-0 flex-1 text-sm leading-snug">
       <p class="truncate font-semibold" :title="stationName">
         {{ stationName }}
@@ -106,7 +110,6 @@ import { useI18n } from 'vue-i18n';
 import { usePeriodText } from '../ui/usePeriodText';
 import { RouteLocationRaw } from 'vue-router';
 import ChartSwatch from '@/components/chart/ChartSwatch.vue';
-import type { LegendEntry } from '@/components/chart/entries';
 import { seriesStyle } from '@/components/chart/seriesStyle';
 import IconThreeDots from '@/components/svg/IconThreeDots.vue';
 import type { RailCard } from './chartsPanels';
@@ -128,14 +131,7 @@ const stationName = computed(
   () => props.card.info.stationName ?? props.card.info.ref.scode
 );
 
-const swatch = computed<LegendEntry>(() => ({
-  key: props.card.key,
-  kind: props.card.info.kind === 'string' ? 'string' : 'number',
-  style: seriesStyle(props.card.styleIndex),
-  text: {
-    label: props.card.info.label,
-    name: props.card.info.label,
-    title: props.card.info.label,
-  },
-}));
+const swatchKind = computed(() =>
+  props.card.info.kind === 'string' ? 'string' : 'number'
+);
 </script>

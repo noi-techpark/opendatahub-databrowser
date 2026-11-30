@@ -11,22 +11,22 @@ SPDX-License-Identifier: AGPL-3.0-or-later
     aria-hidden="true"
     focusable="false"
   >
-    <template v-if="entry.kind === 'number'">
+    <template v-if="kind === 'number'">
       <line
         x1="0"
         x2="22"
         y1="6"
         y2="6"
-        :class="entry.style.stroke"
-        :stroke-dasharray="entry.style.dash"
+        :class="look.stroke"
+        :stroke-dasharray="look.dash"
         stroke-width="2"
       />
       <ChartMarker
-        :shape="entry.style.marker"
+        :shape="look.marker"
         :x="11"
         :y="6"
         :size="9"
-        :class="entry.style.fill"
+        :class="look.fill"
       />
     </template>
     <template v-else>
@@ -45,8 +45,8 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 
 <script setup lang="ts">
 import ChartMarker from './ChartMarker.vue';
-import type { LegendEntry } from './entries';
 import { bandTint } from './seriesStyle';
+import type { SeriesStyle } from './seriesStyle';
 
-defineProps<{ entry: LegendEntry }>();
+defineProps<{ kind: 'number' | 'string'; look: SeriesStyle }>();
 </script>

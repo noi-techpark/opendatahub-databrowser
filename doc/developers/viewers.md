@@ -172,6 +172,31 @@ is a top-level page (`pages/ChartsPage.vue`, built in `src/domain/timeseries/cha
 keys in its URL, `<distribution>@<series key>` (`timeseries/chartKey.ts`), and `timeseriesApi.ts`. It is
 not a viewer, and the contract imports none of its types.
 
+**Chart drawing and pins.** Every chart is the design system's `SeriesChart` (`opendatahub-vue-design`), which
+draws plain SVG from `series` and `range` and loads nothing; the databrowser keeps no chart code of its own beyond
+`TimeseriesSparkline` (`components/chart/`, with `sparkline.ts`, `lines.ts` and `labels.ts`) and the series swatch
+of the rail cards (`ChartSwatch`, `seriesStyle`), which the library does not export. What each chart is given besides
+its data comes from `useSeriesChartText` (`components/chart/`): the `components.chart.*` messages as the chart's
+`labels` (reactive to the locale), the locale and `formatDateTime`; bind it with `v-bind="chartText"`.
+
+Each chart of the charts page has a "Pin to console" action that offers it to the console as a pin of kind `chart`
+(`chartPinLink` in `domain/pin/pinLink.ts`, same link contract as the table view pin, see the README). The payload is
+
+```ts
+{
+  title?: string, // the data types of the chart, once each, at most 80 characters
+  range: { preset: '24h' | '3d' | '5d' } | { from: string, to: string }, // ISO 8601
+  series: Array<{ distribution: string, stationType: string, station: string, dataType: string, period?: number }>
+}
+```
+
+`chartPinPayload` (`timeseries/charts/chartPin.ts`) builds it from the panel: `distribution` is the catalog
+distribution that holds the series, `stationType`, `station` and `dataType` are its `stype`, `scode` and `tname`, `period` its
+`mperiod`. A page range that is one of the three presets is pinned as that preset, so the pin follows the clock;
+any other range, custom or reaching past now (`next24h`, `around24h`), as the two moments it resolves to. A leaf of a JSON series
+and a series no distribution of the catalog holds have no address in the payload and stay out of the pin. A chart left
+without series, or whose link would exceed 2048 characters, shows the action disabled with the reason.
+
 **Timeseries scope.** A timeseries distribution is one origin of a station type (ADR 0042 of the
 catalog): its access URL carries a fixed query such as `where=sorigin.eq.SBB`. `seriesScopeOf` builds
 `{ stype, fixed }` once from `computeDistributionTarget(...).query`, and every request builder of

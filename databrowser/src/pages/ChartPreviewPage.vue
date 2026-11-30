@@ -12,7 +12,8 @@ SPDX-License-Identifier: AGPL-3.0-or-later
     >
       <CardContainer tag-name="section">
         <h2 class="mb-2 font-semibold">Chart 1 · %</h2>
-        <TimeseriesChart
+        <SeriesChart
+          v-bind="chartText"
           :series="[occupancyIndustriale, occupancyCassa, occupancyLevel]"
           :range="last24h"
         />
@@ -20,7 +21,8 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 
       <CardContainer tag-name="section">
         <h2 class="mb-2 font-semibold">Chart 2 · forecast and a JSON leaf</h2>
-        <TimeseriesChart
+        <SeriesChart
+          v-bind="chartText"
           :series="[forecastOccupancy, forecastLeaf]"
           :range="around24h"
           :now="NOW"
@@ -29,13 +31,14 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 
       <CardContainer tag-name="section">
         <h2 class="mb-2 font-semibold">Chart 3 · 16 series, 5 days</h2>
-        <TimeseriesChart :series="airQuality" :range="last5d" />
+        <SeriesChart v-bind="chartText" :series="airQuality" :range="last5d" />
       </CardContainer>
 
       <div class="grid gap-4 md:grid-cols-3">
         <CardContainer tag-name="section">
           <h2 class="mb-2 font-semibold">Loading</h2>
-          <TimeseriesChart
+          <SeriesChart
+            v-bind="chartText"
             :series="[{ ...occupancyIndustriale, points: [] }]"
             :range="last24h"
             loading
@@ -43,7 +46,8 @@ SPDX-License-Identifier: AGPL-3.0-or-later
         </CardContainer>
         <CardContainer tag-name="section">
           <h2 class="mb-2 font-semibold">Error</h2>
-          <TimeseriesChart
+          <SeriesChart
+            v-bind="chartText"
             :series="[occupancyIndustriale]"
             :range="last24h"
             error="The API refused the request: more than 5 days at once."
@@ -51,7 +55,8 @@ SPDX-License-Identifier: AGPL-3.0-or-later
         </CardContainer>
         <CardContainer tag-name="section">
           <h2 class="mb-2 font-semibold">No values</h2>
-          <TimeseriesChart
+          <SeriesChart
+            v-bind="chartText"
             :series="[{ ...occupancyIndustriale, points: [] }]"
             :range="last24h"
           />
@@ -95,11 +100,11 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 </template>
 
 <script setup lang="ts">
+import { provideChartCursor, SeriesChart } from 'opendatahub-vue-design';
 import { ref } from 'vue';
 import CardContainer from '@/components/card/CardContainer.vue';
-import TimeseriesChart from '@/components/chart/TimeseriesChart.vue';
 import TimeseriesSparkline from '@/components/chart/TimeseriesSparkline.vue';
-import { provideChartCursor } from '@/components/chart/useChartCursor';
+import { useSeriesChartText } from '@/components/chart/useSeriesChartText';
 import AppLayout from '@/layouts/AppLayout.vue';
 import {
   airQuality,
@@ -115,5 +120,6 @@ import {
   sparklineRows,
 } from './chartPreviewFixtures';
 
+const chartText = useSeriesChartText();
 provideChartCursor(ref(NOW - 9 * 3_600_000));
 </script>
