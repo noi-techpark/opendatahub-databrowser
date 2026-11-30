@@ -5,7 +5,7 @@
 import { describe, expect, it } from 'vitest';
 import { DatasetConfig } from '../datasets/config/types';
 import { ViewRegistry } from '../datasets/config/registry/types';
-import { buildDatasetOptions } from './datasetOptions';
+import { buildDatasetOptions, searchDatasetOptions } from './datasetOptions';
 import { CatalogTool, DatasetSummary, DistributionSummary } from './types';
 
 const config = {} as DatasetConfig;
@@ -164,5 +164,48 @@ describe('buildDatasetOptions', () => {
 
   it('does not list a dataset of an unsupported standard', () => {
     expect(build().some(({ id }) => id === 'sta')).toBe(false);
+  });
+});
+
+describe('searchDatasetOptions', () => {
+  const options = buildDatasetOptions(
+    [dataset('accommodation', 'Accommodation'), dataset('museums', 'Culture')],
+    [
+      distribution(
+        'accommodation.all',
+        'accommodation',
+        content('Accommodation')
+      ),
+      distribution(
+        'accommodation.rooms',
+        'accommodation',
+        content('AccommodationRoom')
+      ),
+      distribution('museums.pois', 'museums', content('Accommodation')),
+    ],
+    [],
+    'en',
+    'databrowser',
+    registry
+  );
+
+  it('lists every dataset for an empty term', () => {
+    expect(searchDatasetOptions(options, ' ').map((m) => m.dataset.id)).toEqual(
+      ['accommodation', 'museums']
+    );
+  });
+
+  it('matches a dataset by its title and a distribution by its title or id', () => {
+    const [byTitle] = searchDatasetOptions(options, 'cultur');
+    expect(byTitle.dataset.id).toBe('museums');
+    expect([...byTitle.matched]).toEqual([]);
+    expect(byTitle.distributions).toEqual(byTitle.dataset.distributions);
+
+    const [byId] = searchDatasetOptions(options, 'accommodation.ro');
+    expect([...byId.matched]).toEqual(['accommodation.rooms']);
+    expect(byId.distributions.map(({ id }) => id)).toEqual([
+      'accommodation.rooms',
+    ]);
+    expect(searchDatasetOptions(options, 'nothing')).toEqual([]);
   });
 });

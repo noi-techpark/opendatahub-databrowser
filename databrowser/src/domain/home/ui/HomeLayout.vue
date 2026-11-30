@@ -46,7 +46,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
       </button>
       <div
         :id="railId"
-        class="min-h-0 overflow-y-auto max-md:max-h-[40dvh] md:flex-1"
+        class="flex min-h-0 flex-col max-md:max-h-[40dvh] md:flex-1"
         :class="railOpen ? '' : 'max-md:hidden'"
         data-test="home-rail-area"
       >
@@ -57,7 +57,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 </template>
 
 <script setup lang="ts">
-import { ref, useId } from 'vue';
+import { useId } from 'vue';
 import { useI18n } from 'vue-i18n';
 import IconStrokedArrowUp from '@/components/svg/IconStrokedArrowUp.vue';
 
@@ -77,5 +77,6 @@ const { t } = useI18n();
 
 const railId = useId();
 
-const railOpen = ref(false);
+/** Whether the sheet of a phone shows the rail. */
+const railOpen = defineModel<boolean>('railOpen', { default: false });
 </script>

@@ -155,7 +155,7 @@ it('opens with the current distribution shown, highlighted and scrolled to', asy
   ).toBe(470);
 });
 
-it('expands a dataset in place and scrolls its group into view', async () => {
+it('expands a dataset in place, marks it and scrolls its group to the top', async () => {
   const picker = mountPicker();
   const group = picker.get('[data-test=dataset-option-zebra]');
   expect(group.attributes('aria-expanded')).toBe('false');
@@ -170,8 +170,41 @@ it('expands a dataset in place and scrolls its group into view', async () => {
   expect(
     picker.find('[data-test="distribution-option-zebra.gtfs"]').exists()
   ).toBe(true);
-  // The group ends at 410, in a view of 100
   expect(
     picker.get<HTMLElement>('[data-test=dataset-picker-list]').element.scrollTop
-  ).toBe(310);
+  ).toBe(350);
+  expect(group.classes()).toContain('bg-green-400/10');
+});
+
+it('finds a distribution by its id and shows its dataset expanded with the match marked', async () => {
+  const picker = mountPicker();
+  await picker.get('[data-test=dataset-picker-search]').setValue('zebra.net');
+  await flushPromises();
+
+  const items = picker.findAll('[data-test^="dataset-item-"]');
+  expect(items.map((item) => item.attributes('data-test'))).toEqual([
+    'dataset-item-zebra',
+  ]);
+  expect(
+    picker.get('[data-test="distribution-option-zebra.netex"]').classes()
+  ).toContain('bg-green-400/25');
+  expect(
+    picker.find('[data-test="distribution-option-zebra.gtfs"]').exists()
+  ).toBe(false);
+});
+
+it('finds a distribution by a part of its title', async () => {
+  const picker = mountPicker();
+  await picker.get('[data-test=dataset-picker-search]').setValue('rooms');
+  await flushPromises();
+
+  expect(picker.find('[data-test=dataset-option-accommodation]').exists()).toBe(
+    true
+  );
+  expect(picker.find('[data-test=dataset-option-zebra]').exists()).toBe(false);
+  expect(
+    picker
+      .find('[data-test="distribution-option-accommodation.rooms"]')
+      .exists()
+  ).toBe(true);
 });

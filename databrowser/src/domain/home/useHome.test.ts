@@ -9,6 +9,7 @@ import { createPinia } from 'pinia';
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 import { defineComponent } from 'vue';
 import { createMemoryHistory, createRouter } from 'vue-router';
+import { CatalogPage } from '../catalog/routeNames';
 import mapDatasets from './__fixtures__/map-datasets.json';
 import entries103 from './__fixtures__/entries-103.json';
 import mapDistributions from './__fixtures__/map-distributions.json';
@@ -36,7 +37,7 @@ const vehicles = 'sta-public-transport.gtfs-rt-vehicle-positions-json';
 
 const siri = 'sta-public-transport.siri-vm';
 
-async function mountHome(query: string) {
+async function mountHome(query: string, extra: unknown[] = []) {
   const router = createRouter({
     history: createMemoryHistory(),
     routes: [{ path: '/', component: { render: () => null } }],
@@ -49,7 +50,7 @@ async function mountHome(query: string) {
   );
   queryClient.setQueryData(
     ['catalog', 'home', 'distribution-summaries'],
-    mapDistributions.items
+    [...mapDistributions.items, ...extra]
   );
   let home: Home | undefined;
   mount(
@@ -70,7 +71,7 @@ async function mountHome(query: string) {
     await flushPromises();
     return router.currentRoute.value.query;
   };
-  return { home: home!, written };
+  return { home: home!, written, router };
 }
 
 it('reads the distributions on the map from the link', async () => {
@@ -129,6 +130,48 @@ it('opens a dataset in its category with its distributions listed', async () => 
       open: 'parking-stations',
     })
   );
+});
+
+it('asks the rail to show a dataset it opened', async () => {
+  const { home } = await mountHome('');
+  home.openDataset('parking-stations');
+  expect(home.revealed.value).toEqual({
+    datasetId: 'parking-stations',
+    distributionId: undefined,
+  });
+});
+
+it('asks the rail to show a distribution, with its dataset opened in its category', async () => {
+  const { home, written } = await mountHome('?category=tourism');
+  home.openDistribution('sta-public-transport.siri-et');
+  expect(home.revealed.value).toEqual({
+    datasetId: 'sta-public-transport',
+    distributionId: 'sta-public-transport.siri-et',
+  });
+  await vi.waitFor(async () =>
+    expect(await written()).toMatchObject({
+      category: 'mobility',
+      open: 'sta-public-transport',
+    })
+  );
+});
+
+it('opens the page of a distribution whose dataset the map draws nothing of', async () => {
+  const lonely = {
+    ...mapDistributions.items[0],
+    id: 'lonely.static',
+    datasetId: 'lonely',
+    nature: 'static',
+  };
+  const { home, router } = await mountHome('', [lonely]);
+  const push = vi.spyOn(router, 'push').mockResolvedValue(undefined);
+  home.openDistribution('lonely.static');
+  expect(home.revealed.value).toBeUndefined();
+  expect(push).toHaveBeenCalledWith({
+    name: CatalogPage.TABLE,
+    params: { distributionId: 'lonely.static' },
+    query: {},
+  });
 });
 
 it('binds the search text to the link as typed', async () => {

@@ -95,6 +95,7 @@ const emit = defineEmits<{
   'update:modelValue': [query: string];
   'select-entry': [entry: Entry];
   'open-dataset': [datasetId: string];
+  'open-distribution': [distributionId: string];
   'open-location': [location: RouteLocationRaw];
   'show-live': [distributionId: string];
 }>();
@@ -162,6 +163,8 @@ const choose = (option: SearchOption) => {
   const { action } = option;
   if (action.kind === 'entry') emit('select-entry', action.entry);
   else if (action.kind === 'dataset') emit('open-dataset', action.datasetId);
+  else if (action.kind === 'distribution')
+    emit('open-distribution', action.distributionId);
   else if (action.kind === 'location') emit('open-location', action.location);
   else emit('show-live', action.distributionId);
 };

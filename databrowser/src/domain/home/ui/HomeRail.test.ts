@@ -3,7 +3,7 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
 import { enableAutoUnmount, flushPromises, mount } from '@vue/test-utils';
-import { afterEach, expect, it } from 'vitest';
+import { afterEach, expect, it, vi } from 'vitest';
 import { createI18n } from 'vue-i18n';
 import { createMemoryHistory, createRouter } from 'vue-router';
 import en from '@/locales/en.json';
@@ -182,4 +182,94 @@ it('links each distribution to its page', () => {
   expect(link.attributes('href')).toBe(
     '/catalog/distributions/parking-stations.inventory'
   );
+});
+
+const staIds = mapDistributions.items
+  .filter((d) => d.datasetId === 'sta-public-transport')
+  .map((d) => d.id);
+
+it('lists every distribution of a dataset, with and without a switch', () => {
+  const rail = mountRail({ open: ['sta-public-transport'] });
+  const rows = rail
+    .findAll('[data-test^="home-distribution-sta-public-transport."]')
+    .map((row) =>
+      row.attributes('data-test')!.replace('home-distribution-', '')
+    );
+  expect(rows.sort()).toEqual([...staIds].sort());
+
+  const notDrawn = rail.get(
+    '[data-test="home-distribution-sta-public-transport.siri-et"]'
+  );
+  expect(notDrawn.find('[role="switch"]').exists()).toBe(false);
+  expect(notDrawn.get('[data-test="home-not-on-map"]').text()).toBe(
+    'Not on the map'
+  );
+  expect(notDrawn.get('a').attributes('href')).toBe(
+    '/catalog/distributions/sta-public-transport.siri-et'
+  );
+
+  const live = rail.get(
+    '[data-test="home-distribution-sta-public-transport.siri-vm"]'
+  );
+  expect(live.find('[role="switch"]').exists()).toBe(true);
+  expect(live.find('[data-test="home-not-on-map"]').exists()).toBe(false);
+});
+
+it('counts all distributions and those on the map', () => {
+  const count = (enabled: string[]) =>
+    mountRail({ enabled })
+      .get('[data-test="home-dataset-sta-public-transport"]')
+      .text();
+  expect(count([])).toContain(`${staIds.length} distributions · 0 on the map`);
+  expect(count(['sta-public-transport.siri-vm'])).toContain(
+    `${staIds.length} distributions · 1 on the map`
+  );
+});
+
+it('lets the dataset switch turn on only what the map draws', async () => {
+  const rail = mountRail();
+  await rail
+    .find('[data-test="home-toggle-dataset-sta-public-transport"]')
+    .trigger('click');
+  const [[next]] = rail.emitted('update:enabled') as [[Set<string>]];
+  expect(next.has('sta-public-transport.siri-et')).toBe(false);
+  expect(next.has('sta-public-transport.siri-vm')).toBe(true);
+});
+
+it('scrolls to a revealed dataset, opens it and marks it', async () => {
+  const rail = mountRail();
+  const list = rail.get<HTMLElement>('[data-test="home-rail"] > ul');
+  const row = rail.get<HTMLElement>(
+    '[data-test="home-dataset-sta-public-transport"]'
+  );
+  row.element.getBoundingClientRect = () =>
+    ({ top: 700, height: 60, bottom: 760 }) as DOMRect;
+  await rail.setProps({ reveal: { datasetId: 'sta-public-transport' } });
+  await flushPromises();
+
+  expect(rail.emitted('update:open')).toEqual([[['sta-public-transport']]]);
+  expect(list.element.scrollTop).toBe(700);
+  expect(row.find('[data-revealed]').exists()).toBe(true);
+});
+
+it('marks a revealed distribution and scrolls it to the middle', async () => {
+  const rail = mountRail({ open: ['sta-public-transport'] });
+  const list = rail.get<HTMLElement>('[data-test="home-rail"] > ul');
+  vi.spyOn(HTMLElement.prototype, 'clientHeight', 'get').mockReturnValue(200);
+  const row = rail.get<HTMLElement>(
+    '[data-test="home-distribution-sta-public-transport.siri-et"]'
+  );
+  row.element.getBoundingClientRect = () =>
+    ({ top: 900, height: 80, bottom: 980 }) as DOMRect;
+  await rail.setProps({
+    reveal: {
+      datasetId: 'sta-public-transport',
+      distributionId: 'sta-public-transport.siri-et',
+    },
+  });
+  await flushPromises();
+
+  expect(list.element.scrollTop).toBe(840);
+  expect(row.attributes('data-revealed')).toBe('true');
+  expect(rail.emitted('update:open')).toBeUndefined();
 });

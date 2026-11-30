@@ -5,16 +5,29 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 -->
 
 <!-- One tab per entity type of the archive that holds entities, with its count; while a search
-is on, the count of its hits, and types without hits fade -->
+is on, the count of its hits, and types without hits fade. The jump list at the left of the bar
+holds every type, to find one among dozens by typing; on a phone it replaces the strip -->
 <template>
   <ContentDivider />
   <nav
     ref="nav"
-    class="bg-gray-50 text-sm"
+    class="flex flex-col gap-2 bg-gray-50 py-2 text-sm md:h-13.5 md:flex-row md:items-center md:gap-0 md:py-0"
     :aria-label="t('viewers.transit.tabs.label')"
     data-test="transit-type-tabs"
   >
+    <div class="shrink-0 px-4 md:w-72 md:pr-2">
+      <SelectCombobox
+        :model-value="active"
+        :options="jumpOptions"
+        :label="t('viewers.transit.tabs.jump')"
+        :placeholder="t('viewers.transit.tabs.jump')"
+        :no-results="t('viewers.transit.tabs.noType')"
+        data-test="transit-type-jump"
+        @update:model-value="jump"
+      />
+    </div>
     <TabScroller
+      class="min-w-0 flex-1 max-md:hidden"
       :start-label="t('viewers.transit.tabs.scrollStart')"
       :end-label="t('viewers.transit.tabs.scrollEnd')"
     >
@@ -51,9 +64,10 @@ is on, the count of its hits, and types without hits fade -->
 <script setup lang="ts">
 import { computed, nextTick, onMounted, useTemplateRef, watch } from 'vue';
 import { useI18n } from 'vue-i18n';
-import type { RouteLocationRaw } from 'vue-router';
+import { useRouter, type RouteLocationRaw } from 'vue-router';
 import ContentAlignmentX from '@/components/content/ContentAlignmentX.vue';
 import ContentDivider from '@/components/content/ContentDivider.vue';
+import SelectCombobox from '@/components/select/SelectCombobox.vue';
 import TabLink from '@/components/tab/TabLink.vue';
 import TabScroller from '@/components/tab/TabScroller.vue';
 import type { SearchResult, TypeDescriptor } from './api/types';
@@ -90,7 +104,19 @@ const countOf = (type: TypeDescriptor) => {
       );
 };
 
-// On a phone the active tab is scrolled into view
+const router = useRouter();
+
+const jumpOptions = computed(() =>
+  offered.value.map((type) => ({
+    value: type.name,
+    label: type.title,
+    hint: countOf(type),
+  }))
+);
+
+const jump = (type: string) => router.push(props.tabLocation(type));
+
+// The active tab is scrolled into view
 const nav = useTemplateRef<HTMLElement>('nav');
 const reveal = () =>
   nextTick(() =>

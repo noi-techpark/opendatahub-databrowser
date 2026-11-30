@@ -141,6 +141,24 @@ describe('the list of an archive', () => {
     );
   });
 
+  it('jumps to a type typed into the list at the left of the tabs, keeping the tab in the address', async () => {
+    answer('/routes', 'routes');
+    const w = await openPage(`${page}?tab=routes`);
+    await settle(() => rows(w).length > 0);
+    const jump = w.get<HTMLInputElement>(
+      '[data-test="transit-type-jump"] input'
+    );
+    await jump.setValue('cal');
+    await settle(() => w.findAll('[role="option"]').length > 0);
+    const options = w.findAll('[role="option"]');
+    expect(options).toHaveLength(2);
+    expect(options[0].text()).toContain('Calendar');
+    expect(options[1].text()).toContain('Calendar dates');
+    await options[1].trigger('mousedown', { button: 0 });
+    await settle(() => query().tab === 'calendar_dates');
+    expect(query().tab).toBe('calendar_dates');
+  });
+
   it('opens on the first type when the address names none', async () => {
     const w = await openPage(page);
     await settle(() => transit.served.length > 1);

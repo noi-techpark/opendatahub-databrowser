@@ -103,6 +103,23 @@ describe('createSignIn', () => {
     );
   });
 
+  it('drops a sign-in answer from the address when init fails before reading it', async () => {
+    window.history.replaceState(null, '', '/x?a=1#state=s&code=c');
+    const kc = fakeKeycloak(() => Promise.reject(new Error('down')));
+    await createSignIn(() => kc).init();
+
+    expect(window.location.pathname + window.location.search).toBe('/x?a=1');
+    expect(window.location.hash).toBe('');
+  });
+
+  it('keeps a fragment that is not a sign-in answer', async () => {
+    window.history.replaceState(null, '', '/x#section');
+    const kc = fakeKeycloak(() => Promise.resolve(false));
+    await createSignIn(() => kc).init();
+
+    expect(window.location.hash).toBe('#section');
+  });
+
   it('retries with a new instance, and signs in when it is back', async () => {
     const down = fakeKeycloak(() => Promise.reject(new Error('down')));
     const up = fakeKeycloak(() => Promise.resolve(true));
@@ -158,11 +175,15 @@ describe('createSignIn with keycloak-js', () => {
   let assign: ReturnType<typeof vi.fn>;
 
   beforeEach(() => {
+    setActivePinia(createPinia());
     vi.useRealTimers();
     document.body.innerHTML = '';
     assign = vi.fn();
     vi.spyOn(window, 'location', 'get').mockReturnValue({
       href: 'https://app.example/',
+      pathname: '/',
+      search: '',
+      hash: '',
       assign,
     } as unknown as Location);
     vi.spyOn(console, 'warn').mockImplementation(() => {});
@@ -173,18 +194,53 @@ describe('createSignIn with keycloak-js', () => {
     vi.restoreAllMocks();
   });
 
-  it('falls back to a prompt-none redirect when 3rd-party cookies are blocked', async () => {
+  it('stays on the page and signed out when 3rd-party cookies are blocked', async () => {
     const signIn = createSignIn(realKeycloak, {
       silentCheckSsoRedirectUri: 'https://app/silent.html',
-      timeoutMs: 2000,
+      timeoutMs: 1000,
     });
     const done = signIn.init();
     await answerThirdPartyCheck('unsupported');
-    await vi.waitFor(() => expect(assign).toHaveBeenCalledOnce());
-
-    expect(assign.mock.calls[0][0]).toContain('prompt=none');
-    expect(assign.mock.calls[0][0]).toContain('https://kc.example/realms/odh');
     await done;
+
+    expect(assign).not.toHaveBeenCalled();
+    expect(useAuth().isAuthenticated).toBe(false);
+    expect(useAuth().ready).toBe(true);
+  });
+
+  it('keeps the silent-check fallback off', async () => {
+    const kc = fakeKeycloak(() => Promise.resolve(false));
+    await createSignIn(() => kc, {
+      silentCheckSsoRedirectUri: 'https://app/silent.html',
+    }).init();
+    expect(kc.init).toHaveBeenCalledWith(
+      expect.objectContaining({
+        onLoad: 'check-sso',
+        silentCheckSsoFallback: false,
+      })
+    );
+  });
+
+  it('never leaves the callback fragment in the address', async () => {
+    vi.spyOn(window, 'location', 'get').mockReturnValue({
+      href: 'https://app.example/catalog/distributions/x#state=s&code=c',
+      pathname: '/catalog/distributions/x',
+      search: '',
+      hash: '#state=s&code=c',
+      assign,
+    } as unknown as Location);
+    const replaceState = vi.spyOn(window.history, 'replaceState');
+    const signIn = createSignIn(realKeycloak, {
+      silentCheckSsoRedirectUri: 'https://app/silent.html',
+      timeoutMs: 300,
+    });
+    const done = signIn.init();
+    await answerThirdPartyCheck('supported');
+    await done;
+
+    expect(replaceState.mock.calls[0][2]).toBe(
+      'https://app.example/catalog/distributions/x'
+    );
   });
 
   it('does not redirect when Keycloak answers that cookies are supported', async () => {

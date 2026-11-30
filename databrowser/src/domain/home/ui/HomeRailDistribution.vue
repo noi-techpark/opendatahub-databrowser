@@ -7,6 +7,8 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 <template>
   <li
     class="border-t border-gray-250 py-1 pr-4 pl-9"
+    :class="{ 'bg-green-400/20': revealed }"
+    :data-revealed="revealed ? 'true' : undefined"
     :data-test="`home-distribution-${distribution.id}`"
   >
     <div class="flex min-h-11 items-center gap-3">
@@ -21,6 +23,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
       </span>
       <!-- A 44 px hit area around the 20 px switch -->
       <ToggleCustom
+        v-if="mappable"
         class="after:absolute after:-inset-3 after:content-['']"
         :model-value="on"
         inactive-border-class="border-gray-400"
@@ -33,6 +36,13 @@ SPDX-License-Identifier: AGPL-3.0-or-later
     <div class="flex items-center gap-2 pl-6 text-sm text-gray-700">
       <span class="min-w-0 flex-1 truncate font-mono text-xs">
         {{ distribution.id }}
+      </span>
+      <span
+        v-if="!mappable"
+        class="shrink-0 text-xs"
+        data-test="home-not-on-map"
+      >
+        {{ t('home.rail.notOnMap') }}
       </span>
       <TagCustom
         v-if="live"
@@ -66,11 +76,13 @@ const props = withDefaults(
   defineProps<{
     distribution: DistributionSummary;
     language: string;
+    mappable: boolean;
     on: boolean;
     live: boolean;
+    revealed?: boolean;
     color?: string;
   }>(),
-  { color: undefined }
+  { color: undefined, revealed: false }
 );
 
 const emit = defineEmits<{ toggle: [on: boolean] }>();

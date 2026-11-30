@@ -6,7 +6,8 @@ import { computed, type Ref } from 'vue';
 import { pickLocalized } from '../catalog/localized';
 import { CatalogPage } from '../catalog/routeNames';
 import type { DistributionSummary } from '../catalog/types';
-import { useAllDistributionSummaries } from './catalog';
+import { useAllDatasetSummaries, useAllDistributionSummaries } from './catalog';
+import { searchDistributions } from './distributionSearch';
 import {
   isPastedUrl,
   resolvePastedUrl,
@@ -24,6 +25,7 @@ import {
 export type SearchAction =
   | { kind: 'entry'; entry: Entry }
   | { kind: 'dataset'; datasetId: string }
+  | { kind: 'distribution'; distributionId: string }
   | { kind: 'location'; location: PastedUrlTarget['location'] }
   | { kind: 'live'; distributionId: string };
 
@@ -34,7 +36,7 @@ export interface SearchOption {
   action: SearchAction;
 }
 
-export type SearchGroupKey = 'entries' | 'datasets' | 'url';
+export type SearchGroupKey = 'entries' | 'datasets' | 'distributions' | 'url';
 
 export interface SearchGroup {
   key: SearchGroupKey;
@@ -54,6 +56,7 @@ export function useHomeSearch(query: Ref<string>, language: Ref<string>) {
   const entries = useEntrySearch(query, language, typed);
   const datasets = useDatasetSearch(query, language, typed);
   const summaries = useAllDistributionSummaries();
+  const datasetSummaries = useAllDatasetSummaries();
 
   const distributionTitle = (d: DistributionSummary) =>
     pickLocalized(d.title, language.value) ?? d.id;
@@ -125,9 +128,31 @@ export function useHomeSearch(query: Ref<string>, language: Ref<string>) {
       detail: pickLocalized(dataset.detail, language.value)?.description ?? '',
       action: { kind: 'dataset' as const, datasetId: dataset.id },
     }));
+    const datasetTitle = (id: string) => {
+      const dataset = datasetSummaries.data.value?.find((d) => d.id === id);
+      return dataset == null
+        ? id
+        : (pickLocalized(dataset.detail, language.value)?.title ?? id);
+    };
+    const distributionOptions = typed.value
+      ? searchDistributions(
+          summaries.data.value ?? [],
+          query.value,
+          language.value
+        ).map((distribution) => ({
+          key: `distribution:${distribution.id}`,
+          title: distributionTitle(distribution),
+          detail: `${distribution.id} · ${datasetTitle(distribution.datasetId)}`,
+          action: {
+            kind: 'distribution' as const,
+            distributionId: distribution.id,
+          },
+        }))
+      : [];
     return [
       { key: 'url' as const, options: urlOptions.value },
       { key: 'datasets' as const, options: datasetOptions },
+      { key: 'distributions' as const, options: distributionOptions },
       { key: 'entries' as const, options: entryOptions },
     ].filter((group) => group.options.length > 0);
   });

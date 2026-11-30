@@ -811,6 +811,8 @@
         "title": "Add series",
         "close": "Close",
         "distribution": "Distribution",
+        "distributionSearch": "Search by title or id",
+        "noDistribution": "No distribution matches.",
         "addTo": "Add to",
         "toUnit": "The chart of its unit",
         "toNew": "A new chart",
@@ -852,8 +854,8 @@
       "noDataset": "No dataset of this category has a map.",
       "loading": "Loading datasets",
       "error": "The datasets could not be loaded from the catalog.",
-      "distributions": "{count} distribution | {count} distributions",
-      "onMap": "{count} on the map",
+      "distributions": "{count} distribution · {shown} on the map | {count} distributions · {shown} on the map",
+      "notOnMap": "Not on the map",
       "showDataset": "Show all of {title} on the map",
       "live": "Live",
       "openPage": "Open page",
@@ -922,7 +924,8 @@
       "groups": {
         "url": "Pasted URL",
         "entries": "Entries",
-        "datasets": "Datasets"
+        "datasets": "Datasets",
+        "distributions": "Distributions"
       },
       "url": {
         "loading": "Looking up the URL in the catalog…",

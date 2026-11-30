@@ -18,6 +18,21 @@ export const keycloakFromEnv = (): Keycloak | null => {
     : null;
 };
 
+// keycloak-js removes the answer of a sign-in from the address while it
+// initialises; one that never got that far (Keycloak unreachable, init timed
+// out) would otherwise stay in the address and in every link copied from it
+const dropCallbackFragment = () => {
+  const answer = new URLSearchParams(window.location.hash.slice(1));
+  if (!answer.has('state') || !(answer.has('code') || answer.has('error'))) {
+    return;
+  }
+  window.history.replaceState(
+    window.history.state,
+    '',
+    window.location.pathname + window.location.search
+  );
+};
+
 export interface SignInOptions {
   timeoutMs?: number;
   silentCheckSsoRedirectUri?: string;
@@ -57,11 +72,17 @@ export const createSignIn = (
   };
 
   // Without a silent check page, check-sso would redirect the whole window
-  // to Keycloak on load. With one, keycloak-js redirects only after Keycloak's
-  // 3rd-party iframe answered that cookies are blocked
+  // to Keycloak on load. With one, keycloak-js would still fall back to that
+  // redirect once Keycloak's 3rd-party iframe reports blocked cookies, which
+  // reloads the page the person arrived on: the fallback stays off, and a
+  // browser that blocks the cookies leaves the person signed out until Sign in
   const initOptions = {
     ...(silentCheckSsoRedirectUri
-      ? { onLoad: 'check-sso' as const, silentCheckSsoRedirectUri }
+      ? {
+          onLoad: 'check-sso' as const,
+          silentCheckSsoRedirectUri,
+          silentCheckSsoFallback: false,
+        }
       : {}),
     pkceMethod: 'S256' as const,
     messageReceiveTimeout: Math.min(5000, timeoutMs),
@@ -117,6 +138,7 @@ export const createSignIn = (
         auth.signIn = 'unavailable';
       })
       .finally(() => {
+        dropCallbackFragment();
         auth.ready = true;
       });
     return attempt;

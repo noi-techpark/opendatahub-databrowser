@@ -32,38 +32,46 @@ SPDX-License-Identifier: AGPL-3.0-or-later
         :aria-label="t('catalog.picker.datasets')"
         data-test="dataset-picker-list"
       >
-        <li v-for="dataset in visibleDatasets" :key="dataset.id">
+        <li
+          v-for="{ dataset, distributions, matched } in visible"
+          :key="dataset.id"
+          :data-test="`dataset-item-${dataset.id}`"
+        >
           <button
             type="button"
             class="flex w-full items-center justify-between gap-3 px-3 py-2 text-left hover:bg-gray-50"
             :class="{
               'font-bold': dataset.id === currentDatasetId,
-              'bg-green-400/10': isCurrentOpenedDirectly(dataset),
+              'bg-green-400/10':
+                isCurrentOpenedDirectly(dataset) ||
+                isExpanded(dataset, matched),
             }"
-            :aria-expanded="isGroup(dataset) ? isExpanded(dataset) : undefined"
+            :aria-expanded="
+              isGroup(dataset) ? isExpanded(dataset, matched) : undefined
+            "
             :aria-current="
               isCurrentOpenedDirectly(dataset) ? 'true' : undefined
             "
             :data-test="`dataset-option-${dataset.id}`"
-            @click="pickDataset(dataset, $event)"
+            @click="pickDataset(dataset, matched, $event)"
           >
             <span>{{ dataset.title }}</span>
             <IconArrowDown
               v-if="isGroup(dataset)"
               class="size-5 shrink-0 transition-transform"
-              :class="{ 'rotate-180': isExpanded(dataset) }"
+              :class="{ 'rotate-180': isExpanded(dataset, matched) }"
             />
           </button>
 
           <ul
-            v-if="isExpanded(dataset)"
+            v-if="isExpanded(dataset, matched)"
             class="mb-2 ml-3 flex flex-col border-l border-lightgray"
             :aria-label="
               t('catalog.picker.distributionsOf', { dataset: dataset.title })
             "
           >
             <li
-              v-for="distribution in dataset.distributions"
+              v-for="distribution in distributions"
               :key="distribution.id"
               class="border-b border-lightgray px-3 py-2 last:border-b-0"
             >
@@ -74,6 +82,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
                 :class="{
                   'bg-green-400/10 font-bold':
                     distribution.id === currentDistributionId,
+                  'bg-green-400/25': matched.has(distribution.id),
                 }"
                 :aria-current="
                   distribution.id === currentDistributionId ? 'true' : undefined
@@ -88,11 +97,15 @@ SPDX-License-Identifier: AGPL-3.0-or-later
                     >· {{ t('catalog.picker.deprecated') }}</span
                   >
                 </span>
+                <span class="font-mono text-xs font-normal text-dialog">
+                  {{ distribution.id }}
+                </span>
               </button>
 
               <div
                 v-else
                 class="flex flex-col gap-0.5 text-dialog"
+                :class="{ 'bg-green-400/25': matched.has(distribution.id) }"
                 :data-test="`distribution-disabled-${distribution.id}`"
               >
                 <span>{{ distribution.title }}</span>
@@ -131,7 +144,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
             </li>
           </ul>
         </li>
-        <li v-if="visibleDatasets.length === 0" class="px-3 py-2 text-dialog">
+        <li v-if="visible.length === 0" class="px-3 py-2 text-dialog">
           {{ t('catalog.picker.noResults') }}
         </li>
       </ul>
@@ -147,7 +160,7 @@ import { useRouter } from 'vue-router';
 import IconArrowDown from '@/components/svg/IconArrowDown.vue';
 import { useUserSettings } from '../../user/userSettings';
 import { catalogDistributionUrl } from '../catalogApi';
-import { DatasetOption } from '../datasetOptions';
+import { DatasetOption, searchDatasetOptions } from '../datasetOptions';
 import { openDistribution } from '../openDistribution';
 import { pickLocalized } from '../localized';
 import { fillToolUrl } from '../toolLinks';
@@ -173,13 +186,11 @@ const language = useUserSettings().getUserSettingRef(
 
 const searchTerm = ref('');
 const list = useTemplateRef<HTMLElement>('list');
+const noMatches: ReadonlySet<string> = new Set();
 
-const visibleDatasets = computed(() => {
-  const term = searchTerm.value.trim().toLowerCase();
-  return options.value.filter(({ title }) =>
-    title.toLowerCase().includes(term)
-  );
-});
+const visible = computed(() =>
+  searchDatasetOptions(options.value, searchTerm.value)
+);
 
 // A dataset with one openable distribution opens it at once; one with
 // several expands in place
@@ -190,8 +201,12 @@ const picked = ref<{ id?: string }>();
 const expandedId = computed(
   () => (picked.value ?? { id: props.currentDatasetId }).id
 );
-const isExpanded = (dataset: DatasetOption) =>
-  isGroup(dataset) && dataset.id === expandedId.value;
+// A dataset holding a distribution the search found shows it, whatever else
+// is expanded
+const isExpanded = (
+  dataset: DatasetOption,
+  matched: ReadonlySet<string> = noMatches
+) => matched.size > 0 || (isGroup(dataset) && dataset.id === expandedId.value);
 
 const isCurrentOpenedDirectly = (dataset: DatasetOption) =>
   !isGroup(dataset) && dataset.id === props.currentDatasetId;
@@ -209,12 +224,21 @@ const revealCurrent = () => {
 
 watch(list, revealCurrent, { flush: 'post' });
 
+// A new search lists other datasets, from their first
+watch(searchTerm, () => {
+  if (list.value != null) list.value.scrollTop = 0;
+});
+
 const open = (distributionId: string) => {
   openDistribution(queryClient, router, distributionId);
   emit('opened', distributionId);
 };
 
-const pickDataset = async (dataset: DatasetOption, event: MouseEvent) => {
+const pickDataset = async (
+  dataset: DatasetOption,
+  matched: ReadonlySet<string>,
+  event: MouseEvent
+) => {
   if (!isGroup(dataset)) {
     open(dataset.openable[0].id);
     return;
@@ -222,8 +246,8 @@ const pickDataset = async (dataset: DatasetOption, event: MouseEvent) => {
   const group = (event.currentTarget as HTMLElement).closest('li');
   picked.value = { id: isExpanded(dataset) ? undefined : dataset.id };
   await nextTick();
-  if (list.value != null && group != null && isExpanded(dataset)) {
-    revealInList(list.value, group, 'nearest');
+  if (list.value != null && group != null && isExpanded(dataset, matched)) {
+    revealInList(list.value, group, 'start');
   }
 };
 </script>
