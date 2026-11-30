@@ -74,7 +74,7 @@ const render = (props: Record<string, string>) =>
   });
 
 const state = (w: ReturnType<typeof render>) =>
-  w.find('[data-test="timeseries-sparkline"]').attributes('data-state');
+  w.find('[data-testid="series-sparkline"]').attributes('data-state');
 
 beforeEach(() => {
   vi.useFakeTimers({ toFake: ['Date'] });

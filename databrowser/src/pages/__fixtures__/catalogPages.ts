@@ -99,7 +99,7 @@ export const tableReady = (w: VueWrapper) =>
   w
     .findAll('#dataset-table tbody .animate-pulse')
     .every((pulse) =>
-      pulse.element.closest('[data-test="timeseries-sparkline"]')
+      pulse.element.closest('[data-testid="series-sparkline"]')
     );
 
 export const text = (w: VueWrapper, selector: string) =>

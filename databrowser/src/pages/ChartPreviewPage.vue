@@ -82,7 +82,8 @@ SPDX-License-Identifier: AGPL-3.0-or-later
               <td class="py-1 pr-4">{{ row.code }}</td>
               <td class="py-1 pr-4">{{ row.name }}</td>
               <td class="w-40 py-1">
-                <TimeseriesSparkline
+                <SeriesSparkline
+                  v-bind="sparklineText"
                   :points="row.points"
                   :failed="row.failed"
                   :range="last24h"
@@ -100,11 +101,15 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 </template>
 
 <script setup lang="ts">
-import { provideChartCursor, SeriesChart } from 'opendatahub-vue-design';
+import {
+  provideChartCursor,
+  SeriesChart,
+  SeriesSparkline,
+} from 'opendatahub-vue-design';
 import { ref } from 'vue';
 import CardContainer from '@/components/card/CardContainer.vue';
-import TimeseriesSparkline from '@/components/chart/TimeseriesSparkline.vue';
 import { useSeriesChartText } from '@/components/chart/useSeriesChartText';
+import { useSparklineText } from '@/components/chart/useSparklineText';
 import AppLayout from '@/layouts/AppLayout.vue';
 import {
   airQuality,
@@ -121,5 +126,6 @@ import {
 } from './chartPreviewFixtures';
 
 const chartText = useSeriesChartText();
+const sparklineText = useSparklineText();
 provideChartCursor(ref(NOW - 9 * 3_600_000));
 </script>
