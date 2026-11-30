@@ -56,7 +56,7 @@ const readValue = (text: string): string | undefined => {
 export const columnName = /^[a-z_][a-z0-9_]{0,63}$/;
 
 // `column.operator.rest`, the rest as written; a value may hold dots
-export const splitCondition = (text: string) => {
+const splitCondition = (text: string) => {
   const [column, operator, ...rest] = text.split('.');
   return columnName.test(column) && operator != null
     ? { column, operator, rest: rest.length === 0 ? undefined : rest.join('.') }

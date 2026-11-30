@@ -12,11 +12,11 @@ import {
   minSearchLength,
   paths,
   requestUrl,
-  transitGraphApi,
-} from './api/transitGraphApi';
+  querifyApi,
+} from './api/querifyApi';
 import type { ReferenceList, TypeDescriptor } from './api/types';
 import { parseRecordId, type TransitRecordUrl } from './urlState';
-import type { useTransitLocations } from './useTransitGraph';
+import type { useTransitLocations } from './useTransitContext';
 
 // A bare key's search takes the most hits a type gives, so a name match
 // never pushes the key itself out
@@ -57,16 +57,12 @@ export const useTransitRecord = (options: {
   const entity = useQuery(() => {
     const current = node.value;
     return {
-      queryKey: ['transit-graph', distribution.value, 'entity', current],
+      queryKey: ['querify', distribution.value, 'entity', current],
       queryFn:
         current == null
           ? skipToken
           : () =>
-              transitGraphApi.entity(
-                distribution.value,
-                current.type,
-                current.id
-              ),
+              querifyApi.entity(distribution.value, current.type, current.id),
       retry: false,
     };
   });
@@ -76,12 +72,12 @@ export const useTransitRecord = (options: {
   const referrers = useQuery(() => {
     const current = node.value;
     return {
-      queryKey: ['transit-graph', distribution.value, 'referrers', current],
+      queryKey: ['querify', distribution.value, 'referrers', current],
       queryFn:
         current == null
           ? skipToken
           : () =>
-              transitGraphApi.referrers(
+              querifyApi.referrers(
                 distribution.value,
                 current.type,
                 current.id
@@ -149,11 +145,11 @@ const useBareKey = (
   const resolve = useQuery(() => {
     const key = bareKey.value;
     return {
-      queryKey: ['transit-graph', distribution.value, 'key', key],
+      queryKey: ['querify', distribution.value, 'key', key],
       queryFn:
         key == null
           ? skipToken
-          : () => transitGraphApi.search(distribution.value, key, resolveLimit),
+          : () => querifyApi.search(distribution.value, key, resolveLimit),
       retry: false,
     };
   });
@@ -191,12 +187,12 @@ const useReferencePages = (
   const query = useInfiniteQuery(() => {
     const current = node.value;
     return {
-      queryKey: ['transit-graph', distribution.value, 'refs', current],
+      queryKey: ['querify', distribution.value, 'refs', current],
       queryFn:
         current == null
           ? skipToken
           : ({ pageParam }: { pageParam: string | undefined }) =>
-              transitGraphApi.refs(
+              querifyApi.refs(
                 distribution.value,
                 current.type,
                 current.id,

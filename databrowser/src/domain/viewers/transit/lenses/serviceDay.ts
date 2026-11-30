@@ -4,7 +4,7 @@
 
 import { useQuery } from '@tanstack/vue-query';
 import { computed, type Ref } from 'vue';
-import { transitGraphApi } from '../api/transitGraphApi';
+import { querifyApi } from '../api/querifyApi';
 
 // The calendar day at a moment in a timezone, YYYY-MM-DD; en-CA writes it so
 export const dayIn = (timezone: string | undefined, at: Date) =>
@@ -20,9 +20,9 @@ export const dayIn = (timezone: string | undefined, at: Date) =>
 // missing: then the browser's own timezone stands in
 export const useAgencyTimezone = (distribution: Ref<string>) => {
   const agency = useQuery({
-    queryKey: computed(() => ['transit-graph', distribution.value, 'agency']),
+    queryKey: computed(() => ['querify', distribution.value, 'agency']),
     queryFn: () =>
-      transitGraphApi.list(distribution.value, 'agency', {
+      querifyApi.list(distribution.value, 'agency', {
         filters: [],
         limit: 1,
       }),

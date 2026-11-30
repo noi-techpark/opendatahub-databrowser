@@ -6,7 +6,7 @@ import type { AxiosAdapter, AxiosError } from 'axios';
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 
-// Answers of the transit-graph service for the tests, from the golden
+// Answers of public-transport-querify for the tests, from the golden
 // responses its own integration tests record; requests to any other host
 // go to the adapter the test passes on. Like recordedHttp.ts, it must not
 // import the app, which imports axios.
@@ -14,7 +14,7 @@ import { resolve } from 'node:path';
 export const recorded = <T>(name: string): T =>
   JSON.parse(readFileSync(resolve(__dirname, `${name}.json`), 'utf8')) as T;
 
-const prefix = '/transit-graph';
+const prefix = '/public-transport-querify';
 
 export const transit = {
   // Requests as `/<distribution>/<path>?<query>`, path segments decoded

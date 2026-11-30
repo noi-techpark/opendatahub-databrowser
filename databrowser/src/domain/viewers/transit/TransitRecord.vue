@@ -20,7 +20,7 @@ read, then its detail or its raw answer -->
   />
   <ContentDivider />
 
-  <TransitGraphState
+  <QuerifyState
     v-if="graph.data.value == null"
     :error="graph.error.value"
     :loading="graph.isPending.value"
@@ -77,9 +77,9 @@ import ContentDivider from '@/components/content/ContentDivider.vue';
 import { computeCatalogTableLocation } from '../../catalog/catalogLocation';
 import RecordSubBar from '../../datasets/ui/header/RecordSubBar.vue';
 import { useTableViewRouteQueryStore } from '../../datasets/ui/tableView/tableViewRouteQueryStore';
-import { failureOfError } from './api/transitGraphApi';
+import { failureOfError } from './api/querifyApi';
 import TransitFailure from './TransitFailure.vue';
-import TransitGraphState from './TransitGraphState.vue';
+import QuerifyState from './QuerifyState.vue';
 import TransitRecordDetail from './TransitRecordDetail.vue';
 import TransitRecordMissing from './TransitRecordMissing.vue';
 import TransitRecordRaw from './TransitRecordRaw.vue';
@@ -90,7 +90,7 @@ import {
   useDistributionId,
   useGraphVersion,
   useTransitLocations,
-} from './useTransitGraph';
+} from './useTransitContext';
 import { useTransitRecord } from './useTransitRecord';
 
 const { t } = useI18n();

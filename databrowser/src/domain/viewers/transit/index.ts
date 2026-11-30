@@ -6,7 +6,7 @@ import { defineViewer } from '../defineViewer';
 
 /**
  * A static archive, GTFS or NeTEx, browsed as an entity graph served by the
- * transit-graph service (ADR 0041): nothing to export or edit, no columns to
+ * public-transport-querify service (ADR 0041): nothing to export or edit, no columns to
  * choose; search and filters are the body's own. A record is an entity of the
  * graph, `<type>:<key>`, with its own sub-bar.
  */

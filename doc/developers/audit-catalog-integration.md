@@ -51,7 +51,7 @@ accept the distribution (`registry.ts:44-54`). Selection logic lives in all of t
 | 10 | `timeseries/charts/useSeriesDistributions.ts:22-37` | chartable, and "filtered" | `capabilities.charts`; **`accessURL` has a query** |
 | 11 | `viewers/shell/viewerCapabilities.ts:37-41`, `registry.ts:38-39` | capabilities of a legacy path route | first viewer of the family, so array order |
 | 12 | `pages/datasets/DatasetBaseLayout.vue:53`, `catalog/datasetOptions.ts:44-47`, `catalog/distributionRoute.ts:48` | configured body or not | `viewer.family != null` |
-| 13 | `viewers/transit/useTransitGraph.ts:58`, `listConfig.ts:45`, `detailConfig.ts:103` | a type is a NeTEx node | "has a column of type `xml`" |
+| 13 | `viewers/transit/useTransitContext.ts:58`, `listConfig.ts:45`, `detailConfig.ts:103` | a type is a NeTEx node | "has a column of type `xml`" |
 
 ### 2.2 Answers
 
@@ -87,8 +87,8 @@ export const viewerTable: readonly ViewerRow[] = [
   { standard: 'gtfs-rt', nature: 'realtime', entity: 'TripUpdate',      mediaType: 'application/json',       viewer: realtimeTrips(gtfsRtJson) },
   // ... Alert, SIRI VM / ET / SX in XML and JSON, one row each
   { standard: 'gbfs',  nature: '*',      entity: '*', mediaType: 'application/json', viewer: gbfs },
-  { standard: 'gtfs',  nature: 'static', entity: '*', mediaType: '*',                viewer: transitGraph },
-  { standard: 'netex', nature: 'static', entity: '*', mediaType: '*',                viewer: transitGraph },
+  { standard: 'gtfs',  nature: 'static', entity: '*', mediaType: '*',                viewer: transitViewer },
+  { standard: 'netex', nature: 'static', entity: '*', mediaType: '*',                viewer: transitViewer },
 ];
 ```
 
@@ -115,8 +115,8 @@ export const viewerTable: readonly ViewerRow[] = [
    upstream filters out of the catalog, so the charts page needs another fact or drops the preference.
 6. **Series or station record** (row 6) is an app routing question: give the series page an explicit
    record form (a declared prefix or query key) instead of parsing ids.
-7. **transit-graph descriptor**: a node type should be declared rather than read off an `xml` column
-   (row 13). A transit-graph contract question.
+7. **public-transport-querify descriptor**: a node type should be declared rather than read off an `xml` column
+   (row 13). A public-transport-querify contract question.
 
 ## 3. Module findings
 
@@ -173,7 +173,7 @@ export const viewerTable: readonly ViewerRow[] = [
   `TransitRecord.vue:12-47`, `timeseries/series/SeriesPage.vue:9-35`, `realtime/RealtimeRecordBody.vue:29-43`.
 - **Medium** `useTransitList.ts` (270 lines) holds list query, search query, pagination, header search,
   filter drafts and chips. `TransitFilters.vue` (236) and `TransitListBody.vue` (210) exceed the size bar.
-- **Medium** The service's id escaping is re-stated in the client (`useTransitGraph.ts:52-64`).
+- **Medium** The service's id escaping is re-stated in the client (`useTransitContext.ts:52-64`).
 - **Good** `lenses/lensComponents.ts` is the declarative shape the rest should copy.
 
 **domain/live and domain/home**

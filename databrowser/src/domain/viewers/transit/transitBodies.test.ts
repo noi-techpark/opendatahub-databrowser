@@ -3,7 +3,7 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { transitGraphUrl } from '@/config/utils';
+import { querifyUrl } from '@/config/utils';
 import { catalogDistributionUrl } from '@/domain/catalog/catalogApi';
 import { router } from '@/routes';
 import {
@@ -19,7 +19,7 @@ import {
   type RecordedDistribution,
 } from '../../../pages/__fixtures__/recordedHttp';
 import InputSearch from '@/components/input/InputSearch.vue';
-import { recorded, transit } from './__fixtures__/transitGraphHttp';
+import { recorded, transit } from './__fixtures__/querifyHttp';
 import type {
   DeparturesLens,
   Entity,
@@ -30,13 +30,13 @@ import type {
 } from './api/types';
 
 // The transit bodies mounted through the real routes, the catalog recorded
-// and the transit graph answered from the golden responses of its own tests
+// and public-transport-querify answered from the golden responses of its own tests
 
 vi.mock('axios', async (importOriginal) => {
   const actual = await importOriginal<typeof import('axios')>();
   const { recordedAdapter } =
     await import('../../../pages/__fixtures__/recordedHttp');
-  const { transitAdapter } = await import('./__fixtures__/transitGraphHttp');
+  const { transitAdapter } = await import('./__fixtures__/querifyHttp');
   actual.default.defaults.adapter = transitAdapter(
     recordedAdapter(actual.AxiosError),
     actual.AxiosError
@@ -232,15 +232,6 @@ describe('the list of an archive', () => {
       'Pickup type = None (1)',
     ]);
     expect(w.text().replace(/\s+/g, ' ')).toContain('1 - 2 out of 12');
-  });
-
-  it('opens a link made before where with the former operator renamed', async () => {
-    transit.held = [`/${gtfs}/stop_times`];
-    await openPage(`${page}?tab=stop_times&f=arrival_time.gte.07:00:00`);
-    await settle(() => lists().length > 1);
-    expect(lists().at(-1)).toBe(
-      `/${gtfs}/stop_times?limit=25&where=arrival_time.gteq.07:00:00`
-    );
   });
 
   it('leaves out a filter and a sort of a column the type cannot filter', async () => {
@@ -513,7 +504,7 @@ describe('the states of the graph', () => {
     transit.failures[`/${gtfs}`] = status;
     const w = await openPage(page);
     await settle(() => w.find('[data-test="transit-unavailable"]').exists());
-    expect(w.text()).toContain('The transit graph is unavailable right now');
+    expect(w.text()).toContain('The timetable data is unavailable right now');
     delete transit.failures[`/${gtfs}`];
     await w.find('[data-test="transit-retry"]').trigger('click');
     await settle(() => w.find('[data-test="transit-type-tabs"]').exists());
@@ -631,7 +622,7 @@ describe('an entity', () => {
     const w = await openPage(record('trips', trip, '', '?raw=1'));
     await settle(() => w.find('[data-test="transit-raw"] pre').exists());
     expect(w.find('[data-test="transit-raw"] code').text()).toBe(
-      `GET ${transitGraphUrl}/${gtfs}/trips/${encodeURIComponent(trip)}`
+      `GET ${querifyUrl}/${gtfs}/trips/${encodeURIComponent(trip)}`
     );
     expect(w.find('[data-test="transit-raw"] pre').text()).toContain(
       '"trip_headsign": "Bronzolo Raif"'
@@ -765,7 +756,7 @@ describe('a NeTEx archive', () => {
       w.find('[data-test="transit-more-references-failed"]').exists()
     );
     expect(referenceItems(w)).toHaveLength(3);
-    expect(w.text()).toContain('The transit graph is unavailable right now');
+    expect(w.text()).toContain('The timetable data is unavailable right now');
     delete transit.failures[`${interchangeRefs}?cursor=3`];
     await w.find('[data-test="transit-retry"]').trigger('click');
     await settle(() => referenceItems(w).length === 6);

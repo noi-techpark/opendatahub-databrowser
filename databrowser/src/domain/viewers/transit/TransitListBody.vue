@@ -121,14 +121,14 @@ import ToolBoxSection from '../../datasets/ui/toolBox/ToolBoxSection.vue';
 import { ToolBoxSectionKey } from '../../datasets/ui/toolBox/types';
 import FilterChips from '../../datasets/ui/tableView/filter/FilterChips.vue';
 import { provideBodyHeader } from '@/domain/datasets/ui/header/bodyHeader';
-import { failureOfError, minSearchLength } from './api/transitGraphApi';
+import { failureOfError, minSearchLength } from './api/querifyApi';
 import type { GraphVersion } from './api/types';
 import { tableConfig, tableRowModel } from './listConfig';
 import TransitFailure from './TransitFailure.vue';
 import TransitFilters from './TransitFilters.vue';
 import TransitTypeTabs from './TransitTypeTabs.vue';
 import TransitVersionBar from './TransitVersionBar.vue';
-import { useDistributionId, useTransitLocations } from './useTransitGraph';
+import { useDistributionId, useTransitLocations } from './useTransitContext';
 import { useReferenceTargets } from './useReferenceTargets';
 import { useTransitList } from './useTransitList';
 

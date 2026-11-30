@@ -270,9 +270,9 @@ included), chosen in the Filters panel. Ids stay raw: names would need the stati
 
 ### Transit archives: GTFS and NeTEx
 
-`transit/` opens a static `gtfs` or `netex` distribution through the transit-graph service
-(ADR 0041 of the catalog), whose contract is `transit-graph.openapi.yaml` of opendatahub-transit-graph.
-Its URL is `VITE_APP_TRANSIT_GRAPH_URL`, by default `/transit-graph` on the catalog's origin. The
+`transit/` opens a static `gtfs` or `netex` distribution through the public-transport-querify service
+(ADR 0041 of the catalog), whose contract is `public-transport-querify.openapi.yaml` of opendatahub-public-transport-querify.
+Its URL is `VITE_APP_QUERIFY_URL`, by default `/public-transport-querify` on the catalog's origin. The
 composed descriptor (`GET /{distribution}`) generates the configurations the content machinery
 renders: a list configuration per entity type (`listConfig.ts`, through `computeTableCols`,
 `TableContent` and `TableFooter`) and a detail configuration per entity (`detailConfig.ts`, through
@@ -310,7 +310,7 @@ backslash or is wrapped in `"` now reads as `where` reads it. No `or`, `in` or l
 labelled by the target's name; Referenced by (`/referrers`) opens the referring tab filtered to the
 entity (`eq`, `has` through an untyped reference list); each lens the viewer knows (`departures`,
 `stop-sequence`, `dates`, `passing-times`, `lenses/lensComponents.ts` by name) is a category, read
-through the one lens operation, `transitGraphApi.lens(distribution, type, id, lens, { date })` at
+through the one lens operation, `querifyApi.lens(distribution, type, id, lens, { date })` at
 `/{distribution}/{type}/{id}/lenses/{lens}`, whose answer names its `lens` and is refused when it names
 another; a kind no layer types has an XML category. The category is
 the hash, so it is valid before the references load.

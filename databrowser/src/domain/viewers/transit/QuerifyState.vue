@@ -62,9 +62,9 @@ import { computed } from 'vue';
 import { useI18n } from 'vue-i18n';
 import ContentAlignmentX from '@/components/content/ContentAlignmentX.vue';
 import { catalogDistributionUrl } from '../../catalog/catalogApi';
-import { failureOfError } from './api/transitGraphApi';
+import { failureOfError } from './api/querifyApi';
 import TransitFailure from './TransitFailure.vue';
-import { useDistributionId } from './useTransitGraph';
+import { useDistributionId } from './useTransitContext';
 
 const props = defineProps<{ loading: boolean; error: Error | null }>();
 

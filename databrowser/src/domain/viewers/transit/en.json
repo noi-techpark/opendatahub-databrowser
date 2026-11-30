@@ -2,11 +2,11 @@
   "state": {
     "loading": "Loading the graph of this distribution…",
     "noGraph": "This distribution has no graph yet",
-    "noGraphHint": "Its tables appear once its format flow has loaded a version into the transit graph. Until then the archive can be downloaded from the catalog.",
+    "noGraphHint": "Its tables appear once its format flow has loaded a version. Until then the archive can be downloaded from the catalog.",
     "openInCatalog": "Open in the catalog",
-    "unavailable": "The transit graph is unavailable right now",
+    "unavailable": "The timetable data is unavailable right now",
     "unavailableHint": "The service is busy or cannot be reached. The distribution is fine; try again in a moment.",
-    "failed": "The transit graph could not answer this request",
+    "failed": "This request could not be answered",
     "retry": "Try again",
     "noTypes": "This version holds no entities.",
     "search": {
@@ -90,7 +90,7 @@
     "targetList": "{type} of {id}",
     "noReferences": "This entity references no other.",
     "noReferrers": "No entity of this version references it.",
-    "unread": "The transit graph could not answer this part; reload the page to try again.",
+    "unread": "This part could not be read; reload the page to try again.",
     "lensHint": "Computed by the transit service from this archive",
     "xml": "XML",
     "xmlHint": "The element exactly as the archive holds it"

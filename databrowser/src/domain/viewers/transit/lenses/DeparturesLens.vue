@@ -71,11 +71,11 @@ import InputCustom from '@/components/input/InputCustom.vue';
 import ToolBoxField from '../../../datasets/ui/toolBox/ToolBoxField.vue';
 import TableContent from '../../../datasets/ui/tableView/TableContent.vue';
 import { computeRecordRows } from '../../../datasets/ui/tableView/load/tableRows';
-import { failureOfError, transitGraphApi } from '../api/transitGraphApi';
+import { failureOfError, querifyApi } from '../api/querifyApi';
 import type { Departure } from '../api/types';
 import { clockOf } from '../present';
 import TransitFailure from '../TransitFailure.vue';
-import { useTransitLocations } from '../useTransitGraph';
+import { useTransitLocations } from '../useTransitContext';
 import { useTransitRecordUrl } from '../urlState';
 import { lensColumn } from './lensColumns';
 import { dayIn, useAgencyTimezone } from './serviceDay';
@@ -109,7 +109,7 @@ watch(
 
 const lens = useQuery({
   queryKey: computed(() => [
-    'transit-graph',
+    'querify',
     props.distribution,
     'departures',
     props.type,
@@ -117,15 +117,9 @@ const lens = useQuery({
     date.value,
   ]),
   queryFn: () =>
-    transitGraphApi.lens(
-      props.distribution,
-      props.type,
-      props.id,
-      'departures',
-      {
-        date: date.value,
-      }
-    ),
+    querifyApi.lens(props.distribution, props.type, props.id, 'departures', {
+      date: date.value,
+    }),
   enabled: computed(() => date.value !== ''),
   retry: false,
 });
@@ -139,8 +133,8 @@ const stopQueries = useQueries({
     return [
       ...new Set([data.stop, ...data.departures.map((d) => d.stopId)]),
     ].map((id) => ({
-      queryKey: ['transit-graph', props.distribution, 'entity', 'stops', id],
-      queryFn: () => transitGraphApi.entity(props.distribution, 'stops', id),
+      queryKey: ['querify', props.distribution, 'entity', 'stops', id],
+      queryFn: () => querifyApi.entity(props.distribution, 'stops', id),
       retry: false,
     }));
   }),

@@ -4,7 +4,7 @@
 
 import { describe, expect, it } from 'vitest';
 import type { PropertyConfig } from '../../datasets/config/types';
-import { recorded } from './__fixtures__/transitGraphHttp';
+import { recorded } from './__fixtures__/querifyHttp';
 import { t } from './__fixtures__/transitText';
 import type {
   Entity,

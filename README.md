@@ -138,7 +138,7 @@ How a catalog distribution page is built, and how the databrowser decides what t
 distribution, is explained in [doc/developers/distribution-viewer-adapter.html](./doc/developers/distribution-viewer-adapter.html)
 and [doc/developers/distribution-viewer-selection.html](./doc/developers/distribution-viewer-selection.html);
 the design rules are in [doc/developers/viewers.md](./doc/developers/viewers.md). The catalog
-integration (catalog API, transit graph, local settings) is described in
+integration (catalog API, public-transport-querify, local settings) is described in
 [databrowser/README.md](./databrowser/README.md).
 
 ### Versioning

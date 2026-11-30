@@ -2,8 +2,8 @@
 //
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
-// The read API of opendatahub-transit-graph, as its contract
-// transit-graph.openapi.yaml defines it
+// The read API of opendatahub-public-transport-querify, as its contract
+// public-transport-querify.openapi.yaml defines it
 
 export type Standard = 'gtfs' | 'netex';
 

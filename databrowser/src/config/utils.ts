@@ -16,11 +16,11 @@ export const catalogApiUrl = (
   import.meta.env.VITE_APP_CATALOG_API_URL || DEFAULT_CATALOG_API_URL
 ).replace(/\/+$/, '');
 
-// The transit graph is served at /transit-graph/ on the catalog's origin; a
-// local service is selected with VITE_APP_TRANSIT_GRAPH_URL
-export const transitGraphUrl = (
-  import.meta.env.VITE_APP_TRANSIT_GRAPH_URL ||
-  `${catalogApiUrl.replace(/\/v\d+$/, '')}/transit-graph`
+// public-transport-querify is served at /public-transport-querify/ on the catalog's origin; a
+// local service is selected with VITE_APP_QUERIFY_URL
+export const querifyUrl = (
+  import.meta.env.VITE_APP_QUERIFY_URL ||
+  `${catalogApiUrl.replace(/\/v\d+$/, '')}/public-transport-querify`
 ).replace(/\/+$/, '');
 
 // The dataset and distribution pages are the discovery app's, on its own
