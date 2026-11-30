@@ -52,11 +52,11 @@ import { useI18n } from 'vue-i18n';
 import InternalLink from '@/components/link/InternalLink.vue';
 import TableContent from '../../../datasets/ui/tableView/TableContent.vue';
 import { computeRecordRows } from '../../../datasets/ui/tableView/load/tableRows';
-import { failureOfError, transitGraphApi } from '../api/transitGraphApi';
+import { failureOfError, querifyApi } from '../api/querifyApi';
 import type { PassingTime } from '../api/types';
 import type { CellValue } from '../present';
 import TransitFailure from '../TransitFailure.vue';
-import { useTransitLocations } from '../useTransitGraph';
+import { useTransitLocations } from '../useTransitContext';
 import { lensColumn } from './lensColumns';
 
 const props = defineProps<{ distribution: string; type: string; id: string }>();
@@ -67,19 +67,14 @@ const text = (key: string, named?: Record<string, string | number>) =>
 
 const lens = useQuery({
   queryKey: computed(() => [
-    'transit-graph',
+    'querify',
     props.distribution,
     'passing-times',
     props.type,
     props.id,
   ]),
   queryFn: () =>
-    transitGraphApi.lens(
-      props.distribution,
-      props.type,
-      props.id,
-      'passing-times'
-    ),
+    querifyApi.lens(props.distribution, props.type, props.id, 'passing-times'),
   retry: false,
 });
 

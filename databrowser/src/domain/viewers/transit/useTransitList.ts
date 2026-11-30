@@ -10,11 +10,11 @@ import type { SortState } from '../../datasets/ui/tableView/sort/types';
 import type { TableQueryBinding } from '../../datasets/ui/tableView/tableQueryBinding';
 import { useToolBoxStore } from '../../datasets/ui/toolBox/toolBoxStore';
 import { ToolBoxSectionKey } from '../../datasets/ui/toolBox/types';
-import { minSearchLength, transitGraphApi } from './api/transitGraphApi';
+import { minSearchLength, querifyApi } from './api/querifyApi';
 import type { Filter, ListQuery } from './api/types';
 import { draftFilter, isApplied, operatorLabel } from './operators';
 import { displayOf, type Translate } from './present';
-import { useDistributionId, useGraphVersion } from './useTransitGraph';
+import { useDistributionId, useGraphVersion } from './useTransitContext';
 import { useTransitListUrl, type TransitListState } from './urlState';
 
 // What a new view of the list starts from: the first page, unsorted
@@ -77,17 +77,11 @@ export const useTransitList = (t: Translate) => {
     const current = type.value;
     const query = listQuery.value;
     return {
-      queryKey: [
-        'transit-graph',
-        distribution.value,
-        'list',
-        current?.name,
-        query,
-      ],
+      queryKey: ['querify', distribution.value, 'list', current?.name, query],
       queryFn:
         current == null || searchBlocked.value != null
           ? skipToken
-          : () => transitGraphApi.list(distribution.value, current.name, query),
+          : () => querifyApi.list(distribution.value, current.name, query),
       placeholderData: keepPreviousData,
       retry: false,
     };
@@ -101,13 +95,13 @@ export const useTransitList = (t: Translate) => {
 
   const search = useQuery({
     queryKey: computed(() => [
-      'transit-graph',
+      'querify',
       distribution.value,
       'search',
       state.value.q,
     ]),
     // Only the counts per type are shown, so one hit per type is enough
-    queryFn: () => transitGraphApi.search(distribution.value, state.value.q, 1),
+    queryFn: () => querifyApi.search(distribution.value, state.value.q, 1),
     enabled: computed(() => searchable.value && graph.data.value != null),
     retry: false,
   });

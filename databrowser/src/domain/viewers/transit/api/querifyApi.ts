@@ -3,7 +3,7 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
 import axios, { isAxiosError } from 'axios';
-import { transitGraphUrl } from '../../../../config/utils';
+import { querifyUrl } from '../../../../config/utils';
 import type {
   Entity,
   EntityPage,
@@ -21,11 +21,11 @@ import { writeWhere } from './where';
 // not-found: the distribution has no graph, or the type, entity or lens is
 // not in its current version. unavailable: the service is busy or down
 // (503), or did not answer at all
-export type TransitGraphFailure = 'not-found' | 'unavailable' | 'failed';
+export type QuerifyFailure = 'not-found' | 'unavailable' | 'failed';
 
-export class TransitGraphError extends Error {
+export class QuerifyError extends Error {
   constructor(
-    readonly failure: TransitGraphFailure,
+    readonly failure: QuerifyFailure,
     readonly status: number | undefined,
     message: string
   ) {
@@ -33,26 +33,26 @@ export class TransitGraphError extends Error {
   }
 }
 
-const failureOf = (status: number | undefined): TransitGraphFailure => {
+const failureOf = (status: number | undefined): QuerifyFailure => {
   if (status === 404) return 'not-found';
   return status == null || status === 503 ? 'unavailable' : 'failed';
 };
 
-const toTransitGraphError = (error: unknown) => {
+const toQuerifyError = (error: unknown) => {
   if (!isAxiosError(error)) return error;
   const status = error.response?.status;
   const detail = error.response?.data?.detail;
-  return new TransitGraphError(
+  return new QuerifyError(
     failureOf(status),
     status,
     typeof detail === 'string' ? detail : error.message
   );
 };
 
-export const failureOfError = (error: unknown): TransitGraphFailure =>
-  error instanceof TransitGraphError ? error.failure : 'failed';
+export const failureOfError = (error: unknown): QuerifyFailure =>
+  error instanceof QuerifyError ? error.failure : 'failed';
 
-const http = axios.create({ baseURL: transitGraphUrl, timeout: 15_000 });
+const http = axios.create({ baseURL: querifyUrl, timeout: 15_000 });
 
 const seg = encodeURIComponent;
 
@@ -80,14 +80,14 @@ const listParams = (query: ListQuery) => {
 
 export const requestUrl = (path: string, params?: URLSearchParams) => {
   const search = params?.toString() ?? '';
-  return `${transitGraphUrl}${path}${search === '' ? '' : `?${search}`}`;
+  return `${querifyUrl}${path}${search === '' ? '' : `?${search}`}`;
 };
 
 const get = async <T>(path: string, params?: URLSearchParams) => {
   try {
     return (await http.get<T>(path, { params })).data;
   } catch (error) {
-    throw toTransitGraphError(error);
+    throw toQuerifyError(error);
   }
 };
 
@@ -108,7 +108,7 @@ const getLens = async <N extends LensName>(
     lensParams(params)
   );
   if (answer.lens !== lens) {
-    throw new TransitGraphError(
+    throw new QuerifyError(
       'failed',
       200,
       `The ${lens} lens answered as ${String(answer.lens)}`
@@ -121,7 +121,7 @@ const getLens = async <N extends LensName>(
 // more, in a list and across the types
 export const minSearchLength = 3;
 
-export const transitGraphApi = {
+export const querifyApi = {
   graph: (d: string) => get<GraphVersion>(paths.graph(d)),
   list: (d: string, type: string, query: ListQuery) =>
     get<EntityPage>(paths.list(d, type), listParams(query)),

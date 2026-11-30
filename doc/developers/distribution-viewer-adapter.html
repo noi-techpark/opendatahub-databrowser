@@ -200,7 +200,7 @@ svg .arrow { fill: var(--edge); }
 <p>A viewer that has no authored config builds one from data and renders it with the same machinery, so every detail page has the category rail and the same cells. The builders are in <code>datasets/ui/common/generatedDetail.ts</code> (<code>detailCategory</code>, <code>detailSection</code>, <code>textProperty</code>, <code>urlProperty</code>, <code>internalReference</code>) and render through <code>GeneratedDetail.vue</code> and <code>MainAndSubCategories</code>.</p>
 <div class="tablewrap"><table>
 <tr><th>Generated from</th><th>Where</th><th>What it builds</th></tr>
-<tr><td>the transit-graph descriptor (<code>GET /{distribution}</code>)</td><td><code>viewers/transit/listConfig.ts</code>, <code>detailConfig.ts</code></td><td>one list config per entity type (columns, widths, <code>TransitValueCell</code> for references and XML), one detail config per entity (typed values, References, Referenced by, one category per lens)</td></tr>
+<tr><td>the public-transport-querify descriptor (<code>GET /{distribution}</code>)</td><td><code>viewers/transit/listConfig.ts</code>, <code>detailConfig.ts</code></td><td>one list config per entity type (columns, widths, <code>TransitValueCell</code> for references and XML), one detail config per entity (typed values, References, Referenced by, one category per lens)</td></tr>
 <tr><td>a decoded GTFS-RT or SIRI alert</td><td><code>viewers/realtime/alertDetail.ts</code></td><td>the alert record's categories</td></tr>
 <tr><td>a GBFS system</td><td><code>viewers/gbfs/systemDetail.ts</code>, <code>feedsDetail.ts</code></td><td>the System and Feeds tabs</td></tr>
 </table></div>

@@ -6,9 +6,9 @@ import { describe, expect, it } from 'vitest';
 import { ref } from 'vue';
 import type { RouteLocationRaw } from 'vue-router';
 import { router } from '@/routes';
-import { recorded } from './__fixtures__/transitGraphHttp';
+import { recorded } from './__fixtures__/querifyHttp';
 import type { GraphVersion, Referrer, ReferrerList } from './api/types';
-import { opensAsList, useTransitLocations } from './useTransitGraph';
+import { opensAsList, useTransitLocations } from './useTransitContext';
 
 const gtfs = recorded<GraphVersion>('graph');
 const netex = recorded<GraphVersion>('netex-graph');

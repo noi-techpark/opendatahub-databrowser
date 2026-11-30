@@ -4,10 +4,10 @@
 
 import { skipToken, useQuery } from '@tanstack/vue-query';
 import { computed, type Ref } from 'vue';
-import { transitGraphApi } from './api/transitGraphApi';
+import { querifyApi } from './api/querifyApi';
 import type { ColumnDescriptor, EntityPage, TypeDescriptor } from './api/types';
 import { targetsOf, type TargetLocation } from './listConfig';
-import { isNodeType, useTransitLocations } from './useTransitGraph';
+import { isNodeType, useTransitLocations } from './useTransitContext';
 
 // More distinct values on one page stay text
 export const maxResolved = 25;
@@ -28,7 +28,7 @@ const resolveTargets = async (
   samples: Sample[]
 ) => {
   const answers = await Promise.allSettled(
-    samples.map((s) => transitGraphApi.refs(distribution, type, s.row))
+    samples.map((s) => querifyApi.refs(distribution, type, s.row))
   );
   const targets = new Map<string, { type: string; id: string }>();
   answers.forEach((answer, i) => {
@@ -88,13 +88,7 @@ export const useReferenceTargets = (
     const current = type.value;
     const rows = samples.value;
     return {
-      queryKey: [
-        'transit-graph',
-        distribution.value,
-        'targets',
-        current?.name,
-        rows,
-      ],
+      queryKey: ['querify', distribution.value, 'targets', current?.name, rows],
       queryFn:
         current == null || rows.length === 0
           ? skipToken

@@ -42,30 +42,6 @@ describe('the keys of a distribution page', () => {
     ).toBe('tab=routes');
   });
 
-  it('read a link made before where, its former operators renamed', () => {
-    expect(
-      transitListSchema.read(
-        'f=arrival_time.gte.07:00:00&f=arrival_time.lte.09:00:00' +
-          '&f=stop_code.isnull.&f=stop_desc.isnotnull' +
-          '&f=stop_name.like.Bolzano, Piazza&f=trip_id.eq.1.T0.1-111.9.R'
-      ).f
-    ).toEqual([
-      { column: 'arrival_time', operator: 'gteq', value: '07:00:00' },
-      { column: 'arrival_time', operator: 'lteq', value: '09:00:00' },
-      { column: 'stop_code', operator: 'eq.null', value: '' },
-      { column: 'stop_desc', operator: 'neq.null', value: '' },
-      { column: 'stop_name', operator: 'like', value: 'Bolzano, Piazza' },
-      { column: 'trip_id', operator: 'eq', value: '1.T0.1-111.9.R' },
-    ]);
-  });
-
-  it('write a link made before where in the new form', () => {
-    const { f } = transitListSchema.read('f=arrival_time.gte.07:00:00');
-    expect(decodeURIComponent(transitListSchema.write({ f }).toString())).toBe(
-      'f=arrival_time.gteq.07:00:00'
-    );
-  });
-
   it('drop a filter with an operator the service does not take', () => {
     expect(
       transitListSchema.read('f=stop_name.between.a&f=stop_name.like.bolzano').f

@@ -20,7 +20,7 @@ interface ImportMetaEnv extends Readonly<
   readonly VITE_APP_CATALOG_API_URL?: string;
   readonly VITE_APP_CATALOG_TOOL_ID?: string;
   readonly VITE_APP_DISCOVERY_URL?: string;
-  readonly VITE_APP_TRANSIT_GRAPH_URL?: string;
+  readonly VITE_APP_QUERIFY_URL?: string;
   readonly VITE_APP_CONSOLE_URL?: string;
   readonly VITE_APP_DATA_API_AUTH?: string;
 }

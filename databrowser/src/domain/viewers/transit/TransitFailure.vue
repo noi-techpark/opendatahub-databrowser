@@ -4,7 +4,7 @@ SPDX-FileCopyrightText: NOI Techpark <digital@noi.bz.it>
 SPDX-License-Identifier: AGPL-3.0-or-later
 -->
 
-<!-- A read of the transit graph that failed: a busy or unreachable service
+<!-- A read of the service that failed: a busy or unreachable service
 says so and offers a retry, anything else shows the service's own words -->
 <template>
   <div class="flex flex-col gap-2" data-test="transit-failure">
@@ -38,9 +38,9 @@ import { useI18n } from 'vue-i18n';
 import AlertError from '@/components/alert/AlertError.vue';
 import ButtonCustom from '@/components/button/ButtonCustom.vue';
 import { Size } from '@/components/button/types';
-import type { TransitGraphFailure } from './api/transitGraphApi';
+import type { QuerifyFailure } from './api/querifyApi';
 
-defineProps<{ failure: TransitGraphFailure; message?: string }>();
+defineProps<{ failure: QuerifyFailure; message?: string }>();
 
 const emit = defineEmits<{ retry: [] }>();
 

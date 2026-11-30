@@ -45,12 +45,12 @@ import ButtonCustom from '@/components/button/ButtonCustom.vue';
 import { Size } from '@/components/button/types';
 import ContentAlignmentX from '@/components/content/ContentAlignmentX.vue';
 import GeneratedDetail from '../../datasets/ui/common/GeneratedDetail.vue';
-import { failureOfError } from './api/transitGraphApi';
+import { failureOfError } from './api/querifyApi';
 import type { TypeDescriptor } from './api/types';
 import { detailConfig, recordData } from './detailConfig';
 import TransitFailure from './TransitFailure.vue';
-import type { useTransitLocations } from './useTransitGraph';
-import { opensAsList } from './useTransitGraph';
+import type { useTransitLocations } from './useTransitContext';
+import { opensAsList } from './useTransitContext';
 import type { TransitRecord } from './useTransitRecord';
 
 const props = defineProps<{

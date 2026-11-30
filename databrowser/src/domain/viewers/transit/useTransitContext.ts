@@ -11,7 +11,7 @@ import {
   computeCatalogRecordLocation,
   computeCatalogTableLocation,
 } from '../../catalog/catalogLocation';
-import { transitGraphApi } from './api/transitGraphApi';
+import { querifyApi } from './api/querifyApi';
 import type { Referrer, TypeDescriptor } from './api/types';
 import { presentTypes } from './listConfig';
 import { readCondition } from './api/where';
@@ -28,8 +28,8 @@ export const useDistributionId = () => {
 
 export const useGraphVersion = (distribution: Ref<string>) => {
   const graph = useQuery({
-    queryKey: computed(() => ['transit-graph', distribution.value, 'graph']),
-    queryFn: () => transitGraphApi.graph(distribution.value),
+    queryKey: computed(() => ['querify', distribution.value, 'graph']),
+    queryFn: () => querifyApi.graph(distribution.value),
     enabled: computed(() => distribution.value !== ''),
     retry: false,
     staleTime: 5 * 60_000,

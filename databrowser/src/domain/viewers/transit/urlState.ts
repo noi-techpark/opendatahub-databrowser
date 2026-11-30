@@ -12,48 +12,15 @@ import {
 } from 'opendatahub-vue-design/url-state';
 import { useUrlState } from 'opendatahub-vue-design/url-state/vue';
 import { useRouter } from 'vue-router';
-import {
-  isFilterOperator,
-  takesNoValue,
-  type Filter,
-  type FilterOperator,
-} from './api/types';
-import {
-  columnName,
-  readCondition,
-  splitCondition,
-  writeCondition,
-} from './api/where';
+import type { Filter } from './api/types';
+import { columnName, readCondition, writeCondition } from './api/where';
 
 const typeName = /^[a-z][a-z0-9_]{0,62}$/;
 
-// The operators of the service's former `filter`, in links made before `where`
-const formerOperators: Partial<Record<string, FilterOperator>> = {
-  gte: 'gteq',
-  lte: 'lteq',
-  isnull: 'eq.null',
-  isnotnull: 'neq.null',
-};
-
-// A filter of a link made before `where`, its value the text as it is
-const formerFilter = (text: string): Filter | undefined => {
-  const parts = splitCondition(text);
-  if (parts == null) return undefined;
-  const { column, operator, rest = '' } = parts;
-  const renamed =
-    formerOperators[operator] ??
-    (isFilterOperator(operator) ? operator : undefined);
-  return renamed == null
-    ? undefined
-    : { column, operator: renamed, value: takesNoValue(renamed) ? '' : rest };
-};
-
-// A link's filter is one condition of `where`. One the grammar does not read,
-// or with a former operator, is read as `filter` took it, so links made
-// before `where` keep opening; a former value of exactly `null` or holding a
-// backslash or wrapped in `"` is the one that now reads differently
+// A link's filter is one condition of `where`; one the grammar does not read
+// is dropped
 export const decodeFilter = (text: string): Filter | undefined =>
-  readCondition(text) ?? formerFilter(text);
+  readCondition(text);
 
 // A filter as the service takes it in `where`; one without a value is a
 // filter still being written in the Filters panel

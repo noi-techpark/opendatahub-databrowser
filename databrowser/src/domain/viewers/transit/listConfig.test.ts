@@ -3,7 +3,7 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
 import { describe, expect, it } from 'vitest';
-import { recorded } from './__fixtures__/transitGraphHttp';
+import { recorded } from './__fixtures__/querifyHttp';
 import { t } from './__fixtures__/transitText';
 import type { EntityPage, GraphVersion, TypeDescriptor } from './api/types';
 import {

@@ -6,7 +6,7 @@ import { mount } from '@vue/test-utils';
 import { describe, expect, it } from 'vitest';
 import { createI18n } from 'vue-i18n';
 import en from '@/locales/en.json';
-import { recorded } from './__fixtures__/transitGraphHttp';
+import { recorded } from './__fixtures__/querifyHttp';
 import type { Filter, GraphVersion, TypeDescriptor } from './api/types';
 import messages from './en.json';
 import TransitFilters from './TransitFilters.vue';

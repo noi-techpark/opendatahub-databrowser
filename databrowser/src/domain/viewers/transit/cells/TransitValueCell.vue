@@ -4,7 +4,7 @@ SPDX-FileCopyrightText: NOI Techpark <digital@noi.bz.it>
 SPDX-License-Identifier: AGPL-3.0-or-later
 -->
 
-<!-- A value of the transit graph: a link when it names an entity of the
+<!-- A value of an archive: a link when it names an entity of the
 graph, with a quieter hint beside it and, for a value that may name several,
 a link to each -->
 <template>

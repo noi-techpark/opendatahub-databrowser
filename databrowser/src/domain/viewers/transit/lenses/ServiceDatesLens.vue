@@ -119,7 +119,7 @@ grids with the added and removed days marked -->
 import { useQuery } from '@tanstack/vue-query';
 import { computed } from 'vue';
 import { useI18n } from 'vue-i18n';
-import { failureOfError, transitGraphApi } from '../api/transitGraphApi';
+import { failureOfError, querifyApi } from '../api/querifyApi';
 import TransitFailure from '../TransitFailure.vue';
 import { serviceMonths, type ServiceDay } from './serviceMonths';
 
@@ -136,14 +136,14 @@ const text = (key: string, named?: Record<string, string | number>) =>
 
 const lens = useQuery({
   queryKey: computed(() => [
-    'transit-graph',
+    'querify',
     props.distribution,
     'dates',
     props.type,
     props.id,
   ]),
   queryFn: () =>
-    transitGraphApi.lens(props.distribution, props.type, props.id, 'dates'),
+    querifyApi.lens(props.distribution, props.type, props.id, 'dates'),
   retry: false,
 });
 
