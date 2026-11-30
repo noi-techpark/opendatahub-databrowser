@@ -942,7 +942,6 @@
       "loading": "Loading the distribution…",
       "failed": "The catalog could not be read, so only the distribution page can be opened.",
       "openEntry": "Open entry",
-      "openFeed": "Open feed",
       "openDistribution": "Open distribution",
       "showInCharts": "Show in charts",
       "chartsFailed": "The series of this station could not be read.",

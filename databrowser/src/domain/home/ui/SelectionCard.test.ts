@@ -219,10 +219,10 @@ it('offers no charts for a content record', async () => {
   expect(find('selection-show-in-charts').exists()).toBe(false);
 });
 
-it('opens the feed page of a live vehicle', async () => {
+it('opens the record page of a live vehicle', async () => {
   await render(vehicle);
-  expect(href('selection-openFeed')).toBe(
-    '/catalog/distributions/sta-public-transport.siri-vm'
+  expect(href('selection-openEntry')).toMatch(
+    /^\/catalog\/distributions\/sta-public-transport\.siri-vm\/records\//
   );
 });
 
@@ -234,9 +234,8 @@ it('shows where a vehicle is headed, and no destination without one', async () =
   expect(find('selection-destination').exists()).toBe(false);
 });
 
-it('offers no record page and no charts for a live vehicle', async () => {
+it('offers no charts for a live vehicle', async () => {
   await render(vehicle);
-  expect(find('selection-openEntry').exists()).toBe(false);
   expect(find('selection-show-in-charts').exists()).toBe(false);
 });
 
