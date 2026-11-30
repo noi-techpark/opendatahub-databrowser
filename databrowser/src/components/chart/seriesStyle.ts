@@ -96,7 +96,7 @@ export interface BandTint {
   stroke: string;
 }
 
-// The --color-band-* tokens of index.css
+// The --color-band-* tokens of the design system
 const bandTints: BandTint[] = [
   {
     fill: 'fill-band-1',

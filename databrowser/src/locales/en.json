@@ -661,8 +661,10 @@
         "unit": "{name}, in {unit}"
       },
       "now": "Now",
-      "values": "{count} value | {count} values",
-      "valuesDecimated": "{count} value, drawn decimated | {count} values, drawn decimated",
+      "valueOne": "{count} value",
+      "valueOther": "{count} values",
+      "valueDecimatedOne": "{count} value, drawn decimated",
+      "valueDecimatedOther": "{count} values, drawn decimated",
       "hiddenUnits": "Not drawn, a chart shows at most two units: {series}",
       "bandSpan": "{value}, {from} to {to}",
       "table": {
@@ -796,6 +798,10 @@
       "panelDown": "Move the chart down",
       "removeChart": "Remove the chart",
       "exportCsv": "Export CSV",
+      "pin": "Pin to console",
+      "pinNewTab": "Pin to console (opens in a new tab)",
+      "pinNothing": "This chart has no series the console can show; JSON leaves cannot be pinned",
+      "pinTooLong": "This chart is too long to pin; remove some series",
       "csvName": "chart-{n}.csv",
       "empty": {
         "title": "No series yet",

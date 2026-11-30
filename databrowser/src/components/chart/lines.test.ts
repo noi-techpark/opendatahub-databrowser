@@ -2,11 +2,9 @@
 //
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
-import { describe, expect, it, vi } from 'vitest';
+import { describe, expect, it } from 'vitest';
 import {
   clipToRange,
-  countInRange,
-  createArrayMemo,
   extent,
   finiteNumbers,
   gapThreshold,
@@ -14,7 +12,7 @@ import {
   lineRuns,
   lowerBound,
 } from './lines';
-import type { NumberPoint } from './types';
+import type { NumberPoint } from 'opendatahub-vue-design';
 
 const MIN = 60_000;
 const DAY = 24 * 60 * MIN;
@@ -45,14 +43,6 @@ describe('lowerBound', () => {
     expect(lowerBound(points, 5 * MIN)).toBe(1);
     expect(lowerBound(points, 6 * MIN)).toBe(2);
     expect(lowerBound(points, 99 * MIN)).toBe(4);
-  });
-});
-
-describe('countInRange', () => {
-  it('counts only the points inside, ends included', () => {
-    const points = every5min([0, 1, 2, 3, 4, 5, 6]);
-    expect(countInRange(points, { from: 11 * MIN, to: 21 * MIN })).toBe(2);
-    expect(countInRange(points, { from: 10 * MIN, to: 20 * MIN })).toBe(3);
   });
 });
 
@@ -145,19 +135,5 @@ describe('linePath', () => {
       (v) => 100 - v
     );
     expect(path).toBe('M0.0 100.0L10.0 90.0M30.0 95.0h0');
-  });
-});
-
-describe('createArrayMemo', () => {
-  it('computes once per array and key', () => {
-    const memo = createArrayMemo<number>();
-    const compute = vi.fn(() => 42);
-    const points: NumberPoint[] = [];
-    memo(points, 'a', compute);
-    memo(points, 'a', compute);
-    expect(compute).toHaveBeenCalledOnce();
-    memo(points, 'b', compute);
-    memo([], 'b', compute);
-    expect(compute).toHaveBeenCalledTimes(3);
   });
 });

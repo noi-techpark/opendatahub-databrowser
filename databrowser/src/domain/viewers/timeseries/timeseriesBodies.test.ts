@@ -267,7 +267,7 @@ describe('the series page', () => {
     const w = await openPage(recordUrl(seriesKey(ref('occupied'))));
     await settle(
       (w) =>
-        w.find('[data-test="timeseries-chart"]').attributes('data-state') ===
+        w.find('[data-testid="series-chart"]').attributes('data-state') ===
         'ready'
     );
 
@@ -277,7 +277,7 @@ describe('the series page', () => {
     expect(w.find('[data-test="series-facts"]').text()).toContain(
       'P05 - Laurin'
     );
-    expect(w.findAll('[data-test="timeseries-chart-line"]')).toHaveLength(1);
+    expect(w.findAll('[data-testid="series-chart-line"]')).toHaveLength(1);
     expect(
       dataRequests().filter((url) => url.includes('/occupied/2026-'))
     ).toHaveLength(1);
@@ -360,16 +360,16 @@ describe('the series page', () => {
     );
     await settle(
       (w) =>
-        w.find('[data-test="timeseries-chart"]').attributes('data-state') ===
+        w.find('[data-testid="series-chart"]').attributes('data-state') ===
         'ready'
     );
 
     expect(
-      w.findAll('[data-test="chart-legend-item"]').map((i) => i.text())
+      w.findAll('[data-testid="chart-legend-item"]').map((i) => i.text())
     ).toEqual(['plugs.1.status']);
-    expect(
-      w.findAll('[data-test="timeseries-chart-band-segment"]')
-    ).toHaveLength(2);
+    expect(w.findAll('[data-testid="series-chart-band-segment"]')).toHaveLength(
+      2
+    );
     expect(text(w, '#dataset-table thead th').slice(1, 4)).toEqual([
       'JSON path',
       'Kind',

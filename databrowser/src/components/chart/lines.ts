@@ -4,7 +4,7 @@
 
 import { decimateMinMax } from '@/domain/timeseries/decimate';
 import type { TimeRange } from '@/domain/timeseries/ranges';
-import type { NumberPoint, StringPoint } from './types';
+import type { NumberPoint } from 'opendatahub-vue-design';
 
 interface Timed {
   t: number;
@@ -13,9 +13,6 @@ interface Timed {
 // The one place where values that cannot be drawn leave
 export const finiteNumbers = (points: readonly NumberPoint[]): NumberPoint[] =>
   points.filter((p) => Number.isFinite(p.t) && Number.isFinite(p.value));
-
-export const finiteTimes = (points: readonly StringPoint[]): StringPoint[] =>
-  points.filter((p) => Number.isFinite(p.t));
 
 // First index whose time is at or after t, points in time order
 export const lowerBound = (points: readonly Timed[], t: number): number => {
@@ -28,11 +25,6 @@ export const lowerBound = (points: readonly Timed[], t: number): number => {
   }
   return lo;
 };
-
-export const countInRange = (
-  points: readonly Timed[],
-  range: TimeRange
-): number => lowerBound(points, range.to + 1) - lowerBound(points, range.from);
 
 // Longest step between two values that still joins them. The declared period
 // is not always the real spacing, so three times the median step counts too:
@@ -142,17 +134,4 @@ export const extent = (
     if (p.value > max) max = p.value;
   }
   return { min, max };
-};
-
-// One cached result per array and key, so a computed that runs again with
-// the same point arrays, e.g. for an inline series list, reuses the work
-export const createArrayMemo = <T>() => {
-  const cache = new WeakMap<object, { key: string; value: T }>();
-  return (array: object, key: string, compute: () => T): T => {
-    const hit = cache.get(array);
-    if (hit != null && hit.key === key) return hit.value;
-    const value = compute();
-    cache.set(array, { key, value });
-    return value;
-  };
 };

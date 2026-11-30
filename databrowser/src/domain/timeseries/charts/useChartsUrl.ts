@@ -5,7 +5,7 @@
 import { watchDebounced } from '@vueuse/core';
 import { computed, ref, watch } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
-import { provideChartCursor } from '@/components/chart/useChartCursor';
+import { provideChartCursor } from 'opendatahub-vue-design';
 import { ChartsPageName, decodeSent, sentQuery } from '../chartsRoute';
 import {
   ChartsState,

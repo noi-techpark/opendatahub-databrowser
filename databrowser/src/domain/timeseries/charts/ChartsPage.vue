@@ -135,6 +135,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
             v-for="(panel, i) in panels"
             :key="panel.id"
             :panel="panel"
+            :selection="selection"
             :range="range"
             :now="hasForecast(panel) ? now : undefined"
             :first="i === 0"

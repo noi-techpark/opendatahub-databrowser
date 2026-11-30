@@ -49,7 +49,7 @@ import type { TimeRange } from '@/domain/timeseries/ranges';
 import { formatValue, summarizeNumbers } from './labels';
 import { finiteNumbers } from './lines';
 import { sparklinePath } from './sparkline';
-import type { NumberPoint } from './types';
+import type { NumberPoint } from 'opendatahub-vue-design';
 
 // Draws only: the cell that holds it decides when to load
 const props = withDefaults(

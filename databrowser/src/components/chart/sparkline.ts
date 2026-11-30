@@ -4,7 +4,7 @@
 
 import type { TimeRange } from '@/domain/timeseries/ranges';
 import { clipToRange, extent, gapThreshold, linePath, lineRuns } from './lines';
-import type { NumberPoint } from './types';
+import type { NumberPoint } from 'opendatahub-vue-design';
 
 export const SPARKLINE_BUCKETS = 60;
 

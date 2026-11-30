@@ -79,9 +79,9 @@ const chartsUrl = (panels: { id: string; keys: string[] }[], extra = '') => {
 };
 
 const ready = (w: VueWrapper) =>
-  w.findAll('[data-test="timeseries-chart"]').length > 0 &&
+  w.findAll('[data-testid="series-chart"]').length > 0 &&
   w
-    .findAll('[data-test="timeseries-chart"]')
+    .findAll('[data-testid="series-chart"]')
     .every((chart) => chart.attributes('data-state') === 'ready');
 
 const cards = (w: VueWrapper) =>
@@ -183,7 +183,7 @@ describe('the charts page', () => {
     expect(
       w.findAll('[data-test="charts-panel"] h2').map((h) => h.text())
     ).toEqual(['Chart 1 · value', 'Chart 2 · value']);
-    expect(w.findAll('[data-test="chart-legend-item"]')).toHaveLength(3);
+    expect(w.findAll('[data-testid="chart-legend-item"]')).toHaveLength(3);
     expect(w.find('[data-test="charts-empty"]').exists()).toBe(false);
   });
 

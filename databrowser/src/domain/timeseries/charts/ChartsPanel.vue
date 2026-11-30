@@ -53,7 +53,8 @@ SPDX-License-Identifier: AGPL-3.0-or-later
     </header>
 
     <div class="p-3 md:px-4">
-      <TimeseriesChart
+      <SeriesChart
+        v-bind="chartText"
         :series="panel.series"
         :range="range"
         :now="now"
@@ -79,7 +80,30 @@ SPDX-License-Identifier: AGPL-3.0-or-later
       </p>
     </div>
 
-    <footer class="flex justify-end border-t border-gray-300 px-3 py-2 md:px-4">
+    <footer
+      class="flex flex-wrap justify-end gap-2 border-t border-gray-300 px-3 py-2 md:px-4"
+    >
+      <template v-if="consoleUrl">
+        <ButtonCustom
+          :variant="Variant.ghost"
+          :size="Size.xs"
+          class="inline-flex items-center px-3 py-1.5"
+          :href="pin.link"
+          :target="pin.link ? '_blank' : undefined"
+          :rel="pin.link ? 'noopener' : undefined"
+          :unavailable="pin.link == null"
+          :title="pin.reason"
+          :aria-label="pin.link ? t('timeseries.charts.pinNewTab') : undefined"
+          :aria-describedby="pin.reason ? pinReasonId : undefined"
+          data-test="charts-panel-pin"
+        >
+          <OdhPin class="mr-1.5 size-4 text-green-400" />
+          {{ t('timeseries.charts.pin') }}
+        </ButtonCustom>
+        <span v-if="pin.reason" :id="pinReasonId" class="sr-only">
+          {{ pin.reason }}
+        </span>
+      </template>
       <ButtonCustom
         :variant="Variant.ghost"
         :size="Size.xs"
@@ -95,19 +119,25 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 </template>
 
 <script setup lang="ts">
+import { SeriesChart } from 'opendatahub-vue-design';
 import { computed, useId } from 'vue';
 import { useI18n } from 'vue-i18n';
 import ButtonCustom from '@/components/button/ButtonCustom.vue';
 import { Size, Variant } from '@/components/button/types';
-import TimeseriesChart from '@/components/chart/TimeseriesChart.vue';
+import { useSeriesChartText } from '@/components/chart/useSeriesChartText';
+import OdhPin from '@/components/svg/odh/OdhPin.vue';
 import IconStrokedArrowDown from '@/components/svg/IconStrokedArrowDown.vue';
 import IconTrash from '@/components/svg/IconTrash.vue';
+import { consoleUrl } from '@/config/utils';
+import { chartPinLink } from '@/domain/pin/pinLink';
 import { toCsv } from '../csv';
-import { TimeRange } from '../ranges';
+import { RangeSelection, TimeRange } from '../ranges';
+import { chartPinPayload } from './chartPin';
 import type { PanelView } from './chartsPanels';
 
 const props = defineProps<{
   panel: PanelView;
+  selection: RangeSelection;
   range: TimeRange;
   now?: number;
   first: boolean;
@@ -118,13 +148,31 @@ const props = defineProps<{
 const emit = defineEmits<{ shift: [by: -1 | 1]; remove: [] }>();
 
 const { t } = useI18n();
+const chartText = useSeriesChartText();
 const titleId = useId();
+const pinReasonId = useId();
 
 const unitText = computed(() =>
   props.panel.units
     .map((unit) => unit || t('components.chart.unitless'))
     .join(', ')
 );
+
+// The link that pins this chart to the console, or why there is none
+const pin = computed(() => {
+  const payload = chartPinPayload(
+    props.panel.pinned,
+    props.selection,
+    props.range
+  );
+  if (payload == null) {
+    return { link: undefined, reason: t('timeseries.charts.pinNothing') };
+  }
+  const link = consoleUrl ? chartPinLink(consoleUrl, payload) : undefined;
+  return link == null
+    ? { link, reason: t('timeseries.charts.pinTooLong') }
+    : { link, reason: undefined };
+});
 
 const csvRows = computed(() =>
   props.panel.csv.reduce((n, s) => n + s.points.length, 0)

@@ -16,8 +16,9 @@ series, the table of leaves to draw -->
       >
         {{ t('viewers.timeseries.page.pickLeaves') }}
       </p>
-      <TimeseriesChart
+      <SeriesChart
         v-else-if="range != null"
+        v-bind="chartText"
         :series="chart.series"
         :range="range"
         :now="info.forecast ? now : undefined"
@@ -45,9 +46,10 @@ series, the table of leaves to draw -->
 </template>
 
 <script setup lang="ts">
+import { SeriesChart } from 'opendatahub-vue-design';
+import type { ChartSeries } from 'opendatahub-vue-design';
 import { useI18n } from 'vue-i18n';
-import TimeseriesChart from '@/components/chart/TimeseriesChart.vue';
-import type { ChartSeries } from '@/components/chart/types';
+import { useSeriesChartText } from '@/components/chart/useSeriesChartText';
 import ContentAlignmentX from '@/components/content/ContentAlignmentX.vue';
 import type { RecordLocation } from '../../../datasets/ui/tableView/types';
 import type { TimeRange } from '../../../timeseries/ranges';
@@ -69,4 +71,5 @@ defineProps<{
 const emit = defineEmits<{ 'update:leaves': [keys: string[]] }>();
 
 const { t } = useI18n();
+const chartText = useSeriesChartText();
 </script>
