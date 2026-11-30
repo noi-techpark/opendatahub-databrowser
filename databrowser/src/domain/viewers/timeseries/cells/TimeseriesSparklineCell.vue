@@ -6,7 +6,8 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 
 <template>
   <div ref="cell" class="w-full" data-test="timeseries-sparkline-cell">
-    <TimeseriesSparkline
+    <SeriesSparkline
+      v-bind="sparklineText"
       :points="points"
       :failed="isError"
       :range="range"
@@ -18,8 +19,9 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 
 <script setup lang="ts">
 import { useIntersectionObserver } from '@vueuse/core';
+import { SeriesSparkline } from 'opendatahub-vue-design';
 import { computed, ref, useAttrs, useTemplateRef } from 'vue';
-import TimeseriesSparkline from '@/components/chart/TimeseriesSparkline.vue';
+import { useSparklineText } from '@/components/chart/useSparklineText';
 import { TimeRange } from '../../../timeseries/ranges';
 import { useSparkline } from '../../../timeseries/useTimeseries';
 import { useSeriesSource } from '../useSeriesSource';
@@ -34,6 +36,7 @@ const props = withDefaults(
 );
 
 const attrs = useAttrs();
+const sparklineText = useSparklineText();
 
 const DAY = 86_400_000;
 // The end is rounded, so the rows of one page and a page seen again share

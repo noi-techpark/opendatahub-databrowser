@@ -9,7 +9,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
     class="flex items-start gap-2 rounded-sm border border-gray-300 bg-white py-2 pr-1 pl-2"
     data-test="charts-series-card"
   >
-    <ChartSwatch
+    <SeriesSwatch
       :kind="swatchKind"
       :look="seriesStyle(card.styleIndex)"
       class="mt-1"
@@ -105,12 +105,11 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 
 <script setup lang="ts">
 import { Menu, MenuButton, MenuItem, MenuItems } from '@headlessui/vue';
+import { SeriesSwatch, seriesStyle } from 'opendatahub-vue-design';
 import { computed } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { usePeriodText } from '../ui/usePeriodText';
 import { RouteLocationRaw } from 'vue-router';
-import ChartSwatch from '@/components/chart/ChartSwatch.vue';
-import { seriesStyle } from '@/components/chart/seriesStyle';
 import IconThreeDots from '@/components/svg/IconThreeDots.vue';
 import type { RailCard } from './chartsPanels';
 

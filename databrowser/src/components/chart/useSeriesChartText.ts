@@ -14,15 +14,7 @@ import { useChartText } from './useChartText';
  * follow the locale.
  */
 export const useSeriesChartText = () => {
-  const { translate, locale } = useChartText();
-
-  // The chart fills its own placeholders, so each message is read with
-  // every one of them left as `{name}`
-  const message = (key: string, ...placeholders: string[]) =>
-    translate(
-      `components.chart.${key}`,
-      Object.fromEntries(placeholders.map((name) => [name, `{${name}}`]))
-    );
+  const { message, locale } = useChartText();
 
   const labels = computed<SeriesChartLabels>(() => ({
     hint: message('hint'),

@@ -37,10 +37,10 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 </template>
 
 <script setup lang="ts">
+import { formatNumber, formatValue } from 'opendatahub-vue-design';
 import { computed } from 'vue';
 import { useI18n } from 'vue-i18n';
 import TagCustom from '@/components/tag/TagCustom.vue';
-import { formatNumber, formatValue } from '@/components/chart/labels';
 import { ValueKind } from '../valueKinds';
 
 const props = withDefaults(

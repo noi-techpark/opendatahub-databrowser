@@ -3,10 +3,10 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
 import axios from 'axios';
+import type { NumberPoint } from 'opendatahub-vue-design';
 import { adapterForFamily } from '../catalog/adapters';
 import { mergeFixedQuery } from '../catalog/fixedQuery';
 import { domainWithOpenApiDocument } from '../openApi/domain';
-import { NumberPoint } from './decimate';
 import { checkRange, TimeRange } from './ranges';
 import {
   ApiPage,
