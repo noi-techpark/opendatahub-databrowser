@@ -19,6 +19,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
     <button
       ref="previewRef"
       type="button"
+      data-testid="map-preview"
       class="group/preview relative block h-24 w-36 cursor-pointer overflow-hidden rounded-sm border border-gray-300 bg-gray-100 hover:border-green-400"
       :title="t('datasets.listView.showOnMap')"
       @click.stop="isMapOpen = true"

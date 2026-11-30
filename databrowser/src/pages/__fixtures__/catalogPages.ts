@@ -93,14 +93,16 @@ export const settle = async (ready: (w: VueWrapper) => boolean) => {
   await flushPromises();
 };
 
-// A sparkline cell pulses until it is on screen, which a test page never is
+// Sparkline and map preview cells pulse until they are on screen, which a
+// test page never is
+const lazyCells =
+  '[data-testid="series-sparkline"], [data-testid="map-preview"]';
+
 export const tableReady = (w: VueWrapper) =>
   w.find('#dataset-table tbody tr').exists() &&
   w
     .findAll('#dataset-table tbody .animate-pulse')
-    .every((pulse) =>
-      pulse.element.closest('[data-testid="series-sparkline"]')
-    );
+    .every((pulse) => pulse.element.closest(lazyCells));
 
 export const text = (w: VueWrapper, selector: string) =>
   w.findAll(selector).map((node) => node.text().replace(/\s+/g, ' ').trim());
