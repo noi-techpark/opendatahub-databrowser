@@ -162,10 +162,10 @@ describe('the debounce', () => {
 });
 
 describe('the grouping', () => {
-  it('lists entries before datasets, each group labelled', async () => {
+  it('lists datasets before entries, each group labelled', async () => {
     render();
     await type('parking');
-    expect(groupTitles()).toEqual(['Entries', 'Datasets']);
+    expect(groupTitles()).toEqual(['Datasets', 'Entries']);
     expect(optionTitles('entries')).toEqual([
       'BRENNERO NORD',
       'PAGANELLA OVEST',
@@ -176,7 +176,7 @@ describe('the grouping', () => {
     ]);
     const group = wrapper.get('[role="group"]');
     expect(wrapper.get(`#${group.attributes('aria-labelledby')}`).text()).toBe(
-      'Entries'
+      'Datasets'
     );
   });
 
@@ -216,15 +216,15 @@ describe('the keyboard path', () => {
     render();
     await type('parking');
     await key('ArrowDown');
-    expect(active().text()).toContain('BRENNERO NORD');
+    expect(active().text()).toContain('Parking stations');
     expect(active().attributes('aria-selected')).toBe('true');
     await key('ArrowDown');
-    expect(active().text()).toContain('PAGANELLA OVEST');
-    await key('ArrowUp');
-    await key('ArrowUp');
     expect(active().text()).toContain('Parking sensors');
+    await key('ArrowUp');
+    await key('ArrowUp');
+    expect(active().text()).toContain('PAGANELLA OVEST');
     await key('ArrowDown');
-    expect(active().text()).toContain('BRENNERO NORD');
+    expect(active().text()).toContain('Parking stations');
   });
 
   it('jumps to the last and first option with End and Home', async () => {
@@ -232,9 +232,9 @@ describe('the keyboard path', () => {
     await type('parking');
     await key('ArrowDown');
     await key('End');
-    expect(active().text()).toContain('Parking sensors');
+    expect(active().text()).toContain('PAGANELLA OVEST');
     await key('Home');
-    expect(active().text()).toContain('BRENNERO NORD');
+    expect(active().text()).toContain('Parking stations');
   });
 
   it('leaves Home and End to the caret while no option is active', async () => {

@@ -124,12 +124,10 @@ distribution could match both), so at most one row matches. `resolveViewer` retu
 takes the nature) or `unsupported-format` (the entity or media type is in no row): the picker lists
 these and the gate shows "not supported yet".
 
-**The picker.** `buildDatasetOptions` (`catalog/datasetOptions.ts`) marks a distribution `catalogFormat`
-when its resolved viewer has no `family`, that is when a standard's own viewer shows it rather than the
-content or timeseries family; datasets holding one are listed first, each group in title order. A dataset
-with several openable distributions expands in place (one at a time) and is scrolled into the list's view
-(`catalog/ui/revealInList.ts`); on opening, the current distribution's dataset is expanded and the
-distribution scrolled to and marked `aria-current`.
+**The picker.** `buildDatasetOptions` (`catalog/datasetOptions.ts`) lists datasets and their
+distributions in title order. A dataset with several openable distributions expands in place (one at a
+time) and is scrolled into the list's view (`catalog/ui/revealInList.ts`); on opening, the current
+distribution's dataset is expanded and the distribution scrolled to and marked `aria-current`.
 
 **What reads the table.** The catalog reads it through `catalog/viewerLookup.ts` (`resolveViewer`,
 `familyCapabilities`, `listedStandards`), a port the registry fills at wiring time

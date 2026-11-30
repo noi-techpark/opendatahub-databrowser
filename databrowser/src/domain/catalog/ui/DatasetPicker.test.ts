@@ -134,17 +134,6 @@ const mountPicker = (props: Record<string, string> = {}) =>
     },
   });
 
-it('lists the datasets of the catalog formats before the content and timeseries ones', () => {
-  const ids = mountPicker()
-    .findAll('[data-test^=dataset-option-]')
-    .map((button) => button.attributes('data-test'));
-  expect(ids).toEqual([
-    'dataset-option-zebra',
-    'dataset-option-accommodation',
-    'dataset-option-museums',
-  ]);
-});
-
 it('opens with the current distribution shown, highlighted and scrolled to', async () => {
   const picker = mountPicker({
     currentDatasetId: 'accommodation',
