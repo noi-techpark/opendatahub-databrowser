@@ -127,8 +127,8 @@ export function useHomeSearch(query: Ref<string>, language: Ref<string>) {
     }));
     return [
       { key: 'url' as const, options: urlOptions.value },
-      { key: 'entries' as const, options: entryOptions },
       { key: 'datasets' as const, options: datasetOptions },
+      { key: 'entries' as const, options: entryOptions },
     ].filter((group) => group.options.length > 0);
   });
 
