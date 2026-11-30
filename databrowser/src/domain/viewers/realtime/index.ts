@@ -19,17 +19,21 @@ const capabilities: Capabilities = {
   feed: true,
 };
 
-// A trip or an alert has its page: the list's filters filter nothing there
+// A vehicle, a trip or an alert has its page: the list's filters filter nothing there
 const recordCapabilities = { filters: false };
 
-/** The vehicles of a feed in one format; a vehicle opens no record. */
+/** The vehicles of a feed in one format; a vehicle is a record with its own sub-bar. */
 export const realtimeVehicles = (format: RealtimeFormatId) =>
   defineViewer({
     id: `realtime-vehicles-${format}`,
-    body: { list: () => import('./VehiclesBody.vue').then((m) => m.default) },
+    body: {
+      list: () => import('./VehiclesBody.vue').then((m) => m.default),
+      record: () => import('./VehicleRecordBody.vue').then((m) => m.default),
+    },
     props: { format },
-    ownsRecordNavigation: false,
+    ownsRecordNavigation: true,
     capabilities,
+    recordCapabilities,
   });
 
 /** The trips of a feed in one format; a trip is a record with its own sub-bar. */

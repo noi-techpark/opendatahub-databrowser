@@ -97,3 +97,19 @@ describe('reference links', () => {
     );
   });
 });
+
+describe('long values', () => {
+  it('breaks a value without spaces at the width of the page instead of running past it', () => {
+    const wrapper = mount(SubCategoryItem, {
+      slots: { default: '0'.repeat(365) },
+      global: {
+        plugins: [
+          createPinia(),
+          router,
+          createI18n({ legacy: false, locale: 'en', messages: { en } }),
+        ],
+      },
+    });
+    expect(wrapper.classes()).toContain('wrap-anywhere');
+  });
+});

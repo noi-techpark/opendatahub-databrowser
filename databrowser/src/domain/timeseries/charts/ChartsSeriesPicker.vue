@@ -10,7 +10,8 @@ SPDX-License-Identifier: AGPL-3.0-or-later
     role="dialog"
     :aria-labelledby="titleId"
     tabindex="-1"
-    class="fixed inset-0 z-30 flex flex-col bg-white outline-none md:sticky md:top-0 md:z-auto md:max-h-screen md:w-96 md:shrink-0 md:self-start md:border-l md:border-gray-300"
+    class="fixed inset-0 z-30 flex flex-col bg-white outline-none md:sticky md:top-0 md:z-auto md:max-h-[calc(100dvh-var(--picker-top))] md:w-96 md:shrink-0 md:self-start md:border-l md:border-gray-300"
+    :style="{ '--picker-top': `${Math.max(0, top)}px` }"
     data-test="charts-picker"
     @keydown.esc="emit('close')"
   >
@@ -106,6 +107,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 </template>
 
 <script setup lang="ts">
+import { useElementBounding } from '@vueuse/core';
 import { computed, onMounted, toRef, useId, useTemplateRef } from 'vue';
 import { useI18n } from 'vue-i18n';
 import ButtonCustom from '@/components/button/ButtonCustom.vue';
@@ -162,5 +164,9 @@ const add = () => emit('add', take(), props.picker.target);
 // On a phone the picker covers the page: the focus moves into it
 const titleId = useId();
 const panel = useTemplateRef<HTMLElement>('panel');
+// The panel sticks to the top of the window but starts below the header, so
+// its height is what is left of the window under its top, which keeps the
+// footer in view while the list scrolls
+const { top } = useElementBounding(panel);
 onMounted(() => panel.value?.focus());
 </script>

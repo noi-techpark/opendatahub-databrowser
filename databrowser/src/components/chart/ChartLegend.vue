@@ -4,27 +4,31 @@ SPDX-FileCopyrightText: NOI Techpark <digital@noi.bz.it>
 SPDX-License-Identifier: AGPL-3.0-or-later
 -->
 
+<!-- An entry that does not fit a line wraps, its name first: nothing is cut
+and nothing runs past the chart's edge -->
 <template>
-  <div class="flex flex-col gap-1 text-sm">
+  <div class="flex min-w-0 flex-col gap-1 text-sm">
     <ul class="flex flex-wrap gap-x-4 gap-y-1" data-test="chart-legend">
       <li
         v-for="entry in entries"
         :key="entry.key"
-        class="flex max-w-full min-w-0 items-center gap-1.5"
+        class="flex max-w-full min-w-0 flex-wrap items-center gap-x-1.5"
         :title="entry.text.title"
         data-test="chart-legend-item"
       >
         <ChartSwatch :entry="entry" />
-        <b class="min-w-0 truncate font-semibold">{{ entry.text.label }}</b>
+        <b class="min-w-0 font-semibold wrap-break-word">{{
+          entry.text.label
+        }}</b>
         <span
           v-if="entry.text.detail"
-          class="max-w-[75%] shrink-0 truncate text-gray-700"
+          class="min-w-0 wrap-break-word text-gray-700"
           data-test="chart-legend-detail"
           >· {{ entry.text.detail }}</span
         >
         <span
           v-if="entry.text.unit"
-          class="shrink-0 text-gray-700"
+          class="text-gray-700"
           data-test="chart-legend-unit"
           >· {{ entry.text.unit }}</span
         >

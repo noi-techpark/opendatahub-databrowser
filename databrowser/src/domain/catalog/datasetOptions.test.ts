@@ -118,6 +118,33 @@ describe('buildDatasetOptions', () => {
     expect(build().map(({ id }) => id)).toEqual(['accommodation', 'museums']);
   });
 
+  it('lists the datasets and distributions of catalog formats before the others', () => {
+    const options = buildDatasetOptions(
+      [...datasets, dataset('transit', 'Transit')],
+      [
+        ...distributions,
+        distribution('transit.timetables', 'transit', { name: 'gtfs' }),
+        distribution('museums.timetables', 'museums', { name: 'gtfs' }),
+      ],
+      tools,
+      'en',
+      'databrowser',
+      registry
+    );
+    expect(options.map(({ id, catalogFormat }) => [id, catalogFormat])).toEqual(
+      [
+        ['museums', true],
+        ['transit', true],
+        ['accommodation', false],
+      ]
+    );
+    expect(
+      options
+        .find(({ id }) => id === 'museums')!
+        .distributions.map(({ id }) => id)
+    ).toEqual(['museums.timetables', 'museums.pois', 'museums.visits-archive']);
+  });
+
   it('never lists retired distributions', () => {
     expect(build().some(({ id }) => id === 'old')).toBe(false);
   });

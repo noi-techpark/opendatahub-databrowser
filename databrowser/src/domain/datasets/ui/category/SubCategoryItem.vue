@@ -6,7 +6,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 
 <template>
   <div
-    class="relative pb-2"
+    class="relative pb-2 wrap-anywhere"
     :class="{
       'has-error': hasError,
       'my-1 rounded-lg border p-2': hasDeprecationInfo || referenceInfo != null,

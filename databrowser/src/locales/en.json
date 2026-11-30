@@ -808,7 +808,7 @@
         "addTo": "Add to",
         "toUnit": "The chart of its unit",
         "toNew": "A new chart",
-        "search": "Station name",
+        "search": "Station or data type",
         "searchButton": "Search",
         "activeOnly": "Active stations only",
         "loading": "Loading series …",

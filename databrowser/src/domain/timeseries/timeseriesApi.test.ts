@@ -96,6 +96,16 @@ describe('whereClause', () => {
     );
   });
 
+  it('searches the station name, the data type name and its description alike', () => {
+    expect(whereClause({ search: 'NO2' })).toBe(
+      'or(sname.ire."NO2",tname.ire."NO2",tdescription.ire."NO2")'
+    );
+    expect(whereClause({ search: ' a.b ', active: true })).toBe(
+      'and(or(sname.ire."a\\\\.b",tname.ire."a\\\\.b",tdescription.ire."a\\\\.b"),sactive.eq.true)'
+    );
+    expect(whereClause({ search: '  ' })).toBeUndefined();
+  });
+
   // Verified live: `sname.ire."A\\.S\\.M\\."` finds the station A.S.M. and
   // `"P\\.rk"` does not find Park, so the quote layer takes the backslash of
   // the regular expression once

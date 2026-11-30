@@ -147,8 +147,7 @@ describe('TimeseriesChart drawing', () => {
   it('puts the unit in each legend entry', () => {
     const wrapper = mountChart({ series: [line('a', '%'), band] });
     const items = wrapper.findAll('[data-test="chart-legend-item"]');
-    // Outside the truncated text, so a phone keeps it
-    expect(items[0].get('.truncate').text()).toBe('a');
+    expect(items[0].get('b').text()).toBe('a');
     expect(items[0].get('[data-test="chart-legend-unit"]').text()).toBe('· %');
     expect(items[0].attributes('title')).toBe('a, in %');
     expect(items[1].text()).toBe('Estimated occupancy level');
@@ -472,11 +471,17 @@ describe('TimeseriesChart legend and tooltip', () => {
     expect(
       items.map((i) => i.get('[data-test="chart-legend-detail"]').text())
     ).toEqual(['· Parcheggio Via Dante', '· Rüthi SG']);
-    // Only the data type gives way when the line is short
-    expect(items[0].get('b').classes()).toContain('truncate');
-    expect(
-      items[0].get('[data-test="chart-legend-detail"]').classes()
-    ).toContain('shrink-0');
+    // Nothing is cut: a long entry wraps inside its own line
+    expect(items[0].classes()).toContain('flex-wrap');
+    expect(items[0].get('b').classes()).toContain('wrap-break-word');
+    expect(items[0].get('b').classes()).not.toContain('truncate');
+  });
+
+  it('holds the summary table in a block that clips it, away from the legend', () => {
+    const wrapper = mountChart({ series: [line('a', '%')] });
+    const table = wrapper.get('[data-test="chart-summary"]');
+    expect(table.element.parentElement?.classList).toContain('sr-only');
+    expect(table.classes()).not.toContain('sr-only');
   });
 
   it('lists every series with its station and value beside a hovering mouse', async () => {

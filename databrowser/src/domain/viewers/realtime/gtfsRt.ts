@@ -4,13 +4,14 @@
 
 import type { MapFeatureInput } from 'opendatahub-vue-design/map';
 import { isObject, list, num, obj, text } from '../../live/feedTree';
-import { gtfsRtVehicles } from '../../live/liveDecode';
+import { gtfsRtVehicle, gtfsRtVehicles } from '../../live/liveDecode';
 import { FeedError } from '../../live/liveFeed';
 import { readJsonStream } from '../../live/liveStream';
 import type { RealtimeFormat } from './format';
 import {
   largestDelay,
   nextStop,
+  pointOf,
   type Alert,
   type RealtimeFeed,
   type StopUpdate,
@@ -34,15 +35,24 @@ const translations = (node: unknown): Record<string, string> =>
   );
 
 // A vehicle of the table is a vehicle of the map, by the same rules
-const vehicleOf = ({ id, title, properties }: MapFeatureInput): Vehicle => ({
+const vehicleOf = ({
+  id,
+  title,
+  properties,
+  geometry,
+}: MapFeatureInput): Vehicle => ({
   id,
   label: title,
+  position: pointOf(geometry),
   tripId: text(properties, 'trip_id'),
   routeId: text(properties, 'route_id'),
   reportedAt: seconds(properties, 'timestamp'),
   status: text(properties, 'current_status'),
   stopId: text(properties, 'stop_id'),
 });
+
+const vehicleEntity: RealtimeFormat['vehicleEntity'] = (tree, id) =>
+  list(obj(tree).entity).find((entity) => gtfsRtVehicle(entity)?.id === id);
 
 const stopOf = (update: unknown): StopUpdate => ({
   order: num(update, 'stop_sequence'),
@@ -139,6 +149,7 @@ export const gtfsRtProtobuf: RealtimeFormat = {
     return gtfsRtFeed(await readProtobufStream(body));
   },
   terms: 'gtfsRt',
+  vehicleEntity,
 };
 
 export const gtfsRtJson: RealtimeFormat = {
@@ -146,4 +157,5 @@ export const gtfsRtJson: RealtimeFormat = {
   accept: 'application/json',
   decode: async (body) => gtfsRtFeed(await readJsonStream(body, ['entity'])),
   terms: 'gtfsRt',
+  vehicleEntity,
 };

@@ -49,3 +49,17 @@ export const collect = (node: unknown, key: string): unknown[] => {
     name === key ? list(child) : collect(child, key)
   );
 };
+
+/**
+ * Every scalar of a node with the path that reaches it (`vehicle.position.latitude`,
+ * `Item[1].Name`), in document order: the fields of an entity as a record lists them.
+ */
+export const leaves = (node: unknown, path = ''): [string, string][] => {
+  if (Array.isArray(node))
+    return node.flatMap((child, i) => leaves(child, `${path}[${i}]`));
+  if (isObject(node))
+    return Object.entries(node).flatMap(([key, child]) =>
+      leaves(child, path === '' ? key : `${path}.${key}`)
+    );
+  return node == null ? [] : [[path, String(node)]];
+};

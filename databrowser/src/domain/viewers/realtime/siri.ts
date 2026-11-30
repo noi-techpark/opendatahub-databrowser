@@ -12,13 +12,14 @@ import {
   obj,
   text,
 } from '../../live/feedTree';
-import { siriVehicles } from '../../live/liveDecode';
+import { siriVehicle, siriVehicles } from '../../live/liveDecode';
 import { FeedError } from '../../live/liveFeed';
 import { readJsonStream, readXmlStream } from '../../live/liveStream';
 import type { RealtimeFormat } from './format';
 import {
   largestDelay,
   nextStop,
+  pointOf,
   type Alert,
   type RealtimeFeed,
   type StopUpdate,
@@ -57,14 +58,25 @@ const duration = (value: string | undefined) => {
 };
 
 // A vehicle of the table is a vehicle of the map, by the same rules
-const vehicleOf = ({ id, title, properties }: MapFeatureInput): Vehicle => ({
+const vehicleOf = ({
+  id,
+  title,
+  properties,
+  geometry,
+}: MapFeatureInput): Vehicle => ({
   id,
   label: title,
+  position: pointOf(geometry),
   tripId: text(properties, 'journey_ref'),
   routeId: text(properties, 'line_ref'),
   reportedAt: time(properties, 'recorded_at'),
   delay: duration(text(properties, 'delay')),
 });
+
+const vehicleEntity: RealtimeFormat['vehicleEntity'] = (tree, id) =>
+  collect(obj(tree).Siri, 'VehicleActivity').find(
+    (activity) => siriVehicle(activity)?.id === id
+  );
 
 const callOf = (call: unknown): StopUpdate => {
   const aimed =
@@ -189,6 +201,7 @@ export const siriJson: RealtimeFormat = {
   accept: 'application/json',
   decode: async (body) => siriFeed(await readJsonStream(body, items)),
   terms: 'siri',
+  vehicleEntity,
 };
 
 export const siriXml: RealtimeFormat = {
@@ -196,4 +209,5 @@ export const siriXml: RealtimeFormat = {
   accept: 'application/xml, text/xml',
   decode: async (body) => siriFeed(await readXmlStream(body, items)),
   terms: 'siri',
+  vehicleEntity,
 };

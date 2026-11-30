@@ -9,12 +9,16 @@ is on, the count of its hits, and types without hits fade -->
 <template>
   <ContentDivider />
   <nav
+    ref="nav"
     class="bg-gray-50 text-sm"
     :aria-label="t('viewers.transit.tabs.label')"
     data-test="transit-type-tabs"
   >
-    <div ref="scroller" class="overflow-x-auto whitespace-nowrap">
-      <ContentAlignmentX class="flex items-center gap-1">
+    <TabScroller
+      :start-label="t('viewers.transit.tabs.scrollStart')"
+      :end-label="t('viewers.transit.tabs.scrollEnd')"
+    >
+      <ContentAlignmentX class="flex h-full items-center gap-1">
         <template v-for="(type, index) in offered" :key="type.name">
           <span
             v-if="
@@ -27,6 +31,7 @@ is on, the count of its hits, and types without hits fade -->
           >
           <TabLink
             :label="`${type.title} ${countOf(type)}`"
+            fill
             :to="tabLocation(type.name)"
             :active="type.name === active"
             :aria-current="type.name === active ? 'page' : undefined"
@@ -38,7 +43,7 @@ is on, the count of its hits, and types without hits fade -->
           />
         </template>
       </ContentAlignmentX>
-    </div>
+    </TabScroller>
   </nav>
   <ContentDivider />
 </template>
@@ -50,6 +55,7 @@ import type { RouteLocationRaw } from 'vue-router';
 import ContentAlignmentX from '@/components/content/ContentAlignmentX.vue';
 import ContentDivider from '@/components/content/ContentDivider.vue';
 import TabLink from '@/components/tab/TabLink.vue';
+import TabScroller from '@/components/tab/TabScroller.vue';
 import type { SearchResult, TypeDescriptor } from './api/types';
 import { countText } from './present';
 import { isNodeType } from './listConfig';
@@ -85,10 +91,10 @@ const countOf = (type: TypeDescriptor) => {
 };
 
 // On a phone the active tab is scrolled into view
-const scroller = useTemplateRef<HTMLElement>('scroller');
+const nav = useTemplateRef<HTMLElement>('nav');
 const reveal = () =>
   nextTick(() =>
-    scroller.value
+    nav.value
       ?.querySelector('[aria-current="page"]')
       ?.scrollIntoView({ block: 'nearest', inline: 'center' })
   );

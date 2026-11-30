@@ -6,7 +6,7 @@ import { UrlParams } from '../chartsUrlState';
 import { PlacementTarget } from '../placement';
 
 // The series picker of the charts page, beside the charts state:
-//   tb=add&a.d=<distribution>&a.q=<station name>&a.active=1&a.to=<chart>|new
+//   tb=add&a.d=<distribution>&a.q=<station or data type>&a.active=1&a.to=<chart>|new
 //   &a.o=<offset of the page of series>
 // The ticks before Add are not kept: they are a choice, not a view
 export interface PickerState {

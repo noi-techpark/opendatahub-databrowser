@@ -5,6 +5,12 @@
 import { readFileSync } from 'node:fs';
 import { flushPromises } from '@vue/test-utils';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import type {
+  MapFeatureInput,
+  MapFeatureStyle,
+  MapLayerSpec,
+  MapLiveSource,
+} from 'opendatahub-vue-design/map';
 import { router } from '@/routes';
 import TableContent from '../../datasets/ui/tableView/TableContent.vue';
 import {
@@ -165,10 +171,40 @@ describe('the GTFS-RT body', () => {
       'Last report',
       'Route',
       'Trip',
+      'Detail',
     ]);
     await rows(w)[0].trigger('click');
     await settle(() => query().sel != null);
     expect(query().sel).toBe('vehicles:2110');
+  });
+
+  it('draws callouts from the lowest zoom, labelled by the name the row shows', async () => {
+    const w = await open('vehicles');
+    await settle(() => rows(w).length > 0);
+    const map = w.findComponent({ name: 'MapView' });
+    const [layer] = map.props('layers') as MapLayerSpec[];
+    expect(layer.source).toMatchObject({
+      type: 'live',
+      marker: 'callout',
+      calloutMinZoom: 0,
+    });
+    const features = (layer.source as MapLiveSource).features;
+    const style = map.props('featureStyle') as (
+      feature: MapFeatureInput
+    ) => MapFeatureStyle | undefined;
+    expect(features[0].title).toBe('182');
+    expect(style({ ...features[0], layerId: 'vehicles' } as never)?.label).toBe(
+      text(w, 'tbody tr td:nth-child(1) span:first-child')[0]
+    );
+  });
+
+  it('links a vehicle row to its record', async () => {
+    const w = await open('vehicles');
+    await settle(() => rows(w).length > 0);
+    const links = w.findAll('tbody tr [data-test="dataset-detail-link"]');
+    expect(links[0].attributes('href')).toBe(
+      '/catalog/distributions/sta-public-transport.vehicles/records/2110'
+    );
   });
 
   it('ticks the ages without rebuilding the rows or the map layers', async () => {
@@ -288,6 +324,40 @@ describe('the GTFS-RT body', () => {
     });
   });
 
+  it('opens a vehicle with its fields and its position on the map', async () => {
+    const w = await open('vehicles', '/records/2110');
+    await settle(() => w.find('[data-test="vehicle-detail"]').exists());
+    const detail = w.find('[data-test="vehicle-detail"]').text();
+    expect(detail).toContain('182');
+    expect(detail).toContain('46.498300');
+    expect(detail).toContain('Stopped at (STOPPED_AT)');
+    const map = w.findComponent({ name: 'MapView' });
+    const [layer] = map.props('layers') as MapLayerSpec[];
+    const { features, marker } = layer.source as MapLiveSource;
+    expect(marker).toBe('callout');
+    expect(features.map((feature) => feature.id)).toEqual(['2110']);
+  });
+
+  it('lists every field of the vehicle entity in a category of the detail', async () => {
+    const w = await open('vehicles', '/records/2110');
+    await settle(() => w.find('[data-test="vehicle-detail"]').exists());
+    await router.replace({ ...router.currentRoute.value, hash: '#entity' });
+    await settle(() =>
+      w.find('[data-test="vehicle-detail"]').text().includes('Fields (')
+    );
+    const detail = w.find('[data-test="vehicle-detail"]').text();
+    expect(detail).toContain('vehicle.position.latitude');
+    expect(detail).toContain('vehicle.trip.route_id');
+  });
+
+  it('says a vehicle that left the feed is not in it any more', async () => {
+    const w = await open('vehicles', '/records/nobody');
+    await settle(() => w.find('[data-test="record-gone"]').exists());
+    expect(w.find('[data-test="record-gone"]').text()).toContain(
+      'holds no vehicle nobody'
+    );
+  });
+
   it('leads from a trip back to the list', async () => {
     const w = await open('trips', `/records/${encodeURIComponent(tripId)}`);
     await settle(() => w.find('[data-test="table-view-link"]').exists());
@@ -316,8 +386,15 @@ describe('the SIRI body', () => {
       'Delay',
       'Line',
       'Journey',
+      'Detail',
     ]);
     expect(text(w, 'tbody tr td:nth-child(3)')[0]).toBe('+2 min');
+  });
+
+  it('opens a vehicle of a SIRI feed by its VehicleRef', async () => {
+    const w = await open('siri-vm', '/records/1868');
+    await settle(() => w.find('[data-test="vehicle-detail"]').exists());
+    expect(w.find('[data-test="vehicle-detail"]').text()).toContain('+2 min');
   });
 
   it('says plainly that a feed holds nothing right now', async () => {

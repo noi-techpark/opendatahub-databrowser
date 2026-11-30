@@ -5,5 +5,6 @@
 // The names its columns give in `component`, registered by ./index.ts
 export const transitCell = {
   TransitLensCell: 'TransitLensCell',
+  TransitTextCell: 'TransitTextCell',
   TransitValueCell: 'TransitValueCell',
 } as const;

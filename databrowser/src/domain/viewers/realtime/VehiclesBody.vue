@@ -30,7 +30,8 @@ one of them on a phone -->
         <TableContent
           :rows="records"
           :cols="cols"
-          :show-detail="false"
+          :show-detail="true"
+          :record-location="recordLocation"
           :selected-record-id="selected ?? null"
           @select="select"
         >
@@ -64,7 +65,7 @@ import { computed, nextTick, useTemplateRef, watch } from 'vue';
 import { useI18n } from 'vue-i18n';
 import TableContent from '../../datasets/ui/tableView/TableContent.vue';
 import { computeRecordRows } from '../../datasets/ui/tableView/load/tableRows';
-import { liveFeatureStyle } from '../../live/liveStyle';
+import { calloutMinZoom, liveFeatureStyle } from '../../live/liveStyle';
 import { useStaleIds } from '../../live/useStale';
 import ListMapSwitch from '../../live/ui/ListMapSwitch.vue';
 import LiveMap from '../../live/ui/LiveMap.vue';
@@ -81,7 +82,18 @@ const props = defineProps<RealtimeBodyProps>();
 const { t } = useI18n();
 
 const page = useRealtimeListPage('vehicles', props.format);
-const { url, state, feed, format, live, clock, noun, count, routeTerm } = page;
+const {
+  url,
+  state,
+  feed,
+  format,
+  live,
+  clock,
+  noun,
+  count,
+  routeTerm,
+  recordLocation,
+} = page;
 
 const rows = useVehicleRows(feed, url, live.updatedAt);
 
@@ -130,6 +142,7 @@ const mapLayers = computed<MapLayerSpec[]>(() => [
     source: {
       type: 'live',
       marker: 'callout',
+      calloutMinZoom,
       features: (feed.value?.features ?? []).filter((f) =>
         shownIds.value.has(f.id)
       ),

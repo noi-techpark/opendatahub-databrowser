@@ -40,6 +40,9 @@ export interface LatestFilters {
   periods?: number[];
   // Case-insensitive text found in the station name
   q?: string;
+  // Case-insensitive text found in the station name, the data type's name or
+  // its description
+  search?: string;
   active?: boolean;
   // true: ttype Forecast only, false: everything else, a missing ttype included
   forecast?: boolean;
@@ -64,6 +67,8 @@ const quote = (value: string) =>
 const escapeRegExp = (text: string) =>
   text.replace(/[\\^$.|?*+()[\]{}]/g, '\\$&');
 
+const searchFields = ['sname', 'tname', 'tdescription'];
+
 // and() of the clauses that are set, a single one bare
 export const andWhere = (
   ...clauses: (string | undefined)[]
@@ -85,6 +90,12 @@ export const whereClause = (
   }
   if (filters.q?.trim()) {
     clauses.push(`sname.ire.${quote(escapeRegExp(filters.q.trim()))}`);
+  }
+  if (filters.search?.trim()) {
+    const pattern = quote(escapeRegExp(filters.search.trim()));
+    clauses.push(
+      `or(${searchFields.map((field) => `${field}.ire.${pattern}`).join(',')})`
+    );
   }
   if (filters.active != null) {
     clauses.push(`sactive.eq.${filters.active}`);

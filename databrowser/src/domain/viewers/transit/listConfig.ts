@@ -3,7 +3,6 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
 import type { RouteLocationRaw } from 'vue-router';
-import { CellComponent } from '../../cellComponents/types';
 import type { ListElements } from '../../datasets/config/types';
 import type { ListViewConfigWithType } from '../../datasets/view/types';
 import type { ColumnDescriptor, Row, TypeDescriptor } from './api/types';
@@ -73,7 +72,7 @@ export const tableConfig = (type: TypeDescriptor): ListViewConfigWithType => ({
       title: c.title ?? c.name,
       component: usesValueCell(c)
         ? transitCell.TransitValueCell
-        : CellComponent.StringCell,
+        : transitCell.TransitTextCell,
       objectMapping: usesValueCell(c)
         ? { cell: `cells.${c.name}` }
         : { text: `display.${c.name}` },

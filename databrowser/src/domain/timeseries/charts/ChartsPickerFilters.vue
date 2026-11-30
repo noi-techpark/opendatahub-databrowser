@@ -5,7 +5,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 -->
 
 <!-- What the picker lists and where Add puts it: distribution, target chart,
-station search and active series only -->
+search by station or data type and active series only -->
 <template>
   <div class="flex flex-col gap-3 border-b border-gray-300 p-4 text-sm">
     <ToolBoxField
