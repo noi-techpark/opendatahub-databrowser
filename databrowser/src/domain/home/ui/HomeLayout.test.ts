@@ -42,3 +42,11 @@ it('opens the sheet of a phone onto the rail', async () => {
   expect(toggle.attributes('aria-controls')).toBe(rail.attributes('id'));
   expect(rail.classes()).not.toContain('max-md:hidden');
 });
+
+it('opens the sheet when the page asks for it', async () => {
+  const layout = mountLayout();
+  const rail = layout.get('[data-test="home-rail-area"]');
+  expect(rail.classes()).toContain('max-md:hidden');
+  await layout.setProps({ railOpen: true });
+  expect(rail.classes()).not.toContain('max-md:hidden');
+});

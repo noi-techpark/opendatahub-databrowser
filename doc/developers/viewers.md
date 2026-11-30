@@ -127,7 +127,10 @@ these and the gate shows "not supported yet".
 **The picker.** `buildDatasetOptions` (`catalog/datasetOptions.ts`) lists datasets and their
 distributions in title order. A dataset with several openable distributions expands in place (one at a
 time) and is scrolled into the list's view (`catalog/ui/revealInList.ts`); on opening, the current
-distribution's dataset is expanded and the distribution scrolled to and marked `aria-current`.
+distribution's dataset is expanded and the distribution scrolled to and marked `aria-current`. The search matches
+dataset titles and distribution titles and ids (`searchDatasetOptions`): a dataset whose distributions match is
+expanded with the matches marked, listing only those unless its own title matches. The home map's search finds
+distributions the same way (`home/distributionSearch.ts`) and shows the chosen one in the rail.
 
 **What reads the table.** The catalog reads it through `catalog/viewerLookup.ts` (`resolveViewer`,
 `familyCapabilities`, `listedStandards`), a port the registry fills at wiring time

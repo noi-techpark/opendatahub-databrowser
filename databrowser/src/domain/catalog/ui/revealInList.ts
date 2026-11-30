@@ -10,14 +10,16 @@ export interface RevealBox {
   itemHeight: number;
 }
 
-// 'center' puts the item in the middle of the view; 'nearest' scrolls only as
-// far as the item needs, and a group taller than the view starts at its top
-export type RevealPlace = 'center' | 'nearest';
+// 'center' puts the item in the middle of the view, 'start' at its top;
+// 'nearest' scrolls only as far as the item needs, and a group taller than the
+// view starts at its top
+export type RevealPlace = 'center' | 'start' | 'nearest';
 
 export const scrollTopToReveal = (
   { scrollTop, viewHeight, itemTop, itemHeight }: RevealBox,
   place: RevealPlace
 ): number => {
+  if (place === 'start') return itemTop;
   if (place === 'center') {
     return Math.max(0, itemTop - (viewHeight - itemHeight) / 2);
   }

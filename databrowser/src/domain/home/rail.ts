@@ -2,6 +2,7 @@
 //
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
+import { pickLocalized } from '../catalog/localized';
 import type { DatasetSummary, DistributionSummary } from '../catalog/types';
 import { liveFeed } from '../viewers/distributionLiveFeed';
 import { previewKeys } from './layers';
@@ -21,6 +22,35 @@ export const mappableDistributions = (
       d.datasetId === datasetId &&
       (d.nature === 'realtime' ? liveFeed(d) != null : keys.has(d.id))
   );
+};
+
+/** A dataset, or one of its distributions, the rail is asked to show. */
+export interface RailReveal {
+  datasetId: string;
+  distributionId?: string;
+}
+
+export interface RailMembers {
+  /** Every distribution of the dataset: those the map draws first, then the others by title. */
+  distributions: DistributionSummary[];
+  /** The ids of those the map draws; only they have a switch. */
+  mappable: ReadonlySet<string>;
+}
+
+export const railMembers = (
+  datasetId: string,
+  distributions: DistributionSummary[],
+  datasets: DatasetSummary[],
+  language: string
+): RailMembers => {
+  const drawn = mappableDistributions(datasetId, distributions, datasets);
+  const mappable = new Set(drawn.map((d) => d.id));
+  const title = (d: DistributionSummary) =>
+    pickLocalized(d.title, language) ?? d.id;
+  const others = distributions
+    .filter((d) => d.datasetId === datasetId && !mappable.has(d.id))
+    .sort((a, b) => title(a).localeCompare(title(b)));
+  return { distributions: [...drawn, ...others], mappable };
 };
 
 export const categories = (datasets: DatasetSummary[]) =>

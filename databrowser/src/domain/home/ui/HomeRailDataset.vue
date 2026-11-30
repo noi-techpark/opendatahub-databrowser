@@ -9,7 +9,11 @@ SPDX-License-Identifier: AGPL-3.0-or-later
     class="border-t border-gray-250"
     :data-test="`home-dataset-${dataset.id}`"
   >
-    <div class="flex items-center hover:bg-green-400/10">
+    <div
+      class="flex items-center hover:bg-green-400/10"
+      :class="{ 'bg-green-400/20': revealed === '' }"
+      :data-revealed="revealed === '' ? 'true' : undefined"
+    >
       <button
         type="button"
         class="flex min-h-14 min-w-0 flex-1 items-center gap-3 py-2 pl-4 text-left"
@@ -28,13 +32,13 @@ SPDX-License-Identifier: AGPL-3.0-or-later
             {{ title }}
           </span>
           <span :id="countId" class="block truncate text-sm text-gray-700">
-            {{ t('home.rail.distributions', distributions.length) }}
-            <template v-if="onCount">
-              ·
-              <span class="font-semibold text-green-500">
-                {{ t('home.rail.onMap', { count: onCount }) }}
-              </span>
-            </template>
+            {{
+              t(
+                'home.rail.distributions',
+                { count: distributions.length, shown: onCount },
+                distributions.length
+              )
+            }}
           </span>
         </span>
       </button>
@@ -64,8 +68,10 @@ SPDX-License-Identifier: AGPL-3.0-or-later
         :key="distribution.id"
         :distribution="distribution"
         :language="language"
+        :mappable="mappable.has(distribution.id)"
         :on="enabled.has(distribution.id)"
         :live="liveIds.has(distribution.id)"
+        :revealed="revealed === distribution.id"
         :color="colors[distribution.id]"
         @toggle="setOne(distribution.id, $event)"
       />
@@ -86,6 +92,9 @@ import HomeRailDistribution from './HomeRailDistribution.vue';
 const props = defineProps<{
   dataset: DatasetSummary;
   distributions: DistributionSummary[];
+  mappable: ReadonlySet<string>;
+  /** The distribution the rail was asked to show, '' for the dataset itself, null for neither. */
+  revealed: string | null;
   enabled: ReadonlySet<string>;
   liveIds: ReadonlySet<string>;
   colors: Record<string, string>;
@@ -110,17 +119,19 @@ const title = computed(
     props.dataset.id
 );
 
-const state = computed(() =>
-  datasetToggleState(props.distributions, props.enabled)
+const drawn = computed(() =>
+  props.distributions.filter((d) => props.mappable.has(d.id))
 );
 
+const state = computed(() => datasetToggleState(drawn.value, props.enabled));
+
 const onCount = computed(
-  () => props.distributions.filter((d) => props.enabled.has(d.id)).length
+  () => drawn.value.filter((d) => props.enabled.has(d.id)).length
 );
 
 // A partly shown dataset reads as on, so its switch turns it off
 const setAll = (on: boolean) =>
-  emit('update:enabled', toggleDataset(props.distributions, props.enabled, on));
+  emit('update:enabled', toggleDataset(drawn.value, props.enabled, on));
 
 function setOne(id: string, on: boolean) {
   const next = new Set(props.enabled);

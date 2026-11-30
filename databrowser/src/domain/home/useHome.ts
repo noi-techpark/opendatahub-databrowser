@@ -9,7 +9,8 @@ import { useUserSettings } from '../user/userSettings';
 import { useAllDatasetSummaries, useAllDistributionSummaries } from './catalog';
 import { homeUrl } from './homeUrlState';
 import { distributionLayers, enabledLayers } from './layers';
-import { keepOneFeed } from './rail';
+import { computeCatalogTableLocation } from '../catalog/catalogLocation';
+import { keepOneFeed, mappableDistributions, type RailReveal } from './rail';
 import { useHomeSelection } from './useHomeSelection';
 
 /** Why a live feed the person asked for is not on the map. */
@@ -20,7 +21,8 @@ export type LiveNotice = { replaced: string } | { refused: true };
  * router so the rest of the app sees each change.
  */
 export function useHome() {
-  const url = useUrlState(homeUrl, { router: useRouter() });
+  const router = useRouter();
+  const url = useUrlState(homeUrl, { router });
   const language = useUserSettings().getUserSettingRef(
     'preferredDatasetLanguage'
   );
@@ -102,12 +104,44 @@ export function useHome() {
     setEnabled(new Set([...enabled.value, id]));
   }
 
-  /** Shows a dataset in the rail: its category, and its distributions. */
-  function openDataset(datasetId: string) {
+  // Only a transient pointer: the rail scrolls to it and marks the row; the
+  // dataset it opens is in the URL
+  const revealed = ref<RailReveal>();
+
+  const inRail = (datasetId: string) =>
+    mappableDistributions(
+      datasetId,
+      distributions.data.value ?? [],
+      datasets.data.value ?? []
+    ).length > 0;
+
+  /**
+   * Shows a dataset, or one of its distributions, in the rail: its category,
+   * the dataset opened, the row scrolled to and marked. A dataset with nothing
+   * the map draws has no row, so its page is opened instead.
+   */
+  function reveal(datasetId: string, distributionId?: string) {
+    if (!inRail(datasetId)) {
+      const first =
+        distributionId ??
+        distributions.data.value?.find((d) => d.datasetId === datasetId)?.id;
+      if (first) void router.push(computeCatalogTableLocation(first));
+      return;
+    }
     const dataset = datasets.data.value?.find((d) => d.id === datasetId);
     if (dataset && !dataset.categories.includes(url.state.value.category))
       url.set({ category: dataset.categories[0] ?? '' });
     openInRail(datasetId);
+    revealed.value = { datasetId, distributionId };
+  }
+
+  const openDataset = (datasetId: string) => reveal(datasetId);
+
+  function openDistribution(id: string) {
+    const datasetId = distributions.data.value?.find(
+      (d) => d.id === id
+    )?.datasetId;
+    if (datasetId) reveal(datasetId, id);
   }
 
   return {
@@ -124,6 +158,8 @@ export function useHome() {
     setEnabled,
     showDistribution,
     openDataset,
+    openDistribution,
+    revealed,
     query: url.model('q'),
   };
 }

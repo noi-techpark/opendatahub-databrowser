@@ -8,7 +8,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
   <!-- The dynamic height keeps the sheet's handle above a phone browser's bar -->
   <AppLayout :show-app-footer="false" class="h-dvh!">
     <h1 class="sr-only">{{ t('home.title') }}</h1>
-    <HomeLayout :summary="summary">
+    <HomeLayout v-model:rail-open="railOpen" :summary="summary">
       <template #switch>
         <ViewSwitch current="map" />
       </template>
@@ -17,6 +17,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
           v-model="home.query.value"
           @select-entry="home.selection.selectEntry"
           @open-dataset="home.openDataset"
+          @open-distribution="home.openDistribution"
           @open-location="(location) => router.push(location)"
           @show-live="home.showDistribution"
         />
@@ -42,6 +43,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
           :live-ids="home.liveIds.value"
           :colors="colors"
           :language="home.language.value"
+          :reveal="home.revealed.value"
           @update:enabled="home.setEnabled"
         />
       </template>
@@ -51,7 +53,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 </template>
 
 <script setup lang="ts">
-import { computed } from 'vue';
+import { computed, ref, watch } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { useRouter } from 'vue-router';
 import HomeLayout from '@/domain/home/ui/HomeLayout.vue';
@@ -74,6 +76,13 @@ const home = useHome();
 const category = home.url.model('category');
 
 const open = home.url.model('open');
+
+// A phone's sheet is closed over the rail; showing a row there opens it
+const railOpen = ref(false);
+
+watch(home.revealed, (revealed) => {
+  if (revealed != null) railOpen.value = true;
+});
 
 const loaded = computed(
   () =>

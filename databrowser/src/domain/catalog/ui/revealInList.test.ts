@@ -20,6 +20,15 @@ describe('scrollTopToReveal', () => {
     ).toBe(0);
   });
 
+  it('puts an item at the top of the view, however tall it is', () => {
+    expect(
+      scrollTopToReveal({ ...view, itemTop: 350, itemHeight: 900 }, 'start')
+    ).toBe(350);
+    expect(
+      scrollTopToReveal({ ...view, itemTop: 120, itemHeight: 40 }, 'start')
+    ).toBe(120);
+  });
+
   it('leaves an item that is in view where it is', () => {
     expect(
       scrollTopToReveal({ ...view, itemTop: 150, itemHeight: 40 }, 'nearest')

@@ -12,13 +12,15 @@ search by station or data type and active series only -->
       v-slot="{ id }"
       :label="t('timeseries.charts.picker.distribution')"
     >
-      <SelectCustom
+      <SelectCombobox
         :id="id"
         :model-value="distributionId"
         :options="distributionOptions"
-        :size="SelectSize.sm"
+        :label="t('timeseries.charts.picker.distribution')"
+        :placeholder="t('timeseries.charts.picker.distributionSearch')"
+        :no-results="t('timeseries.charts.picker.noDistribution')"
         data-test="charts-picker-distribution"
-        @update:model-value="emit('update', { distribution: String($event) })"
+        @update:model-value="emit('update', { distribution: $event })"
       />
     </ToolBoxField>
     <ToolBoxField v-slot="{ id }" :label="t('timeseries.charts.picker.addTo')">
@@ -32,7 +34,7 @@ search by station or data type and active series only -->
       />
     </ToolBoxField>
     <form
-      class="flex items-center gap-2"
+      class="flex items-stretch gap-2"
       role="search"
       @submit.prevent="search"
     >
@@ -45,7 +47,7 @@ search by station or data type and active series only -->
         :aria-label="t('timeseries.charts.picker.search')"
         data-test="charts-picker-search"
       />
-      <ButtonCustom :size="Size.xs" class="px-3" type="submit">
+      <ButtonCustom :size="Size.sm" class="px-4" type="submit">
         {{ t('timeseries.charts.picker.searchButton') }}
       </ButtonCustom>
     </form>
@@ -64,6 +66,7 @@ import ButtonCustom from '@/components/button/ButtonCustom.vue';
 import { Size } from '@/components/button/types';
 import CheckboxCustom from '@/components/checkbox/CheckboxCustom.vue';
 import InputCustom from '@/components/input/InputCustom.vue';
+import SelectCombobox from '@/components/select/SelectCombobox.vue';
 import SelectCustom from '@/components/select/SelectCustom.vue';
 import { SelectSize } from '@/components/select/types';
 import ToolBoxField from '../../datasets/ui/toolBox/ToolBoxField.vue';
@@ -82,7 +85,11 @@ const emit = defineEmits<{ update: [patch: Partial<PickerState>] }>();
 const { t } = useI18n();
 
 const distributionOptions = computed(() =>
-  props.distributions.map(({ id, title }) => ({ value: id, label: title }))
+  props.distributions.map(({ id, title }) => ({
+    value: id,
+    label: title,
+    detail: id,
+  }))
 );
 
 const targetOptions = computed(() => [

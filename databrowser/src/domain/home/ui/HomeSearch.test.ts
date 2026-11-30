@@ -165,7 +165,7 @@ describe('the grouping', () => {
   it('lists datasets before entries, each group labelled', async () => {
     render();
     await type('parking');
-    expect(groupTitles()).toEqual(['Datasets', 'Entries']);
+    expect(groupTitles()).toEqual(['Datasets', 'Distributions', 'Entries']);
     expect(optionTitles('entries')).toEqual([
       'BRENNERO NORD',
       'PAGANELLA OVEST',
@@ -178,6 +178,31 @@ describe('the grouping', () => {
     expect(wrapper.get(`#${group.attributes('aria-labelledby')}`).text()).toBe(
       'Datasets'
     );
+  });
+
+  it('finds distributions by a part of their title or id', async () => {
+    render();
+    await type('netex');
+    expect(optionTitles('distributions')).toEqual([
+      'STA timetables (NeTEx Italian profile)',
+    ]);
+    await type('sta-public-transport.siri');
+    expect(optionTitles('distributions')).toEqual([
+      'STA estimated timetables (SIRI ET)',
+      'STA situation exchange (SIRI SX)',
+      'STA vehicle monitoring (SIRI VM)',
+    ]);
+  });
+
+  it('tells the page which distribution was chosen', async () => {
+    render();
+    await type('netex');
+    await wrapper
+      .get('[data-test="home-search-option-distributions"]')
+      .trigger('click');
+    expect(wrapper.emitted('open-distribution')).toEqual([
+      ['sta-public-transport.netex'],
+    ]);
   });
 
   it('describes an entry by its code, kind and distribution', async () => {
@@ -313,7 +338,7 @@ describe('the entry index states', () => {
     api.entries.mockRejectedValue(unavailable);
     render();
     await type('parking');
-    expect(groupTitles()).toEqual(['Datasets']);
+    expect(groupTitles()).toEqual(['Datasets', 'Distributions']);
     expect(wrapper.find('.text-hint-error').exists()).toBe(false);
     expect(
       wrapper.find('[data-test="home-search-entries-busy"]').exists()

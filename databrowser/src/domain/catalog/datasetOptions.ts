@@ -8,6 +8,7 @@ import { ViewRegistry } from '../datasets/config/registry/types';
 import { resolveViewer } from './viewerLookup';
 import { ViewerResolution } from './viewerContract';
 import { pickLocalized } from './localized';
+import { matchesTerm, normalizeTerm } from '@/components/utils/searchTerm';
 import { toolsForDistribution } from './toolLinks';
 import { CatalogTool, DatasetSummary, DistributionSummary } from './types';
 
@@ -120,4 +121,46 @@ export const buildDatasetOptions = (
     })
     .filter(({ openable }) => openable.length > 0)
     .sort((a, b) => compareText(a.title, b.title));
+};
+
+export interface DatasetMatch {
+  dataset: DatasetOption;
+  // The distributions to list: all of them, or only those the term found when
+  // the dataset's own title does not hold it
+  distributions: DistributionOption[];
+  // The distributions whose title or id holds the term, empty without a term
+  matched: ReadonlySet<string>;
+}
+
+/**
+ * The datasets whose title, or whose distributions' titles or ids, hold the
+ * term; all of them for an empty term.
+ */
+export const searchDatasetOptions = (
+  options: DatasetOption[],
+  rawTerm: string
+): DatasetMatch[] => {
+  const term = normalizeTerm(rawTerm);
+  if (term === '') {
+    return options.map((dataset) => ({
+      dataset,
+      distributions: dataset.distributions,
+      matched: new Set(),
+    }));
+  }
+  return options.flatMap((dataset) => {
+    const found = dataset.distributions.filter(({ id, title }) =>
+      matchesTerm(term, title, id)
+    );
+    const titled = matchesTerm(term, dataset.title);
+    return found.length > 0 || titled
+      ? [
+          {
+            dataset,
+            distributions: titled ? dataset.distributions : found,
+            matched: new Set(found.map(({ id }) => id)),
+          },
+        ]
+      : [];
+  });
 };
