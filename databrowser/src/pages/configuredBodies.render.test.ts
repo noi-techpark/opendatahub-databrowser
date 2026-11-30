@@ -113,16 +113,15 @@ describe('the content table', () => {
       'Accommodation Type',
       'Category',
       'Municipality',
-      'Badges',
-      'Last Push',
-      'Last Sync',
-      'Themes',
+      'Map',
       'Tags',
       'Languages',
       'Edited',
       'Source',
       'Source Active',
       'Published on',
+      'Last Push',
+      'Last Sync',
       'Push data',
       'Detail',
     ]);
@@ -133,15 +132,14 @@ describe('the content table', () => {
       'Not categorized',
       'Elm',
       '',
-      'Push',
-      '3 days ago23.11.2026 10:32',
-      '',
       '',
       'de, it, en, fr',
       '3 days ago23.11.2026 10:32',
       'discoverswiss',
       'True',
       '',
+      'Push',
+      '3 days ago23.11.2026 10:32',
       'Send Push',
       'DetailActions',
     ]);
@@ -221,7 +219,6 @@ describe('the static timeseries table', () => {
       'Station code',
       'Last 24 h',
       'Station coordinate',
-      'Station metadata',
       'Station type',
       'Station origin',
       'Station available',
@@ -229,13 +226,10 @@ describe('the static timeseries table', () => {
       'Parent name',
       'Detail',
     ]);
-    expect(
-      text(w, '#dataset-table tbody tr:first-child td').filter(
-        (_, i) => i !== 3 && i !== 4
-      )
-    ).toEqual([
+    expect(text(w, '#dataset-table tbody tr:first-child td')).toEqual([
       'P05 - Laurin',
       '105',
+      '',
       '',
       'ParkingStation',
       'skidata',
@@ -270,9 +264,10 @@ describe('the station detail', () => {
       'General data',
       'Datastates',
       'Source and provenance',
-      'Metadata',
     ]);
-    expect(w.text()).toContain('Main dataGPS DataTimeseriesParent station');
+    expect(w.text()).toContain(
+      'Main dataMetadataGPS DataTimeseriesParent station'
+    );
     expect(w.text()).toContain(
       'sname P05 - Laurinscode 105stype ParkingStation'
     );
