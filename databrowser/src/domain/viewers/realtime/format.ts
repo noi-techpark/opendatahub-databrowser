@@ -18,6 +18,8 @@ export interface RealtimeFormat {
   decode: (body: ReadableStream<Uint8Array>) => Promise<RealtimeFeed>;
   // The words of the standard for its things: Route or Line, Trip or Journey
   terms: 'gtfsRt' | 'siri';
+  // The entity of the decoded feed that holds the vehicle with this id
+  vehicleEntity: (tree: unknown, id: string) => unknown;
 }
 
 /** What a realtime registry row hands the bodies of its entity. */

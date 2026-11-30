@@ -20,11 +20,12 @@ const props = defineProps<{
   label: string;
   to?: RouteLocationRaw;
   active?: boolean;
+  fill?: boolean;
 }>();
 
-const { active } = toRefs(props);
+const { active, fill } = toRefs(props);
 
-const classes = useTabClasses(active);
+const classes = useTabClasses(active, fill);
 </script>
 
 <style scoped>

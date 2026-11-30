@@ -49,9 +49,9 @@ describe('the list configuration of a type', () => {
     expect(element('Route description').params).toBeUndefined();
   });
 
-  it('renders values with the string cell and references with the link cell', () => {
+  it('renders values with the clamped text cell and references with the link cell', () => {
     expect(element('Route short name')).toMatchObject({
-      component: 'StringCell',
+      component: 'TransitTextCell',
       objectMapping: { text: 'display.route_short_name' },
     });
     expect(element('Agency ID')).toMatchObject({

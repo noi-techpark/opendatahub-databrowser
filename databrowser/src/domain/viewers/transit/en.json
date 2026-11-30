@@ -26,6 +26,8 @@
   },
   "tabs": {
     "label": "Entity types",
+    "scrollStart": "Show the previous entity types",
+    "scrollEnd": "Show the next entity types",
     "untyped": "untyped",
     "untypedHint": "These kinds have no columns of their own: id, references and XML only"
   },

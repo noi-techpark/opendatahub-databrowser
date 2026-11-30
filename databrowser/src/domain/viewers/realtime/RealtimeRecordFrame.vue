@@ -55,7 +55,7 @@ sub-bar as the series page does; the record's view comes in its slot -->
           value: text.time(feed.timestamp),
         },
       ]"
-      :tree="record"
+      :tree="tree ?? record"
       :root-name="t(`viewers.realtime.record.${entity}`)"
     />
 
@@ -77,6 +77,9 @@ const props = defineProps<{
   page: RealtimeRecordPage;
   // The record of the route in the last read; none once it left the feed
   record: object | undefined;
+  // What the Feed view shows in place of the record, such as the feed's own
+  // entity of a record the viewer has reshaped
+  tree?: unknown;
 }>();
 
 const { t } = useI18n();

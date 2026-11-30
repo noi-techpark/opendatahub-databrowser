@@ -29,6 +29,7 @@ describe('GTFS-RT JSON', () => {
       reportedAt: 1795771820000,
       status: 'STOPPED_AT',
       stopId: 'it:22021:2958:0:2724',
+      position: [expect.any(Number), expect.any(Number)],
     });
   });
 

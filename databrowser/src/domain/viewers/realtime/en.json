@@ -113,7 +113,7 @@
   "record": {
     "gone": "Not in the feed any more",
     "goneHint": {
-      "vehicles": "The last read ({at}) holds no record {id}: a vehicle has no page of its own.",
+      "vehicles": "The last read ({at}) holds no vehicle {id}. A vehicle leaves the feed when it stops reporting.",
       "trips": "The last read ({at}) holds no trip {id}. A trip leaves the feed when it ends.",
       "alerts": "The last read ({at}) holds no alert {id}. An alert leaves the feed when it is withdrawn."
     },
@@ -144,7 +144,13 @@
       "status": "Status",
       "header": "Title",
       "description": "Description",
-      "ids": "Identifiers"
+      "ids": "Identifiers",
+      "vehicle": "Vehicle",
+      "position": "Position",
+      "latitude": "Latitude",
+      "longitude": "Longitude",
+      "entity": "Feed entity",
+      "fields": "Fields ({count})"
     }
   },
   "formats": {

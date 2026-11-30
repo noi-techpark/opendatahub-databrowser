@@ -17,6 +17,20 @@ export const byRoute = <T extends { routeId?: string }>(a: T, b: T) =>
     numeric: true,
   });
 
+/**
+ * How far the feed's clock runs from this device's, so a feed that lags or a
+ * recorded sample reads as it is: a report is `offset` ms older here.
+ */
+export const useFeedOffset = (
+  feed: Ref<RealtimeFeed | undefined>,
+  readAt: Ref<number | undefined>
+) =>
+  computed(() =>
+    feed.value?.timestamp == null || readAt.value == null
+      ? 0
+      : feed.value.timestamp - readAt.value
+  );
+
 export interface FilterChip {
   id: string;
   text: string;
@@ -35,13 +49,7 @@ export const useRealtimeLines = (
   const { t } = useI18n();
   const state = computed(() => url.state.value);
 
-  // How far the feed's clock runs from this one, so a feed that lags or a
-  // recorded sample reads as it is: a report is `offset` ms older here
-  const offset = computed(() =>
-    feed.value?.timestamp == null || readAt.value == null
-      ? 0
-      : feed.value.timestamp - readAt.value
-  );
+  const offset = useFeedOffset(feed, readAt);
 
   // The feed's time at the read, for what changes only from read to read
   const readTime = computed(() => (readAt.value ?? 0) + offset.value);

@@ -22,7 +22,7 @@ export const useRealtimeRecordPage = (
   entity: RealtimeEntity,
   formatId: RealtimeFormatId
 ) => {
-  provideLiveClock();
+  const clock = provideLiveClock();
   const { t } = useI18n();
   const url = useRealtimeUrl();
   const state = computed(() => url.state.value);
@@ -49,6 +49,7 @@ export const useRealtimeRecordPage = (
 
   return {
     ...feed,
+    clock,
     entity,
     url,
     state,

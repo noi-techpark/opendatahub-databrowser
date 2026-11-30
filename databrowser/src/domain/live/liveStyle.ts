@@ -2,14 +2,20 @@
 //
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
-import type { MapFeatureStyle, MapLayerFeature } from 'opendatahub-vue-design/map';
-import { liveLabel } from './liveLabel';
+import type {
+  MapFeatureStyle,
+  MapLayerFeature,
+} from 'opendatahub-vue-design/map';
 
 /** A position older than this is drawn dimmed: the vehicle may have left the feed's coverage. */
 export const staleAfterMs = 5 * 60_000;
 
-/** The longest label drawn in a pill on the map; a longer one is shown only in the card. */
-export const maxMapLabel = 6;
+/**
+ * The zoom from which a viewer's map draws its callouts. The design system's
+ * layer places a pill only where it covers no pin or dot, so a feed read whole
+ * names its vehicles at every zoom, as far as the room goes.
+ */
+export const calloutMinZoom = 0;
 
 export interface LiveStyleOptions {
   now?: () => number;
@@ -31,10 +37,11 @@ export function reportedAt(
 }
 
 /**
- * What a live marker shows: its label when it is short enough for the map, and
- * `stale` when the feed has not reported it for a while. The bearing is passed
- * too, though the callout marker the home draws shows no arrow. The component
- * draws it and knows no feed.
+ * What a live marker shows: the feature's title, the name its list row shows,
+ * as the label of its callout, and `stale` when the feed has not reported it
+ * for a while. The design system's layer draws a pill only where there is
+ * room, so no length is cut here. The bearing is passed too, though a callout
+ * shows no arrow. The component draws it and knows no feed.
  */
 export function liveFeatureStyle(options: LiveStyleOptions = {}) {
   const now = options.now ?? Date.now;
@@ -48,8 +55,7 @@ export function liveFeatureStyle(options: LiveStyleOptions = {}) {
   return (feature: MapLayerFeature): MapFeatureStyle | undefined => {
     const { properties } = feature;
     const style: MapFeatureStyle = {};
-    const label = liveLabel(properties);
-    if (label !== undefined && label.length <= maxMapLabel) style.label = label;
+    if (feature.title !== '') style.label = feature.title;
     if (typeof properties.bearing === 'number') {
       style.bearing = properties.bearing;
     }

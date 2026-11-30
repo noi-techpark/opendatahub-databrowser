@@ -235,7 +235,7 @@ its own Chart/JSON sub-bar with `RecordSubBar`.
 
 `realtime/` and `gbfs/` read their feed in the browser. A GTFS-RT or SIRI row names the viewer of
 its entity, `realtimeVehicles`, `realtimeTrips` or `realtimeAlerts`, each with its own list body,
-filters and (for trips and alerts) record body around shared frames (`RealtimeListFrame`,
+filters and record body around shared frames (`RealtimeListFrame`,
 `RealtimeRecordFrame`), and the format it is read in (`gtfsRtJson`, `gtfsRtProtobuf`, `siriXml`,
 `siriJson`; `realtime/format.ts` types them, `realtime/formats.ts` holds their decoders), which picks the
 `Accept` header and the decoder and reaches the bodies as their `format` prop. GBFS has one row, whatever its
@@ -264,8 +264,14 @@ state, Pause and Read now. Tables are `TableContent` with registered cells (`Liv
 a table beside a map selects through `selectedRecordId` and `select`, and the map's selection is the URL's
 `sel`. A table with no rows says so in its `#empty` slot, which takes the place of the page-wide empty state.
 A map with nothing to place frames the `area` it is given (GBFS: the distribution's catalog `bbox`), else the
-app's default view. Vehicle maps draw `marker: 'callout'` with `liveFeatureStyle`, as the home does. A trip or an alert
-is a record with its own sub-bar. The alert texts are shown in a language of the feed (`lang`, Ladin
+app's default view. Vehicle maps draw `marker: 'callout'` with `liveFeatureStyle`, as the home does: each
+vehicle's label is its title, the name the table's first column shows, and the viewers draw callouts from zoom 0
+(`calloutMinZoom` of `live/liveStyle.ts`), since the design system's layer places a pill only where there is room.
+A vehicle, a trip or an alert is a record with its own sub-bar. A vehicle's record (`VehicleRecordBody`) is the
+content detail of what the viewer reads of it (`vehicleDetail.ts`) plus every field its entity carries under its
+own path (the format's `vehicleEntity` finds the entity in the decoded feed), beside a map of the vehicle alone; its
+Feed view is that entity. It reads the feed like the list, so the fields and the pin follow every read, and
+a vehicle that left the feed says so. The alert texts are shown in a language of the feed (`lang`, Ladin
 included), chosen in the Filters panel. Ids stay raw: names would need the static timetable.
 
 ### Transit archives: GTFS and NeTEx

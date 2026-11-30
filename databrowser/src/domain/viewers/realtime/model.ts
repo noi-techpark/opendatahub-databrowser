@@ -2,7 +2,10 @@
 //
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
-import type { MapFeatureInput } from 'opendatahub-vue-design/map';
+import type {
+  MapFeatureGeometry,
+  MapFeatureInput,
+} from 'opendatahub-vue-design/map';
 import type { RealtimeEntity } from './format';
 
 // What the three realtime views show, read from GTFS-RT or SIRI. Nothing is
@@ -19,6 +22,8 @@ export interface Vehicle {
   stopId?: string;
   // seconds, SIRI VM only
   delay?: number;
+  // [longitude, latitude]
+  position?: [number, number];
 }
 
 export interface StopUpdate {
@@ -83,6 +88,14 @@ export interface RealtimeFeed {
   features: MapFeatureInput[];
   tree: unknown;
 }
+
+/** The position of a vehicle feature, which is always a point. */
+export const pointOf = (
+  geometry: MapFeatureGeometry
+): [number, number] | undefined =>
+  geometry.type === 'Point'
+    ? [geometry.coordinates[0], geometry.coordinates[1]]
+    : undefined;
 
 const stopDelay = (stop: StopUpdate) =>
   stop.arrivalDelay ?? stop.departureDelay;

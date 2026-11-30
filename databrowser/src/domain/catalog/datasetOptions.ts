@@ -19,6 +19,9 @@ export interface DistributionOption {
   deprecated: boolean;
   // Why the databrowser cannot open the distribution, absent when it can
   unavailable?: Exclude<ViewerResolution['kind'], 'viewer'> | 'no-view';
+  // The distribution opens in the body of a catalog format, not in a
+  // configured view of one of the legacy content and timeseries APIs
+  catalogFormat: boolean;
   viewKey?: string;
   tools: CatalogTool[];
   summary: DistributionSummary;
@@ -29,9 +32,16 @@ export interface DatasetOption {
   title: string;
   distributions: DistributionOption[];
   openable: DistributionOption[];
+  // At least one openable distribution is in a catalog format
+  catalogFormat: boolean;
 }
 
 const compareText = (a: string, b: string) => a.localeCompare(b);
+
+// Catalog formats come first: they are what people look for, the legacy
+// content and timeseries distributions follow
+const catalogFirst = (a: { catalogFormat: boolean }, b: typeof a) =>
+  Number(b.catalogFormat) - Number(a.catalogFormat);
 
 const toDistributionOption = (
   summary: DistributionSummary,
@@ -44,6 +54,7 @@ const toDistributionOption = (
   const configured =
     viewerResolution.kind === 'viewer' &&
     viewerResolution.viewer.family != null;
+  const catalogFormat = viewerResolution.kind === 'viewer' && !configured;
   const resolution = configured ? resolveView(registry, summary) : undefined;
   const unavailable =
     viewerResolution.kind !== 'viewer'
@@ -60,6 +71,7 @@ const toDistributionOption = (
     nature: summary.nature,
     deprecated: summary.lifecycle === 'deprecated',
     unavailable,
+    catalogFormat,
     viewKey: resolution?.key,
     tools: openable
       ? []
@@ -108,15 +120,18 @@ export const buildDatasetOptions = (
         .sort(
           (a, b) =>
             Number(a.unavailable != null) - Number(b.unavailable != null) ||
+            catalogFirst(a, b) ||
             compareText(a.title, b.title)
         );
+      const openable = options.filter(({ unavailable }) => unavailable == null);
       return {
         id,
         title: titles.get(id) ?? id,
         distributions: options,
-        openable: options.filter(({ unavailable }) => unavailable == null),
+        openable,
+        catalogFormat: openable.some(({ catalogFormat }) => catalogFormat),
       };
     })
     .filter(({ openable }) => openable.length > 0)
-    .sort((a, b) => compareText(a.title, b.title));
+    .sort((a, b) => catalogFirst(a, b) || compareText(a.title, b.title));
 };

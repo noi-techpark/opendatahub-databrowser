@@ -93,6 +93,16 @@ describe('TableContent', () => {
     expect(highlighted()).toEqual([false, false]);
   });
 
+  it('lets a value without spaces break at the column edge, so no cell runs over the next', async () => {
+    const days = '0'.repeat(365);
+    const { wrapper } = await render({
+      rows: [{ recordId: '1', data: {}, values: [{ text: days }] }],
+    });
+    const cells = wrapper.findAll('tbody td');
+    expect(cells[0].text()).toBe(days);
+    cells.forEach((cell) => expect(cell.classes()).toContain('wrap-anywhere'));
+  });
+
   it('emits the record of a row chosen by click or keyboard', async () => {
     const { wrapper } = await render({ selectedRecordId: null });
     const [first, second] = wrapper.findAll('tbody tr');

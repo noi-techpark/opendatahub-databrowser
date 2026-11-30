@@ -35,7 +35,7 @@ export const usePickerItems = (
       : {
           scope: distribution.value.scope,
           filters: {
-            q: picker.value.q,
+            search: picker.value.q,
             active: picker.value.activeOnly ? true : undefined,
           },
           offset: picker.value.offset,
