@@ -8,8 +8,9 @@ export const ROW_STEP = 100;
 
 /**
  * Rows mounted a hundred at a time, so a list of thousands stays quick to
- * tick. Bind `list` to the element whose children are the rows: a step
- * moves the focus to the first row it mounts, where the keyboard goes on.
+ * tick. Bind `list` to the element whose children are the rows: a step moves
+ * the focus to the first control it mounts that can be used, or to its first
+ * row when none can, where the keyboard goes on.
  */
 export const useRowSteps = <T>(rows: Ref<readonly T[]>) => {
   const limit = ref(ROW_STEP);
@@ -19,9 +20,15 @@ export const useRowSteps = <T>(rows: Ref<readonly T[]>) => {
     const from = limit.value;
     limit.value += ROW_STEP;
     await nextTick();
-    list.value?.children[from]
-      ?.querySelector<HTMLElement>('input, button')
-      ?.focus();
+    const added = [...(list.value?.children ?? [])].slice(from);
+    const control = added
+      .map((row) =>
+        row.querySelector<HTMLElement>(
+          'input:not([disabled]), button:not([disabled])'
+        )
+      )
+      .find((found) => found != null);
+    (control ?? (added[0] as HTMLElement | undefined))?.focus();
   };
 
   return {

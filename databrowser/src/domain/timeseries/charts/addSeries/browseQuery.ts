@@ -13,40 +13,41 @@ import type { SeriesSummary } from '../../rows';
 import type { BrowseFilters, StationTarget } from './addSeriesUrlState';
 import type { SeriesSource } from './seriesSources';
 
+const ANY_TYPE = '*';
+
 // One page of stations; the API counts nothing, so a full page only says
 // that another may follow
 export const PAGE_SIZE = 50;
 
-// The pages of the series of one data type. Sizes are of the response the
-// API sends, uncompressed (what the browser parses) and gzipped (what it
-// transfers), measured on 2026-12-01:
-// - the first page is one row with its value: it shows at once and tells
-//   whether the values are JSON (428 to 701 B for the JSON types);
-// - with numbers or text a page holds 1000 rows with their values, 300 to
-//   420 KB uncompressed and 19 to 31 KB gzipped, all series of all but 13
-//   data types;
-// - with JSON a page holds 1000 rows without their values, as a JSON series
-//   is listed whole and its parts are chosen in its station: 293 KB for the
-//   808 rows of predictedForecastedOccupancy, against 3.05 MB with values,
-//   and 13 KB for the 36 of free-bike-status, against 5.2 MB.
-// The API cannot order by time, so the panel reads on behind the first page
-// while none of it is fresh
-export const PROBE_PAGE_SIZE = 1;
+// The pages of the series of one data type, 1000 rows each. Sizes are of
+// the response the API sends, uncompressed (what the browser parses) and
+// gzipped (what it transfers), measured on 2026-12-01:
+// - with numbers or text a page holds the values: 300 to 420 KB
+//   uncompressed and 19 to 31 KB gzipped, all series of all but 13 data
+//   types;
+// - with JSON it holds none, as a JSON series is listed whole and its parts
+//   are chosen in its station: 293 KB for the 808 rows of
+//   predictedForecastedOccupancy, against 3.05 MB with values, and 13 KB for
+//   the 36 of free-bike-status, against 5.2 MB.
+// The API cannot order by time, so the panel reads on while none read is
+// fresh
 export const SERIES_PAGE_SIZE = 1000;
 
-/** Whether the values of a data type are JSON, as its first page tells. */
-export const holdsJson = (read: readonly SeriesSummary[][]): boolean =>
-  read[0]?.[0]?.kind === 'json';
+// Rows read to tell the kind of a data type's values: a series may have no
+// value, so one row alone could read a JSON type as one of numbers
+const VALUE_KIND_ROWS = 3;
 
-/** The page of series after the pages read: its size and its fields. */
-export const nextSeriesPage = (
-  read: readonly SeriesSummary[][]
-): { limit: number; select: readonly string[] } => ({
-  limit: SERIES_PAGE_SIZE,
-  select: holdsJson(read)
-    ? SERIES_FIELDS.filter((field) => field !== 'mvalue')
-    : SERIES_FIELDS,
+/** The few values of a data type that tell their kind. */
+export const valueKindQuery = (tname: string): LatestQuery => ({
+  scope: { stype: ANY_TYPE, fixed: {} },
+  filters: { types: [tname] },
+  select: ['mvalue'],
+  limit: VALUE_KIND_ROWS,
 });
+
+/** Whether values are JSON, by the first that is there. */
+export const holdsJson = (rows: readonly SeriesSummary[]): boolean =>
+  rows.find((row) => row.value != null)?.kind === 'json';
 
 // A shorter text would match most of the 125,000 stations
 export const MIN_SEARCH_LENGTH = 2;
@@ -66,8 +67,6 @@ export const SERIES_FIELDS = [
   'mvalidtime',
   'mvalue',
 ] as const;
-
-const ANY_TYPE = '*';
 
 /** The chosen distributions that the station type filter leaves. */
 export const chosenSources = (
@@ -150,7 +149,9 @@ export const dataTypeStationsQuery = (
   tname: string,
   stationFilter: string | undefined,
   filters: BrowseFilters,
-  sources: readonly SeriesSource[]
+  sources: readonly SeriesSource[],
+  // Whether the values are JSON, which are not read
+  json: boolean
 ): Omit<LatestQuery, 'offset'> => {
   const scope = scopeOf(filters, sources);
   const text = stationFilter?.trim();
@@ -161,7 +162,9 @@ export const dataTypeStationsQuery = (
       text ? matchText(['sname', 'scode'], text) : undefined,
       scope.where
     ),
-    select: SERIES_FIELDS,
-    limit: PROBE_PAGE_SIZE,
+    select: json
+      ? SERIES_FIELDS.filter((field) => field !== 'mvalue')
+      : SERIES_FIELDS,
+    limit: SERIES_PAGE_SIZE,
   };
 };

@@ -71,9 +71,9 @@ page by page, grouped by station type -->
 
   <QueryStatus
     v-if="view === 'status'"
-    :pending="!failed"
-    :error="failed ? stations.error.value : undefined"
-    @retry="stations.refetch"
+    :pending="failure == null"
+    :error="failure"
+    @retry="retry"
   />
   <NoResultState
     v-else-if="view === 'none'"
@@ -85,6 +85,7 @@ page by page, grouped by station type -->
     @clear-search="emit('stationFilter', undefined)"
   />
   <template v-else>
+    <PageOrderNote v-if="stations.pageCount.value > 1" />
     <p
       v-if="seeking"
       class="px-4 py-3 text-sm text-gray-700"
@@ -127,11 +128,7 @@ import { useI18n } from 'vue-i18n';
 import CheckboxCustom from '@/components/checkbox/CheckboxCustom.vue';
 import type { FocusableView } from './addSeriesSession';
 import type { BrowseFilters, StationTarget } from './addSeriesUrlState';
-import {
-  dataTypeStationsQuery,
-  holdsJson,
-  SERIES_PAGE_SIZE,
-} from './browseQuery';
+import { dataTypeStationsQuery, SERIES_PAGE_SIZE } from './browseQuery';
 import DrillCrumb from './DrillCrumb.vue';
 import LoadMore from './LoadMore.vue';
 import NoResultState from './NoResultState.vue';
@@ -141,6 +138,7 @@ import {
   wholeJsonSeriesOf,
   type PickableSeries,
 } from './pickableSeries';
+import PageOrderNote from './PageOrderNote.vue';
 import QueryStatus from './QueryStatus.vue';
 import { announceResult } from './resultStatus';
 import SearchField from './SearchField.vue';
@@ -153,6 +151,7 @@ import {
   useDataTypeEntries,
   useDataTypeStations,
   useFillPages,
+  useValueKind,
 } from './useAddSeriesQueries';
 import { useSelectableList } from './useSelectableList';
 import type { SeriesSelection } from './useSeriesSelection';
@@ -177,9 +176,9 @@ const emit = defineEmits<{
   openStation: [StationTarget];
 }>();
 
-// Pages read by themselves, the first row included, before the next waits
-// for a click: 2001 series, at most about 850 KB uncompressed and 65 KB
-// gzipped (sizes as in browseQuery)
+// Pages read by themselves before the next waits for a click: 3000 series,
+// at most about 1.3 MB uncompressed and 95 KB gzipped (sizes as in
+// browseQuery)
 const FILL_PAGES = 3;
 
 const { t, n } = useI18n();
@@ -192,20 +191,25 @@ const title = computed(() =>
   entry.value?.unit ? `${props.tname} (${entry.value.unit})` : props.tname
 );
 
+// The kind of the values decides the fields of every page
+const kind = useValueKind(toRef(props, 'tname'));
 const query = computed(() =>
-  dataTypeStationsQuery(
-    props.tname,
-    props.stationFilter,
-    props.filters,
-    props.sources
-  )
+  kind.holdsJson.value == null
+    ? undefined
+    : dataTypeStationsQuery(
+        props.tname,
+        props.stationFilter,
+        props.filters,
+        props.sources,
+        kind.holdsJson.value
+      )
 );
 const stations = useDataTypeStations(query);
 
 // A JSON series is listed whole, read without its value; its parts are
 // chosen in its station
 const series = computed(() =>
-  (holdsJson(stations.pages.value) ? wholeJsonSeriesOf : pickableSeriesOf)(
+  (kind.holdsJson.value ? wholeJsonSeriesOf : pickableSeriesOf)(
     stations.rows.value,
     props.sources,
     props.now
@@ -223,14 +227,13 @@ const allSelectable = computed(() => list.selectable(list.visible.value));
 
 const anyFresh = computed(() => series.value.some((s) => !s.freshness.stale));
 
-// The first page is one row so it shows at once and tells the kind of the
-// values; the page of the full size is read behind it. The API sends the stations long silent first and cannot
-// order by time, so further pages follow while none read is fresh. Once a
-// query has a fresh series the reading stops for it, even when that series
-// later ages past a day
+// The API sends the stations long silent first and cannot order by time,
+// so further pages follow while none read is fresh. Once a query has a fresh
+// series the reading stops for it, even when that series later ages past a
+// day
 const filling = useFillPages(
   stations,
-  computed(() => stations.pageCount.value < 2 || !anyFresh.value),
+  computed(() => !anyFresh.value),
   FILL_PAGES
 );
 // Reading on for a fresh series, with none found yet
@@ -245,10 +248,24 @@ const progressText = computed(() =>
 const failed = computed(
   () => stations.error.value != null && !stations.isLoadMoreError.value
 );
+const failure = computed(() =>
+  kind.error.value != null
+    ? kind.error.value
+    : failed.value
+      ? stations.error.value
+      : undefined
+);
+const retry = () =>
+  kind.error.value != null ? kind.refetch() : stations.refetch();
 
 // While a new query runs the rows are the last one's and say nothing
 const view = computed(() => {
-  if (stations.isPending.value || stations.isPlaceholder.value || failed.value)
+  if (
+    kind.isPending.value ||
+    failure.value != null ||
+    stations.isPending.value ||
+    stations.isPlaceholder.value
+  )
     return 'status';
   return stations.rows.value.length === 0 ? 'none' : 'list';
 });
@@ -287,7 +304,7 @@ const summaryText = computed(() =>
 // Said once while reading on, not at every page
 announceResult(
   computed(() => {
-    if (failed.value) return '';
+    if (failure.value != null) return '';
     if (seeking.value) return t('timeseries.charts.add.fill.searching');
     return view.value === 'none'
       ? t('timeseries.charts.add.noResult.typeStations')
@@ -307,9 +324,9 @@ const setFilter = (name: 'freshOnly' | 'showInactive', on: boolean) =>
 const heading = useTemplateRef<HTMLElement>('heading');
 
 defineExpose<FocusableView>({
-  focusEntry: async () => {
+  focusEntry: async (_key, options) => {
     await nextTick();
-    heading.value?.focus();
+    heading.value?.focus(options);
   },
 });
 </script>

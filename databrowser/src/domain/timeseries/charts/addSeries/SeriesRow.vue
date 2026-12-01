@@ -10,7 +10,8 @@ locked; one that cannot be placed cannot be ticked. A JSON series listed whole
 offers to choose its parts in its station instead -->
 <template>
   <li
-    class="border-b border-gray-250"
+    tabindex="-1"
+    class="border-b border-gray-250 outline-none focus-visible:ring-2 focus-visible:ring-green-500"
     :class="{
       'bg-hint-info-secondary': checked,
       'text-gray-700': series.freshness.stale,

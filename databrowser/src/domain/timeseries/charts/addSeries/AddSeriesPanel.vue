@@ -95,7 +95,7 @@ charts on a desktop, a bottom sheet on a phone -->
           :shown-series-keys="shownSeriesKeys"
           :selection="selection"
           @filters="update({ filters: $event })"
-          @back="update({ station: undefined })"
+          @back="backFromStation"
         />
         <StationSearchView
           v-else
@@ -265,9 +265,28 @@ const handoffToTimeseries = () =>
     typeQuery: props.state.stationQuery,
     dataType: undefined,
   });
+// A station opened to choose the parts of a JSON series goes back to the
+// data type it came from, at the place it was left
+let partsOrigin: { station: string; scrollTop: number } | undefined;
+let tabJump: 'parts' | 'return' | undefined;
+
 const openStation = (station: StationTarget) => {
-  openedInOtherTab = true;
+  partsOrigin = {
+    station: stationTargetKey(station),
+    scrollTop: tabpanel.value?.scrollTop ?? 0,
+  };
+  tabJump = 'parts';
   update({ tab: 'station', station });
+};
+
+const backFromStation = () => {
+  const from = props.state.station && stationTargetKey(props.state.station);
+  if (partsOrigin != null && partsOrigin.station === from) {
+    tabJump = 'return';
+    update({ tab: 'timeseries', station: undefined });
+  } else {
+    update({ station: undefined });
+  }
 };
 const handoffToStations = () =>
   update({
@@ -319,18 +338,16 @@ const keepFocusInPanel = () => {
 // focuses the entry it opened; without a place kept, as after a deep link,
 // the focus scrolls the entry into view, or goes to the search when the entry
 // is not listed. A tab switch moves the focus itself, unless it opens a
-// station to choose the parts of a JSON series. The sources are apart, and the
-// drill-in a string, so any other change of the state, a filter or a search,
-// runs nothing here
-let openedInOtherTab = false;
+// station to choose the parts of a JSON series, or comes back from one. The
+// sources are apart, and the drill-in a string, so any other change of the
+// state, a filter or a search, runs nothing here
 watch(
   [() => props.state.tab, () => drilledOf(props.state)],
   async ([tab, drilled], [oldTab, oldDrilled]) => {
+    const jump = tabJump;
+    tabJump = undefined;
     if (tab !== oldTab) {
-      if (!openedInOtherTab) return;
-      openedInOtherTab = false;
-      await nextTick();
-      await view.value?.focusEntry();
+      if (jump != null) await focusAfterJump(jump);
       return;
     }
     if (drilled != null && oldDrilled == null) {
@@ -354,6 +371,20 @@ watch(
     keepFocusInPanel();
   }
 );
+
+const focusAfterJump = async (jump: 'parts' | 'return') => {
+  const origin = partsOrigin;
+  if (jump === 'return') partsOrigin = undefined;
+  await nextTick();
+  if (jump === 'parts' || origin == null || tabpanel.value == null) {
+    if (tabpanel.value != null) tabpanel.value.scrollTop = 0;
+    await view.value?.focusEntry();
+  } else {
+    await view.value?.focusEntry(undefined, { preventScroll: true });
+    tabpanel.value.scrollTop = origin.scrollTop;
+  }
+  keepFocusInPanel();
+};
 
 // The catalog is read before any list, which announce themselves
 watch(

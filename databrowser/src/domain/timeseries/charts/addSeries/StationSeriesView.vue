@@ -253,9 +253,9 @@ announceResult(
 const heading = useTemplateRef<HTMLElement>('heading');
 
 defineExpose<FocusableView>({
-  focusEntry: async () => {
+  focusEntry: async (_key, options) => {
     await nextTick();
-    heading.value?.focus();
+    heading.value?.focus(options);
   },
 });
 </script>

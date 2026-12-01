@@ -56,6 +56,7 @@ the filters; opening one drills into its series -->
     <p class="px-4 pt-2 text-sm text-gray-700" data-test="station-count">
       {{ countText }}
     </p>
+    <PageOrderNote v-if="search.pageCount.value > 1" />
     <ul :aria-busy="search.isFetching.value">
       <DrillItem
         v-for="station in stations"
@@ -101,6 +102,7 @@ import DrillItem from './DrillItem.vue';
 import { useDrillItems } from './useDrillItems';
 import LoadMore from './LoadMore.vue';
 import NoResultState from './NoResultState.vue';
+import PageOrderNote from './PageOrderNote.vue';
 import QueryStatus from './QueryStatus.vue';
 import { announceResult } from './resultStatus';
 import SearchField from './SearchField.vue';
