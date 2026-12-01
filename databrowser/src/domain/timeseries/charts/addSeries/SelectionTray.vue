@@ -191,7 +191,7 @@ const plan = computed(() =>
       ),
     ].join(', ');
     return {
-      id: `${share.kind}:${share.unit}`,
+      id: share.id,
       unitText,
       goesTo,
       series: share.series,

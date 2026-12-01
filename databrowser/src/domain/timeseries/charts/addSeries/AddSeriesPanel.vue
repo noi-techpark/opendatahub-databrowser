@@ -6,8 +6,8 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 
 <!-- Add series: two entry points, by station and by timeseries, each a list
 that drills into its series; filters that narrow and never gate; a tray that
-keeps the selection across both. A drawer beside the charts on a desktop, a
-bottom sheet on a phone -->
+keeps the selection across both and across closing. A drawer beside the
+charts on a desktop, a bottom sheet on a phone -->
 <template>
   <aside
     ref="root"
@@ -82,10 +82,12 @@ bottom sheet on a phone -->
         v-if="sourcesPending || sourcesError != null"
         :pending="sourcesPending"
         :error="sourcesError"
+        @retry="refetchSources"
       />
       <template v-else-if="state.tab === 'station'">
         <StationSeriesView
           v-if="state.station != null"
+          ref="view"
           :station="state.station"
           :filters="state.filters"
           :sources="sources"
@@ -97,24 +99,22 @@ bottom sheet on a phone -->
         />
         <StationSearchView
           v-else
+          ref="view"
           :text="state.stationQuery"
           :filters="state.filters"
           :sources="sources"
+          :listed="session.listed"
           @search="update({ stationQuery: $event })"
           @filters="update({ filters: $event })"
           @open="update({ station: $event })"
-          @handoff="
-            update({
-              tab: 'timeseries',
-              typeQuery: state.stationQuery,
-              dataType: undefined,
-            })
-          "
+          @handoff="handoffToTimeseries"
+          @list="session.list"
         />
       </template>
       <template v-else>
         <DataTypeStationsView
           v-if="state.dataType != null"
+          ref="view"
           :tname="state.dataType"
           :station-filter="state.stationFilter"
           :filters="state.filters"
@@ -128,19 +128,14 @@ bottom sheet on a phone -->
         />
         <DataTypeListView
           v-else
+          ref="view"
           :text="state.typeQuery"
           :filters="state.filters"
           :sources="sources"
           @search="update({ typeQuery: $event })"
           @filters="update({ filters: $event })"
           @open="update({ dataType: $event })"
-          @handoff="
-            update({
-              tab: 'station',
-              stationQuery: state.typeQuery,
-              station: undefined,
-            })
-          "
+          @handoff="handoffToStations"
         />
       </template>
     </div>
@@ -163,6 +158,14 @@ bottom sheet on a phone -->
     >
       {{ t('timeseries.charts.add.live', selection.series.value.length) }}
     </p>
+    <p
+      class="sr-only"
+      role="status"
+      aria-live="polite"
+      data-test="add-series-results"
+    >
+      {{ resultStatus }}
+    </p>
   </aside>
 </template>
 
@@ -171,6 +174,7 @@ import { useElementBounding, useIntervalFn, useNow } from '@vueuse/core';
 import {
   computed,
   nextTick,
+  onBeforeUnmount,
   onMounted,
   useId,
   useTemplateRef,
@@ -182,15 +186,20 @@ import { parseChartKey } from '../../chartKey';
 import type { ChartPanel } from '../../chartsUrlState';
 import type { PlacedSeries, PlacementTarget, UnitOf } from '../../placement';
 import { seriesKey } from '../../seriesKey';
-import type { AddSeriesState, AddSeriesTab } from './addSeriesUrlState';
+import type { AddSeriesSession, FocusableView } from './addSeriesSession';
+import {
+  stationTargetKey,
+  type AddSeriesState,
+  type AddSeriesTab,
+} from './addSeriesUrlState';
 import DataTypeListView from './DataTypeListView.vue';
 import DataTypeStationsView from './DataTypeStationsView.vue';
 import QueryStatus from './QueryStatus.vue';
+import { provideResultStatus } from './resultStatus';
 import SelectionTray from './SelectionTray.vue';
 import StationSearchView from './StationSearchView.vue';
 import StationSeriesView from './StationSeriesView.vue';
 import { useSeriesSources } from './useAddSeriesQueries';
-import { useSeriesSelection } from './useSeriesSelection';
 
 const props = defineProps<{
   state: AddSeriesState;
@@ -198,6 +207,10 @@ const props = defineProps<{
   // Chart keys on the charts already
   shown: readonly string[];
   unitOf: UnitOf;
+  // The ticks and the places that outlive the panel
+  session: AddSeriesSession;
+  // Where the focus goes back to once the panel closes
+  opener?: HTMLElement;
 }>();
 
 const emit = defineEmits<{
@@ -224,8 +237,10 @@ const {
   sources,
   isPending: sourcesPending,
   error: sourcesError,
+  refetch: refetchSources,
 } = useSeriesSources();
-const selection = useSeriesSelection();
+const selection = props.session.selection;
+const resultStatus = provideResultStatus();
 
 const shownSeriesKeys = computed(
   () =>
@@ -239,6 +254,20 @@ const shownSeriesKeys = computed(
 
 const update = (patch: Partial<AddSeriesState>) =>
   emit('update', { ...props.state, ...patch });
+
+// The text of one tab, searched in the other from the start
+const handoffToTimeseries = () =>
+  update({
+    tab: 'timeseries',
+    typeQuery: props.state.stationQuery,
+    dataType: undefined,
+  });
+const handoffToStations = () =>
+  update({
+    tab: 'station',
+    stationQuery: props.state.typeQuery,
+    station: undefined,
+  });
 
 const titleId = useId();
 const tabsId = useId();
@@ -254,6 +283,7 @@ const moveTab = async (by: -1 | 1) => {
 
 const root = useTemplateRef<HTMLElement>('root');
 const tabpanel = useTemplateRef<HTMLElement>('tabpanel');
+const view = useTemplateRef<FocusableView>('view');
 
 // The drawer sticks to the top of the window but starts below the header, so
 // its height is what is left of the window under its top, which keeps the
@@ -261,16 +291,39 @@ const tabpanel = useTemplateRef<HTMLElement>('tabpanel');
 const { top } = useElementBounding(root);
 
 onMounted(() => root.value?.focus());
+onBeforeUnmount(() => props.opener?.focus());
 
-// A drill-in or a step back replaces the list the focus was in
+// The entry of the list opened in a tab, if any
+const drilledOf = (state: AddSeriesState): string | undefined => {
+  if (state.tab === 'station') {
+    return state.station && stationTargetKey(state.station);
+  }
+  return state.dataType;
+};
+
+// A drill-in replaces the list the focus was in, so the focus goes to its
+// heading, and the list's place is kept; a step back restores the place and
+// focuses the entry it opened. A tab switch moves the focus itself
 watch(
-  () => {
-    const { station, dataType } = props.state;
-    return `${station?.stype}:${station?.scode}|${dataType}`;
-  },
-  async () => {
+  () => [props.state.tab, drilledOf(props.state)] as const,
+  async ([tab, drilled], [oldTab, oldDrilled]) => {
+    if (tab !== oldTab) return;
+    if (drilled != null && oldDrilled == null) {
+      props.session.keepPlace(tab, {
+        key: drilled,
+        scrollTop: tabpanel.value?.scrollTop ?? 0,
+      });
+    }
     await nextTick();
-    tabpanel.value?.focus();
+    if (drilled != null) {
+      if (tabpanel.value != null) tabpanel.value.scrollTop = 0;
+      return view.value?.focusEntry();
+    }
+    const place = props.session.placeOf(tab);
+    await view.value?.focusEntry(oldDrilled);
+    if (tabpanel.value != null && place != null && place.key === oldDrilled) {
+      tabpanel.value.scrollTop = place.scrollTop;
+    }
   }
 );
 </script>

@@ -40,9 +40,6 @@ export interface LatestFilters {
   periods?: number[];
   // Case-insensitive text found in the station name
   q?: string;
-  // Case-insensitive text found in the station name, the data type's name or
-  // its description
-  search?: string;
   active?: boolean;
   // true: ttype Forecast only, false: everything else, a missing ttype included
   forecast?: boolean;
@@ -68,8 +65,6 @@ const quote = (value: string) =>
 // sname.ire is a regular expression, the search text is not
 const escapeRegExp = (text: string) =>
   text.replace(/[\\^$.|?*+()[\]{}]/g, '\\$&');
-
-const searchFields = ['sname', 'tname', 'tdescription'];
 
 /** A field equal to a text. */
 export const equals = (field: string, value: string): string =>
@@ -103,9 +98,6 @@ export const whereClause = (
   }
   if (filters.q?.trim()) {
     clauses.push(`sname.ire.${quote(escapeRegExp(filters.q.trim()))}`);
-  }
-  if (filters.search?.trim()) {
-    clauses.push(matchText(searchFields, filters.search));
   }
   if (filters.active != null) {
     clauses.push(`sactive.eq.${filters.active}`);

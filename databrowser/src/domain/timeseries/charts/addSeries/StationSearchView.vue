@@ -22,72 +22,58 @@ the filters; opening one drills into its series -->
   </div>
 
   <StartState
-    v-if="query == null"
+    v-if="view === 'start'"
     :station-types="stationTypesOf(sources)"
-    @stype="emit('filters', { ...filters, stype: $event })"
+    @stype="setStype"
   />
   <QueryStatus
-    v-else-if="search.isPending.value || search.error.value != null"
-    :pending="search.isPending.value"
+    v-else-if="view === 'status'"
+    :pending="search.error.value == null"
     :error="search.error.value"
+    @retry="search.refetch"
   />
   <NoResultState
-    v-else-if="rows.length === 0"
+    v-else-if="view === 'none'"
     :message="noResultMessage"
     :filters="filters"
     :sources="sources"
-    :searched="text != null"
+    :searched="searched != null"
     @filters="emit('filters', $event)"
     @clear-search="emit('search', undefined)"
   >
-    <TimeseriesHandoff v-if="text" :text="text" @go="emit('handoff')" />
+    <TimeseriesHandoff v-if="searched" :text="searched" @go="emit('handoff')" />
   </NoResultState>
   <TooManyState
-    v-else-if="tooMany"
-    :text="text ?? ''"
+    v-else-if="view === 'tooMany'"
+    :text="searched ?? ''"
     :loaded="rows"
-    @stype="emit('filters', { ...filters, stype: $event })"
+    @stype="setStype"
     @handoff="emit('handoff')"
-    @list="listed = true"
+    @list="emit('list', queryKey)"
   />
   <template v-else>
     <p class="px-4 pt-2 text-sm text-gray-700" data-test="station-count">
       {{ countText }}
     </p>
     <ul :aria-busy="search.isFetching.value">
-      <li
+      <DrillItem
         v-for="station in stations"
-        :key="`${station.row.stype}:${station.row.scode}`"
+        :key="station.key"
+        :ref="(item) => items.remember(station.key, item)"
+        data-test="station-item"
+        @open="emit('open', station.target)"
       >
-        <button
-          type="button"
-          class="flex min-h-15 w-full items-center gap-2.5 border-b border-gray-250 px-4 py-2.5 text-left hover:bg-gray-50"
-          data-test="station-item"
-          @click="
-            emit('open', { stype: station.row.stype, scode: station.row.scode })
-          "
+        <span class="font-semibold break-words"
+          >{{ station.row.sname ?? station.row.scode }}
+          <span class="font-normal text-gray-700"
+            >({{ station.row.scode }})</span
+          ></span
         >
-          <span class="flex min-w-0 flex-1 flex-col gap-0.5">
-            <span class="font-semibold break-words"
-              >{{ station.row.sname ?? station.row.scode }}
-              <span class="font-normal text-gray-700"
-                >({{ station.row.scode }})</span
-              ></span
-            >
-            <span class="flex flex-wrap items-center gap-1.5">
-              <SourceLabel
-                :stype="station.row.stype"
-                :source="station.source"
-              />
-              <StatusMarker
-                v-if="station.row.sactive === false"
-                kind="inactive"
-              />
-            </span>
-          </span>
-          <ChevronRight class="size-3 shrink-0" aria-hidden="true" />
-        </button>
-      </li>
+        <span class="flex flex-wrap items-center gap-1.5">
+          <SourceLabel :stype="station.row.stype" :source="station.source" />
+          <StatusMarker v-if="station.row.sactive === false" kind="inactive" />
+        </span>
+      </DrillItem>
     </ul>
     <LoadMore
       v-if="search.hasMore.value"
@@ -99,15 +85,22 @@ the filters; opening one drills into its series -->
 </template>
 
 <script setup lang="ts">
-import { computed, ref, watch } from 'vue';
+import { computed } from 'vue';
 import { useI18n } from 'vue-i18n';
-import ChevronRight from '@/components/svg/ChevronRight.vue';
-import type { BrowseFilters, StationTarget } from './addSeriesUrlState';
+import type { FocusableView } from './addSeriesSession';
+import {
+  stationTargetKey,
+  type BrowseFilters,
+  type StationTarget,
+} from './addSeriesUrlState';
 import BrowseFiltersBox from './BrowseFiltersBox.vue';
-import { PAGE_SIZE, stationSearchQuery } from './browseQuery';
+import { PAGE_SIZE, searchText, stationSearchQuery } from './browseQuery';
+import DrillItem from './DrillItem.vue';
+import { useDrillItems } from './useDrillItems';
 import LoadMore from './LoadMore.vue';
 import NoResultState from './NoResultState.vue';
 import QueryStatus from './QueryStatus.vue';
+import { announceResult } from './resultStatus';
 import SearchField from './SearchField.vue';
 import {
   resolveSource,
@@ -126,6 +119,8 @@ const props = withDefaults(
     text?: string;
     filters: BrowseFilters;
     sources: readonly SeriesSource[];
+    // The queries listed in spite of too many matches, by queryKey
+    listed: ReadonlySet<string>;
   }>(),
   { text: undefined }
 );
@@ -135,6 +130,7 @@ const emit = defineEmits<{
   filters: [BrowseFilters];
   open: [StationTarget];
   handoff: [];
+  list: [queryKey: string];
 }>();
 
 const { t } = useI18n();
@@ -142,30 +138,49 @@ const { t } = useI18n();
 const query = computed(() =>
   stationSearchQuery(props.text, props.filters, props.sources)
 );
+const queryKey = computed(() => JSON.stringify(query.value ?? null));
+
+// A text too short to search is no search, even with a station type to list
+const searched = computed(() => searchText(props.text));
 
 const search = useStationSearch(query);
 const rows = search.rows;
 
 const stations = computed(() =>
-  rows.value.map((row) => ({
-    row,
-    source: resolveSource(props.sources, row.stype, row.sorigin),
-  }))
+  rows.value.map((row) => {
+    const target = { stype: row.stype, scode: row.scode };
+    return {
+      row,
+      target,
+      key: stationTargetKey(target),
+      source: resolveSource(props.sources, row),
+    };
+  })
 );
 
 // A full first page of a text search is too many to read through, until the
 // person asks for the list anyway; a filter alone is a list they chose
-const listed = ref(false);
-watch(query, () => {
-  listed.value = false;
-});
 const tooMany = computed(
   () =>
-    props.text != null &&
-    !listed.value &&
+    searched.value != null &&
+    !props.listed.has(queryKey.value) &&
     search.hasMore.value &&
     rows.value.length <= PAGE_SIZE
 );
+
+// While a new search runs the rows are the last one's: nothing is said of
+// them but that the new one loads
+const view = computed(() => {
+  if (query.value == null) return 'start';
+  if (
+    search.isPending.value ||
+    search.isPlaceholder.value ||
+    search.error.value != null
+  )
+    return 'status';
+  if (rows.value.length === 0) return 'none';
+  return tooMany.value ? 'tooMany' : 'list';
+});
 
 const countText = computed(() => {
   if (search.hasMore.value) {
@@ -173,11 +188,11 @@ const countText = computed(() => {
       count: rows.value.length,
     });
   }
-  return props.text == null
+  return searched.value == null
     ? t('timeseries.charts.add.stations.listed', rows.value.length)
     : t(
         'timeseries.charts.add.stations.match',
-        { q: props.text },
+        { q: searched.value },
         rows.value.length
       );
 });
@@ -187,10 +202,40 @@ const filtered = computed(
 );
 
 const noResultMessage = computed(() => {
-  if (props.text == null)
+  if (searched.value == null)
     return t('timeseries.charts.add.noResult.listFiltered');
   return filtered.value
-    ? t('timeseries.charts.add.noResult.stationsFiltered', { q: props.text })
-    : t('timeseries.charts.add.noResult.stations', { q: props.text });
+    ? t('timeseries.charts.add.noResult.stationsFiltered', {
+        q: searched.value,
+      })
+    : t('timeseries.charts.add.noResult.stations', { q: searched.value });
 });
+
+const statusText = computed(() => {
+  switch (view.value) {
+    case 'start':
+      return '';
+    case 'status':
+      return search.error.value == null
+        ? t('timeseries.charts.add.loading')
+        : '';
+    case 'none':
+      return noResultMessage.value;
+    case 'tooMany':
+      return t('timeseries.charts.add.tooMany.title', {
+        count: rows.value.length,
+        q: searched.value,
+      });
+    default:
+      return countText.value;
+  }
+});
+announceResult(statusText);
+
+const setStype = (stype: string) =>
+  emit('filters', { ...props.filters, stype });
+
+const items = useDrillItems();
+
+defineExpose<FocusableView>({ focusEntry: items.focus });
 </script>

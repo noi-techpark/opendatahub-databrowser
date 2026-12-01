@@ -25,6 +25,7 @@ and searched here; opening one drills into its stations -->
     v-if="isPending || error != null"
     :pending="isPending"
     :error="error"
+    @retry="refetch"
   />
   <NoResultState
     v-else-if="found.length === 0"
@@ -50,32 +51,28 @@ and searched here; opening one drills into its stations -->
       {{ t('timeseries.charts.add.types.count', found.length) }}
     </p>
     <ul>
-      <li v-for="entry in found.slice(0, shown)" :key="entry.tname">
-        <button
-          type="button"
-          class="flex min-h-15 w-full items-center gap-2.5 border-b border-gray-250 px-4 py-2.5 text-left hover:bg-gray-50"
-          data-test="type-item"
-          @click="emit('open', entry.tname)"
+      <DrillItem
+        v-for="entry in found.slice(0, shown)"
+        :key="entry.tname"
+        :ref="(item) => items.remember(entry.tname, item)"
+        data-test="type-item"
+        @open="emit('open', entry.tname)"
+      >
+        <span class="font-semibold break-words"
+          >{{ entry.tname }}
+          <span v-if="entry.unit" class="font-normal text-gray-700"
+            >({{ entry.unit }})</span
+          ></span
         >
-          <span class="flex min-w-0 flex-1 flex-col gap-0.5">
-            <span class="font-semibold break-words"
-              >{{ entry.tname }}
-              <span v-if="entry.unit" class="font-normal text-gray-700"
-                >({{ entry.unit }})</span
-              ></span
-            >
-            <span
-              v-if="entry.description && entry.description !== entry.tname"
-              class="text-sm break-words"
-              >{{ entry.description }}</span
-            >
-            <span class="text-xs text-gray-700">{{
-              t('timeseries.charts.add.types.stationTypes', entry.stypes.length)
-            }}</span>
-          </span>
-          <ChevronRight class="size-3 shrink-0" aria-hidden="true" />
-        </button>
-      </li>
+        <span
+          v-if="entry.description && entry.description !== entry.tname"
+          class="text-sm break-words"
+          >{{ entry.description }}</span
+        >
+        <span class="text-xs text-gray-700">{{
+          t('timeseries.charts.add.types.stationTypes', entry.stypes.length)
+        }}</span>
+      </DrillItem>
     </ul>
     <LoadMore
       v-if="found.length > shown"
@@ -89,18 +86,21 @@ and searched here; opening one drills into its stations -->
 <script setup lang="ts">
 import { computed, ref, watch } from 'vue';
 import { useI18n } from 'vue-i18n';
-import ChevronRight from '@/components/svg/ChevronRight.vue';
+import type { FocusableView } from './addSeriesSession';
 import type { BrowseFilters } from './addSeriesUrlState';
 import BrowseFiltersBox from './BrowseFiltersBox.vue';
 import { chosenSources } from './browseQuery';
 import { findDataTypes } from './dataTypes';
+import DrillItem from './DrillItem.vue';
 import LoadMore from './LoadMore.vue';
 import NoResultState from './NoResultState.vue';
 import OptionButton from './OptionButton.vue';
 import QueryStatus from './QueryStatus.vue';
+import { announceResult } from './resultStatus';
 import SearchField from './SearchField.vue';
 import type { SeriesSource } from './seriesSources';
 import { useDataTypeEntries } from './useAddSeriesQueries';
+import { useDrillItems } from './useDrillItems';
 
 const props = withDefaults(
   defineProps<{
@@ -124,7 +124,7 @@ const { t } = useI18n();
 const STEP = 100;
 const shown = ref(STEP);
 
-const { entries, isPending, error } = useDataTypeEntries();
+const { entries, isPending, error, refetch } = useDataTypeEntries();
 
 // The station types the filters leave: the chosen one, or those of the
 // chosen distributions
@@ -149,4 +149,24 @@ const noResultMessage = computed(() =>
     ? t('timeseries.charts.add.noResult.typesFiltered')
     : t('timeseries.charts.add.noResult.types', { q: props.text })
 );
+
+const statusText = computed(() => {
+  if (isPending.value) return t('timeseries.charts.add.loading');
+  if (error.value != null) return '';
+  return found.value.length === 0
+    ? noResultMessage.value
+    : t('timeseries.charts.add.types.count', found.value.length);
+});
+announceResult(statusText);
+
+const items = useDrillItems();
+
+// An entry beyond the steps shown is shown first, so the focus can reach it
+defineExpose<FocusableView>({
+  focusEntry: (key) => {
+    const at = found.value.findIndex((e) => e.tname === key);
+    if (at >= shown.value) shown.value = Math.ceil((at + 1) / STEP) * STEP;
+    return items.focus(key);
+  },
+});
 </script>

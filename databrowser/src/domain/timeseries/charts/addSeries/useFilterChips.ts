@@ -15,8 +15,10 @@ export interface FilterChip {
 }
 
 /**
- * The filters that differ from the defaults, one chip each. The filter box
- * shows them, and a state without results offers to remove each.
+ * The filters that differ from the defaults and narrow a list of stations or
+ * timeseries, one chip each. The filter box shows them, and a state without
+ * results offers to remove each. Fresh only has none: it hides series inside
+ * a station or a timeseries, and no list of either.
  */
 export const useFilterChips = (
   filters: Ref<BrowseFilters>,
@@ -59,13 +61,6 @@ export const useFilterChips = (
           }
         )
       ),
-      ...(f.freshOnly
-        ? [
-            chip('fresh', t('timeseries.charts.add.filters.chip.freshOnly'), {
-              freshOnly: false,
-            }),
-          ]
-        : []),
       ...(f.showInactive
         ? [
             chip(

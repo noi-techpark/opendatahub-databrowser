@@ -71,19 +71,26 @@ const PREFERENCE: readonly CatalogLifecycle[] = [
   'retired',
 ];
 
+/** The fields of a station a fixed `where` of a distribution may name. */
+export interface SourceRow {
+  stype: string;
+  scode?: string;
+  sorigin?: string;
+  sactive?: boolean;
+}
+
 /**
- * The distribution that holds a station of a type and an origin. When two
- * claim it, as a deprecated one and its successor can, the one further along
- * its lifecycle wins, so the choice never depends on the order of the list.
+ * The distribution that holds a station. When two claim it, as a deprecated
+ * one and its successor can, the one further along its lifecycle wins, so the
+ * choice never depends on the order of the list.
  */
 export const resolveSource = (
   sources: readonly SeriesSource[],
-  stype: string,
-  sorigin: string | undefined
+  row: SourceRow
 ): SeriesSource | undefined =>
   sources
     .filter(
-      (source) => source.stype === stype && source.matches({ stype, sorigin })
+      (source) => source.stype === row.stype && source.matches({ ...row })
     )
     .sort(
       (a, b) =>

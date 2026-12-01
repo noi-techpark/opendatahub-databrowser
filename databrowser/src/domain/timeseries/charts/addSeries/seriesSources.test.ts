@@ -91,30 +91,63 @@ describe('seriesSourcesOf', () => {
 
 describe('resolveSource', () => {
   it('finds the distribution of a station type and origin', () => {
-    expect(resolveSource(sources, 'ParkingStation', 'SBB')?.id).toBe(
-      'parking-stations.sbb.timeseries'
-    );
     expect(
-      resolveSource(sources, 'ParkingStation', 'Municipality Bolzano')?.id
+      resolveSource(sources, { stype: 'ParkingStation', sorigin: 'SBB' })?.id
+    ).toBe('parking-stations.sbb.timeseries');
+    expect(
+      resolveSource(sources, {
+        stype: 'ParkingStation',
+        sorigin: 'Municipality Bolzano',
+      })?.id
     ).toBe('parking-stations.bolzano.timeseries');
   });
 
   it('keeps two providers of one station type apart', () => {
-    expect(resolveSource(sources, 'ParkingStation', 'FAMAS')?.provider).toBe(
-      'Municipality of Bolzano'
-    );
+    expect(
+      resolveSource(sources, { stype: 'ParkingStation', sorigin: 'FAMAS' })
+        ?.provider
+    ).toBe('Municipality of Bolzano');
   });
 
   it('prefers a supported distribution to a deprecated one of the same origin', () => {
-    expect(resolveSource(sources, 'MeteoStation', 'EURAC')?.id).toBe(
-      'weather.eurac-v2.timeseries'
+    expect(
+      resolveSource(sources, { stype: 'MeteoStation', sorigin: 'EURAC' })?.id
+    ).toBe('weather.eurac-v2.timeseries');
+  });
+
+  it('reads the active flag and the code of the station where a fixed where names them', () => {
+    const bikes = seriesSourcesOf(
+      [
+        summary(
+          'bikes.active.timeseries',
+          'BikeStation',
+          'and(sorigin.eq.ALGORAB,sactive.eq.true,scode.in.(B1,B2))'
+        ),
+      ],
+      'en'
     );
+    const bike = { stype: 'BikeStation', sorigin: 'ALGORAB' };
+    expect(
+      resolveSource(bikes, { ...bike, scode: 'B1', sactive: true })?.id
+    ).toBe('bikes.active.timeseries');
+    expect(
+      resolveSource(bikes, { ...bike, scode: 'B1', sactive: false })
+    ).toBeUndefined();
+    expect(
+      resolveSource(bikes, { ...bike, scode: 'B3', sactive: true })
+    ).toBeUndefined();
   });
 
   it('finds none for an unknown origin, another type or an unreadable fixed query', () => {
-    expect(resolveSource(sources, 'ParkingStation', 'Skidata')).toBeUndefined();
-    expect(resolveSource(sources, 'MeteoStation', 'SBB')).toBeUndefined();
-    expect(resolveSource(sources, 'OddStation', 'x')).toBeUndefined();
-    expect(resolveSource(sources, 'ParkingStation', undefined)).toBeUndefined();
+    expect(
+      resolveSource(sources, { stype: 'ParkingStation', sorigin: 'Skidata' })
+    ).toBeUndefined();
+    expect(
+      resolveSource(sources, { stype: 'MeteoStation', sorigin: 'SBB' })
+    ).toBeUndefined();
+    expect(
+      resolveSource(sources, { stype: 'OddStation', sorigin: 'x' })
+    ).toBeUndefined();
+    expect(resolveSource(sources, { stype: 'ParkingStation' })).toBeUndefined();
   });
 });

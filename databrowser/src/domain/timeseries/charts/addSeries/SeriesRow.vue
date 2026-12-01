@@ -47,6 +47,7 @@ locked; one that cannot be placed cannot be ticked -->
             type="green"
             size="xs"
           />
+          <StatusMarker v-if="series.info.forecast" kind="forecast" />
           <StatusMarker v-if="series.freshness.stale" kind="stale" />
           <StatusMarker v-if="!series.active" kind="inactive" />
         </span>

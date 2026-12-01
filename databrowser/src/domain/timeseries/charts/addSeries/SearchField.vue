@@ -5,7 +5,8 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 -->
 
 <!-- A search box whose text applies itself shortly after typing stops, or at
-once on Enter; the applied text lives in the address -->
+once on Enter; the applied text lives in the address. Esc empties it, and
+reaches the panel only from an empty box -->
 <template>
   <form role="search" @submit.prevent="apply">
     <input
@@ -16,6 +17,7 @@ once on Enter; the applied text lives in the address -->
       :aria-label="label"
       autocomplete="off"
       :data-test="dataTest"
+      @keydown.esc="clear"
     />
   </form>
 </template>
@@ -49,4 +51,12 @@ const apply = () => {
 };
 
 watchDebounced(draft, apply, { debounce: APPLY_AFTER_MS });
+
+const clear = (event: KeyboardEvent) => {
+  if (draft.value === '' && props.modelValue == null) return;
+  event.stopPropagation();
+  event.preventDefault();
+  draft.value = '';
+  apply();
+};
 </script>

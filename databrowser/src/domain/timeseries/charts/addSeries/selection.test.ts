@@ -7,7 +7,7 @@ import { destinationsOf, groupCheck, unitShares } from './selection';
 import { useSeriesSelection } from './useSeriesSelection';
 import { pickables, row } from './__fixtures__/series';
 
-const [temp, no2, text, homeless] = pickables([
+const [temp, no2, text, homeless, textWithUnit] = pickables([
   row({ stype: 'MeteoStation', scode: 'M1' }),
   row({
     stype: 'EnvironmentStation',
@@ -25,6 +25,13 @@ const [temp, no2, text, homeless] = pickables([
     mvalue: 'ok',
   }),
   row({ stype: 'MeteoStation', scode: 'M3', sorigin: 'EURAC' }),
+  row({
+    stype: 'MeteoStation',
+    scode: 'M4',
+    tname: 'condition',
+    tunit: 'code',
+    mvalue: 'sunny',
+  }),
 ]);
 
 describe('groupCheck', () => {
@@ -50,6 +57,12 @@ describe('unitShares', () => {
       ['number', 'µg/m³', 1],
       ['string', '', 1],
     ]);
+  });
+
+  it('keeps every text series in one share, whatever its unit', () => {
+    expect(
+      unitShares([text, textWithUnit]).map((s) => [s.id, s.series.length])
+    ).toEqual([['string', 2]]);
   });
 });
 

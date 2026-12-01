@@ -12,21 +12,21 @@ fresh ones, or all -->
     :current="`${stationName} (${station.scode})`"
     @back="emit('back')"
   />
-  <QueryStatus
-    v-if="result.isPending.value || result.error.value != null"
-    :pending="result.isPending.value"
-    :error="result.error.value"
-  />
-  <template v-else>
-    <div
-      class="flex flex-col gap-2.5 border-b border-gray-250 px-4 py-3"
-      data-test="station-summary"
-    >
-      <div>
-        <h3 class="text-lg font-semibold break-words">
-          {{ stationName }}
-          <span class="font-normal text-gray-700">({{ station.scode }})</span>
-        </h3>
+  <div
+    class="flex flex-col gap-2.5 border-b border-gray-250 px-4 py-3"
+    data-test="station-summary"
+  >
+    <div>
+      <h3
+        ref="heading"
+        tabindex="-1"
+        class="text-lg font-semibold break-words outline-none"
+        data-test="drill-heading"
+      >
+        {{ stationName }}
+        <span class="font-normal text-gray-700">({{ station.scode }})</span>
+      </h3>
+      <template v-if="loaded">
         <p class="flex flex-wrap items-center gap-1.5 text-sm">
           <SourceLabel :stype="station.stype" :source="source" />
           <StatusMarker v-if="inactive" kind="inactive" />
@@ -42,8 +42,20 @@ fresh ones, or all -->
             })
           }}
         </p>
-      </div>
-      <div class="flex flex-wrap items-center gap-2">
+      </template>
+    </div>
+    <template v-if="loaded">
+      <CheckboxCustom
+        :model-value="filters.freshOnly"
+        :label="t('timeseries.charts.add.filters.freshOnly')"
+        data-test="drill-fresh"
+        @update:model-value="setFreshOnly"
+      />
+      <SelectionToolbar
+        :selected="list.selectedCount.value"
+        :count="list.visible.value.length"
+        @clear="selection.setMany(list.visible.value, false)"
+      >
         <ToolButton
           :disabled="freshSelectable.length === 0"
           data-test="select-fresh"
@@ -66,20 +78,16 @@ fresh ones, or all -->
             })
           }}
         </ToolButton>
-        <ToolButton
-          :disabled="list.selectedCount.value === 0"
-          @click="selection.setMany(list.visible.value, false)"
-        >
-          {{ t('timeseries.charts.add.clear') }}
-        </ToolButton>
-        <span class="ml-auto text-xs text-gray-700">{{
-          t('timeseries.charts.add.selectedOf', {
-            selected: list.selectedCount.value,
-            count: list.visible.value.length,
-          })
-        }}</span>
-      </div>
-    </div>
+      </SelectionToolbar>
+    </template>
+  </div>
+  <QueryStatus
+    v-if="!loaded"
+    :pending="result.isPending.value"
+    :error="result.error.value"
+    @retry="result.refetch"
+  />
+  <template v-else>
     <p v-if="series.length === 0" class="px-4 py-3 text-sm text-gray-700">
       {{ t('timeseries.charts.add.station.notFound') }}
     </p>
@@ -98,9 +106,7 @@ fresh ones, or all -->
           :shown="list.isShown(item)"
           @toggle="selection.toggle(item, $event)"
         >
-          <span class="font-semibold break-words">{{
-            item.info.ref.leaf ? item.info.label : item.info.ref.tname
-          }}</span>
+          <span class="font-semibold break-words">{{ seriesName(item) }}</span>
           <span v-if="item.info.unit" class="text-gray-700">
             ({{ item.info.unit }})</span
           >
@@ -119,19 +125,27 @@ fresh ones, or all -->
     </fieldset>
     <StaleHiddenNote
       :count="list.hiddenStale.value"
-      @show="emit('filters', { ...filters, freshOnly: false })"
+      @show="setFreshOnly(false)"
     />
   </template>
 </template>
 
 <script setup lang="ts">
-import { computed, toRef } from 'vue';
+import { computed, nextTick, toRef, useTemplateRef } from 'vue';
 import { useI18n } from 'vue-i18n';
+import CheckboxCustom from '@/components/checkbox/CheckboxCustom.vue';
 import { usePeriodText } from '../../ui/usePeriodText';
+import type { FocusableView } from './addSeriesSession';
 import type { BrowseFilters, StationTarget } from './addSeriesUrlState';
 import DrillCrumb from './DrillCrumb.vue';
-import { pickableSeriesOf, sortStationSeries } from './pickableSeries';
+import {
+  pickableSeriesOf,
+  sortStationSeries,
+  type PickableSeries,
+} from './pickableSeries';
 import QueryStatus from './QueryStatus.vue';
+import { announceResult } from './resultStatus';
+import SelectionToolbar from './SelectionToolbar.vue';
 import SeriesRow from './SeriesRow.vue';
 import { resolveSource, type SeriesSource } from './seriesSources';
 import SourceLabel from './SourceLabel.vue';
@@ -157,6 +171,7 @@ const { t } = useI18n();
 const periodText = usePeriodText();
 
 const result = useStationSeries(toRef(props, 'station'));
+const loaded = computed(() => result.data.value != null);
 
 const series = computed(() =>
   sortStationSeries(
@@ -169,7 +184,14 @@ const stationName = computed(
 );
 const inactive = computed(() => first.value?.stationActive === false);
 const source = computed(() =>
-  resolveSource(props.sources, props.station.stype, first.value?.origin)
+  first.value == null
+    ? undefined
+    : resolveSource(props.sources, {
+        stype: props.station.stype,
+        scode: props.station.scode,
+        sorigin: first.value.origin,
+        sactive: first.value.stationActive,
+      })
 );
 
 const list = useSelectableList(
@@ -182,4 +204,28 @@ const allSelectable = computed(() => list.selectable(list.visible.value));
 const freshSelectable = computed(() =>
   allSelectable.value.filter((s) => !s.freshness.stale)
 );
+
+// A leaf of a JSON series is named by its path, any other by its data type
+const seriesName = (item: PickableSeries) =>
+  item.info.ref.leaf ? item.info.label : item.info.ref.tname;
+
+const setFreshOnly = (freshOnly: boolean) =>
+  emit('filters', { ...props.filters, freshOnly });
+
+announceResult(
+  computed(() => {
+    if (result.isPending.value) return t('timeseries.charts.add.loading');
+    if (!loaded.value) return '';
+    return t('timeseries.charts.add.station.series', series.value.length);
+  })
+);
+
+const heading = useTemplateRef<HTMLElement>('heading');
+
+defineExpose<FocusableView>({
+  focusEntry: async () => {
+    await nextTick();
+    heading.value?.focus();
+  },
+});
 </script>

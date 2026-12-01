@@ -15,6 +15,7 @@ searched by title or id. Several may be chosen; none means any -->
       }}</span></span
     >
     <button
+      ref="trigger"
       type="button"
       class="flex h-10 w-full items-center justify-between gap-2 rounded-sm border border-gray-400 bg-white px-3 text-left text-sm"
       :aria-expanded="open"
@@ -35,7 +36,7 @@ searched by title or id. Several may be chosen; none means any -->
       :id="popId"
       class="absolute top-full right-0 left-0 z-30 mt-1 flex flex-col gap-2 rounded-sm border border-gray-300 bg-white p-2 shadow-lg"
       data-test="distribution-filter-options"
-      @keydown.esc.stop="close"
+      @keydown.esc.stop="dismiss"
     >
       <input
         ref="search"
@@ -87,7 +88,8 @@ searched by title or id. Several may be chosen; none means any -->
         <button
           type="button"
           class="h-8 rounded-sm border border-gray-300 px-3 text-sm font-semibold hover:bg-gray-50"
-          @click="close"
+          data-test="distribution-filter-done"
+          @click="dismiss"
         >
           {{ t('timeseries.charts.add.filters.done') }}
         </button>
@@ -121,11 +123,18 @@ const open = ref(false);
 const query = ref('');
 const root = useTemplateRef<HTMLElement>('root');
 const search = useTemplateRef<HTMLInputElement>('search');
+const trigger = useTemplateRef<HTMLButtonElement>('trigger');
 
 const close = () => {
   open.value = false;
 };
+// A click outside has put the focus where it wanted; Esc and Done hand it
+// back to the button that opened the list
 onClickOutside(root, close);
+const dismiss = () => {
+  close();
+  trigger.value?.focus();
+};
 
 watch(open, async (isOpen) => {
   if (!isOpen) return;

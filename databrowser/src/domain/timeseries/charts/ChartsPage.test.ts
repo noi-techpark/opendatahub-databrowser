@@ -278,6 +278,9 @@ describe('the charts page', () => {
     await w.find('[data-test="add-series-close"]').trigger('click');
     await settle((w) => !w.find('[data-test="add-series"]').exists());
     expect(decodeAddSeries(router.currentRoute.value.query)).toBeUndefined();
+    expect(document.activeElement).toBe(
+      w.find('[data-test="charts-add-series"]').element
+    );
     expect(decodeChartsState(router.currentRoute.value.query).panels).toEqual([
       { id: 'a', keys: [occupied] },
     ]);

@@ -29,8 +29,10 @@ vi.mock('../../../catalog/catalogApi', async (importOriginal) => ({
 }));
 
 import { toSeriesSummary } from '../../rows';
+import { TimeseriesRequestError } from '../../timeseriesErrors';
 import type { LatestQuery, StationQuery } from '../../timeseriesApi';
-import { PAGE_SIZE } from './browseQuery';
+import { PAGE_SIZE, SERIES_PAGE_SIZE } from './browseQuery';
+import { useAddSeriesSession } from './addSeriesSession';
 import { apiTime, NOW, row } from './__fixtures__/series';
 import { mountPanel } from './__fixtures__/mountPanel';
 import { summary } from './__fixtures__/summaries';
@@ -338,7 +340,7 @@ describe('Add series, by timeseries', () => {
       scope: { stype: '*' },
       filters: { types: ['air-temperature'] },
       where: 'sactive.eq.true',
-      limit: PAGE_SIZE,
+      limit: SERIES_PAGE_SIZE,
       offset: 0,
     });
 
@@ -364,7 +366,7 @@ describe('Add series, by timeseries', () => {
 
     await find('load-more').trigger('click');
     await flushPromises();
-    expect(api.fetchLatest.mock.calls.at(-1)![0].offset).toBe(PAGE_SIZE);
+    expect(api.fetchLatest.mock.calls.at(-1)![0].offset).toBe(SERIES_PAGE_SIZE);
     expect(meteo().findAll('[data-test="series-row"]')).toHaveLength(3);
     expect(meteo().find('[data-test="group-count"]').text()).toBe('3 series');
     expect(find('load-more').exists()).toBe(false);
@@ -478,5 +480,333 @@ describe('Add series, tabs and tray', () => {
       ],
     ]);
     expect(find('tray-empty').exists()).toBe(true);
+  });
+});
+
+// Settles a chain of requests, each started by the answer of the one before
+const settle = async (rounds = 10) => {
+  for (let i = 0; i < rounds; i += 1) await flushPromises();
+};
+
+const meteo = (scode: string, sname: string, at: number, mperiod = 600) =>
+  toSeriesSummary(
+    row({
+      stype: 'MeteoStation',
+      scode,
+      sname,
+      tname: 'number-available',
+      mperiod,
+      mvalidtime: apiTime(at),
+    })
+  );
+const YEAR_2007 = Date.UTC(2007, 4, 1);
+const YEAR_2021 = Date.UTC(2021, 4, 1);
+const FRESH = NOW - 10 * 60_000;
+
+describe('Add series, the series of a timeseries', () => {
+  it('lists the fresh series first, though the API sends the oldest first', async () => {
+    api.fetchLatest.mockResolvedValue({
+      rows: [
+        meteo('M1', 'Auer', YEAR_2007),
+        meteo('M2', 'Brixen', YEAR_2021),
+        meteo('M3', 'Corvara', FRESH),
+      ],
+      hasMore: false,
+    });
+    ({ wrapper } = await mountPanel({
+      tab: 'timeseries',
+      dataType: 'number-available',
+    }));
+    expect(api.fetchLatest.mock.calls[0][0].limit).toBe(SERIES_PAGE_SIZE);
+    expect(findAll('series-row').map((r) => r.text().split(' (')[0])).toEqual([
+      'Corvara',
+      'Auer',
+      'Brixen',
+    ]);
+  });
+
+  it('reads past a first page of stale series alone, so the list opens on the fresh ones', async () => {
+    api.fetchLatest.mockImplementation(async (q) =>
+      q.offset
+        ? { rows: [meteo('M3', 'Corvara', FRESH)], hasMore: false }
+        : {
+            rows: [
+              meteo('M1', 'Auer', YEAR_2007),
+              meteo('M2', 'Brixen', YEAR_2021),
+            ],
+            hasMore: true,
+          }
+    );
+    ({ wrapper } = await mountPanel({
+      tab: 'timeseries',
+      dataType: 'number-available',
+    }));
+    await settle();
+    expect(api.fetchLatest).toHaveBeenCalledTimes(2);
+    expect(findAll('series-row').map((r) => r.text().split(' (')[0])).toEqual([
+      'Corvara',
+      'Auer',
+      'Brixen',
+    ]);
+  });
+
+  it('reads on under Fresh only past pages that hold only stale series, until a fresh one shows', async () => {
+    const pages: Record<number, ReturnType<typeof meteo>[]> = {
+      0: [meteo('M1', 'Auer', YEAR_2007), meteo('M2', 'Brixen', YEAR_2021)],
+      [SERIES_PAGE_SIZE]: [meteo('M3', 'Corvara', YEAR_2021)],
+      [2 * SERIES_PAGE_SIZE]: [meteo('M4', 'Deutschnofen', FRESH)],
+    };
+    api.fetchLatest.mockImplementation(async (q) => ({
+      rows: pages[q.offset ?? 0] ?? [],
+      hasMore: true,
+    }));
+    ({ wrapper } = await mountPanel({
+      tab: 'timeseries',
+      dataType: 'number-available',
+      filters: { distributions: [], freshOnly: true, showInactive: false },
+    }));
+    await settle();
+    expect(api.fetchLatest.mock.calls.map(([q]) => q.offset)).toEqual([
+      0,
+      SERIES_PAGE_SIZE,
+      2 * SERIES_PAGE_SIZE,
+    ]);
+    expect(findAll('series-row').map((r) => r.text())).toEqual([
+      expect.stringContaining('Deutschnofen'),
+    ]);
+    expect(text('stale-hidden')).toContain(
+      '3 stale series hidden by Fresh only'
+    );
+    // More pages exist, so the counts are of what was read
+    expect(
+      findAll('series-group')[0].find('[data-test="group-count"]').text()
+    ).toBe('1 loaded');
+    expect(find('load-more').exists()).toBe(true);
+  });
+
+  it('stops reading by itself after a few pages, and leaves the next to a click', async () => {
+    api.fetchLatest.mockImplementation(async (q) => ({
+      rows: [meteo(`M${q.offset}`, 'Auer', YEAR_2007)],
+      hasMore: true,
+    }));
+    ({ wrapper } = await mountPanel({
+      tab: 'timeseries',
+      dataType: 'number-available',
+      filters: { distributions: [], freshOnly: true, showInactive: false },
+    }));
+    await settle(20);
+    expect(api.fetchLatest).toHaveBeenCalledTimes(5);
+    expect(find('query-loading').exists()).toBe(false);
+    expect(find('no-result').exists()).toBe(false);
+    expect(text('stale-hidden')).toContain('5 stale series hidden');
+    expect(find('load-more').exists()).toBe(true);
+  });
+
+  it('counts the stations of a data type apart from its series', async () => {
+    api.fetchLatest.mockResolvedValue({
+      rows: [
+        meteo('M1', 'Auer', FRESH),
+        meteo('M1', 'Auer', FRESH, 3600),
+        meteo('M2', 'Brixen', FRESH),
+      ],
+      hasMore: true,
+    });
+    ({ wrapper } = await mountPanel({
+      tab: 'timeseries',
+      dataType: 'number-available',
+    }));
+    expect(text('type-summary-text')).toBe('2 stations loaded');
+    expect(
+      find('series-group')
+        .find('[data-test="group-checkbox"]')
+        .attributes('aria-label')
+    ).toBe('Select all 3 loaded MeteoStation series');
+  });
+
+  it('offers Fresh only inside the data type and hides the stale series there', async () => {
+    api.fetchLatest.mockResolvedValue({
+      rows: [meteo('M1', 'Auer', FRESH), meteo('M2', 'Brixen', YEAR_2021)],
+      hasMore: false,
+    });
+    let state;
+    ({ wrapper, state } = await mountPanel({
+      tab: 'timeseries',
+      dataType: 'number-available',
+    }));
+    expect(findAll('series-row')).toHaveLength(2);
+    await find('drill-fresh').find('input').setValue(true);
+    await flushPromises();
+    expect(state.value.filters.freshOnly).toBe(true);
+    expect(findAll('series-row')).toHaveLength(1);
+  });
+});
+
+describe('Add series, focus and place', () => {
+  const tabpanel = () => find('add-series').find('[role="tabpanel"]').element;
+
+  it('focuses the heading on a drill-in, and on back the entry it came from, at the same scroll', async () => {
+    ({ wrapper } = await mountPanel({ stationQuery: 'amba' }));
+    tabpanel().scrollTop = 120;
+    await findAll('station-item')[1].trigger('click');
+    await flushPromises();
+    expect(document.activeElement).toBe(find('drill-heading').element);
+    expect(tabpanel().scrollTop).toBe(0);
+
+    await find('drill-back').trigger('click');
+    await flushPromises();
+    expect(document.activeElement).toBe(findAll('station-item')[1].element);
+    expect(tabpanel().scrollTop).toBe(120);
+  });
+
+  it('comes back to the data type it opened', async () => {
+    ({ wrapper } = await mountPanel({ tab: 'timeseries' }));
+    await findAll('type-item')[1].trigger('click');
+    await flushPromises();
+    expect(document.activeElement).toBe(find('drill-heading').element);
+    await find('drill-back').trigger('click');
+    await flushPromises();
+    expect(document.activeElement).toBe(findAll('type-item')[1].element);
+  });
+
+  it('keeps a search listed in spite of too many matches across a drill-in and back', async () => {
+    const full = Array.from({ length: PAGE_SIZE }, (_, i) => ({
+      ...amba,
+      scode: `T${i}`,
+    }));
+    api.fetchStations.mockResolvedValue({ rows: full, hasMore: true });
+    ({ wrapper } = await mountPanel({ stationQuery: 'temp' }));
+    await find('too-many-list').trigger('click');
+    await findAll('station-item')[3].trigger('click');
+    await flushPromises();
+    await find('drill-back').trigger('click');
+    await flushPromises();
+    expect(find('too-many').exists()).toBe(false);
+    expect(document.activeElement).toBe(findAll('station-item')[3].element);
+  });
+
+  it('hands the focus back to the button that opened it once it closes', async () => {
+    const opener = document.createElement('button');
+    document.body.append(opener);
+    let closed;
+    ({ wrapper, closed } = await mountPanel({}, { opener }));
+    await find('add-series').trigger('keydown', { key: 'Escape' });
+    expect(closed()).toBe(1);
+    wrapper.unmount();
+    wrapper = undefined as unknown as VueWrapper;
+    expect(document.activeElement).toBe(opener);
+    opener.remove();
+  });
+
+  it('empties a search on Escape without closing, and closes on Escape from an empty box', async () => {
+    let state, closed;
+    ({ wrapper, state, closed } = await mountPanel({ stationQuery: 'amba' }));
+    await find('station-search').trigger('keydown', { key: 'Escape' });
+    await flushPromises();
+    expect(state.value.stationQuery).toBeUndefined();
+    expect(closed()).toBe(0);
+    await find('station-search').trigger('keydown', { key: 'Escape' });
+    expect(closed()).toBe(1);
+  });
+
+  it('keeps the selection when the panel closes and opens again', async () => {
+    const session = useAddSeriesSession();
+    ({ wrapper } = await mountPanel(
+      { station: { stype: 'EnvironmentStation', scode: 'BZ4' } },
+      { session }
+    ));
+    await find('select-all').trigger('click');
+    wrapper.unmount();
+    ({ wrapper } = await mountPanel({}, { session }));
+    expect(text('tray-toggle')).toContain('3 selected');
+  });
+});
+
+describe('Add series, what the lists say', () => {
+  it('says only that a new search loads while it runs, not the last one’s count', async () => {
+    ({ wrapper } = await mountPanel({ stationQuery: 'amba' }));
+    expect(text('station-count')).toBe('2 stations match “amba”');
+    api.fetchStations.mockReturnValue(new Promise(() => {}));
+    await search('station-search', 'ambo');
+    expect(find('station-count').exists()).toBe(false);
+    expect(find('query-loading').attributes('role')).toBe('status');
+    expect(text('add-series-results')).toBe('Loading …');
+  });
+
+  it('reads out the count, too many and no result in the polite live region', async () => {
+    ({ wrapper } = await mountPanel({ stationQuery: 'amba' }));
+    expect(find('add-series-results').attributes('aria-live')).toBe('polite');
+    expect(text('add-series-results')).toBe('2 stations match “amba”');
+    await search('station-search', 'ozone');
+    expect(text('add-series-results')).toBe('No station matches “ozone”.');
+    api.fetchStations.mockResolvedValue({
+      rows: Array.from({ length: PAGE_SIZE }, (_, i) => ({
+        ...amba,
+        scode: `T${i}`,
+      })),
+      hasMore: true,
+    });
+    await search('station-search', 'temp');
+    expect(text('add-series-results')).toBe(
+      'More than 50 stations match “temp”'
+    );
+  });
+
+  it('offers to try a failed request again', async () => {
+    // A refusal, which is not retried by itself
+    api.fetchStations.mockRejectedValueOnce(
+      new TimeseriesRequestError('invalid-range')
+    );
+    ({ wrapper } = await mountPanel({ stationQuery: 'amba' }));
+    expect(find('query-error').exists()).toBe(true);
+    await find('query-retry').trigger('click');
+    await flushPromises();
+    expect(findAll('station-item')).toHaveLength(2);
+  });
+
+  it('lists a station type without searching a single character', async () => {
+    api.fetchStations.mockResolvedValue({
+      rows: Array.from({ length: PAGE_SIZE }, (_, i) => ({
+        ...ambaMeteo,
+        scode: `M${i}`,
+      })),
+      hasMore: true,
+    });
+    ({ wrapper } = await mountPanel({
+      stationQuery: 'a',
+      filters: {
+        stype: 'MeteoStation',
+        distributions: [],
+        freshOnly: false,
+        showInactive: false,
+      },
+    }));
+    expect(api.fetchStations.mock.calls[0][0].where).toBe('sactive.eq.true');
+    expect(find('too-many').exists()).toBe(false);
+    expect(text('station-count')).toBe('50 stations loaded, more exist');
+  });
+
+  it('marks a forecast series', async () => {
+    api.fetchLatest.mockResolvedValue({
+      rows: [
+        toSeriesSummary(
+          row({
+            stype: 'MeteoStation',
+            tname: 'forecast-temp',
+            ttype: 'Forecast',
+          })
+        ),
+        toSeriesSummary(row({ stype: 'MeteoStation' })),
+      ],
+      hasMore: false,
+    });
+    ({ wrapper } = await mountPanel({
+      station: { stype: 'MeteoStation', scode: 'S1' },
+    }));
+    const marked = findAll('series-row').filter((r) =>
+      r.find('[data-test="marker-forecast"]').exists()
+    );
+    expect(marked.map((r) => r.text())).toEqual([
+      expect.stringContaining('forecast-temp'),
+    ]);
   });
 });

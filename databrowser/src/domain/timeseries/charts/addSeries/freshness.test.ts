@@ -3,7 +3,7 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
 import { describe, expect, it } from 'vitest';
-import { freshnessOf, STALE_AFTER_MS } from './freshness';
+import { freshnessOf, PLAUSIBLE_AHEAD_MS, STALE_AFTER_MS } from './freshness';
 
 const NOW = Date.UTC(2026, 11, 1, 16);
 
@@ -20,12 +20,24 @@ describe('freshnessOf', () => {
   });
 
   it('clamps a time ahead of now to an age of zero and keeps the time', () => {
-    const year55174 = Date.UTC(55174, 0, 1);
-    expect(freshnessOf(year55174, NOW)).toEqual({
-      time: year55174,
+    const tomorrow = NOW + 86_400_000;
+    expect(freshnessOf(tomorrow, NOW)).toEqual({
+      time: tomorrow,
       age: 0,
       ahead: true,
       stale: false,
+    });
+    expect(freshnessOf(NOW + PLAUSIBLE_AHEAD_MS, NOW).stale).toBe(false);
+  });
+
+  it('calls a time more than three days ahead implausible, so stale', () => {
+    expect(freshnessOf(NOW + PLAUSIBLE_AHEAD_MS + 1, NOW).stale).toBe(true);
+    const year2183 = Date.UTC(2183, 0, 1);
+    expect(freshnessOf(year2183, NOW)).toEqual({
+      time: year2183,
+      age: 0,
+      ahead: true,
+      stale: true,
     });
   });
 

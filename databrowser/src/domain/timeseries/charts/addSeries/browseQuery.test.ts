@@ -108,7 +108,7 @@ describe('stationSeriesQuery', () => {
 });
 
 describe('dataTypeStationsQuery', () => {
-  it('pages the stations of a data type across station types', () => {
+  it('pages the stations of a data type across station types, a thousand series a page', () => {
     expect(
       decodeURIComponent(
         latestUrl({
@@ -118,11 +118,11 @@ describe('dataTypeStationsQuery', () => {
             filters(),
             sources
           ),
-          offset: 50,
+          offset: 1000,
         })
       )
     ).toBe(
-      `${BASE}/*/air-temperature/latest?where=sactive.eq.true&select=stype,scode,sname,sorigin,sactive,tname,tdescription,tunit,ttype,mperiod,mvalidtime,mvalue&limit=50&offset=50`
+      `${BASE}/*/air-temperature/latest?where=sactive.eq.true&select=stype,scode,sname,sorigin,sactive,tname,tdescription,tunit,ttype,mperiod,mvalidtime,mvalue&limit=1000&offset=1000`
     );
   });
 
@@ -143,7 +143,7 @@ describe('dataTypeStationsQuery', () => {
         )
       )
     ).toBe(
-      `${BASE}/ParkingStation/free/latest?where=and(or(sname.ire."bozen",scode.ire."bozen"),and(stype.eq."ParkingStation",sorigin.eq.SBB))&select=stype,scode,sname,sorigin,sactive,tname,tdescription,tunit,ttype,mperiod,mvalidtime,mvalue&limit=50`
+      `${BASE}/ParkingStation/free/latest?where=and(or(sname.ire."bozen",scode.ire."bozen"),and(stype.eq."ParkingStation",sorigin.eq.SBB))&select=stype,scode,sname,sorigin,sactive,tname,tdescription,tunit,ttype,mperiod,mvalidtime,mvalue&limit=1000`
     );
   });
 });

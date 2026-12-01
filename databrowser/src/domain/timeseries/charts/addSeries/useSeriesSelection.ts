@@ -8,8 +8,8 @@ import type { PickableSeries } from './pickableSeries';
 
 /**
  * The series ticked before Add, in the order they were ticked. It outlives
- * every tab switch and drill-in; only Add and Clear empty it. Only a series
- * that can go on a chart is taken.
+ * every tab switch, drill-in and closing of the panel; only Add and Clear
+ * empty it. Only a series that can go on a chart is taken.
  */
 export const useSeriesSelection = () => {
   const selected = shallowRef(new Map<string, PickableSeries>());

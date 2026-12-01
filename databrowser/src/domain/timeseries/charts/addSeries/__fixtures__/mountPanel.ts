@@ -14,6 +14,10 @@ import en from '@/locales/en.json';
 import type { ChartPanel } from '../../../chartsUrlState';
 import type { PlacedSeries, PlacementTarget } from '../../../placement';
 import AddSeriesPanel from '../AddSeriesPanel.vue';
+import {
+  useAddSeriesSession,
+  type AddSeriesSession,
+} from '../addSeriesSession';
 import { emptyAddSeries, type AddSeriesState } from '../addSeriesUrlState';
 
 export const i18n = () =>
@@ -33,14 +37,22 @@ export const queryPlugin = (): [
 
 /**
  * The panel as the charts page holds it: its state is the address, written
- * back on every update, and Add is recorded.
+ * back a tick after every update as the router does, its session outlives
+ * it, and Add and Close are recorded.
  */
 export const mountPanel = async (
   initial: Partial<AddSeriesState> = {},
-  page: { panels?: ChartPanel[]; shown?: string[] } = {}
+  page: {
+    panels?: ChartPanel[];
+    shown?: string[];
+    session?: AddSeriesSession;
+    opener?: HTMLElement;
+  } = {}
 ) => {
   const state = ref<AddSeriesState>({ ...emptyAddSeries(), ...initial });
+  const session = page.session ?? useAddSeriesSession();
   const added: [PlacedSeries[], PlacementTarget][] = [];
+  let closed = 0;
   const Harness = defineComponent({
     setup: () => () =>
       h(AddSeriesPanel, {
@@ -48,8 +60,15 @@ export const mountPanel = async (
         panels: page.panels ?? [],
         shown: page.shown ?? [],
         unitOf: () => undefined,
+        session,
+        opener: page.opener,
         onUpdate: (next: AddSeriesState) => {
-          state.value = next;
+          void Promise.resolve().then(() => {
+            state.value = next;
+          });
+        },
+        onClose: () => {
+          closed += 1;
         },
         onAdd: (series: PlacedSeries[], target: PlacementTarget) => {
           added.push([series, target]);
@@ -61,5 +80,5 @@ export const mountPanel = async (
     global: { plugins: [i18n(), queryPlugin()] },
   });
   await flushPromises();
-  return { wrapper, state, added };
+  return { wrapper, state, added, session, closed: () => closed };
 };

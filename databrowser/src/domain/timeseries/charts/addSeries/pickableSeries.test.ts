@@ -130,4 +130,29 @@ describe('groupByStationType', () => {
       ['MeteoStation', ['Auer', 'Brixen']],
     ]);
   });
+
+  it('puts the fresh series of a group before the stale, whatever the API order', () => {
+    const groups = groupByStationType(
+      pickables([
+        row({
+          stype: 'MeteoStation',
+          scode: '1',
+          sname: 'Auer',
+          mvalidtime: apiTime(Date.UTC(2007, 0, 1)),
+        }),
+        row({
+          stype: 'MeteoStation',
+          scode: '3',
+          sname: 'Corvara',
+          mvalidtime: apiTime(Date.UTC(2021, 0, 1)),
+        }),
+        row({ stype: 'MeteoStation', scode: '2', sname: 'Brixen' }),
+      ])
+    );
+    expect(groups[0].series.map((s) => s.stationName)).toEqual([
+      'Brixen',
+      'Auer',
+      'Corvara',
+    ]);
+  });
 });

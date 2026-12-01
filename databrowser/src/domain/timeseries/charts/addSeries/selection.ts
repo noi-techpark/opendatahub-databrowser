@@ -23,8 +23,12 @@ export const groupCheck = (
   return count === keys.length ? 'all' : 'some';
 };
 
-/** The selected series of one unit; text series share the unit 'text'. */
+/**
+ * The selected series of one unit. Text series form one share whatever their
+ * unit, as placement puts them all on one chart.
+ */
 export interface UnitShare {
+  id: string;
   kind: 'number' | 'string';
   unit: string;
   series: PickableSeries[];
@@ -37,8 +41,9 @@ export const unitShares = (
   for (const series of selected) {
     const placed = series.placed;
     if (placed == null) continue;
-    const id = `${placed.kind}:${placed.unit}`;
+    const id = placed.kind === 'string' ? 'string' : `number:${placed.unit}`;
     const share = shares.get(id) ?? {
+      id,
       kind: placed.kind,
       unit: placed.unit,
       series: [],

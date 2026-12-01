@@ -12,9 +12,14 @@ import {
 import type { BrowseFilters, StationTarget } from './addSeriesUrlState';
 import type { SeriesSource } from './seriesSources';
 
-// One page of stations or series; the API counts nothing, so a full page
-// only says that another may follow
+// One page of stations; the API counts nothing, so a full page only says
+// that another may follow
 export const PAGE_SIZE = 50;
+
+// One page of the series of a data type: about 176 KB with the panel's
+// select, and all of them in one request for all but 13 data types. The API
+// cannot order by time, so a small page could hold only stations long silent
+export const SERIES_PAGE_SIZE = 1000;
 
 // A shorter text would match most of the 125,000 stations
 export const MIN_SEARCH_LENGTH = 2;
@@ -74,7 +79,8 @@ const scopeOf = (
   };
 };
 
-const searchText = (text: string | undefined) => {
+/** The text a station search applies: none below two characters. */
+export const searchText = (text: string | undefined): string | undefined => {
   const trimmed = text?.trim() ?? '';
   return trimmed.length >= MIN_SEARCH_LENGTH ? trimmed : undefined;
 };
@@ -129,6 +135,6 @@ export const dataTypeStationsQuery = (
       scope.where
     ),
     select: SERIES_FIELDS,
-    limit: PAGE_SIZE,
+    limit: SERIES_PAGE_SIZE,
   };
 };
