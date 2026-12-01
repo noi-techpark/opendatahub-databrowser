@@ -75,3 +75,11 @@ it('keeps the search button as tall as the search field', () => {
   const form = wrapper.get('form[role="search"]');
   expect(form.classes()).toContain('items-stretch');
 });
+
+it('gives the Add to select the height of the distribution field', () => {
+  wrapper = mountFilters();
+  expect(
+    wrapper.get('[data-test="charts-picker-target"] button').classes()
+  ).toContain('min-h-10');
+  expect(input().classes()).toContain('h-10');
+});
