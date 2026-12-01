@@ -28,20 +28,14 @@ service:
   targetport: http
   containerport: 80
 
-# The host's DNS points straight at the ingress load balancer of the cluster (not at the Caddy
-# proxy of the other test hosts), so the ingress terminates TLS with an HTTP-01 certificate from
-# the namespaced issuer of core.
+# TLS ends at the test Caddy proxy (infrastructure ansible/files/proxy/proxy-test/
+# databrowser-v2.opendatahub.testingmachine.eu.caddy), which forwards over HTTP to the cluster's
+# ingress load balancer, as for the databrowser.
 ingress:
   enabled: true
   className: nginx
-  annotations:
-    cert-manager.io/issuer: letsencrypt-prod
   hosts:
     - host: databrowser-v2.opendatahub.testingmachine.eu
       paths:
         - path: "/"
           pathType: Prefix
-  tls:
-    - secretName: databrowser-v2-tls
-      hosts:
-        - databrowser-v2.opendatahub.testingmachine.eu
