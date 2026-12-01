@@ -100,15 +100,15 @@ describe('destinationsOf', () => {
     ]);
   });
 
-  it('says which series no longer fit on the charts', () => {
+  it('sends any number of series, and says which are on a chart already', () => {
     const full = Array.from({ length: 16 }, (_, i) => `k${i}`);
     const panels = [
-      { id: 'a', keys: full.slice(0, 8) },
+      { id: 'a', keys: [...full.slice(0, 8), temp.key] },
       { id: 'b', keys: full.slice(8) },
     ];
     expect([
       ...destinationsOf(panels, placed, () => undefined, 'auto').values(),
-    ]).toEqual([{ kind: 'full' }, { kind: 'full' }]);
+    ]).toEqual([{ kind: 'shown' }, { kind: 'chart', index: 2, opened: true }]);
   });
 });
 

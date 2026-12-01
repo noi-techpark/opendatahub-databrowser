@@ -783,7 +783,6 @@
       "seriesCount": "Series ({count})",
       "addSeries": "Add new time series",
       "addChart": "Add chart",
-      "full": "The charts hold at most {max} series.",
       "chartN": "Chart {n}",
       "every": "every {period}",
       "seriesMenu": "Actions for {label}",
@@ -931,12 +930,15 @@
           "toCharts": "→ no chart | → 1 chart | → {count} charts",
           "toChart": "goes to Chart {n}",
           "toNewChart": "goes to a new chart, Chart {n}",
-          "full": "does not fit, the charts hold {max} series",
           "remove": "Remove {series}",
           "addTo": "Add to",
           "toUnit": "The chart of its unit",
           "toNew": "A new chart",
-          "add": "Add series | Add 1 series | Add {count} series"
+          "add": "Add series | Add 1 series | Add {count} series",
+          "shown": "already on a chart, not added again",
+          "alreadyShown": "no series on a chart already | 1 series on a chart already is not added again | {count} series on a chart already are not added again",
+          "allToNewChart": "no series | 1 series → a new chart, Chart {n} | {count} series → a new chart, Chart {n}",
+          "allToChart": "no series | 1 series → Chart {n} | {count} series → Chart {n}"
         },
         "live": "No series selected | 1 series selected | {count} series selected",
         "fill": {
@@ -946,8 +948,6 @@
         "chooseParts": "Choose parts",
         "pageOrder": "Read in several pages, which the source does not keep in a stable order: an entry may be missing, or may only come with a later page."
       },
-      "firstOf": "The charts show the first {max} of the {count} series sent here.",
-      "dismiss": "Dismiss",
       "csv": {
         "series": "series",
         "station": "station",
@@ -956,7 +956,9 @@
         "time": "time",
         "value": "value"
       },
-      "valueRow": "Show values row"
+      "valueRow": "Show values row",
+      "failedMore": "no other series failed | 1 other series failed | {count} other series failed",
+      "retry": "Try again"
     },
     "period": {
       "d": "{count} d",

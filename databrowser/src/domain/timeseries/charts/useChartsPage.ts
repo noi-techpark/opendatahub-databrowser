@@ -30,7 +30,7 @@ import { useChartsUrl } from './useChartsUrl';
  */
 export const useChartsPage = () => {
   const { t } = useI18n();
-  const { state, addSeriesState, valueRow, sent, write } = useChartsUrl();
+  const { state, addSeriesState, valueRow, write } = useChartsUrl();
   const range = useChartsRange(computed(() => state.value.range));
   const series = useChartsSeries(state, range.range);
 
@@ -60,10 +60,8 @@ export const useChartsPage = () => {
     selection: range.selection,
     clamped: range.clamped,
     now: range.now,
-    sent,
     valueRow,
     setValueRow: (on: boolean) => write({ valueRow: on }, true),
-    dismissSent: () => write({}, true),
     presets: computed(() =>
       presetsFor({
         forecast: [...series.infos.value.values()].some(
@@ -76,17 +74,13 @@ export const useChartsPage = () => {
     keys: series.keys,
     setRange: (selection: RangeSelection) =>
       write({ state: { ...state.value, range: selection } }),
-    // More than the page holds: it says how many were asked for
-    addSeries: (added: readonly PlacedSeries[], target: PlacementTarget) => {
-      const asked = new Set([...series.keys.value, ...added.map((s) => s.key)]);
-      return write({
+    addSeries: (added: readonly PlacedSeries[], target: PlacementTarget) =>
+      write({
         state: {
           ...state.value,
           panels: placeSeries(state.value.panels, added, unitOf, target),
         },
-        sent: asked.size,
-      });
-    },
+      }),
     removeSeries: (key: string) =>
       setPanels(removeSeries(state.value.panels, key)),
     moveSeries: (key: string, to: string | 'new') =>

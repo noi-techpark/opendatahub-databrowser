@@ -186,6 +186,56 @@ export const historyUrl = (
   )}/${from}/${to}${scopedQuery(scope, { where, select, limit: -1 })}`;
 };
 
+/** A series without its station: what the stations of one request share. */
+export type SeriesOfStations = Omit<SeriesRef, 'scode'>;
+
+// One series of several stations at once; each row names its station
+export const historyBatchUrl = (
+  scope: SeriesScope,
+  series: SeriesOfStations,
+  scodes: readonly string[],
+  range: TimeRange
+): string => {
+  const where = `and(scode.in.(${scodes.map(quote).join(',')}),mperiod.eq.${series.mperiod})`;
+  const select = series.leaf
+    ? `scode,mvalidtime,mvalue.${series.leaf}`
+    : 'scode,mvalidtime,mvalue';
+  const from = new Date(range.from).toISOString();
+  const to = new Date(range.to).toISOString();
+  return `${typePath(series.stype)}/${encodeURIComponent(
+    series.tname
+  )}/${from}/${to}${scopedQuery(scope, { where, select, limit: -1 })}`;
+};
+
+// What a latest row carries to describe its series; never the station
+// metadata, which is most of a response without a select
+export const SUMMARY_FIELDS = [
+  'stype',
+  'scode',
+  'sname',
+  'sorigin',
+  'sactive',
+  'tname',
+  'tdescription',
+  'tunit',
+  'ttype',
+  'mperiod',
+  'mvalidtime',
+  'mvalue',
+] as const;
+
+// The latest values of every series of several stations
+export const stationsLatestUrl = (
+  scope: SeriesScope,
+  scodes: readonly string[]
+): string =>
+  latestUrl({
+    scope,
+    filters: { stations: [...scodes] },
+    select: SUMMARY_FIELDS,
+    limit: -1,
+  });
+
 // The values of one data type of several stations over a range, every
 // period of it: the caller keeps the period it draws
 export const sparklineUrl = (
@@ -284,6 +334,58 @@ export const fetchHistory = async (
     (await fetchHistoryPage(scope, ref, range, signal)).data,
     ref.leaf
   );
+
+// Rows of several stations, split by the station that names them
+const byStation = <T extends { scode?: unknown }>(
+  scodes: readonly string[],
+  rows: readonly T[]
+): Map<string, T[]> => {
+  const split = new Map<string, T[]>(scodes.map((scode) => [scode, []]));
+  for (const row of rows) {
+    if (typeof row.scode === 'string') split.get(row.scode)?.push(row);
+  }
+  return split;
+};
+
+/** The history of one series of several stations, by station. */
+export const fetchHistoryBatch = async (
+  scope: SeriesScope,
+  series: SeriesOfStations,
+  scodes: readonly string[],
+  range: TimeRange,
+  signal?: AbortSignal
+): Promise<Map<string, HistoryPoint[]>> => {
+  refuseRange(range);
+  const page = await get<ApiPage<HistoryRow & { scode?: string }>>(
+    historyBatchUrl(scope, series, scodes, range),
+    signal
+  );
+  return new Map(
+    [...byStation(scodes, page.data)].map(([scode, rows]) => [
+      scode,
+      parseHistoryRows(rows, series.leaf),
+    ])
+  );
+};
+
+/** The latest values of every series of several stations, by station. */
+export const fetchStationsLatest = async (
+  scope: SeriesScope,
+  scodes: readonly string[],
+  signal?: AbortSignal
+): Promise<Map<string, SeriesSummary[]>> => {
+  const page = await get<ApiPage<LatestRow>>(
+    stationsLatestUrl(scope, scodes),
+    signal
+  );
+  const summaries = summarise(scope.stype, page.data);
+  return new Map(
+    scodes.map((scode) => [
+      scode,
+      summaries.filter((summary) => summary.ref.scode === scode),
+    ])
+  );
+};
 
 export interface Sparkline {
   points: NumberPoint[];

@@ -54,10 +54,10 @@ export const unitShares = (
   return [...shares.values()];
 };
 
-// Where Add puts a series: a chart by its position, one Add opens, or none
-// once the charts are full
+// Where Add puts a series: a chart by its position, or one Add opens; none
+// for a series on a chart already, which stays where it is
 export type Destination =
-  { kind: 'chart'; index: number; opened: boolean } | { kind: 'full' };
+  { kind: 'chart'; index: number; opened: boolean } | { kind: 'shown' };
 
 /**
  * Where each series would land on Add, by the same rules Add follows, so the
@@ -70,6 +70,7 @@ export const destinationsOf = (
   target: PlacementTarget
 ): Map<string, Destination> => {
   const existing = new Set(panels.map((p) => p.id));
+  const shown = new Set(panels.flatMap((p) => p.keys));
   const placed = placeSeries(panels, added, unitOf, target);
   const at = new Map<string, Destination>();
   placed.forEach((panel, index) => {
@@ -78,6 +79,9 @@ export const destinationsOf = (
     }
   });
   return new Map(
-    added.map((s) => [s.key, at.get(s.key) ?? { kind: 'full' as const }])
+    added.map((s): [string, Destination] => [
+      s.key,
+      shown.has(s.key) ? { kind: 'shown' } : at.get(s.key)!,
+    ])
   );
 };

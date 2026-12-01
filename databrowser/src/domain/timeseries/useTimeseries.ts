@@ -34,13 +34,6 @@ export const latestQueryKey = (query: LatestQuery) => [
   query.select ?? null,
 ];
 
-const stationLatestQueryKey = (scope: SeriesScope, scode: string) => [
-  'timeseries',
-  'station-latest',
-  scope,
-  scode,
-];
-
 export const historyQueryKey = (
   scope: SeriesScope,
   ref: SeriesRef,
@@ -92,22 +85,6 @@ export const useStationLatest = (
     enabled: computed(() => toValue(scope) != null && !!toValue(scode)),
     staleTime: latestStaleTime,
     retry: retryTimeseries,
-  });
-
-// The latest values of several stations, one request per station
-export const useStationsLatest = (
-  stations: MaybeRef<readonly { scope: SeriesScope; scode: string }[]>
-) =>
-  useQueries({
-    queries: computed(() =>
-      toValue(stations).map(({ scope, scode }) => ({
-        queryKey: stationLatestQueryKey(scope, scode),
-        queryFn: ({ signal }: { signal: AbortSignal }) =>
-          fetchStationLatest(scope, scode, signal),
-        staleTime: latestStaleTime,
-        retry: retryTimeseries,
-      }))
-    ),
   });
 
 // The history of several series over one range, one request per series

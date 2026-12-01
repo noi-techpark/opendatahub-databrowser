@@ -58,21 +58,35 @@ describe('SelectionTray', () => {
     ]);
   });
 
-  it('says which series do not fit on full charts', async () => {
-    const full = Array.from({ length: 8 }, (_, i) => `k${i}`);
-    const tray = mountTray(
-      [
-        { id: 'a', keys: full },
-        { id: 'b', keys: full.map((k) => `${k}b`) },
-      ],
-      [no2]
+  it('says that all the series go to one new chart when asked', () => {
+    const many = pickables(
+      Array.from({ length: 99 }, (_, i) =>
+        row({ stype: 'MeteoStation', scode: `M${i}` })
+      )
     );
+    const tray = mount(SelectionTray, {
+      props: {
+        series: many,
+        panels: [],
+        unitOf: () => undefined,
+        target: 'new',
+      },
+      global: { plugins: [i18n()] },
+    });
     expect(tray.get('[data-test="tray-units"]').text()).toBe(
-      'µg/m³ 1 → no chart'
+      '99 series → a new chart, Chart 1'
+    );
+    expect(tray.get('[data-test="tray-add"]').text()).toBe('Add 99 series');
+  });
+
+  it('says how many series are on a chart already and are not added again', async () => {
+    const tray = mountTray([{ id: 'a', keys: [temp.key] }], [temp, no2]);
+    expect(tray.get('[data-test="tray-shown"]').text()).toBe(
+      '1 series on a chart already is not added again'
     );
     await tray.get('[data-test="tray-toggle"]').trigger('click');
-    expect(tray.get('h4').text()).toContain(
-      'does not fit, the charts hold 16 series'
+    expect(tray.findAll('h4')[0].text()).toContain(
+      'already on a chart, not added again'
     );
   });
 

@@ -9,8 +9,6 @@ import {
   decodeLeaves,
   encodeChartsState,
   encodeLeaves,
-  MAX_PER_PANEL,
-  MAX_SERIES,
   nextPanelId,
 } from './chartsUrlState';
 import { seriesKey } from './seriesKey';
@@ -53,7 +51,7 @@ describe('charts state', () => {
         cursor: 1764158400000,
       })
     ).toEqual({
-      v: '1',
+      v: '2',
       p: [
         'a:ParkingStation~103~free~300,ParkingStation~103~occupied~300',
         'b:',
@@ -64,7 +62,7 @@ describe('charts state', () => {
   });
 
   it('omits the range and the cursor when there are none', () => {
-    expect(encodeChartsState({ panels: [] })).toEqual({ v: '1', p: [] });
+    expect(encodeChartsState({ panels: [] })).toEqual({ v: '2', p: [] });
   });
 
   it('round-trips panels, empty panels, range and cursor through an address', () => {
@@ -104,7 +102,7 @@ describe('charts state', () => {
   });
 
   it('opens an unknown version as an empty page', () => {
-    expect(decodeChartsState({ v: '2', p: [`a:${key('free')}`] })).toEqual({
+    expect(decodeChartsState({ v: '3', p: [`a:${key('free')}`] })).toEqual({
       panels: [],
     });
   });
@@ -143,24 +141,65 @@ describe('charts state', () => {
     ]);
   });
 
-  it('caps the series per chart and per page', () => {
-    const many = Array.from({ length: 40 }, (_, i) => key(`t${i}`));
-    const decoded = decodeChartsState({
-      p: [
-        `a:${many.slice(0, 20).join(',')}`,
-        `b:${many.slice(20).join(',')}`,
-        `c:${many.slice(0, 3).join(',')}`,
-      ],
-    });
-    expect(decoded.panels[0].keys).toHaveLength(MAX_PER_PANEL);
-    expect(decoded.panels.flatMap((p) => p.keys)).toHaveLength(MAX_SERIES);
+  it('writes the stations of one data type next to each other as one run', () => {
+    const dist = 'weather.siag.timeseries';
+    const at = (scode: string, tname = 'air-temperature') =>
+      `${dist}@${seriesKey({ stype: 'MeteoStation', scode, tname, mperiod: 600 })}`;
+    const keys = [at('83200MS'), at('a!b,c~d'), at('9'), at('9', 'wind')];
+    expect(encodeChartsState({ panels: [{ id: 'a', keys }] }).p).toEqual([
+      `a:${dist}@MeteoStation~83200MS!a%21b%2Cc%7Ed!9~air-temperature~600,${dist}@MeteoStation~9~wind~600`,
+    ]);
+    expect(roundTrip({ panels: [{ id: 'a', keys }] }).panels[0].keys).toEqual(
+      keys
+    );
   });
 
-  it('caps the number of charts, empty ones included', () => {
-    const lines = Array.from({ length: 200 }, (_, i) => `c${i}:`);
-    const decoded = decodeChartsState({ p: lines });
-    expect(decoded.panels).toHaveLength(MAX_SERIES);
-    expect(new Set(decoded.panels.map((p) => p.id)).size).toBe(MAX_SERIES);
+  it('keeps an address of hundreds of series short, and every one of them', () => {
+    const stations = (count: number) =>
+      Array.from(
+        { length: count },
+        (_, i) =>
+          `weather.siag.timeseries@${seriesKey({
+            stype: 'MeteoStation',
+            scode: `${String(i).padStart(5, '0')}MS`,
+            tname: 'air-temperature',
+            mperiod: 600,
+          })}`
+      );
+    for (const [count, under] of [
+      [100, 1600],
+      [300, 4000],
+    ] as const) {
+      const state: ChartsState = {
+        panels: [{ id: 'a', keys: stations(count) }],
+      };
+      const url = toUrl(encodeChartsState(state));
+      expect(url.length).toBeLessThan(under);
+      expect(decodeChartsState(fromUrl(url))).toEqual(state);
+    }
+  });
+
+  it('opens a version 1 link, which lists every key, unchanged', () => {
+    const keys = [
+      `weather.siag.timeseries@${key('free')}`,
+      key('occupied', 'a!b'),
+    ];
+    expect(
+      decodeChartsState(
+        fromUrl(`v=1&p=${encodeURIComponent(`a:${keys.join(',')}`)}`)
+      ).panels
+    ).toEqual([{ id: 'a', keys }]);
+  });
+
+  it('holds as many series and charts as it is given', () => {
+    const many = Array.from({ length: 400 }, (_, i) => key(`t${i}`));
+    const lines = [
+      `a:${many.join(',')}`,
+      ...Array.from({ length: 50 }, (_, i) => `c${i}:`),
+    ];
+    const decoded = decodeChartsState({ v: '1', p: lines });
+    expect(decoded.panels[0].keys).toHaveLength(400);
+    expect(decoded.panels).toHaveLength(51);
   });
 
   it('gives a repeated id the next free one even when it is taken further on', () => {
@@ -287,8 +326,8 @@ describe('selected leaves', () => {
     }
   );
 
-  it('caps the number of leaves', () => {
+  it('keeps every leaf asked for', () => {
     const many = Array.from({ length: 100 }, (_, i) => leaf(`a.${i}`));
-    expect(decodeLeaves(many.join(','), base)).toHaveLength(MAX_SERIES);
+    expect(decodeLeaves(many.join(','), base)).toHaveLength(100);
   });
 });

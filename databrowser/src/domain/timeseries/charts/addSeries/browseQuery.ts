@@ -3,6 +3,7 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
 import {
+  SUMMARY_FIELDS,
   andWhere,
   equals,
   matchText,
@@ -55,20 +56,7 @@ export const holdsJson = (rows: readonly SeriesSummary[]): boolean =>
 export const MIN_SEARCH_LENGTH = 2;
 
 // What every series row of the panel carries; never the station metadata
-export const SERIES_FIELDS = [
-  'stype',
-  'scode',
-  'sname',
-  'sorigin',
-  'sactive',
-  'tname',
-  'tdescription',
-  'tunit',
-  'ttype',
-  'mperiod',
-  'mvalidtime',
-  'mvalue',
-] as const;
+export const SERIES_FIELDS = SUMMARY_FIELDS;
 
 /** The chosen distributions that the station type filter leaves. */
 export const chosenSources = (

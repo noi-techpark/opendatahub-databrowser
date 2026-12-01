@@ -63,7 +63,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
         :value-row="valueRow"
       />
       <p
-        v-for="text in panel.failed"
+        v-for="text in failedShown"
         :key="text"
         role="alert"
         class="mt-1 text-xs text-hint-error"
@@ -71,6 +71,22 @@ SPDX-License-Identifier: AGPL-3.0-or-later
       >
         {{ text }}
       </p>
+      <p
+        v-if="failedMore > 0"
+        class="mt-1 text-xs text-hint-error"
+        data-test="charts-panel-failed-more"
+      >
+        {{ t('timeseries.charts.failedMore', failedMore) }}
+      </p>
+      <button
+        v-if="panel.retry"
+        type="button"
+        class="mt-1 text-sm font-semibold text-green-500 underline"
+        data-test="charts-panel-retry"
+        @click="panel.retry"
+      >
+        {{ t('timeseries.charts.retry') }}
+      </button>
       <p v-if="panel.notDrawn.length > 0" class="mt-1 text-xs text-gray-700">
         {{
           t('timeseries.charts.notDrawn', {
@@ -151,6 +167,13 @@ const { t } = useI18n();
 const chartText = useSeriesChartText();
 const titleId = useId();
 const pinReasonId = useId();
+
+// A chart of many series names the first that failed, and counts the rest
+const FAILED_NAMED = 5;
+const failedShown = computed(() => props.panel.failed.slice(0, FAILED_NAMED));
+const failedMore = computed(() =>
+  Math.max(0, props.panel.failed.length - FAILED_NAMED)
+);
 
 const unitText = computed(() =>
   props.panel.units
