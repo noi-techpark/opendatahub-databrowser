@@ -5,7 +5,9 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 -->
 
 <!-- The loaded stations of one station type for one data type: a tri-state
-header that selects the group, and the rows, collapsible -->
+header that selects the group, and the rows, collapsible. The stale rows wait
+behind a button, and rows are mounted a hundred at a time, so a group of
+thousands stays quick to tick -->
 <template>
   <fieldset data-test="series-group">
     <legend class="sr-only">
@@ -51,34 +53,67 @@ header that selects the group, and the rows, collapsible -->
         summary
       }}</span>
     </div>
-    <ul v-show="open" :id="listId">
-      <SeriesRow
-        v-for="item in series"
-        :key="item.key"
-        :series="item"
-        :checked="selected.has(item.key)"
-        :shown="isShown(item)"
-        @toggle="emit('select', [item], $event)"
+    <div v-if="open" :id="listId">
+      <ul>
+        <GroupSeriesRow
+          v-for="item in fresh.slice(0, freshLimit)"
+          :key="item.key"
+          :series="item"
+          :checked="selected.has(item.key)"
+          :shown="isShown(item)"
+          @toggle="emit('select', [item], $event)"
+        />
+      </ul>
+      <GroupMoreButton
+        v-if="fresh.length > freshLimit"
+        data-test="group-more-fresh"
+        @click="freshLimit += ROW_STEP"
       >
-        <span class="font-semibold break-words">{{ item.stationName }}</span>
-        <span class="text-gray-700"> ({{ item.info.ref.scode }})</span>
-        <span v-if="item.info.ref.leaf" class="block text-xs">{{
-          item.info.label
-        }}</span>
-        <span class="mt-0.5 flex flex-wrap items-center gap-1.5">
-          <span v-if="item.source != null" :title="item.source.title"
-            >{{ item.source.provider
-            }}<span class="sr-only">, {{ item.source.title }}</span></span
-          >
-          <StatusMarker v-else kind="uncataloged" />
-          <span class="text-xs text-gray-700">{{
-            t('timeseries.charts.every', {
-              period: periodText(item.info.ref.mperiod),
+        {{
+          t('timeseries.charts.add.typeStations.showMore', {
+            count: nextStep(fresh, freshLimit),
+          })
+        }}
+      </GroupMoreButton>
+      <GroupMoreButton
+        v-if="stale.length > 0"
+        :aria-expanded="staleOpen"
+        :aria-controls="staleId"
+        data-test="group-stale-toggle"
+        @click="staleOpen = !staleOpen"
+      >
+        {{
+          staleOpen
+            ? t('timeseries.charts.add.typeStations.hideStale')
+            : t('timeseries.charts.add.typeStations.showStale', {
+                count: stale.length,
+              })
+        }}
+      </GroupMoreButton>
+      <template v-if="staleOpen">
+        <ul :id="staleId">
+          <GroupSeriesRow
+            v-for="item in stale.slice(0, staleLimit)"
+            :key="item.key"
+            :series="item"
+            :checked="selected.has(item.key)"
+            :shown="isShown(item)"
+            @toggle="emit('select', [item], $event)"
+          />
+        </ul>
+        <GroupMoreButton
+          v-if="stale.length > staleLimit"
+          data-test="group-more-stale"
+          @click="staleLimit += ROW_STEP"
+        >
+          {{
+            t('timeseries.charts.add.typeStations.showMore', {
+              count: nextStep(stale, staleLimit),
             })
-          }}</span>
-        </span>
-      </SeriesRow>
-    </ul>
+          }}
+        </GroupMoreButton>
+      </template>
+    </div>
   </fieldset>
 </template>
 
@@ -86,12 +121,11 @@ header that selects the group, and the rows, collapsible -->
 import { computed, ref, useId } from 'vue';
 import { useI18n } from 'vue-i18n';
 import ChevronRight from '@/components/svg/ChevronRight.vue';
-import { usePeriodText } from '../../ui/usePeriodText';
 import GroupCheckbox from './GroupCheckbox.vue';
+import GroupMoreButton from './GroupMoreButton.vue';
+import GroupSeriesRow from './GroupSeriesRow.vue';
 import type { PickableSeries } from './pickableSeries';
 import { groupCheck } from './selection';
-import SeriesRow from './SeriesRow.vue';
-import StatusMarker from './StatusMarker.vue';
 
 const props = defineProps<{
   stype: string;
@@ -110,10 +144,21 @@ const emit = defineEmits<{
 }>();
 
 const { t } = useI18n();
-const periodText = usePeriodText();
+
+const ROW_STEP = 100;
 
 const listId = useId();
+const staleId = useId();
 const open = ref(true);
+const staleOpen = ref(false);
+const freshLimit = ref(ROW_STEP);
+const staleLimit = ref(ROW_STEP);
+
+const fresh = computed(() => props.series.filter((s) => !s.freshness.stale));
+// The rows the next step mounts
+const nextStep = (rows: readonly PickableSeries[], limit: number) =>
+  Math.min(ROW_STEP, rows.length - limit);
+const stale = computed(() => props.series.filter((s) => s.freshness.stale));
 
 const check = computed(() =>
   groupCheck(
@@ -123,7 +168,7 @@ const check = computed(() =>
 );
 
 const summary = computed(() => {
-  const stale = props.series.filter((s) => s.freshness.stale).length;
+  const staleCount = stale.value.length;
   const selected = props.series.filter((s) => props.selected.has(s.key)).length;
   return [
     props.complete
@@ -136,8 +181,10 @@ const summary = computed(() => {
           count: selected,
         })
       : '',
-    stale > 0
-      ? t('timeseries.charts.add.typeStations.groupStale', { count: stale })
+    staleCount > 0
+      ? t('timeseries.charts.add.typeStations.groupStale', {
+          count: staleCount,
+        })
       : '',
   ]
     .filter((part) => part !== '')

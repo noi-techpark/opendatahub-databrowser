@@ -2,7 +2,12 @@
 //
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
-import { focusManager, QueryClient, VueQueryPlugin } from '@tanstack/vue-query';
+import {
+  focusManager,
+  onlineManager,
+  QueryClient,
+  VueQueryPlugin,
+} from '@tanstack/vue-query';
 import { flushPromises } from '@vue/test-utils';
 import { createApp, ref } from 'vue';
 import { createI18n } from 'vue-i18n';
@@ -20,6 +25,7 @@ vi.mock('../../timeseriesApi', async (importOriginal) => ({
 
 import {
   useDataTypeEntries,
+  useFillPages,
   useStationSearch,
   useStationSeries,
 } from './useAddSeriesQueries';
@@ -80,6 +86,99 @@ describe('the paged queries', () => {
   afterEach(() => {
     vi.useRealTimers();
     focusManager.setFocused(undefined);
+    onlineManager.setOnline(true);
+  });
+
+  // Two pages of a, one of b
+  const answerTwoPages = () => {
+    api.fetchStations.mockReset();
+    api.fetchStations.mockImplementation(async (q) =>
+      q.where === 'a' && !q.offset
+        ? { rows: [station('a1')], hasMore: true }
+        : { rows: [station(`${q.where}2`)], hasMore: false }
+    );
+  };
+
+  it('read no page again when a query long read comes back', async () => {
+    vi.useFakeTimers({ toFake: ['Date'] });
+    answerTwoPages();
+    const query = ref({ stype: '*', where: 'a', limit: 1 });
+    const search = inApp(() => useStationSearch(query), new QueryClient());
+    await flushPromises();
+    await search.loadMore();
+    await flushPromises();
+    query.value = { stype: '*', where: 'b', limit: 1 };
+    await flushPromises();
+    expect(api.fetchStations).toHaveBeenCalledTimes(3);
+
+    vi.setSystemTime(Date.now() + 10 * 60_000);
+    query.value = { stype: '*', where: 'a', limit: 1 };
+    await flushPromises();
+    expect(api.fetchStations).toHaveBeenCalledTimes(3);
+    expect(search.rows.value.map((s) => s.scode)).toEqual(['a1', 'a2']);
+  });
+
+  it('read no page again on a reconnect', async () => {
+    vi.useFakeTimers({ toFake: ['Date'] });
+    answerTwoPages();
+    const search = inApp(
+      () => useStationSearch(ref({ stype: '*', where: 'a', limit: 1 })),
+      new QueryClient()
+    );
+    await flushPromises();
+    await search.loadMore();
+    await flushPromises();
+    vi.setSystemTime(Date.now() + 10 * 60_000);
+    onlineManager.setOnline(false);
+    onlineManager.setOnline(true);
+    await flushPromises();
+    expect(api.fetchStations).toHaveBeenCalledTimes(2);
+  });
+
+  it('ask a page once when more is asked while it is read', async () => {
+    answerTwoPages();
+    const search = inApp(() =>
+      useStationSearch(ref({ stype: '*', where: 'a', limit: 1 }))
+    );
+    await flushPromises();
+    await Promise.all([search.loadMore(), search.loadMore()]);
+    await flushPromises();
+    expect(api.fetchStations).toHaveBeenCalledTimes(2);
+    expect(search.rows.value.map((s) => s.scode)).toEqual(['a1', 'a2']);
+  });
+
+  it('read on by themselves while wanted, up to the pages allowed', async () => {
+    api.fetchStations.mockReset();
+    api.fetchStations.mockImplementation(async (q) => ({
+      rows: [station(`s${q.offset ?? 0}`)],
+      hasMore: true,
+    }));
+    const search = inApp(() => {
+      const paged = useStationSearch(ref({ stype: '*', where: 'x', limit: 1 }));
+      return { paged, filling: useFillPages(paged, ref(true), 3) };
+    });
+    await flushPromises();
+    await flushPromises();
+    expect(api.fetchStations).toHaveBeenCalledTimes(3);
+    expect(search.filling.value).toBe(false);
+  });
+
+  it('never read on by themselves for a query once not wanted for it', async () => {
+    api.fetchStations.mockReset();
+    api.fetchStations.mockResolvedValue({
+      rows: [station('a')],
+      hasMore: true,
+    });
+    const wanted = ref(false);
+    const search = inApp(() => {
+      const paged = useStationSearch(ref({ stype: '*', where: 'y', limit: 1 }));
+      return useFillPages(paged, wanted, 3);
+    });
+    await flushPromises();
+    wanted.value = true;
+    await flushPromises();
+    expect(search.value).toBe(false);
+    expect(api.fetchStations).toHaveBeenCalledTimes(1);
   });
 
   it('read no page again on window focus or on a second mount, though stale', async () => {

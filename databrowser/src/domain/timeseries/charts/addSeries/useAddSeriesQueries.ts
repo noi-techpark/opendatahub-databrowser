@@ -19,7 +19,7 @@ import {
 } from '../../timeseriesApi';
 import { latestStaleTime, retryTimeseries } from '../../useTimeseries';
 import type { StationTarget } from './addSeriesUrlState';
-import { stationSeriesQuery } from './browseQuery';
+import { seriesPageLimit, stationSeriesQuery } from './browseQuery';
 import { dataTypeEntriesOf } from './dataTypes';
 import { seriesSourcesOf } from './seriesSources';
 
@@ -40,17 +40,27 @@ interface Page<T> {
   hasMore: boolean;
 }
 
-// Pages of one query read one after the other on request; the rows of every
-// page read so far, and whether the last was full. Pages read are never read
-// again on their own: a refetch would repeat every page, up to a megabyte each
+interface PageParam {
+  offset: number;
+  // The query's own limit when unset
+  limit?: number;
+}
+
+// Pages of one query read one after the other on request: the rows of every
+// page read so far, and whether the last was full. The size of each page may
+// follow what the pages before it held. Pages read are kept until the query
+// is asked again explicitly: any refresh, on a timer, focus, mount or
+// reconnect, would read every page again, up to several hundred KB each
 const usePagedQuery = <Q extends { limit?: number }, T>(
   name: string,
   query: MaybeRef<Q | undefined>,
   fetchPage: (
     query: Q & { offset: number },
     signal: AbortSignal
-  ) => Promise<Page<T>>
+  ) => Promise<Page<T>>,
+  nextLimit?: (read: readonly T[][]) => number
 ) => {
+  const key = computed(() => JSON.stringify(toValue(query) ?? null));
   const result = useInfiniteQuery({
     queryKey: computed((): unknown[] => [
       'timeseries',
@@ -59,27 +69,49 @@ const usePagedQuery = <Q extends { limit?: number }, T>(
       toValue(query) ?? null,
     ]),
     queryFn: ({ pageParam, signal }): Promise<Page<T>> =>
-      fetchPage({ ...(toValue(query) as Q), offset: pageParam }, signal),
-    initialPageParam: 0,
-    getNextPageParam: (last: Page<T>, pages: Page<T>[]) =>
-      last.hasMore ? pages.length * (toValue(query)?.limit ?? 0) : undefined,
+      fetchPage(
+        {
+          ...(toValue(query) as Q),
+          offset: pageParam.offset,
+          limit: pageParam.limit ?? toValue(query)?.limit,
+        },
+        signal
+      ),
+    initialPageParam: { offset: 0 } as PageParam,
+    getNextPageParam: (
+      last: Page<T>,
+      pages: Page<T>[]
+    ): PageParam | undefined => {
+      if (!last.hasMore) return undefined;
+      const read = pages.map((p) => p.rows);
+      return {
+        offset: read.reduce((sum, rows) => sum + rows.length, 0),
+        limit: nextLimit?.(read),
+      };
+    },
     enabled: computed(() => toValue(query) != null),
     placeholderData: keepPreviousData,
-    staleTime: latestStaleTime,
+    staleTime: Infinity,
     refetchOnWindowFocus: false,
     refetchOnMount: false,
+    refetchOnReconnect: false,
     retry: retryTimeseries,
   });
   return {
+    key,
     rows: computed(() => result.data.value?.pages.flatMap((p) => p.rows) ?? []),
     pageCount: computed(() => result.data.value?.pages.length ?? 0),
     hasMore: computed(() => result.hasNextPage.value),
-    loadMore: () => result.fetchNextPage(),
+    // A second call while a page is read waits for it rather than asking it
+    // again
+    loadMore: () => result.fetchNextPage({ cancelRefetch: false }),
     isFetching: result.isFetching,
     isPending: computed(() => toValue(query) != null && result.isPending.value),
     // The rows are those of the query before, shown while the new one loads
     isPlaceholder: result.isPlaceholderData,
     error: result.error,
+    // A later page failed: the pages before it stay
+    isLoadMoreError: result.isFetchNextPageError,
     refetch: () => result.refetch(),
   };
 };
@@ -89,7 +121,9 @@ export type PagedQuery = ReturnType<typeof usePagedQuery>;
 /**
  * Reads the next page by itself while `wanted` holds, up to `maxPages` read
  * in all, for an order or a filter the API cannot apply, such as freshness:
- * without it a list opens on empty or stale pages, each behind a click. Says
+ * without it a list opens on empty or stale pages, each behind a click. Once
+ * `wanted` has failed for a query it stays failed for it, so a list in view
+ * never starts reading by itself, as when a series ages past a day. Says
  * whether it is still reading.
  */
 export const useFillPages = (
@@ -97,14 +131,24 @@ export const useFillPages = (
   wanted: Ref<boolean>,
   maxPages: number
 ) => {
-  const filling = computed(
+  const settled = new Set<string>();
+  const ready = computed(
     () =>
-      wanted.value &&
-      paged.hasMore.value &&
-      paged.pageCount.value < maxPages &&
+      paged.pageCount.value > 0 &&
       !paged.isPlaceholder.value &&
       paged.error.value == null
   );
+  const filling = computed(
+    () =>
+      ready.value &&
+      !settled.has(paged.key.value) &&
+      wanted.value &&
+      paged.hasMore.value &&
+      paged.pageCount.value < maxPages
+  );
+  watchEffect(() => {
+    if (ready.value && !filling.value) settled.add(paged.key.value);
+  });
   watchEffect(() => {
     if (filling.value && !paged.isFetching.value) void paged.loadMore();
   });
@@ -116,12 +160,18 @@ export const useStationSearch = (
   query: MaybeRef<Omit<StationQuery, 'offset'> | undefined>
 ) => usePagedQuery('stations', query, (q, signal) => fetchStations(q, signal));
 
-/** The stations of one data type, page by page. */
+/**
+ * The series of one data type, page by page: a first page small enough to
+ * show at once whatever the values, then pages of the size their kind allows.
+ */
 export const useDataTypeStations = (
   query: MaybeRef<Omit<LatestQuery, 'offset'> | undefined>
 ) =>
-  usePagedQuery('data-type-stations', query, (q, signal) =>
-    fetchLatest(q, signal)
+  usePagedQuery(
+    'data-type-stations',
+    query,
+    (q, signal) => fetchLatest(q, signal),
+    seriesPageLimit
   );
 
 /** Every series of one station. */

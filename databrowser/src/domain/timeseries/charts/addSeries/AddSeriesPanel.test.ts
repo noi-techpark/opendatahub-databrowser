@@ -30,9 +30,16 @@ vi.mock('../../../catalog/catalogApi', async (importOriginal) => ({
 
 import { toSeriesSummary } from '../../rows';
 import { TimeseriesRequestError } from '../../timeseriesErrors';
+import type { LatestRow } from '../../rows';
 import type { LatestQuery, StationQuery } from '../../timeseriesApi';
-import { PAGE_SIZE, SERIES_PAGE_SIZE } from './browseQuery';
+import {
+  FIRST_SERIES_PAGE_SIZE,
+  JSON_SERIES_PAGE_SIZE,
+  PAGE_SIZE,
+  SERIES_PAGE_SIZE,
+} from './browseQuery';
 import { useAddSeriesSession } from './addSeriesSession';
+import type { AddSeriesState } from './addSeriesUrlState';
 import { apiTime, NOW, row } from './__fixtures__/series';
 import { mountPanel } from './__fixtures__/mountPanel';
 import { summary } from './__fixtures__/summaries';
@@ -108,18 +115,26 @@ const temperaturePage = [
   temperatureRow('EnvironmentStation', 'E1', 'Bozen', 'APPABZ'),
 ];
 
+// Three pages: the first, the one read behind it, and one on request
+const temperaturePages: Record<
+  number,
+  { rows: (LatestRow & { stype: string })[]; hasMore: boolean }
+> = {
+  0: { rows: temperaturePage, hasMore: true },
+  3: {
+    rows: [temperatureRow('MeteoStation', 'M3', 'Meran', 'SIAG')],
+    hasMore: true,
+  },
+  4: {
+    rows: [temperatureRow('MeteoStation', 'M4', 'Naturns', 'SIAG')],
+    hasMore: false,
+  },
+};
+
 const answerLatest = (query: LatestQuery & { offset?: number }) => {
   if (query.filters?.types?.[0] === 'air-temperature') {
-    return query.offset
-      ? {
-          rows: [
-            toSeriesSummary(
-              temperatureRow('MeteoStation', 'M3', 'Meran', 'SIAG')
-            ),
-          ],
-          hasMore: false,
-        }
-      : { rows: temperaturePage.map(toSeriesSummary), hasMore: true };
+    const page = temperaturePages[query.offset ?? 0];
+    return { rows: page.rows.map(toSeriesSummary), hasMore: page.hasMore };
   }
   return { rows: stationRows.map(toSeriesSummary), hasMore: false };
 };
@@ -334,14 +349,19 @@ describe('Add series, by timeseries', () => {
     let state;
     ({ wrapper, state } = await mountPanel({ tab: 'timeseries' }));
     await findAll('type-item')[0].trigger('click');
-    await flushPromises();
+    await settle();
     expect(state.value.dataType).toBe('air-temperature');
+    // A small first page, and the page of the full size read behind it
+    expect(
+      api.fetchLatest.mock.calls.map(([q]) => [q.offset, q.limit])
+    ).toEqual([
+      [0, FIRST_SERIES_PAGE_SIZE],
+      [3, SERIES_PAGE_SIZE],
+    ]);
     expect(api.fetchLatest.mock.calls[0][0]).toMatchObject({
       scope: { stype: '*' },
       filters: { types: ['air-temperature'] },
       where: 'sactive.eq.true',
-      limit: SERIES_PAGE_SIZE,
-      offset: 0,
     });
 
     const groups = () => findAll('series-group');
@@ -351,24 +371,24 @@ describe('Add series, by timeseries', () => {
     ]);
     const meteo = () => groups()[1];
     const header = () => meteo().find('[data-test="group-checkbox"]');
-    expect(meteo().find('[data-test="group-count"]').text()).toBe('2 loaded');
+    expect(meteo().find('[data-test="group-count"]').text()).toBe('3 loaded');
 
     await meteo().find('[data-test="series-row-checkbox"]').setValue(true);
     expect(header().attributes('aria-checked')).toBe('mixed');
     expect(meteo().find('[data-test="group-count"]').text()).toBe(
-      '2 loaded · 1 selected'
+      '3 loaded · 1 selected'
     );
     await header().trigger('click');
     expect(header().attributes('aria-checked')).toBe('true');
-    expect(text('add-series-live')).toBe('2 series selected');
+    expect(text('add-series-live')).toBe('3 series selected');
     await header().trigger('click');
     expect(header().attributes('aria-checked')).toBe('false');
 
     await find('load-more').trigger('click');
     await flushPromises();
-    expect(api.fetchLatest.mock.calls.at(-1)![0].offset).toBe(SERIES_PAGE_SIZE);
-    expect(meteo().findAll('[data-test="series-row"]')).toHaveLength(3);
-    expect(meteo().find('[data-test="group-count"]').text()).toBe('3 series');
+    expect(api.fetchLatest.mock.calls.at(-1)![0].offset).toBe(4);
+    expect(meteo().findAll('[data-test="series-row"]')).toHaveLength(4);
+    expect(meteo().find('[data-test="group-count"]').text()).toBe('4 series');
     expect(find('load-more').exists()).toBe(false);
   });
 
@@ -398,7 +418,11 @@ describe('Add series, by timeseries', () => {
       '1 stale series hidden by Fresh only'
     );
     await find('stale-hidden').find('button').trigger('click');
+    await flushPromises();
     expect(state.value.filters.freshOnly).toBe(false);
+    // The stale series wait behind their group's button
+    expect(findAll('series-row')).toHaveLength(1);
+    await find('group-stale-toggle').trigger('click');
     expect(findAll('series-row')).toHaveLength(2);
   });
 });
@@ -503,8 +527,37 @@ const YEAR_2007 = Date.UTC(2007, 4, 1);
 const YEAR_2021 = Date.UTC(2021, 4, 1);
 const FRESH = NOW - 10 * 60_000;
 
+// Pages of a data type by offset, all but the last followed by another
+const answerPages =
+  (pages: ReturnType<typeof meteo>[][]) =>
+  async (q: LatestQuery & { offset?: number }) => {
+    let at = 0;
+    for (const [i, rows] of pages.entries()) {
+      if (at === (q.offset ?? 0)) {
+        return { rows, hasMore: i < pages.length - 1 };
+      }
+      at += rows.length;
+    }
+    return { rows: [], hasMore: false };
+  };
+
+const typeView = (filters: Partial<AddSeriesState['filters']> = {}) =>
+  mountPanel({
+    tab: 'timeseries',
+    dataType: 'number-available',
+    filters: {
+      distributions: [],
+      freshOnly: false,
+      showInactive: false,
+      ...filters,
+    },
+  });
+
+const rowNames = () =>
+  findAll('series-row').map((r) => r.text().split(' (')[0]);
+
 describe('Add series, the series of a timeseries', () => {
-  it('lists the fresh series first, though the API sends the oldest first', async () => {
+  it('lists the fresh series first and keeps the stale ones behind a button', async () => {
     api.fetchLatest.mockResolvedValue({
       rows: [
         meteo('M1', 'Auer', YEAR_2007),
@@ -513,22 +566,18 @@ describe('Add series, the series of a timeseries', () => {
       ],
       hasMore: false,
     });
-    ({ wrapper } = await mountPanel({
-      tab: 'timeseries',
-      dataType: 'number-available',
-    }));
-    expect(api.fetchLatest.mock.calls[0][0].limit).toBe(SERIES_PAGE_SIZE);
-    expect(findAll('series-row').map((r) => r.text().split(' (')[0])).toEqual([
-      'Corvara',
-      'Auer',
-      'Brixen',
-    ]);
+    ({ wrapper } = await typeView());
+    expect(rowNames()).toEqual(['Corvara']);
+    expect(find('group-stale-toggle').text()).toBe('Show 2 stale');
+    await find('group-stale-toggle').trigger('click');
+    expect(rowNames()).toEqual(['Corvara', 'Auer', 'Brixen']);
   });
 
-  it('reads past a first page of stale series alone, so the list opens on the fresh ones', async () => {
+  it('shows a first page of stale series at once and reads on behind it, saying how far', async () => {
+    let answerSecond!: (page: unknown) => void;
     api.fetchLatest.mockImplementation(async (q) =>
       q.offset
-        ? { rows: [meteo('M3', 'Corvara', FRESH)], hasMore: false }
+        ? new Promise((resolve) => (answerSecond = resolve))
         : {
             rows: [
               meteo('M1', 'Auer', YEAR_2007),
@@ -537,112 +586,234 @@ describe('Add series, the series of a timeseries', () => {
             hasMore: true,
           }
     );
-    ({ wrapper } = await mountPanel({
-      tab: 'timeseries',
-      dataType: 'number-available',
-    }));
+    ({ wrapper } = await typeView());
+    expect(find('query-loading').exists()).toBe(false);
+    expect(find('group-stale-toggle').text()).toBe('Show 2 stale');
+    expect(text('fill-progress')).toBe('Read 2 series, none fresh yet …');
+    expect(text('add-series-results')).toBe('Reading on for fresh series …');
+
+    answerSecond({ rows: [meteo('M3', 'Corvara', FRESH)], hasMore: false });
     await settle();
-    expect(api.fetchLatest).toHaveBeenCalledTimes(2);
-    expect(findAll('series-row').map((r) => r.text().split(' (')[0])).toEqual([
-      'Corvara',
-      'Auer',
-      'Brixen',
-    ]);
+    expect(find('fill-progress').exists()).toBe(false);
+    expect(rowNames()).toEqual(['Corvara']);
+    expect(text('add-series-results')).toBe('3 series');
   });
 
   it('reads on under Fresh only past pages that hold only stale series, until a fresh one shows', async () => {
-    const pages: Record<number, ReturnType<typeof meteo>[]> = {
-      0: [meteo('M1', 'Auer', YEAR_2007), meteo('M2', 'Brixen', YEAR_2021)],
-      [SERIES_PAGE_SIZE]: [meteo('M3', 'Corvara', YEAR_2021)],
-      [2 * SERIES_PAGE_SIZE]: [meteo('M4', 'Deutschnofen', FRESH)],
-    };
-    api.fetchLatest.mockImplementation(async (q) => ({
-      rows: pages[q.offset ?? 0] ?? [],
-      hasMore: true,
-    }));
-    ({ wrapper } = await mountPanel({
-      tab: 'timeseries',
-      dataType: 'number-available',
-      filters: { distributions: [], freshOnly: true, showInactive: false },
-    }));
+    api.fetchLatest.mockImplementation(
+      answerPages([
+        [meteo('M1', 'Auer', YEAR_2007), meteo('M2', 'Brixen', YEAR_2021)],
+        [meteo('M3', 'Corvara', YEAR_2021)],
+        [meteo('M4', 'Deutschnofen', FRESH)],
+        [meteo('M5', 'Eppan', FRESH)],
+      ])
+    );
+    ({ wrapper } = await typeView({ freshOnly: true }));
     await settle();
     expect(api.fetchLatest.mock.calls.map(([q]) => q.offset)).toEqual([
-      0,
-      SERIES_PAGE_SIZE,
-      2 * SERIES_PAGE_SIZE,
+      0, 2, 3,
     ]);
-    expect(findAll('series-row').map((r) => r.text())).toEqual([
-      expect.stringContaining('Deutschnofen'),
-    ]);
+    expect(rowNames()).toEqual(['Deutschnofen']);
     expect(text('stale-hidden')).toContain(
       '3 stale series hidden by Fresh only'
     );
-    // More pages exist, so the counts are of what was read
     expect(
       findAll('series-group')[0].find('[data-test="group-count"]').text()
     ).toBe('1 loaded');
+    expect(text('type-summary-text')).toBe('1 fresh of 4 stations loaded');
     expect(find('load-more').exists()).toBe(true);
   });
 
-  it('stops reading by itself after a few pages, and leaves the next to a click', async () => {
+  it('stops reading by itself after three pages, and leaves the next to a click that keeps the focus', async () => {
     api.fetchLatest.mockImplementation(async (q) => ({
       rows: [meteo(`M${q.offset}`, 'Auer', YEAR_2007)],
       hasMore: true,
     }));
-    ({ wrapper } = await mountPanel({
-      tab: 'timeseries',
-      dataType: 'number-available',
-      filters: { distributions: [], freshOnly: true, showInactive: false },
-    }));
+    ({ wrapper } = await typeView({ freshOnly: true }));
     await settle(20);
-    expect(api.fetchLatest).toHaveBeenCalledTimes(5);
-    expect(find('query-loading').exists()).toBe(false);
+    expect(api.fetchLatest).toHaveBeenCalledTimes(3);
+    expect(find('fill-progress').exists()).toBe(false);
     expect(find('no-result').exists()).toBe(false);
-    expect(text('stale-hidden')).toContain('5 stale series hidden');
-    expect(find('load-more').exists()).toBe(true);
+    expect(text('stale-hidden')).toContain('3 stale series hidden');
+
+    const more = find('load-more');
+    (more.element as HTMLButtonElement).focus();
+    await more.trigger('click');
+    expect(more.attributes('aria-disabled')).toBe('true');
+    expect(document.activeElement).toBe(more.element);
+    await more.trigger('click');
+    await settle();
+    expect(api.fetchLatest).toHaveBeenCalledTimes(4);
+    expect(document.activeElement).toBe(find('load-more').element);
+  });
+
+  it('keeps the pages read when a later one fails, and asks again from there', async () => {
+    api.fetchLatest
+      .mockResolvedValueOnce({
+        rows: [meteo('M1', 'Auer', FRESH)],
+        hasMore: true,
+      })
+      .mockResolvedValueOnce({
+        rows: [meteo('M2', 'Brixen', FRESH)],
+        hasMore: true,
+      })
+      .mockRejectedValueOnce(new TimeseriesRequestError('invalid-range'))
+      .mockResolvedValueOnce({
+        rows: [meteo('M3', 'Corvara', FRESH)],
+        hasMore: false,
+      });
+    ({ wrapper } = await typeView());
+    await settle();
+    await find('load-more').trigger('click');
+    await settle();
+    expect(find('load-more-error').exists()).toBe(true);
+    expect(rowNames()).toEqual(['Auer', 'Brixen']);
+    expect(find('load-more').text()).toBe('Try again');
+    await find('load-more').trigger('click');
+    await settle();
+    expect(api.fetchLatest.mock.calls.map(([q]) => q.offset)).toEqual([
+      0, 1, 2, 2,
+    ]);
+    expect(rowNames()).toEqual(['Auer', 'Brixen', 'Corvara']);
+  });
+
+  it('reads JSON values in small pages', async () => {
+    const json = (scode: string) =>
+      toSeriesSummary(row({ stype: 'MeteoStation', scode, mvalue: { a: 1 } }));
+    api.fetchLatest.mockImplementation(
+      answerPages([[json('J1')], [json('J2')]])
+    );
+    ({ wrapper } = await typeView());
+    await settle();
+    expect(api.fetchLatest.mock.calls[1][0].limit).toBe(JSON_SERIES_PAGE_SIZE);
+  });
+
+  it('mounts the rows of a large group a hundred at a time', async () => {
+    api.fetchLatest.mockResolvedValue({
+      rows: Array.from({ length: 250 }, (_, i) =>
+        meteo(`M${i}`, `Station ${i}`, FRESH)
+      ),
+      hasMore: false,
+    });
+    ({ wrapper } = await typeView());
+    expect(findAll('series-row')).toHaveLength(100);
+    await find('group-more-fresh').trigger('click');
+    expect(findAll('series-row')).toHaveLength(200);
+    expect(find('group-more-fresh').text()).toBe('Show 50 more');
   });
 
   it('counts the stations of a data type apart from its series', async () => {
-    api.fetchLatest.mockResolvedValue({
-      rows: [
-        meteo('M1', 'Auer', FRESH),
-        meteo('M1', 'Auer', FRESH, 3600),
-        meteo('M2', 'Brixen', FRESH),
-      ],
-      hasMore: true,
-    });
-    ({ wrapper } = await mountPanel({
-      tab: 'timeseries',
-      dataType: 'number-available',
-    }));
-    expect(text('type-summary-text')).toBe('2 stations loaded');
+    api.fetchLatest.mockImplementation(
+      answerPages([
+        [
+          meteo('M1', 'Auer', FRESH),
+          meteo('M1', 'Auer', FRESH, 3600),
+          meteo('M2', 'Brixen', FRESH),
+        ],
+        [meteo('M3', 'Corvara', FRESH)],
+        [meteo('M4', 'Deutschnofen', FRESH)],
+      ])
+    );
+    ({ wrapper } = await typeView());
+    await settle();
+    expect(text('type-summary-text')).toBe('3 stations loaded');
     expect(
       find('series-group')
         .find('[data-test="group-checkbox"]')
         .attributes('aria-label')
-    ).toBe('Select all 3 loaded MeteoStation series');
+    ).toBe('Select all 4 loaded MeteoStation series');
   });
 
-  it('offers Fresh only inside the data type and hides the stale series there', async () => {
+  it('offers Fresh only inside the data type and counts the fresh series under it', async () => {
     api.fetchLatest.mockResolvedValue({
       rows: [meteo('M1', 'Auer', FRESH), meteo('M2', 'Brixen', YEAR_2021)],
       hasMore: false,
     });
     let state;
-    ({ wrapper, state } = await mountPanel({
-      tab: 'timeseries',
-      dataType: 'number-available',
-    }));
-    expect(findAll('series-row')).toHaveLength(2);
+    ({ wrapper, state } = await typeView());
+    expect(text('type-summary-text')).toBe('2 series');
     await find('drill-fresh').find('input').setValue(true);
     await flushPromises();
     expect(state.value.filters.freshOnly).toBe(true);
-    expect(findAll('series-row')).toHaveLength(1);
+    expect(text('type-summary-text')).toBe('1 fresh of 2 series');
+    expect(find('group-stale-toggle').exists()).toBe(false);
   });
 });
 
 describe('Add series, focus and place', () => {
   const tabpanel = () => find('add-series').find('[role="tabpanel"]').element;
+  // Esc from wherever the focus is reaches the panel only from inside it
+  const escapeCloses = (closed: () => number) => {
+    const before = closed();
+    // Vue skips a handler attached after the event's time, and the clock
+    // stands still in these tests
+    vi.setSystemTime(Date.now() + 1);
+    document.activeElement!.dispatchEvent(
+      new KeyboardEvent('keydown', { key: 'Escape', bubbles: true })
+    );
+    return closed() === before + 1;
+  };
+
+  it('goes back from a deep link to the search, as the station opened is not listed', async () => {
+    let closed;
+    ({ wrapper, closed } = await mountPanel({
+      station: { stype: 'EnvironmentStation', scode: 'BZ4' },
+    }));
+    await find('drill-back').trigger('click');
+    await flushPromises();
+    expect(document.activeElement).toBe(find('station-search').element);
+    // The search is empty, so Esc closes
+    expect(escapeCloses(closed)).toBe(true);
+  });
+
+  it('goes back to a data type beyond the first hundred, and scrolls it into view', async () => {
+    api.fetchDataTypePairs.mockResolvedValue(
+      Array.from({ length: 150 }, (_, i) => ({
+        stype: 'MeteoStation',
+        tname: `type-${String(i).padStart(3, '0')}`,
+      }))
+    );
+    let closed;
+    ({ wrapper, closed } = await mountPanel({
+      tab: 'timeseries',
+      dataType: 'type-120',
+    }));
+    await find('drill-back').trigger('click');
+    await flushPromises();
+    expect(findAll('type-item')).toHaveLength(150);
+    expect(document.activeElement).toBe(findAll('type-item')[120].element);
+    expect(escapeCloses(closed)).toBe(true);
+  });
+
+  it('keeps the focus in the panel when the last page takes Show more away', async () => {
+    api.fetchStations.mockImplementation(async (q: StationQuery) =>
+      q.offset
+        ? { rows: [{ ...amba, scode: 'Z' }], hasMore: false }
+        : {
+            rows: Array.from({ length: PAGE_SIZE }, (_, i) => ({
+              ...amba,
+              scode: `T${i}`,
+            })),
+            hasMore: true,
+          }
+    );
+    let closed;
+    ({ wrapper, closed } = await mountPanel({
+      filters: {
+        stype: 'EnvironmentStation',
+        distributions: [],
+        freshOnly: false,
+        showInactive: false,
+      },
+    }));
+    // A station type alone is a list, never too many
+    (find('load-more').element as HTMLButtonElement).focus();
+    await find('load-more').trigger('click');
+    await settle();
+    expect(find('load-more').exists()).toBe(false);
+    expect(document.activeElement).toBe(tabpanel());
+    expect(escapeCloses(closed)).toBe(true);
+  });
 
   it('focuses the heading on a drill-in, and on back the entry it came from, at the same scroll', async () => {
     ({ wrapper } = await mountPanel({ stationQuery: 'amba' }));
@@ -728,7 +899,8 @@ describe('Add series, what the lists say', () => {
     api.fetchStations.mockReturnValue(new Promise(() => {}));
     await search('station-search', 'ambo');
     expect(find('station-count').exists()).toBe(false);
-    expect(find('query-loading').attributes('role')).toBe('status');
+    // Said once, by the results region, not by the line in view too
+    expect(find('query-loading').attributes('role')).toBeUndefined();
     expect(text('add-series-results')).toBe('Loading …');
   });
 

@@ -897,7 +897,12 @@
           "groupSelected": "{count} selected",
           "legend": "{stype} stations with {type}",
           "selectGroup": "Select all {count} loaded {stype} series",
-          "toggleGroup": "Show or hide the {stype} stations"
+          "toggleGroup": "Show or hide the {stype} stations",
+          "freshOfLoaded": "{fresh} fresh of {count} stations loaded",
+          "freshOf": "{fresh} fresh of {count} series",
+          "showMore": "Show {count} more",
+          "showStale": "Show {count} stale",
+          "hideStale": "Hide the stale series"
         },
         "staleHidden": "no stale series hidden | 1 stale series hidden by Fresh only | {count} stale series hidden by Fresh only",
         "showStale": "Show them",
@@ -933,7 +938,11 @@
           "toNew": "A new chart",
           "add": "Add series | Add 1 series | Add {count} series"
         },
-        "live": "No series selected | 1 series selected | {count} series selected"
+        "live": "No series selected | 1 series selected | {count} series selected",
+        "fill": {
+          "progress": "Read {count} series, none fresh yet …",
+          "searching": "Reading on for fresh series …"
+        }
       },
       "firstOf": "The charts show the first {max} of the {count} series sent here.",
       "dismiss": "Dismiss",

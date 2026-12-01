@@ -9,6 +9,7 @@ and searched here; opening one drills into its stations -->
 <template>
   <div class="flex flex-col gap-3 border-b border-gray-250 px-4 py-3">
     <SearchField
+      ref="searchField"
       :model-value="text"
       :label="t('timeseries.charts.add.typeSearch')"
       data-test="type-search"
@@ -76,7 +77,7 @@ and searched here; opening one drills into its stations -->
     </ul>
     <LoadMore
       v-if="found.length > shown"
-      :count="Math.min(STEP, found.length - shown)"
+      :count="nextCount"
       :busy="false"
       @more="shown += STEP"
     />
@@ -84,7 +85,7 @@ and searched here; opening one drills into its stations -->
 </template>
 
 <script setup lang="ts">
-import { computed, ref, watch } from 'vue';
+import { computed, ref, useTemplateRef, watch } from 'vue';
 import { useI18n } from 'vue-i18n';
 import type { FocusableView } from './addSeriesSession';
 import type { BrowseFilters } from './addSeriesUrlState';
@@ -140,6 +141,10 @@ const found = computed(() =>
   findDataTypes(entries.value, props.text, stypes.value)
 );
 
+const nextCount = computed(() =>
+  Math.min(STEP, found.value.length - shown.value)
+);
+
 watch(found, () => {
   shown.value = STEP;
 });
@@ -160,13 +165,15 @@ const statusText = computed(() => {
 announceResult(statusText);
 
 const items = useDrillItems();
+const searchField = useTemplateRef<{ focus: () => void }>('searchField');
 
 // An entry beyond the steps shown is shown first, so the focus can reach it
 defineExpose<FocusableView>({
-  focusEntry: (key) => {
+  focusEntry: async (key, options) => {
     const at = found.value.findIndex((e) => e.tname === key);
     if (at >= shown.value) shown.value = Math.ceil((at + 1) / STEP) * STEP;
-    return items.focus(key);
+    const reached = key != null && (await items.focus(key, options));
+    if (!reached) searchField.value?.focus();
   },
 });
 </script>

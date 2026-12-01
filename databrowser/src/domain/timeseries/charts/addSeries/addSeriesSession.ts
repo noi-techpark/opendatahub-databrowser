@@ -14,10 +14,11 @@ export interface ListPlace {
 
 /**
  * A list or drill-in of the panel, as the panel moves the focus into it: a
- * list to the entry of the key, a drill-in to its heading.
+ * list to the entry of the key, or its search field when the entry is not
+ * listed; a drill-in to its heading.
  */
 export interface FocusableView {
-  focusEntry: (key?: string) => Promise<void>;
+  focusEntry: (key?: string, options?: FocusOptions) => Promise<void>;
 }
 
 /**

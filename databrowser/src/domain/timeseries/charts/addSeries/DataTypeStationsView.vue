@@ -71,8 +71,8 @@ page by page, grouped by station type -->
 
   <QueryStatus
     v-if="view === 'status'"
-    :pending="stations.error.value == null"
-    :error="stations.error.value"
+    :pending="!failed"
+    :error="failed ? stations.error.value : undefined"
     @retry="stations.refetch"
   />
   <NoResultState
@@ -85,6 +85,13 @@ page by page, grouped by station type -->
     @clear-search="emit('stationFilter', undefined)"
   />
   <template v-else>
+    <p
+      v-if="seeking"
+      class="px-4 py-3 text-sm text-gray-700"
+      data-test="fill-progress"
+    >
+      {{ progressText }}
+    </p>
     <div :aria-busy="stations.isFetching.value">
       <SeriesGroup
         v-for="group in groups"
@@ -105,8 +112,9 @@ page by page, grouped by station type -->
     />
     <LoadMore
       v-if="stations.hasMore.value"
-      :count="SERIES_PAGE_SIZE"
+      :count="nextPageSize"
       :busy="stations.isFetching.value"
+      :error="stations.isLoadMoreError.value ? stations.error.value : undefined"
       @more="stations.loadMore"
     />
   </template>
@@ -118,11 +126,15 @@ import { useI18n } from 'vue-i18n';
 import CheckboxCustom from '@/components/checkbox/CheckboxCustom.vue';
 import type { FocusableView } from './addSeriesSession';
 import type { BrowseFilters } from './addSeriesUrlState';
-import { dataTypeStationsQuery, SERIES_PAGE_SIZE } from './browseQuery';
+import { dataTypeStationsQuery, seriesPageLimit } from './browseQuery';
 import DrillCrumb from './DrillCrumb.vue';
 import LoadMore from './LoadMore.vue';
 import NoResultState from './NoResultState.vue';
-import { groupByStationType, pickableSeriesOf } from './pickableSeries';
+import {
+  groupByStationType,
+  pickableSeriesOf,
+  type PickableSeries,
+} from './pickableSeries';
 import QueryStatus from './QueryStatus.vue';
 import { announceResult } from './resultStatus';
 import SearchField from './SearchField.vue';
@@ -158,11 +170,12 @@ const emit = defineEmits<{
   back: [];
 }>();
 
-// Pages read by themselves while none holds a fresh series, before the next
-// is left to a click: 5,000 series, about 900 KB
-const FRESH_FILL_PAGES = 5;
+// Pages read by themselves, the first included, before the next waits for
+// a click: 2050 series with numbers or text, at most about 850 KB
+// uncompressed and 65 KB gzipped (sizes as in browseQuery)
+const FILL_PAGES = 3;
 
-const { t } = useI18n();
+const { t, n } = useI18n();
 
 const { entries } = useDataTypeEntries();
 const entry = computed(() =>
@@ -195,40 +208,63 @@ const list = useSelectableList(
 const groups = computed(() => groupByStationType(list.visible.value));
 const allSelectable = computed(() => list.selectable(list.visible.value));
 
-// The API sends the stations long silent first and cannot order by time, so
-// a page of stale series alone is followed by the next, with or without
-// Fresh only: the list then opens on fresh series, or on none at all
+const anyFresh = computed(() => series.value.some((s) => !s.freshness.stale));
+
+// The first page is small so it shows at once; the page of the full size is
+// read behind it. The API sends the stations long silent first and cannot
+// order by time, so further pages follow while none read is fresh. Once a
+// query has a fresh series the reading stops for it, even when that series
+// later ages past a day
 const filling = useFillPages(
   stations,
-  computed(() => series.value.every((s) => s.freshness.stale)),
-  FRESH_FILL_PAGES
+  computed(() => stations.pageCount.value < 2 || !anyFresh.value),
+  FILL_PAGES
+);
+// Reading on for a fresh series, with none found yet
+const seeking = computed(() => filling.value && !anyFresh.value);
+const progressText = computed(() =>
+  t('timeseries.charts.add.fill.progress', {
+    count: n(stations.rows.value.length),
+  })
+);
+const nextPageSize = computed(() => seriesPageLimit([stations.rows.value]));
+
+// A page after the first that fails leaves the pages before it in view
+const failed = computed(
+  () => stations.error.value != null && !stations.isLoadMoreError.value
 );
 
-// While a new query runs, or no fresh series is read yet, the rows say
-// nothing of what will be found
+// While a new query runs the rows are the last one's and say nothing
 const view = computed(() => {
-  if (
-    stations.isPending.value ||
-    stations.isPlaceholder.value ||
-    stations.error.value != null ||
-    filling.value
-  )
+  if (stations.isPending.value || stations.isPlaceholder.value || failed.value)
     return 'status';
   return series.value.length === 0 ? 'none' : 'list';
 });
 
-// A station may carry the data type in several periods, so the series
-// outnumber the stations
-const stationCount = computed(
-  () =>
-    new Set(series.value.map((s) => `${s.info.ref.stype}:${s.info.ref.scode}`))
-      .size
-);
+const stationsOf = (rows: readonly PickableSeries[]) =>
+  new Set(rows.map((s) => `${s.info.ref.stype}:${s.info.ref.scode}`)).size;
 
+// A station may carry the data type in several periods, so the series
+// outnumber the stations; under Fresh only the count is of the fresh ones
 const countText = computed(() => {
   if (view.value === 'status') return t('timeseries.charts.add.loading');
-  return stations.hasMore.value
-    ? t('timeseries.charts.add.typeStations.summary', stationCount.value)
+  const shown = list.visible.value;
+  if (stations.hasMore.value) {
+    return props.filters.freshOnly
+      ? t('timeseries.charts.add.typeStations.freshOfLoaded', {
+          fresh: stationsOf(shown),
+          count: stationsOf(series.value),
+        })
+      : t(
+          'timeseries.charts.add.typeStations.summary',
+          stationsOf(series.value)
+        );
+  }
+  return props.filters.freshOnly
+    ? t('timeseries.charts.add.typeStations.freshOf', {
+        fresh: shown.length,
+        count: series.value.length,
+      })
     : t('timeseries.charts.add.station.series', series.value.length);
 });
 
@@ -236,9 +272,11 @@ const summaryText = computed(() =>
   [entry.value?.description, countText.value].filter(Boolean).join(' · ')
 );
 
+// Said once while reading on, not at every page
 announceResult(
   computed(() => {
-    if (stations.error.value != null) return '';
+    if (failed.value) return '';
+    if (seeking.value) return t('timeseries.charts.add.fill.searching');
     return view.value === 'none'
       ? t('timeseries.charts.add.noResult.typeStations')
       : countText.value;
