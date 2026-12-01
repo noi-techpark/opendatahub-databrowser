@@ -28,7 +28,6 @@ search by station or data type and active series only -->
         :id="id"
         :model-value="targetValue"
         :options="targetOptions"
-        :size="SelectSize.sm"
         data-test="charts-picker-target"
         @update:model-value="setTarget(String($event))"
       />
@@ -68,7 +67,6 @@ import CheckboxCustom from '@/components/checkbox/CheckboxCustom.vue';
 import InputCustom from '@/components/input/InputCustom.vue';
 import SelectCombobox from '@/components/select/SelectCombobox.vue';
 import SelectCustom from '@/components/select/SelectCustom.vue';
-import { SelectSize } from '@/components/select/types';
 import ToolBoxField from '../../datasets/ui/toolBox/ToolBoxField.vue';
 import type { ChartPanel } from '../chartsUrlState';
 import type { PickerState } from './pickerUrlState';

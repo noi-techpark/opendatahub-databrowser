@@ -9,9 +9,13 @@ or detail, then choose. The input shows the chosen option while it is closed. --
 <template>
   <Combobox :model-value="modelValue" nullable @update:model-value="choose">
     <div class="relative w-full" data-test="select-combobox">
+      <IconSearch
+        class="pointer-events-none absolute inset-y-0 left-2 my-auto size-5 text-green-400"
+        aria-hidden="true"
+      />
       <ComboboxInput
         :id="id"
-        class="h-10 w-full truncate rounded-sm border border-gray-400 bg-white py-1 pr-9 pl-2 text-black focus:border-green-500 focus:ring-transparent"
+        class="h-10 w-full truncate rounded-sm border border-gray-400 bg-white py-1 pr-9 pl-9 text-sm text-black focus:border-green-500 focus:ring-transparent"
         :display-value="(value) => labelOf(value as string | undefined)"
         :placeholder="placeholder"
         :aria-label="label"
@@ -83,6 +87,7 @@ import {
   ComboboxOptions,
 } from '@headlessui/vue';
 import { computed, ref } from 'vue';
+import IconSearch from '../svg/IconSearch.vue';
 import IconStrokedArrowDown from '../svg/IconStrokedArrowDown.vue';
 import { filterOptions, type ComboboxOption as Option } from './filterOptions';
 
