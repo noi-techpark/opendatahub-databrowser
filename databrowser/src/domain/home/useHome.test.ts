@@ -2,7 +2,10 @@
 //
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
-import type { MapErrorEvent, MapLayerFeature } from 'opendatahub-vue-design/map';
+import type {
+  MapErrorEvent,
+  MapLayerFeature,
+} from 'opendatahub-vue-design/map';
 import { QueryClient, VueQueryPlugin } from '@tanstack/vue-query';
 import { enableAutoUnmount, flushPromises, mount } from '@vue/test-utils';
 import { createPinia } from 'pinia';
@@ -395,4 +398,27 @@ it('looks again by distribution when a sibling switched off dissolves the merged
   await written();
   expect(home.drawn.value.layers.map(({ id }) => id)).toEqual([parking]);
   expect(home.selection.mapKey.value).toBe(`${parking}:103`);
+});
+
+it('hands the map back the key it announced, until the record it picked arrives', async () => {
+  const { home } = await mountHome(`?layers=${parking}`);
+  home.selection.announce(`${parking}:103`);
+  expect(home.selection.mapKey.value).toBe(`${parking}:103`);
+  home.selection.pickFeature(station103);
+  expect(home.selection.mapKey.value).toBe(`${parking}:103`);
+  expect(home.selection.current.value?.featureId).toBe('103');
+});
+
+it('forgets an announced key the map cannot find, and leaves the link alone', async () => {
+  const { home } = await mountHome(`?layers=${parking}`);
+  home.selection.announce(`${parking}:999`);
+  expect(home.selection.onMapError(notFound(`${parking}:999`))).toBe(false);
+  expect(home.selection.mapKey.value).toBeUndefined();
+});
+
+it('forgets an announced key when the selection is cleared', async () => {
+  const { home } = await mountHome(`?layers=${parking}`);
+  home.selection.announce(`${parking}:103`);
+  home.selection.clear();
+  expect(home.selection.mapKey.value).toBeUndefined();
 });

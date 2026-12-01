@@ -103,8 +103,9 @@ binding.follow(map);
 const live = useHomeMapLive(props.home, () => props.phone);
 const layers = useHomeMapLayers(props.home, live);
 
-// A pick arrives with `select`; the end of a selection is the map's own,
-// except the clearing that follows a record it could not find
+// A pick arrives with `select` once the map has its key back; the end of a
+// selection is the map's own, except the clearing that follows a record it
+// could not find
 let notFound = false;
 
 const onError = (event: MapErrorEvent) => {
@@ -112,7 +113,10 @@ const onError = (event: MapErrorEvent) => {
 };
 
 const onSelected = (key: string | undefined) => {
-  if (key !== undefined) return;
+  if (key !== undefined) {
+    selection.announce(key);
+    return;
+  }
   if (notFound) notFound = false;
   else selection.clear();
 };

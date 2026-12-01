@@ -411,3 +411,40 @@ it('clears the link from the notice', async () => {
   await wrapper.get('[data-test="home-selection-clear"]').trigger('click');
   expect((await written()).sel).toBeUndefined();
 });
+
+const place104 = {
+  ...station103,
+  id: '104',
+  title: 'P04 - Bozen Süd',
+  properties: { id: '104' },
+};
+
+// The map's `selected` is controlled by the page: a pin, or a place chosen
+// from the list of a cluster, is named in `update:selected`, and its record
+// follows in `select` only once the page has handed the key back
+it.each([
+  ['a single pin', station103],
+  ['a place chosen from a cluster', place104],
+])('opens the card of %s', async (_, feature) => {
+  const { wrapper, map, written } = await mountMap(`?layers=${parking}`);
+  const key = `${parking}:${feature.id}`;
+  map().vm.$emit('update:selected', key);
+  await nextTick();
+  expect(map().props('selected')).toBe(key);
+  map().vm.$emit('select', { feature });
+  expect((await written()).sel).toBe(key);
+  await nextTick();
+  expect(wrapper.find('[data-test="card"]').text()).toBe(`title of ${key}`);
+});
+
+it('returns to the list of the cluster when the card is left', async () => {
+  const { wrapper, map, written } = await mountMap(`?layers=${parking}`);
+  map().vm.$emit('update:selected', `${parking}:104`);
+  map().vm.$emit('select', { feature: place104 });
+  await written();
+  map().vm.$emit('update:selected', undefined);
+  expect((await written()).sel).toBeUndefined();
+  await nextTick();
+  expect(map().props('selected')).toBeUndefined();
+  expect(wrapper.find('[data-test="card"]').exists()).toBe(false);
+});
