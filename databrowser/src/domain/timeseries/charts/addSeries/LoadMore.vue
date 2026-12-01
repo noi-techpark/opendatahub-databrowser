@@ -31,10 +31,10 @@ read fails, it says so and asks again from where it stopped -->
 </template>
 
 <script setup lang="ts">
-import { computed, onBeforeUnmount, useTemplateRef } from 'vue';
+import { computed, useTemplateRef } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { errorReason } from '../../timeseriesErrors';
-import { usePanelFocus } from './panelFocus';
+import { useFocusHandoff } from './panelFocus';
 
 const props = withDefaults(
   defineProps<{ count: number; busy: boolean; error?: unknown }>(),
@@ -44,7 +44,6 @@ const props = withDefaults(
 const emit = defineEmits<{ more: [] }>();
 
 const { t } = useI18n();
-const focusPanel = usePanelFocus();
 const button = useTemplateRef<HTMLButtonElement>('button');
 
 const label = computed(() => {
@@ -58,10 +57,5 @@ const more = () => {
   if (!props.busy) emit('more');
 };
 
-// The last page read takes the button away
-onBeforeUnmount(() => {
-  if (button.value != null && document.activeElement === button.value) {
-    focusPanel();
-  }
-});
+useFocusHandoff(button);
 </script>

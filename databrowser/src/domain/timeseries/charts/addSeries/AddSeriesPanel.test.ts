@@ -728,6 +728,7 @@ describe('Add series, the series of a timeseries', () => {
     ]);
     expect(find('series-row-checkbox').exists()).toBe(false);
     expect(find('select-shown').attributes('disabled')).toBeDefined();
+    const opened = rowNames()[1];
     await findAll('series-row-parts')[1].trigger('click');
     await settle();
     expect(state.value).toMatchObject({
@@ -743,8 +744,9 @@ describe('Add series, the series of a timeseries', () => {
       dataType: 'number-available',
       station: undefined,
     });
-    expect(document.activeElement).toBe(find('drill-heading').element);
     expect(text('drill-heading')).toContain('number-available');
+    expect(rowNames()[1]).toBe(opened);
+    expect(document.activeElement).toBe(findAll('series-row-parts')[1].element);
   });
 
   it('reads the kind of the values past a first series without one', async () => {
@@ -1273,5 +1275,115 @@ describe('Add series, rows in steps', () => {
     await find('inactive-filter').find('input').setValue(true);
     await flushPromises();
     expect(findAll('type-item')).toHaveLength(150);
+  });
+});
+
+describe('Add series, back from the parts of a JSON series', () => {
+  const tabpanel = () => find('add-series').find('[role="tabpanel"]').element;
+  const jsonRow = (i: number, at: number) =>
+    toSeriesSummary(
+      row({
+        stype: 'MeteoStation',
+        scode: `J${String(i).padStart(3, '0')}`,
+        sname: `Station J${String(i).padStart(3, '0')}`,
+        mvalue: { predictions: [] } as unknown as number,
+        mvalidtime: apiTime(at),
+      })
+    );
+  const answerJson = (rows: ReturnType<typeof jsonRow>[]) => async () =>
+    answerOf(rows, false);
+
+  const chooseAndBack = async (rowAt: number) => {
+    tabpanel().scrollTop = 4321;
+    const button = findAll('series-row-parts')[rowAt];
+    await button.trigger('click');
+    await settle();
+    expect(find('drill-heading').exists()).toBe(true);
+    await find('drill-back').trigger('click');
+    await settle();
+  };
+
+  it('comes back to a row past the first step, mounted, focused and at its scroll', async () => {
+    api.fetchLatest.mockImplementation(
+      answerJson(Array.from({ length: 150 }, (_, i) => jsonRow(i, FRESH)))
+    );
+    ({ wrapper } = await typeView());
+    await find('group-more-fresh').trigger('click');
+    await flushPromises();
+    await chooseAndBack(120);
+    expect(findAll('series-row').length).toBeGreaterThan(120);
+    expect(document.activeElement).toBe(
+      findAll('series-row-parts')[120].element
+    );
+    expect(rowNames()[120]).toBe('Station J120');
+    expect(tabpanel().scrollTop).toBe(4321);
+  });
+
+  it('comes back to a stale row with the stale part open', async () => {
+    api.fetchLatest.mockImplementation(
+      answerJson([jsonRow(0, FRESH), jsonRow(1, YEAR_2021)])
+    );
+    ({ wrapper } = await typeView());
+    await find('group-stale-toggle').trigger('click');
+    await chooseAndBack(1);
+    expect(find('group-stale-toggle').attributes('aria-expanded')).toBe('true');
+    expect(document.activeElement).toBe(findAll('series-row-parts')[1].element);
+    expect(rowNames()[1]).toBe('Station J001');
+  });
+});
+
+describe('Add series, focus after a button that goes', () => {
+  const escapeCloses = (closed: () => number) => {
+    const before = closed();
+    vi.setSystemTime(Date.now() + 1);
+    document.activeElement!.dispatchEvent(
+      new KeyboardEvent('keydown', { key: 'Escape', bubbles: true })
+    );
+    return closed() === before + 1;
+  };
+
+  it('asks the kind of the values again on Try again, the focus kept in the panel', async () => {
+    let kindAsked = 0;
+    api.fetchLatest.mockImplementation(async (q) => {
+      if (!isKindProbe(q)) return answerOf([meteo('M1', 'Auer', FRESH)], false);
+      kindAsked += 1;
+      if (kindAsked === 1) throw new TimeseriesRequestError('invalid-range');
+      return answerOf([meteo('M1', 'Auer', FRESH)], false);
+    });
+    let closed;
+    ({ wrapper, closed } = await typeView());
+    expect(find('query-error').exists()).toBe(true);
+    expect(text('type-summary-text')).not.toContain('Loading');
+    const retry = find('query-retry');
+    (retry.element as HTMLButtonElement).focus();
+    await retry.trigger('click');
+    await settle();
+    expect(kindAsked).toBe(2);
+    expect(rowNames()).toEqual(['Auer']);
+    expect(find('add-series').element.contains(document.activeElement)).toBe(
+      true
+    );
+    expect(escapeCloses(closed)).toBe(true);
+  });
+
+  it('keeps the focus in the panel when List anyway replaces its state', async () => {
+    api.fetchStations.mockResolvedValue({
+      rows: Array.from({ length: PAGE_SIZE }, (_, i) => ({
+        ...amba,
+        scode: `T${i}`,
+      })),
+      hasMore: true,
+    });
+    let closed;
+    ({ wrapper, closed } = await mountPanel({ stationQuery: 'temp' }));
+    const list = find('too-many-list');
+    (list.element as HTMLButtonElement).focus();
+    await list.trigger('click');
+    await flushPromises();
+    expect(find('too-many').exists()).toBe(false);
+    expect(find('add-series').element.contains(document.activeElement)).toBe(
+      true
+    );
+    expect(escapeCloses(closed)).toBe(true);
   });
 });

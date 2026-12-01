@@ -16,6 +16,7 @@ region reads it out -->
   >
     <span>{{ t(`timeseries.errors.${errorReason(error)}`) }}</span>
     <button
+      ref="retry"
       type="button"
       class="ml-auto font-semibold underline"
       data-test="query-retry"
@@ -34,8 +35,10 @@ region reads it out -->
 </template>
 
 <script setup lang="ts">
+import { useTemplateRef } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { errorReason } from '../../timeseriesErrors';
+import { useFocusHandoff } from './panelFocus';
 
 withDefaults(defineProps<{ pending: boolean; error?: unknown }>(), {
   error: undefined,
@@ -44,4 +47,7 @@ withDefaults(defineProps<{ pending: boolean; error?: unknown }>(), {
 const emit = defineEmits<{ retry: [] }>();
 
 const { t } = useI18n();
+
+// A retry replaces the error, and its button, with the loading line
+useFocusHandoff(useTemplateRef<HTMLElement>('retry'));
 </script>

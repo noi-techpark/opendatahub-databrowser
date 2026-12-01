@@ -97,6 +97,7 @@ page by page, grouped by station type -->
       <SeriesGroup
         v-for="group in groups"
         :key="`${group.stype}|${stations.key.value}`"
+        :ref="(g) => rememberGroup(group.stype, g)"
         :stype="group.stype"
         :type-label="tname"
         :series="group.series"
@@ -173,7 +174,7 @@ const emit = defineEmits<{
   filters: [BrowseFilters];
   stationFilter: [text: string | undefined];
   back: [];
-  openStation: [StationTarget];
+  openStation: [StationTarget, seriesKey: string];
 }>();
 
 // Pages read by themselves before the next waits for a click: 3000 series,
@@ -276,7 +277,9 @@ const stationsOf = (rows: readonly PickableSeries[]) =>
 // A station may carry the data type in several periods, so the series
 // outnumber the stations; under Fresh only the count is of the fresh ones
 const countText = computed(() => {
-  if (view.value === 'status') return t('timeseries.charts.add.loading');
+  if (view.value === 'status') {
+    return failure.value == null ? t('timeseries.charts.add.loading') : '';
+  }
   const shown = list.visible.value;
   if (stations.hasMore.value) {
     return props.filters.freshOnly
@@ -313,19 +316,34 @@ announceResult(
 );
 
 const openStation = (series: PickableSeries) =>
-  emit('openStation', {
-    stype: series.info.ref.stype,
-    scode: series.info.ref.scode,
-  });
+  emit(
+    'openStation',
+    { stype: series.info.ref.stype, scode: series.info.ref.scode },
+    series.key
+  );
+
+interface GroupView {
+  reveal: (key: string, options?: FocusOptions) => Promise<boolean>;
+}
+const groupViews = new Map<string, GroupView>();
+// For a function ref, called with null when the group goes
+const rememberGroup = (stype: string, group: unknown) => {
+  if (group == null) groupViews.delete(stype);
+  else groupViews.set(stype, group as GroupView);
+};
 
 const setFilter = (name: 'freshOnly' | 'showInactive', on: boolean) =>
   emit('filters', { ...props.filters, [name]: on });
 
 const heading = useTemplateRef<HTMLElement>('heading');
 
+// The series a station was opened from, at its row, else the heading
 defineExpose<FocusableView>({
-  focusEntry: async (_key, options) => {
+  focusEntry: async (key, options) => {
     await nextTick();
+    const opened = series.value.find((s) => s.key === key);
+    const group = opened && groupViews.get(opened.info.ref.stype);
+    if (key != null && (await group?.reveal(key, options))) return;
     heading.value?.focus(options);
   },
 });
