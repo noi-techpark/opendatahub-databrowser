@@ -174,7 +174,7 @@ const emit = defineEmits<{
   filters: [BrowseFilters];
   stationFilter: [text: string | undefined];
   back: [];
-  openStation: [StationTarget, seriesKey: string];
+  openStation: [StationTarget, seriesKey: string, button: HTMLElement];
 }>();
 
 // Pages read by themselves before the next waits for a click: 3000 series,
@@ -315,11 +315,12 @@ announceResult(
   })
 );
 
-const openStation = (series: PickableSeries) =>
+const openStation = (series: PickableSeries, button: HTMLElement) =>
   emit(
     'openStation',
     { stype: series.info.ref.stype, scode: series.info.ref.scode },
-    series.key
+    series.key,
+    button
   );
 
 interface GroupView {

@@ -1303,7 +1303,7 @@ describe('Add series, back from the parts of a JSON series', () => {
     await settle();
   };
 
-  it('comes back to a row past the first step, mounted, focused and at its scroll', async () => {
+  it('comes back to a row past the first step, mounted and focused', async () => {
     api.fetchLatest.mockImplementation(
       answerJson(Array.from({ length: 150 }, (_, i) => jsonRow(i, FRESH)))
     );
@@ -1316,7 +1316,6 @@ describe('Add series, back from the parts of a JSON series', () => {
       findAll('series-row-parts')[120].element
     );
     expect(rowNames()[120]).toBe('Station J120');
-    expect(tabpanel().scrollTop).toBe(4321);
   });
 
   it('comes back to a stale row with the stale part open', async () => {
@@ -1385,5 +1384,70 @@ describe('Add series, focus after a button that goes', () => {
       true
     );
     expect(escapeCloses(closed)).toBe(true);
+  });
+});
+
+describe('Add series, the place of a row on the way back', () => {
+  const ROW = 50;
+  const tabpanel = () =>
+    find('add-series').find('[role="tabpanel"]').element as HTMLElement;
+  // A layout: every series row 50 px high, one under the other, in the
+  // scrolled tab panel
+  const layOut = () => {
+    const rowTop = (el: Element) => {
+      const row = el.closest('[data-test="series-row"]');
+      if (row == null) return 0;
+      const rows = [...document.querySelectorAll('[data-test="series-row"]')];
+      return rows.indexOf(row) * ROW - tabpanel().scrollTop;
+    };
+    return vi
+      .spyOn(Element.prototype, 'getBoundingClientRect')
+      .mockImplementation(function (this: Element) {
+        const top = this.getAttribute('role') === 'tabpanel' ? 0 : rowTop(this);
+        const bottom =
+          this.getAttribute('role') === 'tabpanel' ? 500 : top + ROW;
+        return { top, bottom } as DOMRect;
+      });
+  };
+  const series = (stype: string, i: number) =>
+    toSeriesSummary(
+      row({
+        stype,
+        scode: `${stype[0]}${String(i).padStart(3, '0')}`,
+        sname: `${stype} ${String(i).padStart(3, '0')}`,
+        sorigin: stype === 'MeteoStation' ? 'SIAG' : 'APPABZ',
+        mvalue: { predictions: [] } as unknown as number,
+      })
+    );
+
+  afterEach(() => vi.restoreAllMocks());
+
+  it('keeps a row where it was in view though a group above shows fewer rows again', async () => {
+    api.fetchLatest.mockResolvedValue({
+      rows: [
+        ...Array.from({ length: 150 }, (_, i) =>
+          series('EnvironmentStation', i)
+        ),
+        ...Array.from({ length: 10 }, (_, i) => series('MeteoStation', i)),
+      ],
+      hasMore: false,
+    });
+    ({ wrapper } = await typeView());
+    const layout = layOut();
+    // The group above shows all its 150 rows; the row opened is the 156th
+    await find('group-more-fresh').trigger('click');
+    await flushPromises();
+    tabpanel().scrollTop = 155 * ROW - 200;
+    await findAll('series-row-parts')[155].trigger('click');
+    await settle();
+    await find('drill-back').trigger('click');
+    await settle();
+
+    // The group above is back at 100 rows: the row is the 106th
+    const focused = document.activeElement!;
+    expect(rowNames()[105]).toBe('MeteoStation 005');
+    expect(focused).toBe(findAll('series-row-parts')[105].element);
+    expect(focused.getBoundingClientRect().top).toBe(200);
+    layout.mockRestore();
   });
 });

@@ -36,6 +36,10 @@ export const useSeriesSources = () => {
   };
 };
 
+// Pages left behind by a drill-in stay this long, so a long stay in a
+// station still comes back to the list where it was, without reading it again
+const PAGES_KEPT_MS = 30 * 60 * 1000;
+
 interface Page<T> {
   rows: T[];
   hasMore: boolean;
@@ -74,6 +78,7 @@ const usePagedQuery = <Q extends { limit?: number }, T>(
     enabled: computed(() => toValue(query) != null),
     placeholderData: keepPreviousData,
     staleTime: Infinity,
+    gcTime: PAGES_KEPT_MS,
     refetchOnWindowFocus: false,
     refetchOnMount: false,
     refetchOnReconnect: false,

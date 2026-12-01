@@ -199,6 +199,7 @@ import DataTypeStationsView from './DataTypeStationsView.vue';
 import QueryStatus from './QueryStatus.vue';
 import { providePanelFocus } from './panelFocus';
 import { provideResultStatus } from './resultStatus';
+import { offsetIn, scrollToOffset } from './scrollPlace';
 import SelectionTray from './SelectionTray.vue';
 import StationSearchView from './StationSearchView.vue';
 import StationSeriesView from './StationSeriesView.vue';
@@ -268,14 +269,18 @@ const handoffToTimeseries = () =>
 // A station opened to choose the parts of a JSON series goes back to the
 // data type it came from, at the place it was left
 let partsOrigin:
-  { station: string; series: string; scrollTop: number } | undefined;
+  { station: string; series: string; offset: number } | undefined;
 let tabJump: 'parts' | 'return' | undefined;
 
-const openStation = (station: StationTarget, series: string) => {
+const openStation = (
+  station: StationTarget,
+  series: string,
+  button: HTMLElement
+) => {
   partsOrigin = {
     station: stationTargetKey(station),
     series,
-    scrollTop: tabpanel.value?.scrollTop ?? 0,
+    offset: tabpanel.value == null ? 0 : offsetIn(tabpanel.value, button),
   };
   tabJump = 'parts';
   update({ tab: 'station', station });
@@ -384,7 +389,10 @@ const focusAfterJump = async (jump: 'parts' | 'return') => {
     await view.value?.focusEntry();
   } else {
     await view.value?.focusEntry(origin.series, { preventScroll: true });
-    tabpanel.value.scrollTop = origin.scrollTop;
+    const focused = document.activeElement;
+    if (focused instanceof HTMLElement && tabpanel.value.contains(focused)) {
+      scrollToOffset(tabpanel.value, focused, origin.offset);
+    }
   }
   keepFocusInPanel();
 };

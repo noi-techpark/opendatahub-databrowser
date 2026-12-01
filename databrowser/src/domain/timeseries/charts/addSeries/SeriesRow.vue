@@ -41,7 +41,7 @@ offers to choose its parts in its station instead -->
           type="button"
           class="font-semibold text-green-500 underline"
           data-test="series-row-parts"
-          @click="emit('parts')"
+          @click="chooseParts"
         >
           {{ t('timeseries.charts.add.chooseParts') }}
         </button>
@@ -85,7 +85,14 @@ const props = defineProps<{
   shown: boolean;
 }>();
 
-const emit = defineEmits<{ toggle: [on: boolean]; parts: [] }>();
+const emit = defineEmits<{
+  toggle: [on: boolean];
+  parts: [button: HTMLElement];
+}>();
+
+// The button goes with the event, so the list can come back to its place
+const chooseParts = (event: MouseEvent) =>
+  emit('parts', event.currentTarget as HTMLElement);
 
 const { t } = useI18n();
 

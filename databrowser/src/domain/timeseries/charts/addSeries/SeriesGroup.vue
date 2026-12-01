@@ -62,7 +62,7 @@ anew, so its steps start over -->
           :checked="selected.has(item.key)"
           :shown="isShown(item)"
           @toggle="emit('select', [item], $event)"
-          @parts="emit('parts', item)"
+          @parts="emit('parts', item, $event)"
         />
       </ul>
       <MoreRowsButton
@@ -92,7 +92,7 @@ anew, so its steps start over -->
             :checked="selected.has(item.key)"
             :shown="isShown(item)"
             @toggle="emit('select', [item], $event)"
-            @parts="emit('parts', item)"
+            @parts="emit('parts', item, $event)"
           />
         </ul>
         <MoreRowsButton
@@ -134,7 +134,7 @@ const props = defineProps<{
 
 const emit = defineEmits<{
   select: [series: readonly PickableSeries[], on: boolean];
-  parts: [series: PickableSeries];
+  parts: [series: PickableSeries, button: HTMLElement];
 }>();
 
 const { t } = useI18n();
@@ -157,6 +157,8 @@ defineExpose({
   reveal: async (key: string, options?: FocusOptions): Promise<boolean> => {
     const freshAt = fresh.value.findIndex((s) => s.key === key);
     if (freshAt >= 0) {
+      open.value = true;
+      await nextTick();
       await freshRows.reveal(freshAt, options);
       return true;
     }
