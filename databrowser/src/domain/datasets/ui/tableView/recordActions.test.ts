@@ -13,6 +13,7 @@ import {
   signedInToken,
   tableReady,
 } from '../../../../pages/__fixtures__/catalogPages';
+import accommodationList from '../../../../pages/__fixtures__/configuredBodies/accommodation-list.json';
 import { http } from '../../../../pages/__fixtures__/recordedHttp';
 import { useEditStore } from '../editView/store/editStore';
 import { useTableViewStore } from './tableViewStore';
@@ -44,6 +45,13 @@ vi.setConfig({ testTimeout: 20000 });
 const recordId = '0D502BB9-5856-4D77-8C13-D2533602B2E7';
 const labels = en.datasets.listView.viewLinks;
 
+// The first record is published on one publisher that has a push configured
+const publishedOn = (ids: string[]) => {
+  const list = JSON.parse(JSON.stringify(accommodationList));
+  list.Items[0].PublishedOn = ids;
+  http.answers['/v1/Accommodation'] = list;
+};
+
 beforeEach(() => {
   http.reset();
   http.answers['/v1/Source'] = {
@@ -64,6 +72,15 @@ beforeEach(() => {
       },
     ],
   };
+  http.answers['/v1/Publisher'] = [
+    {
+      Id: 'idm-marketplace',
+      Key: 'idm-marketplace',
+      Name: { en: 'IDM Marketplace' },
+      PushConfig: [{}],
+    },
+  ];
+  publishedOn(['idm-marketplace']);
   vi.spyOn(console, 'warn').mockImplementation(() => undefined);
   vi.spyOn(console, 'debug').mockImplementation(() => undefined);
   localStorage.clear();
@@ -152,13 +169,20 @@ describe('the row actions of the content table', () => {
     });
   });
 
-  it('pushes the record', async () => {
+  it('pushes the record to the publishers it is published on', async () => {
     const w = await openTable();
     await choose(w, labels.push.short);
-    expect(useTableViewStore().pushDialogPayload).toEqual({
+    expect(useTableViewStore().pushDialogPayload).toMatchObject({
       id: recordId,
       title: 'Push data',
-      publishers: [],
+      publishers: [{ id: 'idm-marketplace', name: 'IDM Marketplace' }],
     });
+  });
+
+  it('offers no push for a record published on no publisher with a push', async () => {
+    publishedOn([]);
+    const w = await openTable();
+    const items = (await firstRowActions(w)).map((item) => item.text());
+    expect(items).not.toContain(labels.push.short);
   });
 });

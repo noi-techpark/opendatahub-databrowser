@@ -66,20 +66,24 @@ export const useRecordActions = () => {
 
   const { publishers } = storeToRefs(usePublisherStore());
   const { openPushDialog, openSyncDialog } = useTableViewStore();
-  const push = (row: RecordActionsData) => {
+  const publishersOf = (row: RecordActionsData): Publisher[] => {
     const publishedOn = row.PublishedOn as string[] | null | undefined;
+    if (!publishedOn?.length) return [];
+    return publishers.value
+      .filter((publisher) => publishedOn.includes(publisher.id))
+      .map<Publisher>((publisher) => ({
+        id: publisher.id,
+        name: publisher.name,
+        url: publisher.buildUrl(row._Meta?.Id, row._Meta?.Type),
+      }));
+  };
+  // A record is pushed only to the publishers it is configured for
+  const canPush = (row: RecordActionsData) => publishersOf(row).length > 0;
+  const push = (row: RecordActionsData) => {
     openPushDialog({
       id: row._Meta?.Id,
       title: 'Push data',
-      publishers: publishedOn?.length
-        ? publishers.value
-            .filter((publisher) => publishedOn.includes(publisher.id))
-            .map<Publisher>((publisher) => ({
-              id: publisher.id,
-              name: publisher.name,
-              url: publisher.buildUrl(row._Meta?.Id, row._Meta?.Type),
-            }))
-        : [],
+      publishers: publishersOf(row),
     });
   };
 
@@ -97,5 +101,14 @@ export const useRecordActions = () => {
     }
   };
 
-  return { recordLocation, edit, remove, duplicate, push, canForceSync, sync };
+  return {
+    recordLocation,
+    edit,
+    remove,
+    duplicate,
+    canPush,
+    push,
+    canForceSync,
+    sync,
+  };
 };

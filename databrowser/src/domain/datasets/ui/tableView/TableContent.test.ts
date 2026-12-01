@@ -343,7 +343,7 @@ describe('TableContent', () => {
       phone(true);
       const { wrapper, router } = await render({
         recordLocation,
-        showPush: true,
+        canPush: () => true,
       });
       expect(wrapper.find('[data-test="dataset-detail-link"]').exists()).toBe(
         false

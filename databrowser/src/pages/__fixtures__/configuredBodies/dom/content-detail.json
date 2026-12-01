@@ -111,7 +111,7 @@
   "                    <path fill=\"none\" stroke=\"currentColor\" stroke-linecap=\"round\" stroke-linejoin=\"round\" stroke-width=\"1.15\" d=\"M3.16,1.82v7.05\"></path>",
   "                    <path fill=\"none\" stroke=\"currentColor\" stroke-linecap=\"round\" stroke-linejoin=\"round\" stroke-width=\"1.15\" d=\"M5.81,1.82v7.05\"></path>",
   "                    <path fill=\"none\" stroke=\"currentColor\" stroke-linecap=\"round\" stroke-linejoin=\"round\" stroke-width=\"1.15\" d=\"M8.44,1.82v7.05\"></path>",
-  "                  </svg><span class=\"ml-1 hidden text-gray-950 md:flex\">Attributes</span>",
+  "                  </svg><span class=\"ml-1 hidden text-gray-950 md:flex\">Columns</span>",
   "                </button>",
   "              </div>",
   "            </div>",

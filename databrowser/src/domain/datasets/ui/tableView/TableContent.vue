@@ -117,7 +117,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
               :show-delete="showDelete"
               :show-duplicate="showDuplicate"
               :show-force-sync="canForceSync(row.data as RecordActionsData)"
-              :show-push="showPush"
+              :show-push="canPush(row.data as RecordActionsData)"
               :row-actions="rowActions"
               @edit="emit('edit', row.recordId)"
               @delete="emit('delete', row.recordId)"
@@ -172,7 +172,7 @@ const props = withDefaults(
     showEdit?: boolean;
     showDelete?: boolean;
     showDuplicate?: boolean;
-    showPush?: boolean;
+    canPush?: (row: RecordActionsData) => boolean;
     canForceSync?: (row: RecordActionsData) => boolean;
     rowActions?: RowAction[];
     // A row selected from outside, such as a pin on a map beside the table;
@@ -185,7 +185,7 @@ const props = withDefaults(
     showEdit: false,
     showDelete: false,
     showDuplicate: false,
-    showPush: false,
+    canPush: () => false,
     canForceSync: () => false,
     rowActions: () => [],
     selectedRecordId: undefined,
@@ -275,9 +275,12 @@ const hasRowActions = computed(
     props.showEdit ||
     props.showDelete ||
     props.showDuplicate ||
-    props.showPush ||
     props.rowActions.length > 0 ||
-    rows.value.some((row) => props.canForceSync(row.data as RecordActionsData))
+    rows.value.some(
+      (row) =>
+        props.canPush(row.data as RecordActionsData) ||
+        props.canForceSync(row.data as RecordActionsData)
+    )
 );
 
 // A row that is its own link leaves the column nothing to hold but actions
