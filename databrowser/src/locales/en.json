@@ -786,7 +786,6 @@
       "full": "The charts hold at most {max} series.",
       "chartN": "Chart {n}",
       "every": "every {period}",
-      "forecast": "Forecast",
       "seriesMenu": "Actions for {label}",
       "moveTo": "Move to chart {n}",
       "moveToNew": "Move to a new chart",
@@ -816,6 +815,7 @@
         "back": "Back to {level}",
         "breadcrumb": "Where you are",
         "loading": "Loading …",
+        "retry": "Try again",
         "showMore": "Show {count} more",
         "stationSearch": "Search by station name or code",
         "typeSearch": "Search by timeseries name or description",
@@ -868,11 +868,11 @@
           "clearDistributions": "Clear distributions",
           "done": "Done",
           "freshOnly": "Fresh only (last value within 24 h)",
+          "freshOnlyInside": "Fresh only (last value within 24 h; applies inside a station or timeseries)",
           "showInactive": "Show not active stations",
           "chip": {
             "stationType": "Station type: {value}",
             "distribution": "Distribution: {value}",
-            "freshOnly": "Fresh only",
             "showInactive": "Including not active stations"
           },
           "removeChip": "Remove filter {filter}"
@@ -896,19 +896,19 @@
           "groupStale": "{count} stale",
           "groupSelected": "{count} selected",
           "legend": "{stype} stations with {type}",
-          "selectGroup": "Select all {count} loaded {stype} stations",
+          "selectGroup": "Select all {count} loaded {stype} series",
           "toggleGroup": "Show or hide the {stype} stations"
         },
         "staleHidden": "no stale series hidden | 1 stale series hidden by Fresh only | {count} stale series hidden by Fresh only",
         "showStale": "Show them",
         "clear": "Clear",
         "selectedOf": "{selected} of {count} selected",
-        "select": "Select {series}",
         "shown": "On a chart",
         "markers": {
           "stale": "stale",
           "inactive": "not active",
-          "uncataloged": "not in the catalog"
+          "uncataloged": "not in the catalog",
+          "forecast": "forecast"
         },
         "time": {
           "unknown": "no time",

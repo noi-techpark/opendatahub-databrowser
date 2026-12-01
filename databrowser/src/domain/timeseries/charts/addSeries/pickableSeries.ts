@@ -52,7 +52,12 @@ export const pickableSeriesOf = (
   now: number
 ): PickableSeries[] =>
   summaries.flatMap((summary) => {
-    const source = resolveSource(sources, summary.ref.stype, summary.origin);
+    const source = resolveSource(sources, {
+      stype: summary.ref.stype,
+      scode: summary.ref.scode,
+      sorigin: summary.origin,
+      sactive: summary.stationActive,
+    });
     const info = seriesInfo(summary.ref, summary);
     if (info.kind !== 'json') return [pickable(info, summary, source, now)];
     return listLeaves([summary.value]).leaves.map((leaf) =>
@@ -87,7 +92,11 @@ export interface StationTypeGroup {
   series: PickableSeries[];
 }
 
-/** Series grouped by station type, the types and the stations in name order. */
+/**
+ * Series grouped by station type, the types in name order and in each group
+ * the fresh series before the stale, then by station name. The API cannot
+ * order by time, and its own order starts with stations long silent.
+ */
 export const groupByStationType = (
   series: readonly PickableSeries[]
 ): StationTypeGroup[] => {
@@ -101,6 +110,10 @@ export const groupByStationType = (
     .sort(([a], [b]) => a.localeCompare(b))
     .map(([stype, items]) => ({
       stype,
-      series: items.sort((a, b) => a.stationName.localeCompare(b.stationName)),
+      series: items.sort(
+        (a, b) =>
+          Number(a.freshness.stale) - Number(b.freshness.stale) ||
+          a.stationName.localeCompare(b.stationName)
+      ),
     }));
 };

@@ -37,6 +37,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
           data-test="charts-rail"
         >
           <ButtonCustom
+            ref="addButton"
             class="flex w-full items-center justify-center gap-2"
             :size="Size.sm"
             :disabled="keys.length >= MAX_SERIES"
@@ -153,6 +154,8 @@ SPDX-License-Identifier: AGPL-3.0-or-later
         :panels="state.panels"
         :shown="keys"
         :unit-of="unitOf"
+        :session="addSeriesSession"
+        :opener="addButton?.$el"
         @update="setAddSeries"
         @add="addSeries"
         @close="setAddSeries(null)"
@@ -162,7 +165,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 </template>
 
 <script setup lang="ts">
-import { ref } from 'vue';
+import { ref, useTemplateRef, type ComponentPublicInstance } from 'vue';
 import { useI18n } from 'vue-i18n';
 import ButtonCustom from '@/components/button/ButtonCustom.vue';
 import { Size, Variant } from '@/components/button/types';
@@ -177,6 +180,7 @@ import RangePicker from '../ui/RangePicker.vue';
 import ChartsPanel from './ChartsPanel.vue';
 import ChartsSeriesCard from './ChartsSeriesCard.vue';
 import AddSeriesPanel from './addSeries/AddSeriesPanel.vue';
+import { useAddSeriesSession } from './addSeries/addSeriesSession';
 import { emptyAddSeries } from './addSeries/addSeriesUrlState';
 import type { PanelView, RailCard } from './chartsPanels';
 import { useChartsPage } from './useChartsPage';
@@ -210,6 +214,9 @@ const {
 } = useChartsPage();
 
 const railOpen = ref(false);
+
+const addSeriesSession = useAddSeriesSession();
+const addButton = useTemplateRef<ComponentPublicInstance>('addButton');
 
 const openAddSeries = () =>
   setAddSeries(addSeriesState.value ?? emptyAddSeries());

@@ -53,7 +53,7 @@ fresh only and not active stations, with a chip to remove each one set -->
       />
       <CheckboxCustom
         :model-value="filters.freshOnly"
-        :label="t('timeseries.charts.add.filters.freshOnly')"
+        :label="t('timeseries.charts.add.filters.freshOnlyInside')"
         data-test="fresh-filter"
         @update:model-value="emit('update', { ...filters, freshOnly: $event })"
       />

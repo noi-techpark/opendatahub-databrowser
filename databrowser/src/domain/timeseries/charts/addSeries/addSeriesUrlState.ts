@@ -21,6 +21,10 @@ export interface StationTarget {
   scode: string;
 }
 
+/** A station as the address and the lists key it. */
+export const stationTargetKey = (station: StationTarget): string =>
+  `${station.stype}:${station.scode}`;
+
 export interface BrowseFilters {
   stype?: string;
   distributions: string[];
@@ -99,7 +103,7 @@ export const encodeAddSeries = (
   if (state.tab === 'timeseries') out['a.tab'] = 'ts';
   set('a.q', state.stationQuery);
   set('a.tq', state.typeQuery);
-  set('a.s', state.station && `${state.station.stype}:${state.station.scode}`);
+  set('a.s', state.station && stationTargetKey(state.station));
   set('a.t', state.dataType);
   set('a.sq', state.stationFilter);
   set('a.type', filters.stype);

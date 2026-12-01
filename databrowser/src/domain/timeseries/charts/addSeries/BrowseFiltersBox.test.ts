@@ -47,9 +47,18 @@ describe('BrowseFiltersBox', () => {
     });
     const toggle = wrapper.get('[data-test="filters-toggle"]');
     expect(toggle.attributes('aria-expanded')).toBe('false');
-    expect(toggle.text()).toContain('Filters 2');
+    expect(toggle.text()).toContain('Filters 1');
     await toggle.trigger('click');
     expect(toggle.attributes('aria-expanded')).toBe('true');
+  });
+
+  it('shows Fresh only as a choice for inside a station or timeseries, never as a chip of the list', async () => {
+    wrapper = mountBox({ freshOnly: true });
+    expect(wrapper.find('[data-test="filter-chip"]').exists()).toBe(false);
+    expect(wrapper.get('[data-test="filters-toggle"]').text()).toBe('Filters');
+    expect(wrapper.get('[data-test="fresh-filter"]').text()).toContain(
+      'applies inside a station or timeseries'
+    );
   });
 
   it('shows a chip per filter set, each removing only itself', async () => {
@@ -132,5 +141,24 @@ describe('BrowseFiltersBox', () => {
       wrapper.find('[data-test="distribution-filter-options"]').exists()
     ).toBe(false);
     expect(reachedPanel).toBe(false);
+    expect(document.activeElement).toBe(
+      wrapper.get('[data-test="distribution-filter"]').element
+    );
+  });
+
+  it('hands the focus back to its button on Done', async () => {
+    wrapper = mountBox();
+    await wrapper.get('[data-test="filters-toggle"]').trigger('click');
+    await wrapper.get('[data-test="distribution-filter"]').trigger('click');
+    await wrapper.vm.$nextTick();
+    expect(document.activeElement).toBe(
+      wrapper.get('input[type="search"]').element
+    );
+    await wrapper
+      .get('[data-test="distribution-filter-done"]')
+      .trigger('click');
+    expect(document.activeElement).toBe(
+      wrapper.get('[data-test="distribution-filter"]').element
+    );
   });
 });

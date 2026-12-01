@@ -2,11 +2,11 @@
 //
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
-import { QueryClient, VueQueryPlugin } from '@tanstack/vue-query';
+import { focusManager, QueryClient, VueQueryPlugin } from '@tanstack/vue-query';
 import { flushPromises } from '@vue/test-utils';
 import { createApp, ref } from 'vue';
 import { createI18n } from 'vue-i18n';
-import { describe, expect, it, vi } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 
 const api = vi.hoisted(() => ({
   fetchStations: vi.fn(),
@@ -24,7 +24,12 @@ import {
   useStationSeries,
 } from './useAddSeriesQueries';
 
-const inApp = <T>(setup: () => T): T => {
+const inApp = <T>(
+  setup: () => T,
+  queryClient = new QueryClient({
+    defaultOptions: { queries: { retry: false } },
+  })
+): T => {
   let result!: T;
   const app = createApp({
     setup() {
@@ -33,11 +38,7 @@ const inApp = <T>(setup: () => T): T => {
     },
   });
   app.use(createI18n({ legacy: false, locale: 'en' }));
-  app.use(VueQueryPlugin, {
-    queryClient: new QueryClient({
-      defaultOptions: { queries: { retry: false } },
-    }),
-  });
+  app.use(VueQueryPlugin, { queryClient });
   app.mount(document.createElement('div'));
   return result;
 };
@@ -72,6 +73,36 @@ describe('useStationSearch', () => {
     expect(api.fetchStations.mock.calls.map(([q]) => q.offset)).toEqual([0, 2]);
     expect(search.rows.value.map((s) => s.scode)).toEqual(['a', 'b', 'c']);
     expect(search.hasMore.value).toBe(false);
+  });
+});
+
+describe('the paged queries', () => {
+  afterEach(() => {
+    vi.useRealTimers();
+    focusManager.setFocused(undefined);
+  });
+
+  it('read no page again on window focus or on a second mount, though stale', async () => {
+    vi.useFakeTimers({ toFake: ['Date'] });
+    api.fetchStations.mockReset();
+    api.fetchStations
+      .mockResolvedValueOnce({ rows: [station('a')], hasMore: true })
+      .mockResolvedValue({ rows: [station('b')], hasMore: false });
+    const queryClient = new QueryClient();
+    const query = { stype: '*', where: 'x', limit: 1 };
+    const search = inApp(() => useStationSearch(ref(query)), queryClient);
+    await flushPromises();
+    await search.loadMore();
+    await flushPromises();
+    expect(api.fetchStations).toHaveBeenCalledTimes(2);
+
+    vi.setSystemTime(Date.now() + 10 * 60_000);
+    focusManager.setFocused(false);
+    focusManager.setFocused(true);
+    const again = inApp(() => useStationSearch(ref(query)), queryClient);
+    await flushPromises();
+    expect(api.fetchStations).toHaveBeenCalledTimes(2);
+    expect(again.rows.value.map((s) => s.scode)).toEqual(['a', 'b']);
   });
 });
 
