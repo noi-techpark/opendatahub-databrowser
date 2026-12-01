@@ -11,9 +11,16 @@ SPDX-License-Identifier: AGPL-3.0-or-later
     <div
       class="flex h-full flex-col items-start gap-x-8 gap-y-4 text-lg text-gray-900 md:h-9 md:flex-row md:items-center"
     >
-      <HeaderLink to="/charts" data-test="menu-charts">
-        {{ t('header.menu.charts') }}
-      </HeaderLink>
+      <!-- As in the header of every Open Data Hub app: the datasets are found
+      in discovery, which is its own app beside this one -->
+      <a
+        :href="discoveryUrl"
+        :class="classes"
+        class="flex items-center gap-2 no-underline"
+        data-test="menu-datasets"
+      >
+        {{ t('header.menu.datasets') }}
+      </a>
       <HeaderLink to="/about">
         {{ t('header.menu.about') }}
       </HeaderLink>
@@ -58,6 +65,8 @@ import { useI18n } from 'vue-i18n';
 import DownloadMenu from '../../components/download/DownloadMenu.vue';
 import HeaderExternalLink from '../../components/header/HeaderExternalLink.vue';
 import HeaderLink from '../../components/header/HeaderLink.vue';
+import { classes } from '../../components/header/styles';
+import { discoveryUrl } from '../../config/utils';
 import ExternalLink from '../../components/link/ExternalLink.vue';
 import MenuUserSection from '../../domain/auth/MenuUserSection.vue';
 import { useDownloadStore } from '../../domain/download/downloadStore';

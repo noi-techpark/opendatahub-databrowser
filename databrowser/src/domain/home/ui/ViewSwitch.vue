@@ -33,7 +33,7 @@ import ButtonLink from '@/components/button/ButtonLink.vue';
 import { Size, Variant } from '@/components/button/types';
 import { useViewSwitchStore, type SwitchView } from '../viewSwitchStore';
 
-const views: SwitchView[] = ['map', 'charts'];
+const views: SwitchView[] = ['map', 'charts', 'table'];
 
 const { t } = useI18n();
 

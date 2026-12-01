@@ -5,7 +5,10 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 -->
 
 <template>
-  <div class="flex h-screen flex-col overflow-y-auto">
+  <!-- The page fills the visible window and scrolls inside itself, never the
+  window. It is positioned, so absolutely placed content, as a visually
+  hidden table, scrolls with it rather than lengthening the window -->
+  <div class="relative flex h-dvh flex-col overflow-y-auto">
     <AppHeader
       :is-menu-open="isMenuOpen"
       class="relative z-20"
@@ -14,7 +17,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
     <slot></slot>
     <AppFooter v-if="showAppFooter" />
     <div
-      class="absolute z-10 w-full bg-black/60"
+      class="fixed inset-x-0 top-0 z-10 bg-black/60"
       :class="isMenuOpen ? 'h-full' : 'h-0'"
     ></div>
   </div>

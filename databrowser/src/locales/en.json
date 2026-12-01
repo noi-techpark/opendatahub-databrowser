@@ -20,8 +20,7 @@
       "datasets": "Datasets",
       "about": "About",
       "howTo": "How To",
-      "contact": "Contact",
-      "charts": "Charts"
+      "contact": "Contact"
     },
     "hero": {
       "loading": {
@@ -747,6 +746,10 @@
       "label": "Area",
       "remove": "Remove the area filter",
       "hint": "Only records inside this area are shown"
+    },
+    "pick": {
+      "title": "No distribution chosen yet",
+      "hint": "Pick a distribution below to see its records as a table. Search by a dataset, a distribution or its id."
     }
   },
   "timeseries": {
@@ -1083,7 +1086,8 @@
     "viewSwitch": {
       "label": "View",
       "map": "Map",
-      "charts": "Charts"
+      "charts": "Charts",
+      "table": "Table"
     }
   },
   "live": {

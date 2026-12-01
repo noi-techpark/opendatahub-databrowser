@@ -14,8 +14,7 @@ charts on a desktop, a bottom sheet on a phone -->
     role="dialog"
     :aria-labelledby="titleId"
     tabindex="-1"
-    class="fixed inset-x-0 bottom-0 z-30 flex h-[85dvh] flex-col rounded-t-2xl bg-white shadow-[0_-4px_16px_rgba(0,0,0,0.18)] outline-none md:sticky md:top-0 md:z-auto md:h-[calc(100dvh-var(--panel-top))] md:w-[28rem] md:shrink-0 md:self-start md:rounded-none md:border-l md:border-gray-300 md:shadow-none"
-    :style="{ '--panel-top': `${Math.max(0, top)}px` }"
+    class="fixed inset-x-0 bottom-0 z-30 flex h-[85dvh] flex-col rounded-t-2xl bg-white shadow-[0_-4px_16px_rgba(0,0,0,0.18)] outline-none md:static md:z-auto md:h-auto md:w-[28rem] md:shrink-0 md:self-stretch md:rounded-none md:border-l md:border-gray-300 md:shadow-none"
     data-test="add-series"
     @keydown.esc="emit('close')"
   >
@@ -171,7 +170,7 @@ charts on a desktop, a bottom sheet on a phone -->
 </template>
 
 <script setup lang="ts">
-import { useElementBounding, useIntervalFn, useNow } from '@vueuse/core';
+import { useIntervalFn, useNow } from '@vueuse/core';
 import {
   computed,
   nextTick,
@@ -317,11 +316,6 @@ const moveTab = async (by: -1 | 1) => {
 const root = useTemplateRef<HTMLElement>('root');
 const tabpanel = useTemplateRef<HTMLElement>('tabpanel');
 const view = useTemplateRef<FocusableView>('view');
-
-// The drawer sticks to the top of the window but starts below the header, so
-// its height is what is left of the window under its top, which keeps the
-// tray in view while the list scrolls
-const { top } = useElementBounding(root);
 
 onMounted(() => root.value?.focus());
 onBeforeUnmount(() => props.opener?.focus());

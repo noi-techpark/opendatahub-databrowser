@@ -96,6 +96,11 @@ export async function homeRouter(query = '') {
       { path: '/', name: HomePageName, component: blank },
       { path: '/charts', name: ChartsPageName, component: blank },
       {
+        path: '/catalog/distributions',
+        name: CatalogPage.PICK,
+        component: blank,
+      },
+      {
         path: '/catalog/distributions/:distributionId',
         name: CatalogPage.TABLE,
         component: blank,

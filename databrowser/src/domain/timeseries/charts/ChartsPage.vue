@@ -13,9 +13,14 @@ SPDX-License-Identifier: AGPL-3.0-or-later
     >
       <slot name="switch" />
     </div>
-    <div class="flex flex-1 flex-col md:flex-row" data-test="charts-page">
+    <!-- The page fills the window below the header: each column scrolls in
+    itself, so the drawer and its tray stay in view -->
+    <div
+      class="flex min-h-0 flex-1 flex-col md:flex-row"
+      data-test="charts-page"
+    >
       <aside
-        class="border-b border-gray-300 md:w-72 md:shrink-0 md:border-r md:border-b-0"
+        class="shrink-0 border-b border-gray-300 max-md:max-h-[50%] max-md:overflow-y-auto md:w-72 md:overflow-y-auto md:border-r md:border-b-0"
         :aria-label="t('timeseries.charts.rail')"
       >
         <button
@@ -61,7 +66,10 @@ SPDX-License-Identifier: AGPL-3.0-or-later
         </div>
       </aside>
 
-      <main class="flex min-w-0 flex-1 flex-col bg-gray-50">
+      <main
+        class="flex min-h-0 min-w-0 flex-1 flex-col overflow-y-auto bg-gray-50"
+        data-test="charts-main"
+      >
         <div
           class="flex flex-wrap items-start gap-3 border-b border-gray-300 bg-white px-3 py-2 md:px-4"
         >

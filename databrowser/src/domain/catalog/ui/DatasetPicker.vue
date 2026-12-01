@@ -19,6 +19,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
           t('catalog.picker.search')
         }}</span>
         <input
+          ref="search"
           v-model="searchTerm"
           type="search"
           class="h-11 rounded-sm border border-lightgray px-3"
@@ -170,6 +171,8 @@ import { revealInList } from './revealInList';
 const props = defineProps<{
   currentDatasetId?: string;
   currentDistributionId?: string;
+  // Puts the focus in the search once the datasets are listed
+  autofocus?: boolean;
 }>();
 
 const emit = defineEmits<{ (event: 'opened', distributionId: string): void }>();
@@ -186,6 +189,15 @@ const language = useUserSettings().getUserSettingRef(
 
 const searchTerm = ref('');
 const list = useTemplateRef<HTMLElement>('list');
+const search = useTemplateRef<HTMLInputElement>('search');
+
+watch(
+  search,
+  (input) => {
+    if (props.autofocus) input?.focus();
+  },
+  { immediate: true }
+);
 const noMatches: ReadonlySet<string> = new Set();
 
 const visible = computed(() =>
