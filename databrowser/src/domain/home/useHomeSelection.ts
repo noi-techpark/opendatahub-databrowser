@@ -2,9 +2,12 @@
 //
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
-import type { MapErrorEvent, MapLayerFeature } from 'opendatahub-vue-design/map';
+import type {
+  MapErrorEvent,
+  MapLayerFeature,
+} from 'opendatahub-vue-design/map';
 import type { UrlState } from 'opendatahub-vue-design/url-state/vue';
-import { computed, shallowRef, type Ref } from 'vue';
+import { computed, ref, shallowRef, type Ref } from 'vue';
 import type { homeUrl } from './homeUrlState';
 import type { Entry } from './search';
 import { entrySelection, type HomeSelection } from './selection';
@@ -35,6 +38,12 @@ export function useHomeSelection(
   const link = computed(() => url.state.value.sel);
   const picked = shallowRef<HomeSelection>();
   const chosen = shallowRef<HomeSelection>();
+  /**
+   * The key the map named for a pick whose record it has not sent yet. The
+   * map's `selected` is controlled by the page, so it takes the key it asked
+   * for only when handed back, and sends its `select` once it has it.
+   */
+  const announced = ref<string>();
 
   const { pickedKey, tried, live, keys, missed, offMap } = useSelectionMapKeys(
     link,
@@ -50,9 +59,15 @@ export function useHomeSelection(
   const { pinLayer, pinKey } = useSelectionPin(link, offMap, current);
 
   /** `selected` of the map. */
-  const mapKey = computed(() =>
-    link.value == null ? undefined : (pinKey.value ?? keys.value[tried.value])
+  const mapKey = computed(
+    () =>
+      announced.value ??
+      (link.value == null
+        ? undefined
+        : (pinKey.value ?? keys.value[tried.value]))
   );
+
+  const announce = (key: string) => (announced.value = key);
 
   /**
    * The map gave up on `mapKey`: the next key of a merged layer is tried,
@@ -62,6 +77,10 @@ export function useHomeSelection(
   function onMapError(event: MapErrorEvent) {
     if (event.code !== 'selection-not-found' || event.message !== mapKey.value)
       return false;
+    if (announced.value != null) {
+      announced.value = undefined;
+      return false;
+    }
     tried.value += 1;
     return true;
   }
@@ -84,6 +103,7 @@ export function useHomeSelection(
   }
 
   function pickFeature(feature: MapLayerFeature) {
+    announced.value = undefined;
     if (feature.layerId === selectionLayerId) return;
     picked.value = {
       distributionId: distributionOf(feature),
@@ -102,6 +122,7 @@ export function useHomeSelection(
   }
 
   function selectEntry(entry: Entry) {
+    announced.value = undefined;
     const selection = entrySelection(entry);
     chosen.value = selection;
     url.set({
@@ -115,7 +136,10 @@ export function useHomeSelection(
     });
   }
 
-  const clear = () => url.set({ sel: undefined });
+  function clear() {
+    announced.value = undefined;
+    url.set({ sel: undefined });
+  }
 
   return {
     current,
@@ -124,6 +148,7 @@ export function useHomeSelection(
     unavailable,
     pinLayer,
     onMapError,
+    announce,
     pickFeature,
     selectEntry,
     clear,
