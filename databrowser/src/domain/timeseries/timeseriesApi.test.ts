@@ -31,7 +31,13 @@ vi.mock('axios', async (importOriginal) => {
 
 import {
   andWhere,
+  dataTypePairsUrl,
   dataTypesUrl,
+  equals,
+  fetchDataTypePairs,
+  fetchStations,
+  matchText,
+  stationsUrl,
   fetchDataTypes,
   fetchHistory,
   fetchHistoryPage,
@@ -163,11 +169,70 @@ describe('latestUrl', () => {
     ).toBe(`${BASE}/A%20B/x%2Fy%20z/latest?limit=-1`);
   });
 
+  it('selects the fields a request names', () => {
+    expect(
+      decodeURIComponent(
+        latestUrl({
+          scope: all('*'),
+          filters: { types: ['air-temperature'] },
+          select: ['stype', 'scode', 'mvalidtime'],
+          limit: 50,
+        })
+      )
+    ).toBe(
+      `${BASE}/*/air-temperature/latest?select=stype,scode,mvalidtime&limit=50`
+    );
+  });
+
   it('builds the latest of one station', () => {
     expect(stationLatestUrl(parking, '113')).toBe(
       `${BASE}/ParkingStation/*/latest?where=${encodeURIComponent(
         'scode.in.("113")'
       )}&limit=-1`
+    );
+  });
+});
+
+describe('stationsUrl', () => {
+  it('searches stations across station types by a filter, selected and paged', () => {
+    expect(
+      decodeURIComponent(
+        stationsUrl({
+          stype: '*',
+          where: matchText(['sname', 'scode'], ' laurin '),
+          limit: 50,
+          offset: 50,
+        })
+      )
+    ).toBe(
+      `${BASE}/*?select=stype,scode,sname,sorigin,sactive&where=or(sname.ire."laurin",scode.ire."laurin")&limit=50&offset=50`
+    );
+  });
+
+  it('lists the stations of one type without a filter', () => {
+    expect(stationsUrl({ stype: 'MeteoStation', limit: 50 })).toBe(
+      `${BASE}/MeteoStation?select=${encodeURIComponent(
+        'stype,scode,sname,sorigin,sactive'
+      )}&limit=50`
+    );
+  });
+});
+
+describe('matchText and equals', () => {
+  it('writes one field bare and several in or(), the text escaped', () => {
+    // The regular expression is escaped, then the quoted value's backslashes
+    expect(matchText(['sname'], 'a.b')).toBe(String.raw`sname.ire."a\\.b"`);
+    expect(matchText(['sname', 'scode'], '^105')).toBe(
+      String.raw`or(sname.ire."\\^105",scode.ire."\\^105")`
+    );
+    expect(equals('scode', 'say "x"')).toBe(String.raw`scode.eq."say \"x\""`);
+  });
+});
+
+describe('dataTypePairsUrl', () => {
+  it('asks once for every pair of station type and data type, selected', () => {
+    expect(decodeURIComponent(dataTypePairsUrl())).toBe(
+      `${BASE}/*/*?select=stype,tname,tdescription,tunit,ttype&limit=-1`
     );
   });
 });
@@ -319,6 +384,35 @@ describe('requests', () => {
       'ParkingStation~103~occupied~300',
     ]);
     expect(transport.urls).toEqual([`${BASE}/ParkingStation/*/latest?limit=2`]);
+  });
+
+  it('reads a page of stations and says when another may follow', async () => {
+    const rows = [
+      {
+        stype: 'ParkingStation',
+        scode: '105',
+        sname: 'P05 - Laurin',
+        sorigin: 'FAMAS',
+        sactive: true,
+      },
+    ];
+    respondWith({ data: { offset: 0, limit: 1, data: rows } });
+    expect(await fetchStations({ stype: '*', limit: 1 })).toEqual({
+      rows,
+      hasMore: true,
+    });
+    respondWith({ data: { offset: 0, limit: 50, data: rows } });
+    expect((await fetchStations({ stype: '*', limit: 50 })).hasMore).toBe(
+      false
+    );
+  });
+
+  it('reads the data type pairs as the API sends them', async () => {
+    const pairs = [
+      { stype: 'MeteoStation', tname: 'air-temperature', tunit: '°C' },
+    ];
+    respondWith({ data: { offset: 0, limit: -1, data: pairs } });
+    expect(await fetchDataTypePairs()).toEqual(pairs);
   });
 
   it('has no next page after a short one or with limit -1', async () => {

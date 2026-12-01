@@ -38,6 +38,7 @@ const distribution = (
   mediaType: 'application/zip',
   nature: 'static',
   lifecycle: 'supported',
+  providers: [],
   closed: false,
   accessURL: `https://example.org/${id}`,
   health: 'reachable',

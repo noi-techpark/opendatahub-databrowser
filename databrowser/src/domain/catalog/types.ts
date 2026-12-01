@@ -47,6 +47,7 @@ export interface DistributionSummary {
   mediaType: string;
   nature: CatalogNature;
   lifecycle: CatalogLifecycle;
+  providers: CatalogProvider[];
   closed: boolean;
   accessURL: string;
   health: string;

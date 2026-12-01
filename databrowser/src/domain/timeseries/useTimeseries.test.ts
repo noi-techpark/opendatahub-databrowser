@@ -56,7 +56,7 @@ const seriesRef = {
 };
 
 describe('query keys', () => {
-  it('latest keys carry the scope, filters, where, offset and limit', () => {
+  it('latest keys carry the scope, filters, where, offset, limit and select', () => {
     expect(latestQueryKey({ scope: parking })).toEqual([
       'timeseries',
       'latest',
@@ -64,6 +64,7 @@ describe('query keys', () => {
       {},
       null,
       0,
+      null,
       null,
     ]);
     expect(
@@ -82,6 +83,7 @@ describe('query keys', () => {
       'sactive.eq.true',
       200,
       -1,
+      null,
     ]);
   });
 

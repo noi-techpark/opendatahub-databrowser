@@ -31,6 +31,7 @@ export const latestQueryKey = (query: LatestQuery) => [
   query.where ?? null,
   query.offset ?? 0,
   query.limit ?? null,
+  query.select ?? null,
 ];
 
 const stationLatestQueryKey = (scope: SeriesScope, scode: string) => [

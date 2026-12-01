@@ -81,6 +81,7 @@ const toSummary = (value: Distribution): DistributionSummary => ({
   mediaType: value.mediaType,
   nature: value.nature,
   lifecycle: value.lifecycle,
+  providers: value.providers,
   closed: false,
   accessURL: value.accessURL,
   health: 'reachable',
