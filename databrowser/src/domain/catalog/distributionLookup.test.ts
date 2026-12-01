@@ -23,6 +23,7 @@ const distribution = (
   mediaType: 'application/json',
   nature: 'static',
   lifecycle: 'supported',
+  providers: [],
   closed: false,
   accessURL,
   health: 'reachable',

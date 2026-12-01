@@ -8,7 +8,11 @@ import type { DistributionSummary } from '../catalog/types';
 import map from './__fixtures__/map-distributions.json';
 import { isPastedUrl, resolvePastedUrl } from './resolveUrl';
 
-const items = catalog.items as DistributionSummary[];
+// The snapshot predates the providers of a summary; no test here reads them
+const items: DistributionSummary[] = catalog.items.map((item) => ({
+  ...(item as Omit<DistributionSummary, 'providers'>),
+  providers: [],
+}));
 
 const feeds = map.items as DistributionSummary[];
 

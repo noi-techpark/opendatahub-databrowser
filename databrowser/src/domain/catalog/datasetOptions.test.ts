@@ -33,6 +33,7 @@ const distribution = (
   mediaType: 'application/json',
   nature,
   lifecycle,
+  providers: [],
   closed: false,
   accessURL: `https://tourism.api.opendatahub.com/v1/${standard.entity}`,
   health: 'reachable',

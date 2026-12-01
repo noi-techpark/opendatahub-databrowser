@@ -58,6 +58,8 @@ export interface LatestQuery {
   offset?: number;
   // -1 reads every row
   limit?: number;
+  // The fields each row carries; all, metadata included, when unset
+  select?: readonly string[];
 }
 
 const quote = (value: string) =>
@@ -68,6 +70,17 @@ const escapeRegExp = (text: string) =>
   text.replace(/[\\^$.|?*+()[\]{}]/g, '\\$&');
 
 const searchFields = ['sname', 'tname', 'tdescription'];
+
+/** A field equal to a text. */
+export const equals = (field: string, value: string): string =>
+  `${field}.eq.${quote(value)}`;
+
+/** Case-insensitive text found in any of the fields. */
+export const matchText = (fields: readonly string[], text: string): string => {
+  const pattern = quote(escapeRegExp(text.trim()));
+  const clauses = fields.map((field) => `${field}.ire.${pattern}`);
+  return clauses.length === 1 ? clauses[0] : `or(${clauses.join(',')})`;
+};
 
 // and() of the clauses that are set, a single one bare
 export const andWhere = (
@@ -92,10 +105,7 @@ export const whereClause = (
     clauses.push(`sname.ire.${quote(escapeRegExp(filters.q.trim()))}`);
   }
   if (filters.search?.trim()) {
-    const pattern = quote(escapeRegExp(filters.search.trim()));
-    clauses.push(
-      `or(${searchFields.map((field) => `${field}.ire.${pattern}`).join(',')})`
-    );
+    clauses.push(matchText(searchFields, filters.search));
   }
   if (filters.active != null) {
     clauses.push(`sactive.eq.${filters.active}`);
@@ -142,12 +152,14 @@ export const latestUrl = ({
   where,
   offset = 0,
   limit = DEFAULT_PAGE_SIZE,
+  select,
 }: LatestQuery): string => {
   const types = filters.types?.length
     ? filters.types.map(encodeURIComponent).join(',')
     : '*';
   return `${typePath(scope.stype)}/${types}/latest${scopedQuery(scope, {
     where: andWhere(whereClause(filters), where),
+    select: select?.join(','),
     limit,
     offset: offset > 0 ? offset : undefined,
   })}`;
@@ -356,3 +368,77 @@ export const fetchDataTypes = async (
     (a.description ?? a.tname).localeCompare(b.description ?? b.tname)
   );
 };
+
+/** A station as a search across station types lists it. */
+export interface StationRow {
+  stype: string;
+  scode: string;
+  sname?: string;
+  sorigin?: string;
+  sactive?: boolean;
+}
+
+export interface StationQuery {
+  // A station type, or every one with '*'
+  stype: string;
+  where?: string;
+  offset?: number;
+  limit: number;
+}
+
+const STATION_FIELDS = ['stype', 'scode', 'sname', 'sorigin', 'sactive'];
+
+export const stationsUrl = ({
+  stype,
+  where,
+  offset = 0,
+  limit,
+}: StationQuery): string =>
+  `${typePath(stype)}${scopedQuery(
+    { stype, fixed: {} },
+    {
+      select: STATION_FIELDS.join(','),
+      where,
+      limit,
+      offset: offset > 0 ? offset : undefined,
+    }
+  )}`;
+
+export interface StationPage {
+  rows: StationRow[];
+  // No total exists: a full page may be followed by another
+  hasMore: boolean;
+}
+
+export const fetchStations = async (
+  query: StationQuery,
+  signal?: AbortSignal
+): Promise<StationPage> => {
+  const page = await get<ApiPage<StationRow>>(stationsUrl(query), signal);
+  return {
+    rows: page.data,
+    hasMore: page.limit > 0 && page.data.length >= page.limit,
+  };
+};
+
+/** A data type as one station type carries it. */
+export interface DataTypePair {
+  stype: string;
+  tname: string;
+  tdescription?: string;
+  tunit?: string;
+  ttype?: string;
+}
+
+// Every (station type, data type) pair, one row each; about 600 rows and
+// 75 KB, the whole vocabulary of data types
+export const dataTypePairsUrl = (): string =>
+  `${typePath('*')}/*${scopedQuery(
+    { stype: '*', fixed: {} },
+    { select: 'stype,tname,tdescription,tunit,ttype', limit: -1 }
+  )}`;
+
+export const fetchDataTypePairs = async (
+  signal?: AbortSignal
+): Promise<DataTypePair[]> =>
+  (await get<ApiPage<DataTypePair>>(dataTypePairsUrl(), signal)).data;
