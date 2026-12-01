@@ -1,0 +1,276 @@
+<!--
+SPDX-FileCopyrightText: NOI Techpark <digital@noi.bz.it>
+
+SPDX-License-Identifier: AGPL-3.0-or-later
+-->
+
+<!-- Add series: two entry points, by station and by timeseries, each a list
+that drills into its series; filters that narrow and never gate; a tray that
+keeps the selection across both. A drawer beside the charts on a desktop, a
+bottom sheet on a phone -->
+<template>
+  <aside
+    ref="root"
+    role="dialog"
+    :aria-labelledby="titleId"
+    tabindex="-1"
+    class="fixed inset-x-0 bottom-0 z-30 flex h-[85dvh] flex-col rounded-t-2xl bg-white shadow-[0_-4px_16px_rgba(0,0,0,0.18)] outline-none md:sticky md:top-0 md:z-auto md:h-[calc(100dvh-var(--panel-top))] md:w-[28rem] md:shrink-0 md:self-start md:rounded-none md:border-l md:border-gray-300 md:shadow-none"
+    :style="{ '--panel-top': `${Math.max(0, top)}px` }"
+    data-test="add-series"
+    @keydown.esc="emit('close')"
+  >
+    <div
+      class="mx-auto mt-2 h-1 w-10 rounded-full bg-gray-300 md:hidden"
+      aria-hidden="true"
+    ></div>
+    <header
+      class="flex items-center gap-2 rounded-t-2xl px-4 py-2 md:rounded-none md:bg-gray-50 md:py-3"
+    >
+      <h2 :id="titleId" class="text-lg font-semibold">
+        {{ t('timeseries.charts.add.title') }}
+      </h2>
+      <button
+        type="button"
+        class="ml-auto flex size-8 items-center justify-center rounded-sm hover:bg-gray-100"
+        :aria-label="t('timeseries.charts.add.close')"
+        data-test="add-series-close"
+        @click="emit('close')"
+      >
+        <IconClose class="size-5" aria-hidden="true" />
+      </button>
+    </header>
+
+    <div
+      role="tablist"
+      :aria-label="t('timeseries.charts.add.tabs')"
+      class="flex border-b border-gray-250"
+      @keydown.left.prevent="moveTab(-1)"
+      @keydown.right.prevent="moveTab(1)"
+    >
+      <button
+        v-for="tab in TABS"
+        :id="`${tabsId}-${tab}`"
+        :key="tab"
+        :ref="(el) => (tabButtons[tab] = el as HTMLButtonElement)"
+        type="button"
+        role="tab"
+        :aria-selected="state.tab === tab"
+        :aria-controls="`${tabsId}-panel`"
+        :tabindex="state.tab === tab ? 0 : -1"
+        class="-mb-px min-h-11 flex-1 border-b-[3px] px-2 py-2.5 font-semibold hover:bg-gray-50"
+        :class="
+          state.tab === tab
+            ? 'border-green-500 text-green-500'
+            : 'border-transparent text-gray-700'
+        "
+        :data-test="`add-series-tab-${tab}`"
+        @click="update({ tab })"
+      >
+        {{ t(TAB_LABELS[tab]) }}
+      </button>
+    </div>
+
+    <div
+      :id="`${tabsId}-panel`"
+      ref="tabpanel"
+      role="tabpanel"
+      :aria-labelledby="`${tabsId}-${state.tab}`"
+      tabindex="-1"
+      class="min-h-0 flex-1 overflow-y-auto overscroll-contain outline-none"
+    >
+      <QueryStatus
+        v-if="sourcesPending || sourcesError != null"
+        :pending="sourcesPending"
+        :error="sourcesError"
+      />
+      <template v-else-if="state.tab === 'station'">
+        <StationSeriesView
+          v-if="state.station != null"
+          :station="state.station"
+          :filters="state.filters"
+          :sources="sources"
+          :now="now.getTime()"
+          :shown-series-keys="shownSeriesKeys"
+          :selection="selection"
+          @filters="update({ filters: $event })"
+          @back="update({ station: undefined })"
+        />
+        <StationSearchView
+          v-else
+          :text="state.stationQuery"
+          :filters="state.filters"
+          :sources="sources"
+          @search="update({ stationQuery: $event })"
+          @filters="update({ filters: $event })"
+          @open="update({ station: $event })"
+          @handoff="
+            update({
+              tab: 'timeseries',
+              typeQuery: state.stationQuery,
+              dataType: undefined,
+            })
+          "
+        />
+      </template>
+      <template v-else>
+        <DataTypeStationsView
+          v-if="state.dataType != null"
+          :tname="state.dataType"
+          :station-filter="state.stationFilter"
+          :filters="state.filters"
+          :sources="sources"
+          :now="now.getTime()"
+          :shown-series-keys="shownSeriesKeys"
+          :selection="selection"
+          @filters="update({ filters: $event })"
+          @station-filter="update({ stationFilter: $event })"
+          @back="update({ dataType: undefined, stationFilter: undefined })"
+        />
+        <DataTypeListView
+          v-else
+          :text="state.typeQuery"
+          :filters="state.filters"
+          :sources="sources"
+          @search="update({ typeQuery: $event })"
+          @filters="update({ filters: $event })"
+          @open="update({ dataType: $event })"
+          @handoff="
+            update({
+              tab: 'station',
+              stationQuery: state.typeQuery,
+              station: undefined,
+            })
+          "
+        />
+      </template>
+    </div>
+
+    <SelectionTray
+      :series="selection.series.value"
+      :panels="panels"
+      :unit-of="unitOf"
+      :target="state.target"
+      @remove="selection.remove"
+      @clear="selection.clear"
+      @target="update({ target: $event })"
+      @add="emit('add', selection.take(), state.target)"
+    />
+    <p
+      class="sr-only"
+      role="status"
+      aria-live="polite"
+      data-test="add-series-live"
+    >
+      {{ t('timeseries.charts.add.live', selection.series.value.length) }}
+    </p>
+  </aside>
+</template>
+
+<script setup lang="ts">
+import { useElementBounding, useIntervalFn, useNow } from '@vueuse/core';
+import {
+  computed,
+  nextTick,
+  onMounted,
+  useId,
+  useTemplateRef,
+  watch,
+} from 'vue';
+import { useI18n } from 'vue-i18n';
+import IconClose from '@/components/svg/IconClose.vue';
+import { parseChartKey } from '../../chartKey';
+import type { ChartPanel } from '../../chartsUrlState';
+import type { PlacedSeries, PlacementTarget, UnitOf } from '../../placement';
+import { seriesKey } from '../../seriesKey';
+import type { AddSeriesState, AddSeriesTab } from './addSeriesUrlState';
+import DataTypeListView from './DataTypeListView.vue';
+import DataTypeStationsView from './DataTypeStationsView.vue';
+import QueryStatus from './QueryStatus.vue';
+import SelectionTray from './SelectionTray.vue';
+import StationSearchView from './StationSearchView.vue';
+import StationSeriesView from './StationSeriesView.vue';
+import { useSeriesSources } from './useAddSeriesQueries';
+import { useSeriesSelection } from './useSeriesSelection';
+
+const props = defineProps<{
+  state: AddSeriesState;
+  panels: readonly ChartPanel[];
+  // Chart keys on the charts already
+  shown: readonly string[];
+  unitOf: UnitOf;
+}>();
+
+const emit = defineEmits<{
+  update: [AddSeriesState];
+  add: [series: PlacedSeries[], target: PlacementTarget];
+  close: [];
+}>();
+
+const { t } = useI18n();
+
+const TABS: readonly AddSeriesTab[] = ['station', 'timeseries'];
+const TAB_LABELS: Record<AddSeriesTab, string> = {
+  station: 'timeseries.charts.add.byStation',
+  timeseries: 'timeseries.charts.add.byTimeseries',
+};
+
+// Ages are shown in minutes at the finest
+const now = useNow({
+  scheduler: (tick) => useIntervalFn(tick, 60_000),
+});
+
+// Every list names its series by distribution, so the catalog comes first
+const {
+  sources,
+  isPending: sourcesPending,
+  error: sourcesError,
+} = useSeriesSources();
+const selection = useSeriesSelection();
+
+const shownSeriesKeys = computed(
+  () =>
+    new Set(
+      props.shown.flatMap((key) => {
+        const entry = parseChartKey(key);
+        return entry == null ? [] : [seriesKey(entry.ref)];
+      })
+    )
+);
+
+const update = (patch: Partial<AddSeriesState>) =>
+  emit('update', { ...props.state, ...patch });
+
+const titleId = useId();
+const tabsId = useId();
+const tabButtons: Partial<Record<AddSeriesTab, HTMLButtonElement>> = {};
+
+const moveTab = async (by: -1 | 1) => {
+  const next =
+    TABS[(TABS.indexOf(props.state.tab) + by + TABS.length) % TABS.length];
+  update({ tab: next });
+  await nextTick();
+  tabButtons[next]?.focus();
+};
+
+const root = useTemplateRef<HTMLElement>('root');
+const tabpanel = useTemplateRef<HTMLElement>('tabpanel');
+
+// The drawer sticks to the top of the window but starts below the header, so
+// its height is what is left of the window under its top, which keeps the
+// tray in view while the list scrolls
+const { top } = useElementBounding(root);
+
+onMounted(() => root.value?.focus());
+
+// A drill-in or a step back replaces the list the focus was in
+watch(
+  () => {
+    const { station, dataType } = props.state;
+    return `${station?.stype}:${station?.scode}|${dataType}`;
+  },
+  async () => {
+    await nextTick();
+    tabpanel.value?.focus();
+  }
+);
+</script>

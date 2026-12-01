@@ -63,9 +63,36 @@ type Row = { scode: string; tname: string; mperiod: number } & Record<
 const recorded = fixture<{ data: Row[] }>('parking-station-record.json').data;
 
 const rowsOf: Record<string, Row[]> = {
-  A: recorded,
-  B: recorded.map((row) => ({ ...row, scode: '900', sname: 'B garage' })),
+  A: recorded.map((row) => ({ ...row, sorigin: 'A' })),
+  B: recorded.map((row) => ({
+    ...row,
+    scode: '900',
+    sname: 'B garage',
+    sorigin: 'B',
+  })),
 };
+
+// A station across station types, as a search by name or code lists it
+const stationsOf = (origin: string) => [
+  ...new Map(
+    rowsOf[origin].map((row) => [
+      row.scode,
+      {
+        stype: 'ParkingStation',
+        scode: row.scode,
+        sname: row.sname,
+        sorigin: origin,
+        sactive: true,
+      },
+    ])
+  ).values(),
+];
+
+// One station's series, asked by its code alone: the origin that holds it
+const stationRows = (scode: string) =>
+  Object.values(rowsOf)
+    .flat()
+    .filter((row) => row.scode === scode);
 
 const matching = (rows: Row[], where: string, types: string) =>
   rows.filter(
@@ -78,8 +105,15 @@ const matching = (rows: Row[], where: string, types: string) =>
 const answer = (url: URL): unknown => {
   const where = url.searchParams.get('where') ?? '';
   const origin = /sorigin\.eq\.(\w+)/.exec(where)?.[1];
+  const station = /^scode\.eq\."([^"]+)"$/.exec(where)?.[1];
+  const [, , , stype, types, at] = url.pathname.split('/');
+  if (stype === '*' && types == null && origin != null) {
+    return { offset: 0, limit: 50, data: stationsOf(origin) };
+  }
+  if (station != null && at === 'latest') {
+    return { offset: 0, limit: -1, data: stationRows(station) };
+  }
   if (origin == null) return undefined;
-  const [, , , , types, at] = url.pathname.split('/');
   // The station list of the inventory is the recorded one
   if (types == null) return undefined;
   const rows = matching(rowsOf[origin] ?? [], where, types);

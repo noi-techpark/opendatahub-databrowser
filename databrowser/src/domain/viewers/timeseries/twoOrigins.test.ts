@@ -97,18 +97,18 @@ describe('two origins of one station type', () => {
     expect(other.find('[data-test="series-page"]').exists()).toBe(false);
   });
 
-  it('picks series of the chosen distribution and names them with it', async () => {
+  it('lists the stations of a chosen distribution and names their series with it', async () => {
     const w = await openPage(`/charts?tb=add&a.d=${B}`);
-    await settle(
-      (w) => w.findAll('[data-test="charts-picker-item"]').length > 0
-    );
-    expect(decoded().some((url) => url.includes('where=sorigin.eq.B'))).toBe(
-      true
-    );
-    await w
-      .find('[data-test="charts-picker-item"] input[type="checkbox"]')
-      .setValue(true);
-    await w.find('[data-test="charts-picker-add"]').trigger('click');
+    await settle((w) => w.findAll('[data-test="station-item"]').length > 0);
+    expect(
+      decoded().some((url) =>
+        url.includes('and(stype.eq."ParkingStation",sorigin.eq.B)')
+      )
+    ).toBe(true);
+    await w.find('[data-test="station-item"]').trigger('click');
+    await settle((w) => w.findAll('[data-test="series-row"]').length > 0);
+    await w.find('[data-test="select-all"]').trigger('click');
+    await w.find('[data-test="tray-add"]').trigger('click');
     await settle(
       () => decodeChartsState(router.currentRoute.value.query).panels.length > 0
     );
