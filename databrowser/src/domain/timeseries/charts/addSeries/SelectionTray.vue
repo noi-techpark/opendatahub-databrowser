@@ -81,10 +81,11 @@ and Add -->
             aria-hidden="true"
           />
         </button>
-        <span
-          class="min-w-0 flex-1 text-xs text-gray-700"
-          data-test="tray-units"
-          >{{ unitsText }}</span
+        <span class="min-w-0 flex-1 text-xs text-gray-700"
+          ><span data-test="tray-units">{{ unitsText }}</span
+          ><span v-if="shownCount > 0" class="block" data-test="tray-shown">{{
+            t('timeseries.charts.add.tray.alreadyShown', shownCount)
+          }}</span></span
         >
         <button
           type="button"
@@ -134,7 +135,7 @@ import { Size } from '@/components/button/types';
 import SelectCustom from '@/components/select/SelectCustom.vue';
 import ChevronRight from '@/components/svg/ChevronRight.vue';
 import IconClose from '@/components/svg/IconClose.vue';
-import { MAX_SERIES, type ChartPanel } from '../../chartsUrlState';
+import type { ChartPanel } from '../../chartsUrlState';
 import type { PlacementTarget, UnitOf } from '../../placement';
 import type { PickableSeries } from './pickableSeries';
 import { destinationsOf, unitShares, type Destination } from './selection';
@@ -169,8 +170,7 @@ const destinations = computed(() =>
 );
 
 const destinationText = (d: Destination) => {
-  if (d.kind === 'full')
-    return t('timeseries.charts.add.tray.full', { max: MAX_SERIES });
+  if (d.kind === 'shown') return t('timeseries.charts.add.tray.shown');
   return d.opened
     ? t('timeseries.charts.add.tray.toNewChart', { n: d.index + 1 })
     : t('timeseries.charts.add.tray.toChart', { n: d.index + 1 });
@@ -199,16 +199,36 @@ const plan = computed(() =>
   })
 );
 
+// Series on a chart already are not added again
+const shownCount = computed(
+  () =>
+    [...destinations.value.values()].filter((d) => d.kind === 'shown').length
+);
+
 const unitsText = computed(() => {
-  const charts = new Set(
-    [...destinations.value.values()].flatMap((d) =>
-      d.kind === 'chart' ? [d.index] : []
-    )
-  );
+  const charts = [
+    ...new Map(
+      [...destinations.value.values()].flatMap((d) =>
+        d.kind === 'chart' ? [[d.index, d] as const] : []
+      )
+    ).values(),
+  ];
+  const adding = destinations.value.size - shownCount.value;
+  // Into one chart, all of them: that chart, not the units
+  if (charts.length === 1 && props.target !== 'auto') {
+    const [only] = charts;
+    return t(
+      only.opened
+        ? 'timeseries.charts.add.tray.allToNewChart'
+        : 'timeseries.charts.add.tray.allToChart',
+      { n: only.index + 1, count: adding },
+      adding
+    );
+  }
   const units = plan.value
     .map((p) => `${p.unitText} ${p.series.length}`)
     .join(' · ');
-  return `${units} ${t('timeseries.charts.add.tray.toCharts', charts.size)}`;
+  return `${units} ${t('timeseries.charts.add.tray.toCharts', charts.length)}`;
 });
 
 const targetOptions = computed(() => [

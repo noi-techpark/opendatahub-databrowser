@@ -48,17 +48,6 @@ SPDX-License-Identifier: AGPL-3.0-or-later
       <span class="text-sm font-semibold">{{
         t('viewers.timeseries.series.selected', { count: selected.length })
       }}</span>
-      <span
-        v-if="selected.length > MAX_SERIES"
-        class="text-xs text-gray-700"
-        data-test="series-selection-cap"
-        >{{
-          t('viewers.timeseries.series.firstOf', {
-            max: MAX_SERIES,
-            count: selected.length,
-          })
-        }}</span
-      >
       <ButtonCustom
         :variant="Variant.ghost"
         :size="Size.xs"
@@ -96,7 +85,6 @@ import TableContent from '../../../datasets/ui/tableView/TableContent.vue';
 import { computeRecordRows } from '../../../datasets/ui/tableView/load/tableRows';
 import { RecordLocation } from '../../../datasets/ui/tableView/types';
 import { chartsLocation } from '../../../timeseries/chartsRoute';
-import { MAX_SERIES } from '../../../timeseries/chartsUrlState';
 import { SeriesSummary } from '../../../timeseries/rows';
 import { placedSeriesOf } from '../../../timeseries/seriesInfo';
 import { parseSeriesKey } from '../../../timeseries/seriesKey';

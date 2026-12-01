@@ -61,6 +61,7 @@ const answerHistories = () => {
       offset: 0,
       limit: -1,
       data: values.map((mvalue, i) => ({
+        scode: '105',
         mvalidtime: new Date(NOW - (2 - i) * 3_600_000).toISOString(),
         mvalue,
       })),
@@ -140,21 +141,18 @@ describe('the /charts route', () => {
     ]);
   });
 
-  it('says how many were sent when more than the charts hold', () => {
-    const many = Array.from({ length: 20 }, (_, i) => ({
+  it('places every series it is handed, however many', () => {
+    const many = Array.from({ length: 99 }, (_, i) => ({
       key: seriesKey(ref(`t${i}`)),
       distribution: 'parking-stations.sbb.timeseries',
       kind: 'number' as const,
       unit: '',
     }));
     const resolved = router.resolve(chartsLocation(many));
-    expect(resolved.query.of).toBe('20');
+    expect(resolved.query.of).toBeUndefined();
     expect(
       decodeChartsState(resolved.query).panels.flatMap((p) => p.keys)
-    ).toHaveLength(16);
-    expect(router.resolve(chartsLocation(many.slice(0, 16))).query.of).toBe(
-      undefined
-    );
+    ).toHaveLength(99);
   });
 
   it('keeps its address through the legacy route guard', async () => {
@@ -314,19 +312,6 @@ describe('the charts page', () => {
       stype: 'ParkingStation',
       scode: '105',
     });
-  });
-
-  it('says it shows the first 16 of the series sent, until dismissed', async () => {
-    const w = await openPage(
-      `${chartsUrl([{ id: 'a', keys: [occupied] }])}&of=20`
-    );
-    await settle((w) => w.find('[data-test="charts-capped"]').exists());
-    expect(w.find('[data-test="charts-capped"]').text()).toContain(
-      'first 16 of the 20 series'
-    );
-    await w.find('[data-test="charts-capped"] button').trigger('click');
-    await settle((w) => !w.find('[data-test="charts-capped"]').exists());
-    expect(router.currentRoute.value.query.of).toBeUndefined();
   });
 
   it('keeps the values row setting in the address, off by default', async () => {

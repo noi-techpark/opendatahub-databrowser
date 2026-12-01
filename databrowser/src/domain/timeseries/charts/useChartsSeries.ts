@@ -12,8 +12,12 @@ import { seriesInfo } from '../seriesInfo';
 import { findSeriesDistribution } from '../seriesDistributions';
 import { baseRef, SeriesRef, seriesKey } from '../seriesKey';
 import { SeriesScope } from '../seriesScope';
-import { useSeriesHistories, useStationsLatest } from '../useTimeseries';
+import { createLimiter } from '../requestBatches';
+import { useBatchedHistories, useBatchedLatest } from './useBatchedSeries';
 import { useSeriesDistributions } from './useSeriesDistributions';
+
+// Requests of the charts page in flight at once
+const CONCURRENT_REQUESTS = 4;
 
 interface Entry extends ChartEntry {
   key: string;
@@ -127,25 +131,28 @@ export const useChartsSeries = (
       scode: e.ref.scode,
     }))
   );
-  const latest = useStationsLatest(stations);
+  // One limit for every request of the page, so its history and its latest
+  // values together never ask more than a few at once
+  const limit = createLimiter(CONCURRENT_REQUESTS);
+  const latest = useBatchedLatest(stations, limit);
   // A series is drawn once its latest value says it is not JSON, or once
   // its station could not be read
   const settled = computed(
     () =>
       new Set(
         stations.value
-          .filter((_, i) => latest.value[i]?.isPending === false)
+          .filter(({ key }) => latest.value.get(key)?.isPending === false)
           .map(({ key }) => key)
       )
   );
   const summaries = computed(() => {
     const byStation = new Map<string, Map<string, SeriesSummary>>();
-    stations.value.forEach(({ key }, i) => {
+    for (const { key } of stations.value) {
       byStation.set(
         key,
-        new Map((latest.value[i]?.data ?? []).map((s) => [s.key, s]))
+        new Map((latest.value.get(key)?.data ?? []).map((s) => [s.key, s]))
       );
-    });
+    }
     return byStation;
   });
   const infos = computed(
@@ -171,10 +178,7 @@ export const useChartsSeries = (
         infos.value.get(e.key)?.kind !== 'json'
     )
   );
-  const histories = useSeriesHistories(drawn, range);
-  const historyOf = computed(
-    () => new Map(drawn.value.map((e, i) => [e.key, histories.value[i]]))
-  );
+  const historyOf = useBatchedHistories(drawn, range, limit);
 
   return {
     keys,

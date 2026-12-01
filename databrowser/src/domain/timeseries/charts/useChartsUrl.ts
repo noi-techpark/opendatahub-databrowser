@@ -6,7 +6,7 @@ import { watchDebounced } from '@vueuse/core';
 import { computed, ref, watch } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
 import { provideChartCursor } from 'opendatahub-vue-design';
-import { ChartsPageName, decodeSent, sentQuery } from '../chartsRoute';
+import { ChartsPageName } from '../chartsRoute';
 import {
   ChartsState,
   decodeChartsState,
@@ -28,7 +28,6 @@ const sameState = (a: ChartsState, b: ChartsState) =>
 export interface ChartsWrite {
   state?: ChartsState;
   addSeries?: AddSeriesState | null;
-  sent?: number;
   valueRow?: boolean;
 }
 
@@ -70,7 +69,6 @@ export const useChartsUrl = () => {
           ? addSeriesState.value
           : (next.addSeries ?? undefined)
       ),
-      ...sentQuery(next.sent ?? 0),
       ...((next.valueRow ?? valueRow.value) ? { [VALUE_ROW_KEY]: '1' } : {}),
     };
     return (replace ? router.replace : router.push)({
@@ -96,7 +94,6 @@ export const useChartsUrl = () => {
     state,
     addSeriesState,
     valueRow,
-    sent: computed(() => decodeSent(route.query)),
     write,
   };
 };

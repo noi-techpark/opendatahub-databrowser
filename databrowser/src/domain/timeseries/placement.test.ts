@@ -3,7 +3,7 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
 import { describe, expect, it } from 'vitest';
-import { ChartPanel, MAX_PER_PANEL, MAX_SERIES } from './chartsUrlState';
+import { ChartPanel } from './chartsUrlState';
 import {
   addPanel,
   moveSeries,
@@ -100,12 +100,23 @@ describe('placeSeries', () => {
     ).toEqual([...panels, { id: 'c', keys: [k('x'), k('y')] }]);
   });
 
-  it('opens another chart when one is full, and stops at the page limit', () => {
-    const many = Array.from({ length: 20 }, (_, i) => num(k(`k${i}`), '%'));
-    const panels = placeSeries([], many, unitOf);
-    expect(panels.map((p) => p.keys.length)).toEqual([
-      MAX_PER_PANEL,
-      MAX_SERIES - MAX_PER_PANEL,
+  it('places every series asked, however many: one chart per unit', () => {
+    const many = [
+      ...Array.from({ length: 99 }, (_, i) => num(k(`t${i}`), '°C')),
+      ...Array.from({ length: 30 }, (_, i) => num(k(`w${i}`), 'm/s')),
+    ];
+    const panels = placeSeries([], many, () => undefined);
+    expect(panels.map((p) => p.keys.length)).toEqual([99, 30]);
+  });
+
+  it('puts all the series into one new chart with new, whatever their units', () => {
+    const many = Array.from({ length: 99 }, (_, i) =>
+      i % 2 ? num(k(`t${i}`), '°C') : num(k(`w${i}`), 'm/s')
+    );
+    const panels = placeSeries([{ id: 'a', keys: [occ] }], many, unitOf, 'new');
+    expect(panels.map((p) => [p.id, p.keys.length])).toEqual([
+      ['a', 1],
+      ['b', 99],
     ]);
   });
 });
@@ -134,6 +145,14 @@ describe('panel operations', () => {
       { id: 'c', keys: ['free'] },
     ]);
     expect(moveSeries(panels, 'free', 'z')).toEqual(panels);
+  });
+
+  it('moves a series into a chart of any size', () => {
+    const big: ChartPanel[] = [
+      { id: 'a', keys: ['x'] },
+      { id: 'b', keys: Array.from({ length: 120 }, (_, i) => `k${i}`) },
+    ];
+    expect(moveSeries(big, 'x', 'b')[1].keys).toHaveLength(121);
   });
 
   it('adds, removes and shifts charts', () => {

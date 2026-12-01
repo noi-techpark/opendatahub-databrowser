@@ -2,12 +2,7 @@
 //
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
-import {
-  ChartPanel,
-  MAX_PER_PANEL,
-  MAX_SERIES,
-  nextPanelId,
-} from './chartsUrlState';
+import { ChartPanel, nextPanelId } from './chartsUrlState';
 
 // A series sent to the charts: `key` is its chart key, the series key with
 // the distribution that holds it
@@ -26,33 +21,28 @@ export type UnitOf = (key: string) => string | undefined;
 // Where added series go: by the rules, into one chart, or into a new one
 export type PlacementTarget = 'auto' | 'new' | { panel: string };
 
-const count = (panels: readonly ChartPanel[]) =>
-  panels.reduce((n, p) => n + p.keys.length, 0);
-
-const hasRoom = (panel: ChartPanel) => panel.keys.length < MAX_PER_PANEL;
-
 const autoPanel = (
   panels: ChartPanel[],
   series: PlacedSeries,
   unitOf: UnitOf
 ): ChartPanel | undefined => {
   if (series.kind === 'number') {
-    const sameUnit = panels.find(
-      (p) => hasRoom(p) && p.keys.some((key) => unitOf(key) === series.unit)
+    const sameUnit = panels.find((p) =>
+      p.keys.some((key) => unitOf(key) === series.unit)
     );
     if (sameUnit != null) return sameUnit;
   } else {
     const last = panels.at(-1);
-    if (last != null && last.keys.length > 0 && hasRoom(last)) return last;
+    if (last != null && last.keys.length > 0) return last;
   }
   return panels.find((p) => p.keys.length === 0);
 };
 
 /**
- * Adds series to the charts. A number joins the chart that already shows its
- * unit, text joins the last chart as a state band, and otherwise a series
- * fills the first empty chart or opens a new one. A key already shown stays
- * where it is, and the page holds at most MAX_SERIES.
+ * Adds series to the charts, as many as asked. A number joins the chart that
+ * already shows its unit, text joins the last chart as a state band, and
+ * otherwise a series fills the first empty chart or opens a new one; with
+ * 'new' all go into one new chart. A key already shown stays where it is.
  */
 export const placeSeries = (
   panels: readonly ChartPanel[],
@@ -73,12 +63,12 @@ export const placeSeries = (
   };
 
   for (const series of added) {
-    if (shown.has(series.key) || count(next) >= MAX_SERIES) continue;
+    if (shown.has(series.key)) continue;
     let panel: ChartPanel | undefined;
     if (target === 'new') {
-      panel = opened != null && hasRoom(opened) ? opened : (opened = open());
+      panel = opened ??= open();
     } else if (target !== 'auto') {
-      panel = next.find((p) => p.id === target.panel && hasRoom(p));
+      panel = next.find((p) => p.id === target.panel);
     }
     panel ??= autoPanel(next, series, unitOfAny) ?? open();
     panel.keys.push(series.key);
@@ -100,10 +90,7 @@ export const moveSeries = (
   key: string,
   to: string | 'new'
 ): ChartPanel[] => {
-  const target = panels.find((p) => p.id === to);
-  if (to !== 'new' && (target == null || !hasRoom(target))) {
-    return [...panels];
-  }
+  if (to !== 'new' && !panels.some((p) => p.id === to)) return [...panels];
   const next = removeSeries(panels, key);
   if (to === 'new') {
     return [...next, { id: nextPanelId(next), keys: [key] }];

@@ -40,16 +40,12 @@ SPDX-License-Identifier: AGPL-3.0-or-later
             ref="addButton"
             class="flex w-full items-center justify-center gap-2"
             :size="Size.sm"
-            :disabled="keys.length >= MAX_SERIES"
             data-test="charts-add-series"
             @click="openAddSeries"
           >
             <IconAdd class="size-4" />
             {{ t('timeseries.charts.addSeries') }}
           </ButtonCustom>
-          <p v-if="keys.length >= MAX_SERIES" class="text-xs text-gray-700">
-            {{ t('timeseries.charts.full', { max: MAX_SERIES }) }}
-          </p>
           <ul class="flex flex-col gap-2">
             <ChartsSeriesCard
               v-for="card in cards"
@@ -108,18 +104,6 @@ SPDX-License-Identifier: AGPL-3.0-or-later
           {{ t('timeseries.range.clamped') }}
         </p>
 
-        <p
-          v-if="sent != null"
-          role="status"
-          class="mx-3 mt-3 flex items-center gap-3 bg-hint-warning-secondary px-3 py-2 text-sm md:mx-4"
-          data-test="charts-capped"
-        >
-          {{ t('timeseries.charts.firstOf', { max: MAX_SERIES, count: sent }) }}
-          <button type="button" class="ml-auto underline" @click="dismissSent">
-            {{ t('timeseries.charts.dismiss') }}
-          </button>
-        </p>
-
         <div
           v-if="panels.length === 0"
           class="m-3 rounded-sm border border-dashed border-gray-400 bg-white p-6 text-center md:m-4"
@@ -175,7 +159,6 @@ import ToggleCustom from '@/components/toggle/ToggleCustom.vue';
 import IconStrokedArrowDown from '@/components/svg/IconStrokedArrowDown.vue';
 import AppLayout from '@/layouts/AppLayout.vue';
 import { computeCatalogRecordLocation } from '../../catalog/catalogLocation';
-import { MAX_PER_PANEL, MAX_SERIES } from '../chartsUrlState';
 import RangePicker from '../ui/RangePicker.vue';
 import ChartsPanel from './ChartsPanel.vue';
 import ChartsSeriesCard from './ChartsSeriesCard.vue';
@@ -194,8 +177,6 @@ const {
   range,
   selection,
   clamped,
-  sent,
-  dismissSent,
   valueRow,
   setValueRow,
   presets,
@@ -224,7 +205,7 @@ const openAddSeries = () =>
 const moveTargetsOf = (card: RailCard) =>
   state.value.panels
     .map((panel, index) => ({ id: panel.id, index, size: panel.keys.length }))
-    .filter((p) => p.id !== card.panelId && p.size < MAX_PER_PANEL);
+    .filter((p) => p.id !== card.panelId);
 
 // The series' record in the distribution that holds it
 const inspectLocation = (card: RailCard) =>

@@ -34,6 +34,8 @@ export interface PanelView {
   failed: string[];
   // JSON series, drawn only by their leaves
   notDrawn: string[];
+  // Asks again for what failed, when something did
+  retry?: () => void;
   pinned: ChartPinned;
 }
 
@@ -42,6 +44,8 @@ export interface SeriesHistory {
   isPending: boolean;
   error: unknown;
   data?: HistoryPoint[];
+  // Asks again for the request that holds it
+  retry?: () => void;
 }
 
 /** What the panels and the rail are made of. */
@@ -113,6 +117,8 @@ const panelView = (
       `${info.label}, ${info.stationName ?? info.ref.scode}: ${model.errorText(error)}`
     );
   let lastError: unknown;
+  // Series of one request fail together: each request is asked again once
+  const retries = new Set<() => void>();
   for (const key of panel.keys) {
     const info = model.infos.get(key);
     if (info == null) continue;
@@ -138,6 +144,7 @@ const panelView = (
     if (history.error != null) {
       lastError = history.error;
       fail(info, history.error);
+      if (history.retry != null) retries.add(history.retry);
       continue;
     }
     const points = history.data ?? [];
@@ -153,6 +160,9 @@ const panelView = (
       unit: info.unit,
       points,
     });
+  }
+  if (retries.size > 0) {
+    view.retry = () => retries.forEach((retry) => retry());
   }
   if (view.series.length === 0 && lastError != null) {
     view.error = model.errorText(lastError);

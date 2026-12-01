@@ -4,18 +4,20 @@
 
 import { parseSelectionToken, RangeSelection, selectionToken } from './ranges';
 import { entryKey, parseChartKey } from './chartKey';
+import { decodeKeyRun, encodeKeyRuns } from './chartKeyRuns';
 import { baseRef, parseSeriesKey, sameSeries, seriesKey } from './seriesKey';
 
 // The whole charts page lives in the address:
-//   v=1&p=a:<key>,<key>&p=b:&t=3d&x=1764158400000
-// p: one per chart, `<id>:` then its chart keys in order, each
-//    `<distribution>@<series key>` or, in older links, the series key alone
-//    (an empty chart is `<id>:`); t: range token; x: cursor in ms. Keys never
-//    contain ',' or ':' because every name inside them is percent-encoded
-const CHARTS_STATE_VERSION = 1;
-
-export const MAX_SERIES = 16;
-export const MAX_PER_PANEL = 8;
+//   v=2&p=a:<run>,<run>&p=b:&t=3d&x=1764158400000
+// p: one per chart, `<id>:` then its series in order as runs of chart keys
+//    that differ only in their station (chartKeyRuns), so a chart of a
+//    hundred stations of one data type costs a few characters each (an
+//    empty chart is `<id>:`); t: range token; x: cursor in ms. Version 1,
+//    which listed every chart key `<distribution>@<series key>` or, in older
+//    links, the series key alone, still opens. Runs and keys never contain
+//    ',' or ':' because every name inside them is percent-encoded
+const CHARTS_STATE_VERSION = 2;
+const LIST_VERSION = 1;
 
 export interface ChartPanel {
   id: string;
@@ -65,7 +67,7 @@ export const encodeChartsState = (
 ): Record<string, string | string[]> => {
   const out: Record<string, string | string[]> = {
     v: String(CHARTS_STATE_VERSION),
-    p: state.panels.map((p) => `${p.id}:${p.keys.join(',')}`),
+    p: state.panels.map((p) => `${p.id}:${encodeKeyRuns(p.keys).join(',')}`),
   };
   const token = state.range == null ? null : selectionToken(state.range);
   if (token != null) out.t = token;
@@ -75,31 +77,28 @@ export const encodeChartsState = (
   return out;
 };
 
-const parsePanels = (lines: string[]): ChartPanel[] => {
+// A key of a version 1 link, as it is written back
+const listedKey = (text: string): string[] => {
+  const entry = parseChartKey(text);
+  return entry == null ? [] : [entryKey(entry)];
+};
+
+const parsePanels = (
+  lines: string[],
+  keysOf: (item: string) => string[]
+): ChartPanel[] => {
   const panels: ChartPanel[] = [];
   const seen = new Set<string>();
-  let count = 0;
   for (const line of lines) {
-    if (panels.length >= MAX_SERIES) break;
     const colon = line.indexOf(':');
     const rawId = colon > 0 ? line.slice(0, colon) : '';
     const list = colon >= 0 ? line.slice(colon + 1) : line;
     if (colon === 0 || (colon > 0 && !PANEL_ID.test(rawId))) continue;
     const keys: string[] = [];
-    for (const text of list.split(',')) {
-      const entry = parseChartKey(text);
-      if (entry == null) continue;
-      const key = entryKey(entry);
-      if (
-        seen.has(key) ||
-        count >= MAX_SERIES ||
-        keys.length >= MAX_PER_PANEL
-      ) {
-        continue;
-      }
+    for (const key of list.split(',').flatMap(keysOf)) {
+      if (seen.has(key)) continue;
       seen.add(key);
       keys.push(key);
-      count += 1;
     }
     if (colon < 0 && keys.length === 0) continue;
     const id =
@@ -114,11 +113,17 @@ const parsePanels = (lines: string[]): ChartPanel[] => {
 // Unreadable parts are dropped, never thrown: a hand-edited link still opens.
 // A version this code does not know opens as an empty page
 export const decodeChartsState = (params: UrlParams): ChartsState => {
-  const version = valuesOf(params, 'v')[0];
-  if (version != null && version !== String(CHARTS_STATE_VERSION)) {
-    return { panels: [] };
-  }
-  const state: ChartsState = { panels: parsePanels(valuesOf(params, 'p')) };
+  const version = valuesOf(params, 'v')[0] ?? String(LIST_VERSION);
+  const keysOf =
+    version === String(CHARTS_STATE_VERSION)
+      ? decodeKeyRun
+      : version === String(LIST_VERSION)
+        ? listedKey
+        : undefined;
+  if (keysOf == null) return { panels: [] };
+  const state: ChartsState = {
+    panels: parsePanels(valuesOf(params, 'p'), keysOf),
+  };
   const range = parseSelectionToken(valuesOf(params, 't')[0]);
   if (range != null) state.range = range;
   const cursor = valuesOf(params, 'x')[0];
@@ -132,8 +137,8 @@ export const decodeChartsState = (params: UrlParams): ChartsState => {
 export const encodeLeaves = (keys: readonly string[]): string | undefined =>
   keys.length > 0 ? keys.join(',') : undefined;
 
-// Keeps leaf keys only, once each and at most MAX_SERIES; with `of` only the
-// leaves of that series, and none when `of` is not a series key
+// Keeps leaf keys only, once each; with `of` only the leaves of that series,
+// and none when `of` is not a series key
 export const decodeLeaves = (
   value: string | null | undefined,
   of?: string
@@ -142,7 +147,6 @@ export const decodeLeaves = (
   if (of != null && base == null) return [];
   const keys = new Set<string>();
   for (const text of (value ?? '').split(',')) {
-    if (keys.size >= MAX_SERIES) break;
     const ref = parseSeriesKey(text);
     if (ref?.leaf == null) continue;
     if (base != null && !sameSeries(baseRef(ref), baseRef(base))) continue;

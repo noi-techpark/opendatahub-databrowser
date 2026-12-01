@@ -17,7 +17,7 @@ export interface SeriesRef {
 const SEPARATOR = '~';
 
 // encodeURIComponent leaves '~' alone, but it separates the key segments
-const encodeSegment = (segment: string): string =>
+export const encodeSegment = (segment: string): string =>
   encodeURIComponent(segment).replace(/~/g, '%7E');
 
 const decodeSegment = (segment: string): string | undefined => {
