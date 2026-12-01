@@ -58,6 +58,17 @@ export const stationTypesSharedView = ():
               objectMapping: {
                 text: 'data.0.savailable',
               },
+              deprecationInfo: [
+                {
+                  propertyPath: 'data.0.savailable',
+                  deprecations: [
+                    {
+                      pathToDeprecation: 'savailable',
+                      description: 'This field is deprecated.',
+                    },
+                  ],
+                },
+              ],
             },
             {
               title: 'sactive',

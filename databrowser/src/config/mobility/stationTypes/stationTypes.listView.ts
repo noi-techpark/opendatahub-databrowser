@@ -47,12 +47,6 @@ export const stationTypesListView: ListViewConfig = {
       objectMapping: { data: 'sorigin' },
     },
     {
-      title: 'Station available',
-      component: CellComponent.TypeBasedCell,
-      class: 'w-40',
-      objectMapping: { data: 'savailable' },
-    },
-    {
       title: 'Station active',
       component: CellComponent.TypeBasedCell,
       class: 'w-40',

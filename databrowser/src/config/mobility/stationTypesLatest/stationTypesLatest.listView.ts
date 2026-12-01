@@ -89,12 +89,6 @@ export const stationTypesLatestListView: ListViewConfig = {
       objectMapping: { data: 'mperiod' },
     },
     {
-      title: 'Station Available',
-      component: CellComponent.TypeBasedCell,
-      class: 'w-40',
-      objectMapping: { data: 'savailable' },
-    },
-    {
       title: 'Station Active',
       component: CellComponent.TypeBasedCell,
       class: 'w-40',
