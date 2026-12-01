@@ -52,7 +52,6 @@ import IconCollapseAll from '../../../../../components/svg/IconCollapseAll.vue';
 import IconCopy from '../../../../../components/svg/IconCopy.vue';
 import IconExpandAll from '../../../../../components/svg/IconExpandAll.vue';
 
-// Buttons shown above a JsonMonacoViewer
 defineProps<{ data: unknown }>();
 
 const emit = defineEmits<{
@@ -64,6 +63,5 @@ const { t } = useI18n();
 
 const { copy, copied } = useClipboard();
 
-// Same look as the buttons in the dataset header (DatasetHeaderButton)
 const buttonClass = 'flex h-11 items-center justify-center px-2 text-base';
 </script>

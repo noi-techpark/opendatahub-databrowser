@@ -29,7 +29,6 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 import { computed, defineAsyncComponent, ref } from 'vue';
 import JsonViewerToolbar from './JsonViewerToolbar.vue';
 
-// Shows JSON data in a read-only Monaco editor, e.g. in detail views
 const JsonMonacoViewer = defineAsyncComponent(
   () => import('./JsonMonacoViewer.vue')
 );
@@ -38,7 +37,6 @@ const props = defineProps<{ data?: unknown }>();
 
 const viewer = ref<{ foldAll: () => void; unfoldAll: () => void }>();
 
-// Empty objects / arrays and primitive values are shown as plain text
 const isObject = computed(
   () =>
     props.data != null &&

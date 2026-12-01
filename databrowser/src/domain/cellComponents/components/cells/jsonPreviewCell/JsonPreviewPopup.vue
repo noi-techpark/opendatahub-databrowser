@@ -8,70 +8,74 @@ SPDX-License-Identifier: AGPL-3.0-or-later
   <div
     class="relative overflow-hidden rounded-md border border-gray-300 bg-white shadow-lg"
   >
-    <ButtonCustom
-      variant="ghost"
-      size="xs"
-      class="absolute top-2 right-2 flex size-6 items-center justify-center bg-white"
-      :title="
-        copied
-          ? t('components.jsonViewer.copied')
-          : t('components.jsonViewer.copyJson')
-      "
-      @click="copy(JSON.stringify(data, null, 2))"
-    >
-      <IconCopy v-if="!copied" class="size-3.5" />
-      <IconCheck v-else class="size-3.5" />
-    </ButtonCustom>
-    <pre
-      ref="pre"
-      class="max-h-[60vh] overflow-hidden p-3 pr-10 font-mono text-xs leading-snug break-all whitespace-pre-wrap"
-    ><span
-        v-for="(token, index) in tokens"
-        :key="index"
-        :class="tokenClasses[token.type]"
-      >{{ token.text }}</span></pre>
-    <!-- Shown when the JSON doesn't fit into the popup -->
+    <div class="absolute top-2 right-2 flex gap-1">
+      <ButtonCustom
+        variant="ghost"
+        size="xs"
+        class="flex size-6 items-center justify-center bg-white shadow-sm"
+        :title="
+          copied
+            ? t('components.jsonViewer.copied')
+            : t('components.jsonViewer.copyJson')
+        "
+        @click="copy(JSON.stringify(data, null, 2))"
+      >
+        <IconCopy v-if="!copied" class="size-3.5" />
+        <IconCheck v-else class="size-3.5" />
+      </ButtonCustom>
+      <ButtonCustom
+        variant="ghost"
+        size="xs"
+        class="flex size-6 items-center justify-center bg-white shadow-sm"
+        :title="t('components.jsonViewer.openFullscreen')"
+        @click="emit('expand')"
+      >
+        <IconExpand class="size-3 text-green-400" />
+      </ButtonCustom>
+    </div>
     <div
-      v-if="isCutOff"
-      class="absolute inset-x-0 bottom-0 bg-linear-to-t from-white from-60% to-transparent px-3 pt-6 pb-1 font-mono text-xs text-gray-700"
+      class="max-h-[60vh] overflow-x-hidden overflow-y-auto p-3 pr-16 font-mono text-xs leading-snug"
+      :class="{ '[scrollbar-width:none]': !hasScrolled }"
+      @scroll.passive="hasScrolled = true"
     >
-      …
+      <!-- eslint-disable-next-line vue/no-v-html -->
+      <div
+        v-for="(line, index) in lines"
+        :key="index"
+        class="truncate whitespace-pre"
+        v-html="line"
+      ></div>
     </div>
   </div>
 </template>
 
 <script setup lang="ts">
-import { computed, onMounted, ref } from 'vue';
+import { ref, watchEffect } from 'vue';
 import { useClipboard } from '@vueuse/core';
 import { useI18n } from 'vue-i18n';
 import ButtonCustom from '../../../../../components/button/ButtonCustom.vue';
 import IconCheck from '../../../../../components/svg/IconCheck.vue';
 import IconCopy from '../../../../../components/svg/IconCopy.vue';
-import { tokenClasses, tokenize } from './jsonTokens';
+import IconExpand from '../../../../../components/svg/IconExpand.vue';
+import { colorizeJson } from './useJsonColorize';
 
-// Read-only preview of JSON data with simple syntax highlighting, shown on
-// hover in table views. Very long JSON is cut off after MAX_LINES lines.
 const props = defineProps<{ data: unknown }>();
 
-const MAX_LINES = 60;
+const emit = defineEmits<{ (e: 'expand'): void }>();
+
+const MAX_LINES = 2000;
 
 const { t } = useI18n();
 const { copy, copied } = useClipboard();
 
-const pre = ref<HTMLElement>();
-const isCutOff = ref(false);
+const lines = ref<string[]>([]);
+const hasScrolled = ref(false);
 
-onMounted(() => {
-  const el = pre.value;
-  isCutOff.value = el != null && el.scrollHeight > el.clientHeight;
-});
-
-const tokens = computed(() => {
-  const lines = JSON.stringify(props.data, null, 2).split('\n');
-  const text =
-    lines.length > MAX_LINES
-      ? [...lines.slice(0, MAX_LINES), '…'].join('\n')
-      : lines.join('\n');
-  return tokenize(text);
+watchEffect(async () => {
+  const text = JSON.stringify(props.data, null, 2)
+    .split('\n')
+    .slice(0, MAX_LINES)
+    .join('\n');
+  lines.value = await colorizeJson(text);
 });
 </script>

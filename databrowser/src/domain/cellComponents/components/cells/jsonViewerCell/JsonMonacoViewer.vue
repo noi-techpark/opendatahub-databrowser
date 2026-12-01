@@ -26,12 +26,9 @@ import { computed, onBeforeUnmount, ref } from 'vue';
 import type * as monaco from 'monaco-editor';
 import { CodeEditor } from 'monaco-editor-vue3';
 
-// Read-only Monaco editor for JSON data. Load it with defineAsyncComponent,
-// so Monaco is only downloaded when JSON is actually shown.
 const props = withDefaults(
   defineProps<{
     data: unknown;
-    // content: grow with the content (up to maxHeight); fill: fill the parent
     height?: 'content' | 'fill';
     maxHeight?: string;
   }>(),
