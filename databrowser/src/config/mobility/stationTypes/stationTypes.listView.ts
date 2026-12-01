@@ -29,6 +29,12 @@ export const stationTypesListView: ListViewConfig = {
       },
     },
     {
+      title: 'Station metadata',
+      component: CellComponent.JsonPreviewCell,
+      class: 'w-52',
+      objectMapping: { data: 'smetadata' },
+    },
+    {
       title: 'Station type',
       component: CellComponent.StringCell,
       class: 'w-40',

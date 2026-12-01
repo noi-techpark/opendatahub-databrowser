@@ -9,69 +9,36 @@ SPDX-License-Identifier: AGPL-3.0-or-later
     <div
       ref="previewTrigger"
       class="absolute inset-0 bg-white text-xs"
-      :class="
-        isCompact ? 'flex items-center px-3' : 'flex flex-col overflow-hidden'
-      "
       @mouseenter="openPreview"
       @mouseleave="scheduleClosePreview"
     >
-      <!-- Not enough height for a preview: only show a compact badge -->
       <div
-        v-if="isCompact"
-        class="flex h-7 w-full items-center overflow-hidden rounded-sm border border-lightgray"
+        ref="previewBody"
+        class="absolute inset-x-0 top-0 bottom-1 overflow-hidden px-2.5 py-1 pr-8 font-mono text-[11px] leading-4"
       >
-        <span
-          class="flex items-center self-stretch border-r border-gray-200 bg-gray-50 px-2.5 font-semibold text-gray-900"
-        >
-          JSON
-        </span>
-        <span class="grow px-2.5 font-mono text-gray-600">{...}</span>
-        <button
-          type="button"
-          class="mr-2.5 rounded-sm bg-white p-1 shadow-sm transition-transform hover:scale-110"
-          :title="t('components.jsonViewer.openFullscreen')"
-          @click.stop="isFullscreenOpen = true"
-          @dblclick.stop
-        >
-          <IconExpand class="size-3 text-green-400" />
-        </button>
+        <!-- eslint-disable-next-line vue/no-v-html -->
+        <div
+          v-for="(line, index) in visibleLines"
+          :key="index"
+          class="truncate whitespace-pre"
+          v-html="line"
+        ></div>
       </div>
-      <template v-else>
-        <div
-          class="flex h-7 shrink-0 items-center gap-1 border-b border-gray-200 bg-gray-50 pr-2.5 pl-2.5"
-        >
-          <span class="grow font-semibold text-gray-900">JSON</span>
-          <button
-            type="button"
-            class="rounded-sm bg-white p-1 shadow-sm transition-transform hover:scale-110"
-            :title="t('components.jsonViewer.openFullscreen')"
-            @click.stop="isFullscreenOpen = true"
-            @dblclick.stop
-          >
-            <IconExpand class="size-3 text-green-400" />
-          </button>
-        </div>
-        <div
-          ref="previewBody"
-          class="min-h-0 grow overflow-hidden bg-white px-2.5 py-1 font-mono text-[11px] leading-4"
-        >
-          <div
-            v-for="(line, lineIndex) in visibleLines"
-            :key="lineIndex"
-            class="truncate whitespace-pre"
-          >
-            <span
-              v-for="(token, tokenIndex) in line"
-              :key="tokenIndex"
-              :class="tokenClasses[token.type]"
-              >{{ token.text }}</span
-            >
-          </div>
-        </div>
-      </template>
+      <div
+        v-if="isCutOff"
+        class="pointer-events-none absolute inset-x-0 bottom-1 h-4 bg-linear-to-t from-white/60 to-transparent"
+      ></div>
+      <button
+        type="button"
+        class="absolute top-1 right-1 rounded-sm border border-lightgray bg-white p-[3px] shadow-sm transition-transform hover:scale-110 hover:border-green-400"
+        :title="t('components.jsonViewer.openFullscreen')"
+        @click.stop="openFullscreen"
+        @dblclick.stop
+      >
+        <IconExpand class="size-3 text-green-400" />
+      </button>
     </div>
 
-    <!-- Hover preview, teleported so table overflow / sticky columns don't cut it off -->
     <Teleport v-if="isPreviewOpen" to="body">
       <div
         ref="previewPopup"
@@ -79,11 +46,10 @@ SPDX-License-Identifier: AGPL-3.0-or-later
         @mouseenter="cancelClosePreview"
         @mouseleave="scheduleClosePreview"
       >
-        <JsonPreviewPopup :data="data" />
+        <JsonPreviewPopup :data="data" @expand="openFullscreen" />
       </div>
     </Teleport>
 
-    <!-- Monaco is only loaded when the dialog is opened -->
     <DialogFullScreen
       v-if="isFullscreenOpen"
       :is-open="isFullscreenOpen"
@@ -111,40 +77,18 @@ SPDX-License-Identifier: AGPL-3.0-or-later
       </div>
     </DialogFullScreen>
   </div>
-  <div v-else-if="isEmpty" class="h-6">
-    <div
-      ref="emptyRoot"
-      class="absolute inset-0 bg-white text-xs"
-      :class="
-        isCompact ? 'flex items-center px-3' : 'flex flex-col overflow-hidden'
-      "
-    >
-      <div
-        v-if="isCompact"
-        class="flex h-7 w-full items-center overflow-hidden rounded-sm border border-lightgray"
-      >
-        <span
-          class="flex items-center self-stretch border-r border-gray-200 bg-gray-50 px-2.5 font-semibold text-gray-900"
-        >
-          JSON
-        </span>
-        <span class="grow px-2.5 font-mono text-gray-400">{ }</span>
-      </div>
-      <template v-else>
-        <div
-          class="flex h-7 shrink-0 items-center border-b border-gray-200 bg-gray-50 px-2.5 font-semibold text-gray-900"
-        >
-          JSON
-        </div>
-        <div class="grow bg-white px-2.5 py-1 font-mono text-gray-400">{ }</div>
-      </template>
-    </div>
-  </div>
+  <div v-else-if="isEmpty" class="font-mono text-xs text-gray-400">{ }</div>
   <span v-else class="font-mono text-xs">{{ plainText }}</span>
 </template>
 
 <script setup lang="ts">
-import { computed, defineAsyncComponent, onBeforeUnmount, ref } from 'vue';
+import {
+  computed,
+  defineAsyncComponent,
+  onBeforeUnmount,
+  ref,
+  watchEffect,
+} from 'vue';
 import { useResizeObserver } from '@vueuse/core';
 import { useI18n } from 'vue-i18n';
 import ButtonCustom from '../../../../../components/button/ButtonCustom.vue';
@@ -153,11 +97,9 @@ import IconClose from '../../../../../components/svg/IconClose.vue';
 import IconExpand from '../../../../../components/svg/IconExpand.vue';
 import { useFloatingUi } from '../../../../../components/utils/useFloatingUi';
 import JsonViewerToolbar from '../jsonViewerCell/JsonViewerToolbar.vue';
-import { tokenClasses, tokenize } from './jsonTokens';
 import JsonPreviewPopup from './JsonPreviewPopup.vue';
+import { colorizeJson } from './useJsonColorize';
 
-// Shows JSON data in table views: a badge with a hover preview, a button
-// that opens the full JSON in a fullscreen Monaco editor.
 const JsonMonacoViewer = defineAsyncComponent(
   () => import('../jsonViewerCell/JsonMonacoViewer.vue')
 );
@@ -170,7 +112,6 @@ const isFullscreenOpen = ref(false);
 
 const viewer = ref<{ foldAll: () => void; unfoldAll: () => void }>();
 
-// Primitive values are shown as plain text
 const isObject = computed(
   () =>
     props.data != null &&
@@ -184,24 +125,26 @@ const isEmpty = computed(
     (typeof props.data === 'object' && Object.keys(props.data).length === 0)
 );
 
-// Only the start is needed, the cell shows as many lines as fit
 const PREVIEW_MAX_LINES = 40;
+const SINGLE_LINE_MAX_CHARS = 200;
 const LINE_HEIGHT_PX = 16;
-const BODY_PADDING_PX = 8;
 
-const HEADER_HEIGHT_PX = 29;
+const previewLines = ref<string[]>([]);
+const singleLine = ref('');
 
-// Below this cell height the preview would show at most one line
-const cellHeight = ref(0);
-const isCompact = computed(
-  () =>
-    cellHeight.value - HEADER_HEIGHT_PX - BODY_PADDING_PX < LINE_HEIGHT_PX * 2
-);
-
-const emptyRoot = ref<HTMLElement>();
-const updateCellHeight = ([entry]: ResizeObserverEntry[]) => {
-  cellHeight.value = entry.contentRect.height;
-};
+watchEffect(async () => {
+  if (!isObject.value) {
+    return;
+  }
+  const lines = JSON.stringify(props.data, null, 2)
+    .split('\n')
+    .slice(0, PREVIEW_MAX_LINES + 1);
+  const compact = JSON.stringify(props.data).slice(0, SINGLE_LINE_MAX_CHARS);
+  [previewLines.value, [singleLine.value]] = await Promise.all([
+    colorizeJson(lines.join('\n')),
+    colorizeJson(compact),
+  ]);
+});
 
 const previewBody = ref<HTMLElement>();
 const bodyHeight = ref(0);
@@ -209,37 +152,20 @@ useResizeObserver(previewBody, ([entry]) => {
   bodyHeight.value = entry.contentRect.height;
 });
 
-const previewLines = computed(() =>
-  (JSON.stringify(props.data, null, 2) ?? '')
-    .split('\n')
-    .slice(0, PREVIEW_MAX_LINES + 1)
+const fitLines = computed(() => Math.floor(bodyHeight.value / LINE_HEIGHT_PX));
+
+const visibleLines = computed(() =>
+  fitLines.value <= 1 ? [singleLine.value] : previewLines.value
 );
 
-// Replaces the last visible line with an ellipsis if lines are left out
-const visibleLines = computed(() => {
-  const all = previewLines.value;
-  const fit = Math.max(
-    1,
-    Math.floor((bodyHeight.value - BODY_PADDING_PX) / LINE_HEIGHT_PX)
-  );
-  if (all.length <= fit && all.length <= PREVIEW_MAX_LINES) {
-    return all.map((line) => tokenize(line));
-  }
-  const shown = Math.min(fit, PREVIEW_MAX_LINES);
-  return [
-    ...all.slice(0, shown - 1).map((line) => tokenize(line)),
-    [{ text: '…', type: 'other' as const }],
-  ];
-});
+const isCutOff = computed(
+  () => fitLines.value > 1 && previewLines.value.length > fitLines.value
+);
 
-const compactJson = computed(() => JSON.stringify(props.data));
-
-// Strings are shown without JSON quotes
 const plainText = computed(() =>
-  typeof props.data === 'string' ? props.data : compactJson.value
+  typeof props.data === 'string' ? props.data : JSON.stringify(props.data)
 );
 
-// Delay opening, so moving the mouse across the table doesn't flash popups
 const PREVIEW_OPEN_DELAY_MS = 300;
 const PREVIEW_CLOSE_DELAY_MS = 150;
 
@@ -253,26 +179,32 @@ const [previewTrigger, previewPopup] = useFloatingUi({
   maxWidth: 640,
 });
 
-useResizeObserver(previewTrigger, updateCellHeight);
-useResizeObserver(emptyRoot, updateCellHeight);
-
 const scrollListenerOptions = { capture: true, passive: true };
+
+const onScroll = (event: Event) => {
+  if (!previewPopup.value?.contains(event.target as Node)) {
+    closePreview();
+  }
+};
 
 const openPreview = () => {
   clearTimeout(openTimer);
   clearTimeout(closeTimer);
   openTimer = setTimeout(() => {
     isPreviewOpen.value = true;
-    // The popup doesn't follow the cell, so close it when anything scrolls
-    window.addEventListener('scroll', closePreview, scrollListenerOptions);
+    window.addEventListener('scroll', onScroll, scrollListenerOptions);
   }, PREVIEW_OPEN_DELAY_MS);
 };
 
-// Gives the mouse time to move from the cell onto the popup
 const scheduleClosePreview = () => {
   clearTimeout(openTimer);
   clearTimeout(closeTimer);
   closeTimer = setTimeout(closePreview, PREVIEW_CLOSE_DELAY_MS);
+};
+
+const openFullscreen = () => {
+  closePreview();
+  isFullscreenOpen.value = true;
 };
 
 const cancelClosePreview = () => clearTimeout(closeTimer);
@@ -281,7 +213,7 @@ const closePreview = () => {
   clearTimeout(openTimer);
   clearTimeout(closeTimer);
   isPreviewOpen.value = false;
-  window.removeEventListener('scroll', closePreview, scrollListenerOptions);
+  window.removeEventListener('scroll', onScroll, scrollListenerOptions);
 };
 
 onBeforeUnmount(closePreview);
