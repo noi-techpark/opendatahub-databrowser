@@ -26,32 +26,30 @@ SPDX-License-Identifier: AGPL-3.0-or-later
           JSON
         </span>
         <span class="grow px-2.5 font-mono text-gray-600">{...}</span>
-        <ButtonCustom
-          variant="ghost"
-          size="xs"
-          class="mr-0.5 flex size-6 items-center justify-center bg-white"
+        <button
+          type="button"
+          class="mr-2.5 rounded-sm bg-white p-1 shadow-sm transition-transform hover:scale-110"
           :title="t('components.jsonViewer.openFullscreen')"
           @click.stop="isFullscreenOpen = true"
           @dblclick.stop
         >
-          <IconEye class="size-3.5 stroke-current" />
-        </ButtonCustom>
+          <IconExpand class="size-3 text-green-400" />
+        </button>
       </div>
       <template v-else>
         <div
-          class="flex shrink-0 items-center gap-1 border-b border-gray-200 bg-gray-50 py-0.5 pr-1 pl-2.5"
+          class="flex h-7 shrink-0 items-center gap-1 border-b border-gray-200 bg-gray-50 pr-2.5 pl-2.5"
         >
           <span class="grow font-semibold text-gray-900">JSON</span>
-          <ButtonCustom
-            variant="ghost"
-            size="xs"
-            class="flex size-6 items-center justify-center bg-white"
+          <button
+            type="button"
+            class="rounded-sm bg-white p-1 shadow-sm transition-transform hover:scale-110"
             :title="t('components.jsonViewer.openFullscreen')"
             @click.stop="isFullscreenOpen = true"
             @dblclick.stop
           >
-            <IconEye class="size-3.5 stroke-current" />
-          </ButtonCustom>
+            <IconExpand class="size-3 text-green-400" />
+          </button>
         </div>
         <div
           ref="previewBody"
@@ -152,7 +150,7 @@ import { useI18n } from 'vue-i18n';
 import ButtonCustom from '../../../../../components/button/ButtonCustom.vue';
 import DialogFullScreen from '../../../../../components/dialog/DialogFullScreen.vue';
 import IconClose from '../../../../../components/svg/IconClose.vue';
-import IconEye from '../../../../../components/svg/IconEye.vue';
+import IconExpand from '../../../../../components/svg/IconExpand.vue';
 import { useFloatingUi } from '../../../../../components/utils/useFloatingUi';
 import JsonViewerToolbar from '../jsonViewerCell/JsonViewerToolbar.vue';
 import { tokenClasses, tokenize } from './jsonTokens';
