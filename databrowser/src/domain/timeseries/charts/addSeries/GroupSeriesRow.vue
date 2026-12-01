@@ -12,7 +12,7 @@ its provider and its period -->
     :checked="checked"
     :shown="shown"
     @toggle="emit('toggle', $event)"
-    @parts="emit('parts')"
+    @parts="emit('parts', $event)"
   >
     <span class="font-semibold break-words">{{ series.stationName }}</span>
     <span class="text-gray-700"> ({{ series.info.ref.scode }})</span>
@@ -43,7 +43,10 @@ import StatusMarker from './StatusMarker.vue';
 
 defineProps<{ series: PickableSeries; checked: boolean; shown: boolean }>();
 
-const emit = defineEmits<{ toggle: [on: boolean]; parts: [] }>();
+const emit = defineEmits<{
+  toggle: [on: boolean];
+  parts: [button: HTMLElement];
+}>();
 
 const { t } = useI18n();
 const periodText = usePeriodText();
