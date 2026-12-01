@@ -43,6 +43,22 @@ vi.mock('swagger-client', () => ({
   default: async () => ({ spec: { openapi: '3.0.1', paths: {} } }),
 }));
 
+// The JSON preview colours through Monaco, which loads for seconds in jsdom
+// and would land in the recorded DOM or not depending on timing
+vi.mock('monaco-editor', () => ({
+  editor: {
+    createModel: () => ({ dispose: () => {} }),
+    colorize: async (text: string) =>
+      text
+        .split('\n')
+        .map(
+          (line) =>
+            `<span class="mtk1">${line.replace(/&/g, '&amp;').replace(/</g, '&lt;')}</span><span class="mtk2"></span>`
+        )
+        .join('<br/>'),
+  },
+}));
+
 vi.setConfig({ testTimeout: 20000 });
 
 // Generated ids change with mount order and comments are not rendered, the
@@ -219,9 +235,9 @@ describe('the static timeseries table', () => {
       'Station code',
       'Last 24 h',
       'Station coordinate',
+      'Station metadata',
       'Station type',
       'Station origin',
-      'Station available',
       'Station active',
       'Parent name',
       'Detail',
@@ -231,9 +247,9 @@ describe('the static timeseries table', () => {
       '105',
       '',
       '',
+      '{"name_de":"Laurin","name_en":"Laurin","name_it":"Laurin","capacity":90,"free_limit":89,"netex_parking":{"type":"urbanParking","layout":"openSpace","charging":true,"reservation":"noReservations","surv',
       'ParkingStation',
       'skidata',
-      'true',
       'true',
       'P05 - Laurin',
       'DetailActions',
