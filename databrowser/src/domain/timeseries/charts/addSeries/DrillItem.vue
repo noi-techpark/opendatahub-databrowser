@@ -30,6 +30,7 @@ const emit = defineEmits<{ open: [] }>();
 
 const button = useTemplateRef<HTMLButtonElement>('button');
 
-// The list restores its own scroll, so the focus must not move it
-defineExpose({ focus: () => button.value?.focus({ preventScroll: true }) });
+defineExpose({
+  focus: (options?: FocusOptions) => button.value?.focus(options),
+});
 </script>

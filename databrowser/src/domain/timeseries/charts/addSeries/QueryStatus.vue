@@ -5,7 +5,8 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 -->
 
 <!-- The loading line or the error of a request of the panel, with a way to
-ask again -->
+ask again. The loading line is not a live region: the panel's results
+region reads it out -->
 <template>
   <div
     v-if="error != null"
@@ -25,7 +26,6 @@ ask again -->
   </div>
   <p
     v-else-if="pending"
-    role="status"
     class="px-4 py-3 text-sm text-gray-700"
     data-test="query-loading"
   >

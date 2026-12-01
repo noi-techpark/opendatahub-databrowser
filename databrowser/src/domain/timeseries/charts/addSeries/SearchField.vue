@@ -10,6 +10,7 @@ reaches the panel only from an empty box -->
 <template>
   <form role="search" @submit.prevent="apply">
     <input
+      ref="input"
       v-model="draft"
       type="search"
       class="h-10 w-full rounded-sm border border-gray-400 bg-white px-3 text-base focus:border-green-500 focus:ring-transparent"
@@ -24,7 +25,7 @@ reaches the panel only from an empty box -->
 
 <script setup lang="ts">
 import { watchDebounced } from '@vueuse/core';
-import { ref, watch } from 'vue';
+import { ref, useTemplateRef, watch } from 'vue';
 
 const props = withDefaults(
   defineProps<{ modelValue?: string; label: string; dataTest?: string }>(),
@@ -51,6 +52,9 @@ const apply = () => {
 };
 
 watchDebounced(draft, apply, { debounce: APPLY_AFTER_MS });
+
+const input = useTemplateRef<HTMLInputElement>('input');
+defineExpose({ focus: () => input.value?.focus() });
 
 const clear = (event: KeyboardEvent) => {
   if (draft.value === '' && props.modelValue == null) return;

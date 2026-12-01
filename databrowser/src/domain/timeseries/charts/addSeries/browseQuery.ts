@@ -9,6 +9,7 @@ import {
   type LatestQuery,
   type StationQuery,
 } from '../../timeseriesApi';
+import type { SeriesSummary } from '../../rows';
 import type { BrowseFilters, StationTarget } from './addSeriesUrlState';
 import type { SeriesSource } from './seriesSources';
 
@@ -16,10 +17,26 @@ import type { SeriesSource } from './seriesSources';
 // that another may follow
 export const PAGE_SIZE = 50;
 
-// One page of the series of a data type: about 176 KB with the panel's
-// select, and all of them in one request for all but 13 data types. The API
-// cannot order by time, so a small page could hold only stations long silent
+// The pages of the series of one data type. Sizes are of the response the
+// API sends, measured uncompressed (what the browser parses) and gzipped
+// (what it transfers) on 2026-12-01:
+// - the first page is small, so it shows at once (50 rows, 15 to 18 KB) and
+//   tells the kind of the values before a large page is asked;
+// - with numbers or text a page holds 1000 rows, 300 to 420 KB uncompressed
+//   and 19 to 31 KB gzipped, all series of all but 13 data types;
+// - with JSON values a page stays at 50 rows: a page of 1000 is 3.0 MB
+//   (330 KB gzipped) for predictedForecastedOccupancy.
+// The API cannot order by time, so the panel reads on behind the first page
+// while none of it is fresh
+export const FIRST_SERIES_PAGE_SIZE = 50;
 export const SERIES_PAGE_SIZE = 1000;
+export const JSON_SERIES_PAGE_SIZE = 50;
+
+/** The size of the next page of series after the pages read. */
+export const seriesPageLimit = (read: readonly SeriesSummary[][]): number =>
+  read.some((rows) => rows.some((row) => row.kind === 'json'))
+    ? JSON_SERIES_PAGE_SIZE
+    : SERIES_PAGE_SIZE;
 
 // A shorter text would match most of the 125,000 stations
 export const MIN_SEARCH_LENGTH = 2;
@@ -135,6 +152,6 @@ export const dataTypeStationsQuery = (
       scope.where
     ),
     select: SERIES_FIELDS,
-    limit: SERIES_PAGE_SIZE,
+    limit: FIRST_SERIES_PAGE_SIZE,
   };
 };

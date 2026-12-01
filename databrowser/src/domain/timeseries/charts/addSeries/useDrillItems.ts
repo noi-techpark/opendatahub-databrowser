@@ -5,12 +5,12 @@
 import { nextTick } from 'vue';
 
 interface Focusable {
-  focus: () => void;
+  focus: (options?: FocusOptions) => void;
 }
 
 /**
  * The entries of a level 1 list by key, so a step back puts the focus on the
- * one it came from.
+ * one it came from. Says whether that entry is listed.
  */
 export const useDrillItems = () => {
   const items = new Map<string, Focusable>();
@@ -20,9 +20,11 @@ export const useDrillItems = () => {
       if (item == null) items.delete(key);
       else items.set(key, item as Focusable);
     },
-    focus: async (key?: string) => {
+    focus: async (key: string, options?: FocusOptions): Promise<boolean> => {
       await nextTick();
-      if (key != null) items.get(key)?.focus();
+      const item = items.get(key);
+      item?.focus(options);
+      return item != null;
     },
   };
 };

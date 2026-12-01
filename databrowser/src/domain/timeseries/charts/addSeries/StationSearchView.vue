@@ -9,6 +9,7 @@ the filters; opening one drills into its series -->
 <template>
   <div class="flex flex-col gap-3 border-b border-gray-250 px-4 py-3">
     <SearchField
+      ref="searchField"
       :model-value="text"
       :label="t('timeseries.charts.add.stationSearch')"
       data-test="station-search"
@@ -28,8 +29,8 @@ the filters; opening one drills into its series -->
   />
   <QueryStatus
     v-else-if="view === 'status'"
-    :pending="search.error.value == null"
-    :error="search.error.value"
+    :pending="!failed"
+    :error="failed ? search.error.value : undefined"
     @retry="search.refetch"
   />
   <NoResultState
@@ -79,13 +80,14 @@ the filters; opening one drills into its series -->
       v-if="search.hasMore.value"
       :count="PAGE_SIZE"
       :busy="search.isFetching.value"
+      :error="search.isLoadMoreError.value ? search.error.value : undefined"
       @more="search.loadMore"
     />
   </template>
 </template>
 
 <script setup lang="ts">
-import { computed } from 'vue';
+import { computed, useTemplateRef } from 'vue';
 import { useI18n } from 'vue-i18n';
 import type { FocusableView } from './addSeriesSession';
 import {
@@ -168,15 +170,16 @@ const tooMany = computed(
     rows.value.length <= PAGE_SIZE
 );
 
+// A page after the first that fails leaves the pages before it in view
+const failed = computed(
+  () => search.error.value != null && !search.isLoadMoreError.value
+);
+
 // While a new search runs the rows are the last one's: nothing is said of
 // them but that the new one loads
 const view = computed(() => {
   if (query.value == null) return 'start';
-  if (
-    search.isPending.value ||
-    search.isPlaceholder.value ||
-    search.error.value != null
-  )
+  if (search.isPending.value || search.isPlaceholder.value || failed.value)
     return 'status';
   if (rows.value.length === 0) return 'none';
   return tooMany.value ? 'tooMany' : 'list';
@@ -216,9 +219,7 @@ const statusText = computed(() => {
     case 'start':
       return '';
     case 'status':
-      return search.error.value == null
-        ? t('timeseries.charts.add.loading')
-        : '';
+      return failed.value ? '' : t('timeseries.charts.add.loading');
     case 'none':
       return noResultMessage.value;
     case 'tooMany':
@@ -236,6 +237,12 @@ const setStype = (stype: string) =>
   emit('filters', { ...props.filters, stype });
 
 const items = useDrillItems();
+const searchField = useTemplateRef<{ focus: () => void }>('searchField');
 
-defineExpose<FocusableView>({ focusEntry: items.focus });
+defineExpose<FocusableView>({
+  focusEntry: async (key, options) => {
+    const found = key != null && (await items.focus(key, options));
+    if (!found) searchField.value?.focus();
+  },
+});
 </script>

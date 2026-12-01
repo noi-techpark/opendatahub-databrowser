@@ -195,6 +195,7 @@ import {
 import DataTypeListView from './DataTypeListView.vue';
 import DataTypeStationsView from './DataTypeStationsView.vue';
 import QueryStatus from './QueryStatus.vue';
+import { providePanelFocus } from './panelFocus';
 import { provideResultStatus } from './resultStatus';
 import SelectionTray from './SelectionTray.vue';
 import StationSearchView from './StationSearchView.vue';
@@ -301,9 +302,17 @@ const drilledOf = (state: AddSeriesState): string | undefined => {
   return state.dataType;
 };
 
+// The focus never leaves the panel for the page, where Esc would not reach it
+providePanelFocus(() => tabpanel.value?.focus());
+const keepFocusInPanel = () => {
+  if (!root.value?.contains(document.activeElement)) tabpanel.value?.focus();
+};
+
 // A drill-in replaces the list the focus was in, so the focus goes to its
-// heading, and the list's place is kept; a step back restores the place and
-// focuses the entry it opened. A tab switch moves the focus itself
+// heading, and the list's place is kept. A step back restores the place and
+// focuses the entry it opened; without a place kept, as after a deep link,
+// the focus scrolls the entry into view, or goes to the search when the entry
+// is not listed. A tab switch moves the focus itself
 watch(
   () => [props.state.tab, drilledOf(props.state)] as const,
   async ([tab, drilled], [oldTab, oldDrilled]) => {
@@ -317,13 +326,25 @@ watch(
     await nextTick();
     if (drilled != null) {
       if (tabpanel.value != null) tabpanel.value.scrollTop = 0;
-      return view.value?.focusEntry();
+      await view.value?.focusEntry();
+    } else {
+      const place = props.session.placeOf(tab);
+      const restore = place != null && place.key === oldDrilled;
+      await view.value?.focusEntry(oldDrilled, { preventScroll: restore });
+      if (restore && tabpanel.value != null) {
+        tabpanel.value.scrollTop = place.scrollTop;
+      }
     }
-    const place = props.session.placeOf(tab);
-    await view.value?.focusEntry(oldDrilled);
-    if (tabpanel.value != null && place != null && place.key === oldDrilled) {
-      tabpanel.value.scrollTop = place.scrollTop;
-    }
+    keepFocusInPanel();
   }
+);
+
+// The catalog is read before any list, which announce themselves
+watch(
+  sourcesPending,
+  (pending) => {
+    if (pending) resultStatus.value = t('timeseries.charts.add.loading');
+  },
+  { immediate: true }
 );
 </script>

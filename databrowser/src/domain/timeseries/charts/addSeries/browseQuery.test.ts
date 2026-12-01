@@ -3,14 +3,19 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
 import { describe, expect, it } from 'vitest';
+import { toSeriesSummary } from '../../rows';
 import { latestUrl, stationsUrl } from '../../timeseriesApi';
 import { emptyAddSeries, type BrowseFilters } from './addSeriesUrlState';
 import {
+  JSON_SERIES_PAGE_SIZE,
+  SERIES_PAGE_SIZE,
+  seriesPageLimit,
   dataTypeStationsQuery,
   stationSearchQuery,
   stationSeriesQuery,
 } from './browseQuery';
 import { seriesSourcesOf } from './seriesSources';
+import { row } from './__fixtures__/series';
 import { summary } from './__fixtures__/summaries';
 
 const BASE = 'https://mobility.api.opendatahub.com/v2/flat';
@@ -108,7 +113,7 @@ describe('stationSeriesQuery', () => {
 });
 
 describe('dataTypeStationsQuery', () => {
-  it('pages the stations of a data type across station types, a thousand series a page', () => {
+  it('asks a small first page of the series of a data type across station types', () => {
     expect(
       decodeURIComponent(
         latestUrl({
@@ -118,11 +123,10 @@ describe('dataTypeStationsQuery', () => {
             filters(),
             sources
           ),
-          offset: 1000,
         })
       )
     ).toBe(
-      `${BASE}/*/air-temperature/latest?where=sactive.eq.true&select=stype,scode,sname,sorigin,sactive,tname,tdescription,tunit,ttype,mperiod,mvalidtime,mvalue&limit=1000&offset=1000`
+      `${BASE}/*/air-temperature/latest?where=sactive.eq.true&select=stype,scode,sname,sorigin,sactive,tname,tdescription,tunit,ttype,mperiod,mvalidtime,mvalue&limit=50`
     );
   });
 
@@ -143,7 +147,21 @@ describe('dataTypeStationsQuery', () => {
         )
       )
     ).toBe(
-      `${BASE}/ParkingStation/free/latest?where=and(or(sname.ire."bozen",scode.ire."bozen"),and(stype.eq."ParkingStation",sorigin.eq.SBB))&select=stype,scode,sname,sorigin,sactive,tname,tdescription,tunit,ttype,mperiod,mvalidtime,mvalue&limit=1000`
+      `${BASE}/ParkingStation/free/latest?where=and(or(sname.ire."bozen",scode.ire."bozen"),and(stype.eq."ParkingStation",sorigin.eq.SBB))&select=stype,scode,sname,sorigin,sactive,tname,tdescription,tunit,ttype,mperiod,mvalidtime,mvalue&limit=50`
+    );
+  });
+});
+
+describe('seriesPageLimit', () => {
+  const page = (...values: unknown[]) =>
+    values.map((mvalue) =>
+      toSeriesSummary(row({ stype: 'MeteoStation', mvalue: mvalue as number }))
+    );
+
+  it('reads a thousand series a page after the first, fifty once a value is JSON', () => {
+    expect(seriesPageLimit([page(1, 'a')])).toBe(SERIES_PAGE_SIZE);
+    expect(seriesPageLimit([page(1), page({ a: 1 })])).toBe(
+      JSON_SERIES_PAGE_SIZE
     );
   });
 });
