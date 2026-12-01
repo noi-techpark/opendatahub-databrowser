@@ -55,6 +55,11 @@ export const router = createRouter({
       component: () => import('./pages/DatasetLinkPage.vue'),
     },
     {
+      path: '/catalog/distributions',
+      component: () => import('./pages/CatalogPickPage.vue'),
+      name: CatalogPage.PICK,
+    },
+    {
       path: '/catalog/distributions/:distributionId',
       component: () => import('./pages/CatalogDistributionPage.vue'),
       name: CatalogPage.TABLE,

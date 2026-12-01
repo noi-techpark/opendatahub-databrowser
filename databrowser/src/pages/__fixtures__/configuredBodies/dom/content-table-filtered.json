@@ -1,5 +1,5 @@
 [
-  "<div class=\"flex h-screen flex-col overflow-y-auto\">",
+  "<div class=\"relative flex h-dvh flex-col overflow-y-auto\">",
   "  <app-header-stub ismenuopen=\"false\" class=\"relative z-20\"></app-header-stub>",
   "  <hr class=\"h-px border-t border-gray-250\">",
   "  <div class=\"relative flex h-full overflow-y-auto\">",
@@ -644,6 +644,6 @@
   "</div>",
   "</div>",
   "</div>",
-  "<div class=\"absolute z-10 w-full bg-black/60 h-0\"></div>",
+  "<div class=\"fixed inset-x-0 top-0 z-10 bg-black/60 h-0\"></div>",
   "</div>"
 ]

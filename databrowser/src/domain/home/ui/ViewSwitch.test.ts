@@ -8,6 +8,7 @@ import { beforeEach, expect, it } from 'vitest';
 import { createI18n } from 'vue-i18n';
 import { createMemoryHistory, createRouter, type Router } from 'vue-router';
 import en from '@/locales/en.json';
+import { CatalogPage } from '../../catalog/routeNames';
 import { ChartsPageName } from '../../timeseries/chartsRoute';
 import ViewSwitch from './ViewSwitch.vue';
 
@@ -25,6 +26,11 @@ beforeEach(() => {
       {
         path: '/charts',
         name: ChartsPageName,
+        component: { template: '<div />' },
+      },
+      {
+        path: '/catalog/distributions',
+        name: CatalogPage.PICK,
         component: { template: '<div />' },
       },
     ],
@@ -113,4 +119,15 @@ it('stays on the current view when it is pressed again', async () => {
   const wrapper = await mountAt('/?q=103', 'map');
   await press(wrapper, 'map');
   expect(router.currentRoute.value.fullPath).toBe('/?q=103');
+});
+
+it('offers the table beside the map and the charts, opening it with no distribution chosen', async () => {
+  const wrapper = await mountAt('/', 'map');
+  expect(wrapper.findAll('nav a').map((a) => a.text())).toEqual([
+    'Map',
+    'Charts',
+    'Table',
+  ]);
+  await press(wrapper, 'table');
+  expect(router.currentRoute.value.fullPath).toBe('/catalog/distributions');
 });
