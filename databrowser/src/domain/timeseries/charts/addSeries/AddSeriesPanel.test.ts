@@ -32,12 +32,7 @@ import { toSeriesSummary } from '../../rows';
 import { TimeseriesRequestError } from '../../timeseriesErrors';
 import type { LatestRow } from '../../rows';
 import type { LatestQuery, StationQuery } from '../../timeseriesApi';
-import {
-  FIRST_SERIES_PAGE_SIZE,
-  JSON_SERIES_PAGE_SIZE,
-  PAGE_SIZE,
-  SERIES_PAGE_SIZE,
-} from './browseQuery';
+import { PAGE_SIZE, PROBE_PAGE_SIZE, SERIES_PAGE_SIZE } from './browseQuery';
 import { useAddSeriesSession } from './addSeriesSession';
 import type { AddSeriesState } from './addSeriesUrlState';
 import { apiTime, NOW, row } from './__fixtures__/series';
@@ -355,7 +350,7 @@ describe('Add series, by timeseries', () => {
     expect(
       api.fetchLatest.mock.calls.map(([q]) => [q.offset, q.limit])
     ).toEqual([
-      [0, FIRST_SERIES_PAGE_SIZE],
+      [0, PROBE_PAGE_SIZE],
       [3, SERIES_PAGE_SIZE],
     ]);
     expect(api.fetchLatest.mock.calls[0][0]).toMatchObject({
@@ -677,15 +672,60 @@ describe('Add series, the series of a timeseries', () => {
     expect(rowNames()).toEqual(['Auer', 'Brixen', 'Corvara']);
   });
 
-  it('reads JSON values in small pages', async () => {
-    const json = (scode: string) =>
-      toSeriesSummary(row({ stype: 'MeteoStation', scode, mvalue: { a: 1 } }));
-    api.fetchLatest.mockImplementation(
-      answerPages([[json('J1')], [json('J2')]])
+  it('lists a JSON series whole, read without its value, and opens its station to choose parts', async () => {
+    const json = (scode: string, value?: unknown) =>
+      toSeriesSummary(
+        row({
+          stype: 'MeteoStation',
+          scode,
+          sname: `Station ${scode}`,
+          mvalue: value as number,
+        })
+      );
+    api.fetchLatest.mockImplementation(async (q) =>
+      q.offset
+        ? { rows: [json('J2'), json('J3')], hasMore: false }
+        : { rows: [json('J1', { predictions: [] })], hasMore: true }
     );
+    let state;
+    ({ wrapper, state } = await typeView());
+    await settle();
+    const [probe, rest] = api.fetchLatest.mock.calls.map(([q]) => q);
+    expect(probe.select).toContain('mvalue');
+    expect(rest).toMatchObject({ offset: 1, limit: SERIES_PAGE_SIZE });
+    expect(rest.select).not.toContain('mvalue');
+
+    // A value without leaves still lists its series
+    expect(findAll('series-row')).toHaveLength(3);
+    expect(find('series-row-checkbox').exists()).toBe(false);
+    expect(find('select-shown').attributes('disabled')).toBeDefined();
+    await findAll('series-row-parts')[1].trigger('click');
+    await settle();
+    expect(state.value).toMatchObject({
+      tab: 'station',
+      station: { stype: 'MeteoStation', scode: 'J2' },
+    });
+    expect(document.activeElement).toBe(find('drill-heading').element);
+  });
+
+  it('offers more of a data type whose first values have no leaves', async () => {
+    const empty = (scode: string) =>
+      toSeriesSummary(
+        row({
+          stype: 'MeteoStation',
+          scode,
+          mvalue: { predictions: [] } as unknown as number,
+        })
+      );
+    api.fetchLatest.mockImplementation(async (q) => ({
+      rows: q.offset ? [empty('P2'), empty('P3')] : [empty('P1')],
+      hasMore: true,
+    }));
     ({ wrapper } = await typeView());
     await settle();
-    expect(api.fetchLatest.mock.calls[1][0].limit).toBe(JSON_SERIES_PAGE_SIZE);
+    expect(find('no-result').exists()).toBe(false);
+    expect(findAll('series-row')).toHaveLength(3);
+    expect(find('load-more').text()).toBe(`Show ${SERIES_PAGE_SIZE} more`);
   });
 
   it('mounts the rows of a large group a hundred at a time', async () => {
@@ -980,5 +1020,145 @@ describe('Add series, what the lists say', () => {
     expect(marked.map((r) => r.text())).toEqual([
       expect.stringContaining('forecast-temp'),
     ]);
+  });
+});
+
+describe('Add series, state changes inside a list', () => {
+  const tabpanel = () => find('add-series').find('[role="tabpanel"]').element;
+  const waitForDebounce = () => new Promise((r) => setTimeout(r, 350));
+
+  it('keeps the focus and every character in the station filter of a data type', async () => {
+    let state;
+    ({ wrapper, state } = await typeView());
+    const field = find('type-station-filter');
+    (field.element as HTMLInputElement).focus();
+    await field.setValue('bolz');
+    await waitForDebounce();
+    await flushPromises();
+    expect(state.value.stationFilter).toBe('bolz');
+    expect(document.activeElement).toBe(find('type-station-filter').element);
+    expect(
+      (find('type-station-filter').element as HTMLInputElement).value
+    ).toBe('bolz');
+  });
+
+  it('keeps the focus and the scroll when Fresh only changes inside a station', async () => {
+    let state;
+    ({ wrapper, state } = await mountPanel({
+      station: { stype: 'EnvironmentStation', scode: 'BZ4' },
+    }));
+    tabpanel().scrollTop = 80;
+    const box = find('drill-fresh').find('input');
+    (box.element as HTMLInputElement).focus();
+    await box.setValue(true);
+    await flushPromises();
+    expect(state.value.filters.freshOnly).toBe(true);
+    expect(document.activeElement).toBe(
+      find('drill-fresh').find('input').element
+    );
+    expect(tabpanel().scrollTop).toBe(80);
+  });
+
+  it('keeps the focus and the scroll when a filter of a list changes', async () => {
+    let state;
+    ({ wrapper, state } = await mountPanel({ stationQuery: 'amba' }));
+    tabpanel().scrollTop = 60;
+    const box = find('inactive-filter').find('input');
+    (box.element as HTMLInputElement).focus();
+    await box.setValue(true);
+    await flushPromises();
+    expect(state.value.filters.showInactive).toBe(true);
+    expect(document.activeElement).toBe(
+      find('inactive-filter').find('input').element
+    );
+    expect(tabpanel().scrollTop).toBe(60);
+  });
+});
+
+describe('Add series, rows in steps', () => {
+  const fresh = (count: number) =>
+    Array.from({ length: count }, (_, i) =>
+      meteo(`M${String(i).padStart(3, '0')}`, `Station ${i}`, FRESH)
+    );
+
+  it('moves the focus to the first row a group step mounts, and keeps Esc working after the last', async () => {
+    api.fetchLatest.mockResolvedValue({ rows: fresh(150), hasMore: false });
+    let closed;
+    ({ wrapper, closed } = await typeView());
+    const more = find('group-more-fresh');
+    (more.element as HTMLButtonElement).focus();
+    await more.trigger('click');
+    await flushPromises();
+    expect(find('group-more-fresh').exists()).toBe(false);
+    const rows = findAll('series-row');
+    expect(rows).toHaveLength(150);
+    expect(document.activeElement).toBe(
+      rows[100].find('[data-test="series-row-checkbox"]').element
+    );
+    vi.setSystemTime(Date.now() + 1);
+    document.activeElement!.dispatchEvent(
+      new KeyboardEvent('keydown', { key: 'Escape', bubbles: true })
+    );
+    expect(closed()).toBe(1);
+  });
+
+  it('starts the steps of a group over for a new station filter', async () => {
+    api.fetchLatest.mockResolvedValue({ rows: fresh(250), hasMore: false });
+    ({ wrapper } = await typeView());
+    await find('group-more-fresh').trigger('click');
+    expect(findAll('series-row')).toHaveLength(200);
+    await find('type-station-filter').setValue('st');
+    await find('type-station-filter')
+      .element.closest('form')!
+      .dispatchEvent(new Event('submit'));
+    await settle();
+    expect(findAll('series-row')).toHaveLength(100);
+  });
+
+  it('mounts the series of a station in steps and says when a JSON value lists only part of its leaves', async () => {
+    const many = Object.fromEntries(
+      Array.from({ length: 260 }, (_, i) => [`p${i}`, i])
+    );
+    api.fetchLatest.mockResolvedValue({
+      rows: [
+        toSeriesSummary(
+          row({ stype: 'MeteoStation', scode: 'S1', mvalue: many as never })
+        ),
+      ],
+      hasMore: false,
+    });
+    ({ wrapper } = await mountPanel({
+      station: { stype: 'MeteoStation', scode: 'S1' },
+    }));
+    expect(findAll('series-row')).toHaveLength(100);
+    expect(text('leaves-cut')).toContain('the first 200 of each are shown');
+    await find('station-more').trigger('click');
+    await flushPromises();
+    expect(findAll('series-row')).toHaveLength(200);
+    expect(find('station-more').exists()).toBe(false);
+  });
+
+  it('keeps the data types shown when a filter changes nothing of the list', async () => {
+    api.fetchDataTypePairs.mockResolvedValue(
+      Array.from({ length: 150 }, (_, i) => ({
+        stype: 'MeteoStation',
+        tname: `type-${String(i).padStart(3, '0')}`,
+      }))
+    );
+    // A station type is a set of them, built anew at every change
+    ({ wrapper } = await mountPanel({
+      tab: 'timeseries',
+      filters: {
+        stype: 'MeteoStation',
+        distributions: [],
+        freshOnly: false,
+        showInactive: false,
+      },
+    }));
+    await find('load-more').trigger('click');
+    expect(findAll('type-item')).toHaveLength(150);
+    await find('inactive-filter').find('input').setValue(true);
+    await flushPromises();
+    expect(findAll('type-item')).toHaveLength(150);
   });
 });

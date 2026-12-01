@@ -6,8 +6,8 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 
 <!-- The loaded stations of one station type for one data type: a tri-state
 header that selects the group, and the rows, collapsible. The stale rows wait
-behind a button, and rows are mounted a hundred at a time, so a group of
-thousands stays quick to tick -->
+behind a button, and rows are mounted in steps. A new query mounts the group
+anew, so its steps start over -->
 <template>
   <fieldset data-test="series-group">
     <legend class="sr-only">
@@ -54,64 +54,56 @@ thousands stays quick to tick -->
       }}</span>
     </div>
     <div v-if="open" :id="listId">
-      <ul>
+      <ul :ref="freshRows.list">
         <GroupSeriesRow
-          v-for="item in fresh.slice(0, freshLimit)"
+          v-for="item in freshRows.shown.value"
           :key="item.key"
           :series="item"
           :checked="selected.has(item.key)"
           :shown="isShown(item)"
           @toggle="emit('select', [item], $event)"
+          @parts="emit('parts', item)"
         />
       </ul>
-      <GroupMoreButton
-        v-if="fresh.length > freshLimit"
+      <MoreRowsButton
+        v-if="freshRows.next.value > 0"
         data-test="group-more-fresh"
-        @click="freshLimit += ROW_STEP"
+        @click="freshRows.showMore"
       >
         {{
-          t('timeseries.charts.add.typeStations.showMore', {
-            count: nextStep(fresh, freshLimit),
-          })
+          t('timeseries.charts.add.showMore', { count: freshRows.next.value })
         }}
-      </GroupMoreButton>
-      <GroupMoreButton
+      </MoreRowsButton>
+      <MoreRowsButton
         v-if="stale.length > 0"
         :aria-expanded="staleOpen"
         :aria-controls="staleId"
         data-test="group-stale-toggle"
         @click="staleOpen = !staleOpen"
       >
-        {{
-          staleOpen
-            ? t('timeseries.charts.add.typeStations.hideStale')
-            : t('timeseries.charts.add.typeStations.showStale', {
-                count: stale.length,
-              })
-        }}
-      </GroupMoreButton>
+        {{ staleToggleText }}
+      </MoreRowsButton>
       <template v-if="staleOpen">
-        <ul :id="staleId">
+        <ul :id="staleId" :ref="staleRows.list">
           <GroupSeriesRow
-            v-for="item in stale.slice(0, staleLimit)"
+            v-for="item in staleRows.shown.value"
             :key="item.key"
             :series="item"
             :checked="selected.has(item.key)"
             :shown="isShown(item)"
             @toggle="emit('select', [item], $event)"
+            @parts="emit('parts', item)"
           />
         </ul>
-        <GroupMoreButton
-          v-if="stale.length > staleLimit"
+        <MoreRowsButton
+          v-if="staleRows.next.value > 0"
           data-test="group-more-stale"
-          @click="staleLimit += ROW_STEP"
+          @click="staleRows.showMore"
         >
           {{
-            t('timeseries.charts.add.typeStations.showMore', {
-              count: nextStep(stale, staleLimit),
-            })
+            t('timeseries.charts.add.showMore', { count: staleRows.next.value })
           }}
-        </GroupMoreButton>
+        </MoreRowsButton>
       </template>
     </div>
   </fieldset>
@@ -122,10 +114,11 @@ import { computed, ref, useId } from 'vue';
 import { useI18n } from 'vue-i18n';
 import ChevronRight from '@/components/svg/ChevronRight.vue';
 import GroupCheckbox from './GroupCheckbox.vue';
-import GroupMoreButton from './GroupMoreButton.vue';
 import GroupSeriesRow from './GroupSeriesRow.vue';
+import MoreRowsButton from './MoreRowsButton.vue';
 import type { PickableSeries } from './pickableSeries';
 import { groupCheck } from './selection';
+import { useRowSteps } from './useRowSteps';
 
 const props = defineProps<{
   stype: string;
@@ -141,24 +134,28 @@ const props = defineProps<{
 
 const emit = defineEmits<{
   select: [series: readonly PickableSeries[], on: boolean];
+  parts: [series: PickableSeries];
 }>();
 
 const { t } = useI18n();
-
-const ROW_STEP = 100;
 
 const listId = useId();
 const staleId = useId();
 const open = ref(true);
 const staleOpen = ref(false);
-const freshLimit = ref(ROW_STEP);
-const staleLimit = ref(ROW_STEP);
 
 const fresh = computed(() => props.series.filter((s) => !s.freshness.stale));
-// The rows the next step mounts
-const nextStep = (rows: readonly PickableSeries[], limit: number) =>
-  Math.min(ROW_STEP, rows.length - limit);
 const stale = computed(() => props.series.filter((s) => s.freshness.stale));
+const freshRows = useRowSteps(fresh);
+const staleRows = useRowSteps(stale);
+
+const staleToggleText = computed(() =>
+  staleOpen.value
+    ? t('timeseries.charts.add.typeStations.hideStale')
+    : t('timeseries.charts.add.typeStations.showStale', {
+        count: stale.value.length,
+      })
+);
 
 const check = computed(() =>
   groupCheck(

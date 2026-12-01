@@ -95,7 +95,7 @@ page by page, grouped by station type -->
     <div :aria-busy="stations.isFetching.value">
       <SeriesGroup
         v-for="group in groups"
-        :key="group.stype"
+        :key="`${group.stype}|${stations.key.value}`"
         :stype="group.stype"
         :type-label="tname"
         :series="group.series"
@@ -104,6 +104,7 @@ page by page, grouped by station type -->
         :complete="!stations.hasMore.value"
         :is-shown="list.isShown"
         @select="selection.setMany"
+        @parts="openStation"
       />
     </div>
     <StaleHiddenNote
@@ -112,7 +113,7 @@ page by page, grouped by station type -->
     />
     <LoadMore
       v-if="stations.hasMore.value"
-      :count="nextPageSize"
+      :count="SERIES_PAGE_SIZE"
       :busy="stations.isFetching.value"
       :error="stations.isLoadMoreError.value ? stations.error.value : undefined"
       @more="stations.loadMore"
@@ -125,14 +126,19 @@ import { computed, nextTick, toRef, useTemplateRef } from 'vue';
 import { useI18n } from 'vue-i18n';
 import CheckboxCustom from '@/components/checkbox/CheckboxCustom.vue';
 import type { FocusableView } from './addSeriesSession';
-import type { BrowseFilters } from './addSeriesUrlState';
-import { dataTypeStationsQuery, seriesPageLimit } from './browseQuery';
+import type { BrowseFilters, StationTarget } from './addSeriesUrlState';
+import {
+  dataTypeStationsQuery,
+  holdsJson,
+  SERIES_PAGE_SIZE,
+} from './browseQuery';
 import DrillCrumb from './DrillCrumb.vue';
 import LoadMore from './LoadMore.vue';
 import NoResultState from './NoResultState.vue';
 import {
   groupByStationType,
   pickableSeriesOf,
+  wholeJsonSeriesOf,
   type PickableSeries,
 } from './pickableSeries';
 import QueryStatus from './QueryStatus.vue';
@@ -168,11 +174,12 @@ const emit = defineEmits<{
   filters: [BrowseFilters];
   stationFilter: [text: string | undefined];
   back: [];
+  openStation: [StationTarget];
 }>();
 
-// Pages read by themselves, the first included, before the next waits for
-// a click: 2050 series with numbers or text, at most about 850 KB
-// uncompressed and 65 KB gzipped (sizes as in browseQuery)
+// Pages read by themselves, the first row included, before the next waits
+// for a click: 2001 series, at most about 850 KB uncompressed and 65 KB
+// gzipped (sizes as in browseQuery)
 const FILL_PAGES = 3;
 
 const { t, n } = useI18n();
@@ -195,8 +202,14 @@ const query = computed(() =>
 );
 const stations = useDataTypeStations(query);
 
+// A JSON series is listed whole, read without its value; its parts are
+// chosen in its station
 const series = computed(() =>
-  pickableSeriesOf(stations.rows.value, props.sources, props.now)
+  (holdsJson(stations.pages.value) ? wholeJsonSeriesOf : pickableSeriesOf)(
+    stations.rows.value,
+    props.sources,
+    props.now
+  )
 );
 
 const list = useSelectableList(
@@ -210,8 +223,8 @@ const allSelectable = computed(() => list.selectable(list.visible.value));
 
 const anyFresh = computed(() => series.value.some((s) => !s.freshness.stale));
 
-// The first page is small so it shows at once; the page of the full size is
-// read behind it. The API sends the stations long silent first and cannot
+// The first page is one row so it shows at once and tells the kind of the
+// values; the page of the full size is read behind it. The API sends the stations long silent first and cannot
 // order by time, so further pages follow while none read is fresh. Once a
 // query has a fresh series the reading stops for it, even when that series
 // later ages past a day
@@ -227,7 +240,6 @@ const progressText = computed(() =>
     count: n(stations.rows.value.length),
   })
 );
-const nextPageSize = computed(() => seriesPageLimit([stations.rows.value]));
 
 // A page after the first that fails leaves the pages before it in view
 const failed = computed(
@@ -238,7 +250,7 @@ const failed = computed(
 const view = computed(() => {
   if (stations.isPending.value || stations.isPlaceholder.value || failed.value)
     return 'status';
-  return series.value.length === 0 ? 'none' : 'list';
+  return stations.rows.value.length === 0 ? 'none' : 'list';
 });
 
 const stationsOf = (rows: readonly PickableSeries[]) =>
@@ -282,6 +294,12 @@ announceResult(
       : countText.value;
   })
 );
+
+const openStation = (series: PickableSeries) =>
+  emit('openStation', {
+    stype: series.info.ref.stype,
+    scode: series.info.ref.scode,
+  });
 
 const setFilter = (name: 'freshOnly' | 'showInactive', on: boolean) =>
   emit('filters', { ...props.filters, [name]: on });

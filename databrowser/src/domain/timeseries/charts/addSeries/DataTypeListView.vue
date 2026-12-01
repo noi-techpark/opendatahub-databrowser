@@ -145,9 +145,17 @@ const nextCount = computed(() =>
   Math.min(STEP, found.value.length - shown.value)
 );
 
-watch(found, () => {
-  shown.value = STEP;
-});
+// A new search or filter starts the list over
+watch(
+  [
+    () => props.text,
+    () => props.filters.stype,
+    () => props.filters.distributions.join(','),
+  ],
+  () => {
+    shown.value = STEP;
+  }
+);
 
 const noResultMessage = computed(() =>
   props.text == null

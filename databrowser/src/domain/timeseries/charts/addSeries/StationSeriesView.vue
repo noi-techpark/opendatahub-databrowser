@@ -97,9 +97,9 @@ fresh ones, or all -->
           t('timeseries.charts.add.station.legend', { station: stationName })
         }}
       </legend>
-      <ul>
+      <ul :ref="rows.list">
         <SeriesRow
-          v-for="item in list.visible.value"
+          v-for="item in rows.shown.value"
           :key="item.key"
           :series="item"
           :checked="list.isSelected(item)"
@@ -122,7 +122,21 @@ fresh ones, or all -->
           >
         </SeriesRow>
       </ul>
+      <MoreRowsButton
+        v-if="rows.next.value > 0"
+        data-test="station-more"
+        @click="rows.showMore"
+      >
+        {{ t('timeseries.charts.add.showMore', { count: rows.next.value }) }}
+      </MoreRowsButton>
     </fieldset>
+    <p
+      v-if="leavesCut"
+      class="px-4 py-2 text-sm text-gray-700"
+      data-test="leaves-cut"
+    >
+      {{ t('timeseries.charts.add.station.leavesCut', { max: MAX_LEAVES }) }}
+    </p>
     <StaleHiddenNote
       :count="list.hiddenStale.value"
       @show="setFreshOnly(false)"
@@ -131,13 +145,19 @@ fresh ones, or all -->
 </template>
 
 <script setup lang="ts">
-import { computed, nextTick, toRef, useTemplateRef } from 'vue';
+import { computed, nextTick, toRef, useTemplateRef, watch } from 'vue';
 import { useI18n } from 'vue-i18n';
 import CheckboxCustom from '@/components/checkbox/CheckboxCustom.vue';
 import { usePeriodText } from '../../ui/usePeriodText';
+import { defaultLeafLimits } from '../../valueKinds';
 import type { FocusableView } from './addSeriesSession';
-import type { BrowseFilters, StationTarget } from './addSeriesUrlState';
+import {
+  stationTargetKey,
+  type BrowseFilters,
+  type StationTarget,
+} from './addSeriesUrlState';
 import DrillCrumb from './DrillCrumb.vue';
+import MoreRowsButton from './MoreRowsButton.vue';
 import {
   pickableSeriesOf,
   sortStationSeries,
@@ -153,6 +173,7 @@ import StaleHiddenNote from './StaleHiddenNote.vue';
 import StatusMarker from './StatusMarker.vue';
 import ToolButton from './ToolButton.vue';
 import { useStationSeries } from './useAddSeriesQueries';
+import { useRowSteps } from './useRowSteps';
 import { useSelectableList } from './useSelectableList';
 import type { SeriesSelection } from './useSeriesSelection';
 
@@ -201,6 +222,15 @@ const list = useSelectableList(
   props.selection
 );
 const allSelectable = computed(() => list.selectable(list.visible.value));
+
+// A station with JSON series may list hundreds of leaves
+const rows = useRowSteps(list.visible);
+watch(
+  () => stationTargetKey(props.station),
+  () => rows.reset()
+);
+const MAX_LEAVES = defaultLeafLimits.maxLeaves;
+const leavesCut = computed(() => series.value.some((s) => s.leavesCut));
 const freshSelectable = computed(() =>
   allSelectable.value.filter((s) => !s.freshness.stale)
 );

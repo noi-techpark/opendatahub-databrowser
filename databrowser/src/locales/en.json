@@ -887,7 +887,8 @@
           "selectFresh": "Select all fresh ({count})",
           "selectAll": "Select all ({count})",
           "legend": "Series of {station}",
-          "notFound": "This station has no series with a last value."
+          "notFound": "This station has no series with a last value.",
+          "leavesCut": "Some JSON values have more parts than listed here; the first {max} of each are shown."
         },
         "typeStations": {
           "summary": "{count} stations loaded | 1 station loaded | {count} stations loaded",
@@ -900,7 +901,6 @@
           "toggleGroup": "Show or hide the {stype} stations",
           "freshOfLoaded": "{fresh} fresh of {count} stations loaded",
           "freshOf": "{fresh} fresh of {count} series",
-          "showMore": "Show {count} more",
           "showStale": "Show {count} stale",
           "hideStale": "Hide the stale series"
         },
@@ -942,7 +942,8 @@
         "fill": {
           "progress": "Read {count} series, none fresh yet …",
           "searching": "Reading on for fresh series …"
-        }
+        },
+        "chooseParts": "Choose parts"
       },
       "firstOf": "The charts show the first {max} of the {count} series sent here.",
       "dismiss": "Dismiss",
