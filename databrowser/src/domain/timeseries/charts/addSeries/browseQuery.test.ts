@@ -7,9 +7,8 @@ import { toSeriesSummary } from '../../rows';
 import { latestUrl, stationsUrl } from '../../timeseriesApi';
 import { emptyAddSeries, type BrowseFilters } from './addSeriesUrlState';
 import {
-  nextSeriesPage,
-  SERIES_FIELDS,
-  SERIES_PAGE_SIZE,
+  holdsJson,
+  valueKindQuery,
   dataTypeStationsQuery,
   stationSearchQuery,
   stationSeriesQuery,
@@ -113,7 +112,7 @@ describe('stationSeriesQuery', () => {
 });
 
 describe('dataTypeStationsQuery', () => {
-  it('asks the first series of a data type across station types, to learn the kind of its values', () => {
+  it('pages the series of a data type across station types, a thousand a page', () => {
     expect(
       decodeURIComponent(
         latestUrl({
@@ -121,16 +120,17 @@ describe('dataTypeStationsQuery', () => {
             'air-temperature',
             undefined,
             filters(),
-            sources
+            sources,
+            false
           ),
         })
       )
     ).toBe(
-      `${BASE}/*/air-temperature/latest?where=sactive.eq.true&select=stype,scode,sname,sorigin,sactive,tname,tdescription,tunit,ttype,mperiod,mvalidtime,mvalue&limit=1`
+      `${BASE}/*/air-temperature/latest?where=sactive.eq.true&select=stype,scode,sname,sorigin,sactive,tname,tdescription,tunit,ttype,mperiod,mvalidtime,mvalue&limit=1000`
     );
   });
 
-  it('narrows by station name or code and by the filters', () => {
+  it('narrows by station name or code and by the filters, and reads no JSON value', () => {
     expect(
       decodeURIComponent(
         latestUrl(
@@ -142,30 +142,32 @@ describe('dataTypeStationsQuery', () => {
               distributions: ['parking.sbb.timeseries'],
               showInactive: true,
             }),
-            sources
+            sources,
+            true
           )
         )
       )
     ).toBe(
-      `${BASE}/ParkingStation/free/latest?where=and(or(sname.ire."bozen",scode.ire."bozen"),and(stype.eq."ParkingStation",sorigin.eq.SBB))&select=stype,scode,sname,sorigin,sactive,tname,tdescription,tunit,ttype,mperiod,mvalidtime,mvalue&limit=1`
+      `${BASE}/ParkingStation/free/latest?where=and(or(sname.ire."bozen",scode.ire."bozen"),and(stype.eq."ParkingStation",sorigin.eq.SBB))&select=stype,scode,sname,sorigin,sactive,tname,tdescription,tunit,ttype,mperiod,mvalidtime&limit=1000`
     );
   });
 });
 
-describe('nextSeriesPage', () => {
-  const page = (...values: unknown[]) =>
-    values.map((mvalue) =>
+describe('the kind of the values', () => {
+  const values = (...mvalues: unknown[]) =>
+    mvalues.map((mvalue) =>
       toSeriesSummary(row({ stype: 'MeteoStation', mvalue: mvalue as number }))
     );
 
-  it('reads a thousand series a page, with their values unless the first is JSON', () => {
-    expect(nextSeriesPage([page(1)])).toEqual({
-      limit: SERIES_PAGE_SIZE,
-      select: SERIES_FIELDS,
-    });
-    const json = nextSeriesPage([page({ predictions: [] })]);
-    expect(json.limit).toBe(SERIES_PAGE_SIZE);
-    expect(json.select).toContain('mvalidtime');
-    expect(json.select).not.toContain('mvalue');
+  it('is read from a few values of the data type, its own request', () => {
+    expect(decodeURIComponent(latestUrl(valueKindQuery('free')))).toBe(
+      `${BASE}/*/free/latest?select=mvalue&limit=3`
+    );
+  });
+
+  it('is JSON by the first value that is there', () => {
+    expect(holdsJson(values(null, { a: 1 }))).toBe(true);
+    expect(holdsJson(values(null, 4))).toBe(false);
+    expect(holdsJson(values())).toBe(false);
   });
 });

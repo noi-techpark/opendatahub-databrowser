@@ -943,7 +943,8 @@
           "progress": "Read {count} series, none fresh yet …",
           "searching": "Reading on for fresh series …"
         },
-        "chooseParts": "Choose parts"
+        "chooseParts": "Choose parts",
+        "pageOrder": "Read in several pages, which the source does not keep in a stable order: an entry may be missing, or may only come with a later page."
       },
       "firstOf": "The charts show the first {max} of the {count} series sent here.",
       "dismiss": "Dismiss",

@@ -135,6 +135,23 @@ describe('the paged queries', () => {
     expect(api.fetchStations).toHaveBeenCalledTimes(2);
   });
 
+  it('keep a station read on two pages once, where it first came', async () => {
+    api.fetchStations.mockReset();
+    api.fetchStations.mockImplementation(async (q) =>
+      q.offset
+        ? { rows: [station('b'), station('c')], hasMore: false }
+        : { rows: [station('a'), station('b')], hasMore: true }
+    );
+    const search = inApp(() =>
+      useStationSearch(ref({ stype: '*', where: 'o', limit: 2 }))
+    );
+    await flushPromises();
+    await search.loadMore();
+    await flushPromises();
+    expect(api.fetchStations.mock.calls.map(([q]) => q.offset)).toEqual([0, 2]);
+    expect(search.rows.value.map((s) => s.scode)).toEqual(['a', 'b', 'c']);
+  });
+
   it('ask a page once when more is asked while it is read', async () => {
     answerTwoPages();
     const search = inApp(() =>

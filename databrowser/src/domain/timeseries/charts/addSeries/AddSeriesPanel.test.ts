@@ -32,7 +32,7 @@ import { toSeriesSummary } from '../../rows';
 import { TimeseriesRequestError } from '../../timeseriesErrors';
 import type { LatestRow } from '../../rows';
 import type { LatestQuery, StationQuery } from '../../timeseriesApi';
-import { PAGE_SIZE, PROBE_PAGE_SIZE, SERIES_PAGE_SIZE } from './browseQuery';
+import { PAGE_SIZE, SERIES_PAGE_SIZE } from './browseQuery';
 import { useAddSeriesSession } from './addSeriesSession';
 import type { AddSeriesState } from './addSeriesUrlState';
 import { apiTime, NOW, row } from './__fixtures__/series';
@@ -133,6 +133,14 @@ const answerLatest = (query: LatestQuery & { offset?: number }) => {
   }
   return { rows: stationRows.map(toSeriesSummary), hasMore: false };
 };
+
+// The request that reads the kind of a data type's values, apart from its pages
+const isKindProbe = (q: LatestQuery) =>
+  q.select?.length === 1 && q.select[0] === 'mvalue';
+const pageCalls = () =>
+  api.fetchLatest.mock.calls
+    .map(([q]) => q as LatestQuery)
+    .filter((q) => !isKindProbe(q));
 
 let wrapper: VueWrapper;
 
@@ -346,14 +354,10 @@ describe('Add series, by timeseries', () => {
     await findAll('type-item')[0].trigger('click');
     await settle();
     expect(state.value.dataType).toBe('air-temperature');
-    // A small first page, and the page of the full size read behind it
-    expect(
-      api.fetchLatest.mock.calls.map(([q]) => [q.offset, q.limit])
-    ).toEqual([
-      [0, PROBE_PAGE_SIZE],
-      [3, SERIES_PAGE_SIZE],
+    expect(pageCalls().map((q) => [q.offset, q.limit])).toEqual([
+      [0, SERIES_PAGE_SIZE],
     ]);
-    expect(api.fetchLatest.mock.calls[0][0]).toMatchObject({
+    expect(pageCalls()[0]).toMatchObject({
       scope: { stype: '*' },
       filters: { types: ['air-temperature'] },
       where: 'sactive.eq.true',
@@ -366,22 +370,25 @@ describe('Add series, by timeseries', () => {
     ]);
     const meteo = () => groups()[1];
     const header = () => meteo().find('[data-test="group-checkbox"]');
-    expect(meteo().find('[data-test="group-count"]').text()).toBe('3 loaded');
+    expect(meteo().find('[data-test="group-count"]').text()).toBe('2 loaded');
 
     await meteo().find('[data-test="series-row-checkbox"]').setValue(true);
     expect(header().attributes('aria-checked')).toBe('mixed');
     expect(meteo().find('[data-test="group-count"]').text()).toBe(
-      '3 loaded · 1 selected'
+      '2 loaded · 1 selected'
     );
     await header().trigger('click');
     expect(header().attributes('aria-checked')).toBe('true');
-    expect(text('add-series-live')).toBe('3 series selected');
+    expect(text('add-series-live')).toBe('2 series selected');
     await header().trigger('click');
     expect(header().attributes('aria-checked')).toBe('false');
 
     await find('load-more').trigger('click');
     await flushPromises();
-    expect(api.fetchLatest.mock.calls.at(-1)![0].offset).toBe(4);
+    expect(meteo().find('[data-test="group-count"]').text()).toBe('3 loaded');
+    await find('load-more').trigger('click');
+    await flushPromises();
+    expect(pageCalls().map((q) => q.offset)).toEqual([0, 3, 4]);
     expect(meteo().findAll('[data-test="series-row"]')).toHaveLength(4);
     expect(meteo().find('[data-test="group-count"]').text()).toBe('4 series');
     expect(find('load-more').exists()).toBe(false);
@@ -518,6 +525,10 @@ const meteo = (scode: string, sname: string, at: number, mperiod = 600) =>
       mvalidtime: apiTime(at),
     })
   );
+const answerOf = (rows: ReturnType<typeof meteo>[], hasMore: boolean) => ({
+  rows,
+  hasMore,
+});
 const YEAR_2007 = Date.UTC(2007, 4, 1);
 const YEAR_2021 = Date.UTC(2021, 4, 1);
 const FRESH = NOW - 10 * 60_000;
@@ -605,9 +616,7 @@ describe('Add series, the series of a timeseries', () => {
     );
     ({ wrapper } = await typeView({ freshOnly: true }));
     await settle();
-    expect(api.fetchLatest.mock.calls.map(([q]) => q.offset)).toEqual([
-      0, 2, 3,
-    ]);
+    expect(pageCalls().map((q) => q.offset)).toEqual([0, 2, 3]);
     expect(rowNames()).toEqual(['Deutschnofen']);
     expect(text('stale-hidden')).toContain(
       '3 stale series hidden by Fresh only'
@@ -626,7 +635,7 @@ describe('Add series, the series of a timeseries', () => {
     }));
     ({ wrapper } = await typeView({ freshOnly: true }));
     await settle(20);
-    expect(api.fetchLatest).toHaveBeenCalledTimes(3);
+    expect(pageCalls()).toHaveLength(3);
     expect(find('fill-progress').exists()).toBe(false);
     expect(find('no-result').exists()).toBe(false);
     expect(text('stale-hidden')).toContain('3 stale series hidden');
@@ -638,26 +647,26 @@ describe('Add series, the series of a timeseries', () => {
     expect(document.activeElement).toBe(more.element);
     await more.trigger('click');
     await settle();
-    expect(api.fetchLatest).toHaveBeenCalledTimes(4);
+    expect(pageCalls()).toHaveLength(4);
     expect(document.activeElement).toBe(find('load-more').element);
   });
 
   it('keeps the pages read when a later one fails, and asks again from there', async () => {
-    api.fetchLatest
-      .mockResolvedValueOnce({
-        rows: [meteo('M1', 'Auer', FRESH)],
-        hasMore: true,
-      })
-      .mockResolvedValueOnce({
-        rows: [meteo('M2', 'Brixen', FRESH)],
-        hasMore: true,
-      })
-      .mockRejectedValueOnce(new TimeseriesRequestError('invalid-range'))
-      .mockResolvedValueOnce({
-        rows: [meteo('M3', 'Corvara', FRESH)],
-        hasMore: false,
-      });
+    const pages: (ReturnType<typeof answerOf> | Error)[] = [
+      answerOf([meteo('M1', 'Auer', FRESH)], true),
+      answerOf([meteo('M2', 'Brixen', FRESH)], true),
+      new TimeseriesRequestError('invalid-range'),
+      answerOf([meteo('M3', 'Corvara', FRESH)], false),
+    ];
+    api.fetchLatest.mockImplementation(async (q) => {
+      if (isKindProbe(q)) return answerOf([meteo('K', 'Kind', FRESH)], false);
+      const next = pages.shift();
+      if (next instanceof Error) throw next;
+      return next;
+    });
     ({ wrapper } = await typeView());
+    await settle();
+    await find('load-more').trigger('click');
     await settle();
     await find('load-more').trigger('click');
     await settle();
@@ -666,49 +675,125 @@ describe('Add series, the series of a timeseries', () => {
     expect(find('load-more').text()).toBe('Try again');
     await find('load-more').trigger('click');
     await settle();
-    expect(api.fetchLatest.mock.calls.map(([q]) => q.offset)).toEqual([
-      0, 1, 2, 2,
-    ]);
+    expect(pageCalls().map((q) => q.offset)).toEqual([0, 1, 2, 2]);
     expect(rowNames()).toEqual(['Auer', 'Brixen', 'Corvara']);
   });
 
+  // As the API does, the order of the rows follows the fields asked: here
+  // the list without values comes reversed, two rows a page
+  const orderedBySelect =
+    (series: ReturnType<typeof meteo>[]) =>
+    async (q: LatestQuery & { offset?: number }) => {
+      const probe = isKindProbe(q);
+      const rows = probe ? series : [...series].reverse();
+      const offset = q.offset ?? 0;
+      const limit = probe ? (q.limit ?? 1) : 2;
+      return answerOf(
+        rows
+          .slice(offset, offset + limit)
+          .map((r) => (probe ? r : { ...r, value: undefined })),
+        offset + limit < rows.length
+      );
+    };
+
   it('lists a JSON series whole, read without its value, and opens its station to choose parts', async () => {
-    const json = (scode: string, value?: unknown) =>
+    const json = (scode: string) =>
       toSeriesSummary(
         row({
           stype: 'MeteoStation',
           scode,
           sname: `Station ${scode}`,
-          mvalue: value as number,
+          mvalue: { predictions: [] } as unknown as number,
         })
       );
-    api.fetchLatest.mockImplementation(async (q) =>
-      q.offset
-        ? { rows: [json('J2'), json('J3')], hasMore: false }
-        : { rows: [json('J1', { predictions: [] })], hasMore: true }
+    api.fetchLatest.mockImplementation(
+      orderedBySelect([json('J1'), json('J2'), json('J3')])
     );
     let state;
     ({ wrapper, state } = await typeView());
     await settle();
-    const [probe, rest] = api.fetchLatest.mock.calls.map(([q]) => q);
-    expect(probe.select).toContain('mvalue');
-    expect(rest).toMatchObject({ offset: 1, limit: SERIES_PAGE_SIZE });
-    expect(rest.select).not.toContain('mvalue');
+    await find('load-more').trigger('click');
+    await settle();
+    expect(pageCalls()).toEqual([
+      expect.objectContaining({ offset: 0, limit: SERIES_PAGE_SIZE }),
+      expect.objectContaining({ offset: 2, limit: SERIES_PAGE_SIZE }),
+    ]);
+    expect(pageCalls()[0].select).not.toContain('mvalue');
 
-    // A value without leaves still lists its series
-    expect(findAll('series-row')).toHaveLength(3);
+    // No series twice, none missing, though the probe saw another order
+    expect(rowNames().sort()).toEqual([
+      'Station J1',
+      'Station J2',
+      'Station J3',
+    ]);
     expect(find('series-row-checkbox').exists()).toBe(false);
     expect(find('select-shown').attributes('disabled')).toBeDefined();
     await findAll('series-row-parts')[1].trigger('click');
     await settle();
     expect(state.value).toMatchObject({
       tab: 'station',
-      station: { stype: 'MeteoStation', scode: 'J2' },
+      station: { stype: 'MeteoStation' },
     });
     expect(document.activeElement).toBe(find('drill-heading').element);
+
+    await find('drill-back').trigger('click');
+    await settle();
+    expect(state.value).toMatchObject({
+      tab: 'timeseries',
+      dataType: 'number-available',
+      station: undefined,
+    });
+    expect(document.activeElement).toBe(find('drill-heading').element);
+    expect(text('drill-heading')).toContain('number-available');
   });
 
-  it('offers more of a data type whose first values have no leaves', async () => {
+  it('reads the kind of the values past a first series without one', async () => {
+    api.fetchLatest.mockImplementation(async (q) =>
+      isKindProbe(q)
+        ? answerOf(
+            [
+              toSeriesSummary(
+                row({ stype: 'MeteoStation', mvalue: null as never })
+              ),
+              toSeriesSummary(
+                row({ stype: 'MeteoStation', mvalue: { a: 1 } as never })
+              ),
+            ],
+            false
+          )
+        : answerOf([meteo('M1', 'Auer', FRESH)], false)
+    );
+    ({ wrapper } = await typeView());
+    await settle();
+    expect(pageCalls()[0].select).not.toContain('mvalue');
+    expect(find('series-row-parts').exists()).toBe(true);
+  });
+
+  it('keeps each series once when pages overlap, and counts it once', async () => {
+    api.fetchLatest.mockImplementation(async (q) =>
+      q.offset
+        ? answerOf(
+            [meteo('M2', 'Brixen', FRESH), meteo('M3', 'Corvara', FRESH)],
+            false
+          )
+        : answerOf(
+            [meteo('M1', 'Auer', FRESH), meteo('M2', 'Brixen', FRESH)],
+            !isKindProbe(q)
+          )
+    );
+    ({ wrapper } = await typeView());
+    await settle();
+    expect(find('page-order-note').exists()).toBe(false);
+    await find('load-more').trigger('click');
+    await settle();
+    expect(rowNames()).toEqual(['Auer', 'Brixen', 'Corvara']);
+    expect(text('type-summary-text')).toBe('3 series');
+    expect(find('select-shown').text()).toBe('Select all 3 shown');
+    expect(text('add-series-results')).toBe('3 series');
+    expect(text('page-order-note')).toContain('not keep in a stable order');
+  });
+
+  it('offers more of a data type whose values have no leaves', async () => {
     const empty = (scode: string) =>
       toSeriesSummary(
         row({
@@ -717,10 +802,9 @@ describe('Add series, the series of a timeseries', () => {
           mvalue: { predictions: [] } as unknown as number,
         })
       );
-    api.fetchLatest.mockImplementation(async (q) => ({
-      rows: q.offset ? [empty('P2'), empty('P3')] : [empty('P1')],
-      hasMore: true,
-    }));
+    api.fetchLatest.mockImplementation(async (q) =>
+      answerOf([empty('P1'), empty('P2'), empty('P3')], !isKindProbe(q))
+    );
     ({ wrapper } = await typeView());
     await settle();
     expect(find('no-result').exists()).toBe(false);
@@ -756,12 +840,12 @@ describe('Add series, the series of a timeseries', () => {
     );
     ({ wrapper } = await typeView());
     await settle();
-    expect(text('type-summary-text')).toBe('3 stations loaded');
+    expect(text('type-summary-text')).toBe('2 stations loaded');
     expect(
       find('series-group')
         .find('[data-test="group-checkbox"]')
         .attributes('aria-label')
-    ).toBe('Select all 4 loaded MeteoStation series');
+    ).toBe('Select all 3 loaded MeteoStation series');
   });
 
   it('offers Fresh only inside the data type and counts the fresh series under it', async () => {
@@ -1100,6 +1184,35 @@ describe('Add series, rows in steps', () => {
       new KeyboardEvent('keydown', { key: 'Escape', bubbles: true })
     );
     expect(closed()).toBe(1);
+  });
+
+  it('moves the focus past the new rows that cannot be ticked', async () => {
+    const code = (i: number) => `M${String(i).padStart(3, '0')}`;
+    api.fetchLatest.mockResolvedValue({
+      rows: Array.from({ length: 150 }, (_, i) =>
+        meteo(code(i), `Station ${code(i)}`, FRESH)
+      ),
+      hasMore: false,
+    });
+    // Rows 101 to 103 are on a chart already, so locked
+    ({ wrapper } = await mountPanel(
+      {
+        tab: 'timeseries',
+        dataType: 'number-available',
+      },
+      {
+        shown: [100, 101, 102].map(
+          (i) =>
+            `weather.siag.timeseries@MeteoStation~${code(i)}~number-available~600`
+        ),
+      }
+    ));
+    await find('group-more-fresh').trigger('click');
+    await flushPromises();
+    expect(document.activeElement).toBe(
+      findAll('series-row')[103].find('[data-test="series-row-checkbox"]')
+        .element
+    );
   });
 
   it('starts the steps of a group over for a new station filter', async () => {
