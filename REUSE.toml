@@ -14,6 +14,12 @@ SPDX-FileCopyrightText = "(c) NOI Techpark <digital@noi.bz.it>"
 SPDX-License-Identifier = "CC0-1.0"
 
 [[annotations]]
+path = "docs/**"
+precedence = "aggregate"
+SPDX-FileCopyrightText = "(c) NOI Techpark <digital@noi.bz.it>"
+SPDX-License-Identifier = "CC0-1.0"
+
+[[annotations]]
 path = "databrowser/src/cookieconsent/cookieconsent.css"
 precedence = "aggregate"
 SPDX-FileCopyrightText = "(c) 2020-2023 Orest Bida"

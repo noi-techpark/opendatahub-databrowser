@@ -1,0 +1,954 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Add series, concept B: two-level browser</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Source+Sans+3:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --green:#50742f;--green-d:#3d5a23;--bd:#e3e4e7;--bd2:#cfd1d5;--tx:#1f2125;--mu:#5b5f66;
+  --bg:#f6f7f8;--sel:#f1f5ec;--warn-bg:#fdf3e1;--warn:#7a4a00;
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;font-family:'Source Sans 3',system-ui,-apple-system,'Segoe UI',sans-serif;color:var(--tx);background:#fff;line-height:1.4;font-size:16px}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:2px solid var(--green);outline-offset:2px}
+.sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+
+/* documentation around the mockup */
+.doc{max-width:1120px;margin:0 auto;padding:24px 16px 48px}
+.doc h1{font-size:28px;margin:0 0 4px}
+.doc h2{font-size:20px;margin:32px 0 8px}
+.doc h3{font-size:16px;margin:0 0 6px}
+.doc p{margin:0 0 10px;max-width:80ch}
+.kicker{color:var(--mu);margin-bottom:16px}
+.cols{display:grid;grid-template-columns:1fr 1fr;gap:24px}
+.cols ul,.doc ul{margin:0;padding-left:20px}
+.cols li,.doc li{margin-bottom:6px}
+.bar{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;margin:16px 0 12px;font-size:14px}
+.bar .grp{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.chip-btn{border:1px solid var(--bd2);background:#fff;border-radius:4px;padding:4px 10px;font-size:14px}
+.chip-btn:hover{background:var(--bg)}
+.chip-btn[aria-pressed=true]{background:var(--green);border-color:var(--green);color:#fff}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{border:1px solid var(--bd);padding:6px 8px;text-align:left;vertical-align:top}
+th{background:var(--bg)}
+.tablewrap{overflow-x:auto}
+.tag{display:inline-block;border-radius:3px;padding:0 6px;font-size:12px;font-weight:600;white-space:nowrap}
+.tag.ok{background:#e4efd9;color:var(--green-d)}
+.tag.cl{background:#e6eefb;color:#234a8a}
+.tag.new{background:var(--warn-bg);color:var(--warn)}
+
+/* stage */
+.stage{display:flex;height:780px;border:1px solid var(--bd2);border-radius:4px;overflow:hidden;background:#d9dbde;position:relative}
+.chart{flex:1;min-width:0;padding:16px;display:flex;flex-direction:column;gap:12px;overflow:hidden}
+.chart h2{margin:0;font-size:14px;color:#44474d;font-weight:600}
+.cbox{flex:0 1 220px;min-height:0;background:#eceef0;border:1px dashed #a9adb3;border-radius:4px;padding:10px 12px;display:flex;flex-direction:column;color:#44474d;font-size:14px}
+.cbox svg{flex:1;min-height:0;max-height:110px;width:100%;margin-top:8px}
+.cbox svg path{vector-effect:non-scaling-stroke}
+.cbox.new{outline:2px solid var(--green)}
+.reopen{align-self:flex-start;background:var(--green);color:#fff;border:0;border-radius:4px;height:40px;padding:0 16px;font-weight:600}
+.drawer{width:460px;flex:none;background:#fff;border-left:1px solid var(--bd2);display:flex;flex-direction:column;min-height:0}
+.drawer[hidden]{display:none}
+.handle{display:none;width:40px;height:4px;border-radius:2px;background:var(--bd2);margin:8px auto 0}
+.dh{display:flex;align-items:center;gap:8px;background:#f9fafb;padding:10px 16px}
+.dh h2{margin:0;font-size:17px;font-weight:600}
+.iconbtn{border:0;background:transparent;border-radius:4px;width:32px;height:32px;display:inline-flex;align-items:center;justify-content:center;padding:0}
+.iconbtn:hover{background:#eceef0}
+.dh .iconbtn:last-child{margin-left:auto}
+.stage.phone{flex-direction:column;width:375px;max-width:100%;margin:0 auto;height:780px}
+.stage.phone .pin{padding:8px 12px;gap:6px}
+.stage.phone .review{max-height:108px}
+.stage.phone .chart{flex:none;height:100px;padding:8px 12px}
+.stage.phone .chart .cbox+.cbox,.stage.phone .chart .cbox svg{display:none}
+.stage.phone .drawer{flex:1;width:auto;border-left:0;border-radius:14px 14px 0 0;box-shadow:0 -4px 16px rgba(0,0,0,.18)}
+.stage.phone .handle{display:block}
+.stage.phone .dh{border-radius:14px 14px 0 0;padding:6px 12px}
+
+/* tabs */
+.tabs{display:flex;border-bottom:1px solid var(--bd)}
+.tab{flex:1;border:0;background:#fff;padding:10px 8px;font-weight:600;color:var(--mu);border-bottom:3px solid transparent;margin-bottom:-1px;min-height:44px}
+.tab[aria-selected=true]{color:var(--green-d);border-bottom-color:var(--green)}
+.tab:hover{background:var(--bg)}
+
+/* pinned part + scroller */
+.pin{padding:12px 16px;border-bottom:1px solid var(--bd);display:flex;flex-direction:column;gap:10px}
+.pin:empty{display:none}
+.scroller{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain}
+.field{display:flex;gap:8px}
+.inp{width:100%;height:40px;border:1px solid var(--bd2);border-radius:4px;padding:0 12px;background:#fff}
+.inp:focus{outline:2px solid var(--green);outline-offset:-1px;border-color:var(--green)}
+select.inp{padding-right:8px;font-size:16px;font-weight:400;color:var(--tx)}
+.link{border:0;background:none;color:var(--green-d);text-decoration:underline;padding:4px 0;font-size:14px}
+.btn{height:40px;border-radius:4px;padding:0 14px;border:1px solid var(--bd2);background:#fff;font-weight:600;font-size:14px;white-space:nowrap}
+.btn:hover:not(:disabled){background:var(--bg)}
+.btn.pri{background:var(--green);border-color:var(--green);color:#fff;font-size:16px}
+.btn.pri:hover:not(:disabled){background:var(--green-d)}
+.btn:disabled,.inp:disabled{opacity:.5;cursor:not-allowed}
+.btn.sm{height:32px;font-size:14px;padding:0 10px}
+.disc{display:flex;align-items:center;gap:6px;border:0;background:none;padding:2px 0;font-weight:600;font-size:14px;color:var(--tx)}
+.disc svg{transition:transform .1s}
+.disc[aria-expanded=true] svg{transform:rotate(90deg)}
+.badge{display:inline-flex;align-items:center;gap:3px;border-radius:10px;background:var(--green);color:#fff;font-size:12px;font-weight:600;padding:0 7px;min-width:18px;justify-content:center}
+.filters[hidden]{display:none}
+.filters{display:grid;grid-template-columns:1fr 1fr;gap:8px 12px;font-size:14px}
+.filters label{display:flex;flex-direction:column;gap:2px;color:var(--mu);font-weight:600;font-size:13px;min-width:0}
+.filters .chk{grid-column:1/-1;flex-direction:row;align-items:center;gap:8px;color:var(--tx);font-weight:400;font-size:14px}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chips:empty{display:none}
+.fchip{display:inline-flex;align-items:center;gap:4px;border:1px solid var(--bd2);border-radius:14px;background:var(--sel);padding:2px 4px 2px 10px;font-size:13px}
+.fchip button{border:0;background:none;width:20px;height:20px;border-radius:50%;padding:0;display:inline-flex;align-items:center;justify-content:center}
+.fchip button:hover{background:#dfe6d6}
+.count{font-size:13px;color:var(--mu);padding:8px 16px 0}
+
+/* level 1 rows */
+ul.list{list-style:none;margin:0;padding:0}
+.item{display:flex;align-items:center;gap:10px;width:100%;text-align:left;border:0;border-bottom:1px solid var(--bd);background:#fff;padding:10px 16px;min-height:60px}
+.item:hover{background:var(--bg)}
+.item .main{flex:1;min-width:0;display:flex;flex-direction:column;gap:1px}
+.t1{font-weight:600;overflow-wrap:anywhere}
+.t1 .code,.code{font-weight:400;color:var(--mu)}
+.t2{font-size:14px;color:#3a3d43;overflow-wrap:anywhere}
+.t3{font-size:13px;color:var(--mu)}
+.dt{display:inline-block;border:1px solid var(--bd2);border-radius:3px;font-size:12px;padding:0 5px;color:#3a3d43;background:#fff;margin-right:4px;white-space:nowrap}
+.selpill{border-radius:10px;background:var(--sel);border:1px solid #c6d6b5;color:var(--green-d);font-size:12px;font-weight:600;padding:0 8px;white-space:nowrap}
+.stale{display:inline-flex;align-items:center;gap:3px;border:1px solid #b8bbc1;border-radius:3px;background:#eceef0;color:#44474d;font-size:12px;font-weight:600;padding:0 5px;white-space:nowrap}
+.dist{color:#3a3d43}
+.inact{display:inline-flex;align-items:center;gap:3px;border:1px dashed #6f737a;border-radius:3px;background:#fff;color:#33363c;font-size:12px;font-weight:600;padding:0 5px;white-space:nowrap}
+.filters .wide{grid-column:1/-1}
+.dfield{position:relative;display:flex;flex-direction:column;gap:2px}
+.flbl{color:var(--mu);font-weight:600;font-size:13px}
+.flbl small{font-weight:400;font-size:13px}
+.dbtn{display:flex;align-items:center;justify-content:space-between;gap:8px;text-align:left;background:#fff}
+.dbtn .sum1{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
+.dbtn svg{flex:none;transition:transform .1s}
+.dbtn[aria-expanded=true] svg{transform:rotate(90deg)}
+.dpop{position:absolute;z-index:20;left:0;right:0;top:100%;margin-top:4px;background:#fff;border:1px solid var(--bd2);border-radius:4px;box-shadow:0 6px 20px rgba(0,0,0,.2);padding:8px;display:flex;flex-direction:column;gap:6px}
+.dpop[hidden]{display:none}
+.dlist{max-height:250px;overflow-y:auto;overscroll-behavior:contain;margin:0 -8px;border-top:1px solid var(--bd);border-bottom:1px solid var(--bd)}
+.dgh{position:sticky;top:0;z-index:1;background:#f3f4f6;border-bottom:1px solid var(--bd);padding:3px 10px;font-size:13px;font-weight:600;display:flex;justify-content:space-between;gap:8px}
+.dgh span{font-weight:400;color:var(--mu)}
+.filters .dopt{flex-direction:row;align-items:flex-start;gap:8px;padding:6px 10px;min-height:36px;color:var(--tx);font-weight:400;font-size:14px;cursor:pointer}
+.filters .dopt:hover{background:var(--bg)}
+.filters .dopt.zero{color:#8b8f96;cursor:not-allowed}
+.dopt .dtitle{flex:1;min-width:0;overflow-wrap:anywhere}
+.dopt .dcount{color:var(--mu);font-size:13px;flex:none}
+.dnone{margin:0;padding:10px;font-size:14px;color:var(--mu)}
+.dfoot{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.chkline{display:flex;align-items:center;gap:8px;font-size:14px}
+.more{display:block;width:calc(100% - 32px);margin:10px 16px;height:36px;border:1px dashed var(--bd2);background:#fff;border-radius:4px;font-weight:600;font-size:14px;color:var(--green-d)}
+.more:hover{background:var(--bg)}
+
+/* states */
+.state{padding:20px 16px;font-size:15px}
+.state h3{margin:0 0 6px;font-size:17px}
+.state p{margin:0 0 10px;color:#3a3d43}
+.state .opts{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0 14px}
+.opt{border:1px solid var(--bd2);background:#fff;border-radius:4px;padding:6px 10px;font-size:14px;text-align:left}
+.opt:hover{background:var(--bg);border-color:var(--green)}
+.opt b{font-weight:600}
+.opt span{color:var(--mu)}
+.state .lbl{font-size:13px;font-weight:600;color:var(--mu);text-transform:uppercase;letter-spacing:.03em;margin:8px 0 0}
+.note{background:var(--warn-bg);color:var(--warn);border-radius:4px;padding:8px 10px;font-size:14px;margin:0 0 12px}
+
+/* level 2 */
+.crumb{display:flex;align-items:center;gap:4px;padding:6px 8px 6px 8px;border-bottom:1px solid var(--bd);font-size:14px;background:#fff}
+.crumb nav{display:flex;align-items:center;gap:6px;min-width:0;flex-wrap:wrap}
+.crumb nav button{border:0;background:none;padding:2px 0;color:var(--green-d);text-decoration:underline}
+.crumb [aria-current]{font-weight:600;overflow-wrap:anywhere}
+.crumb .sep{color:var(--mu)}
+.sum h3{margin:0;font-size:17px;overflow-wrap:anywhere}
+.sum p{margin:2px 0 0;font-size:14px;color:#3a3d43}
+.tools{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.tools .tally{margin-left:auto;font-size:13px;color:var(--mu)}
+fieldset{border:0;margin:0;padding:0;min-width:0}
+.row{display:flex;align-items:flex-start;gap:10px;padding:9px 16px;border-bottom:1px solid var(--bd);cursor:pointer;background:#fff}
+.row:hover{background:var(--bg)}
+.row.on{background:var(--sel)}
+.row .main{flex:1;min-width:0;display:flex;flex-direction:column}
+.row .right{text-align:right;display:flex;flex-direction:column;align-items:flex-end;gap:1px;flex:none;max-width:44%}
+.val{font-weight:600;white-space:nowrap}
+.ts{font-size:13px;color:var(--mu);display:flex;flex-wrap:wrap;gap:4px;justify-content:flex-end;align-items:center}
+.row.isstale .t1,.row.isstale .val{color:#5b5f66}
+.row.isstale .val{font-weight:400}
+.row.isstale .t1{font-weight:400}
+input.cb{appearance:none;-webkit-appearance:none;flex:none;width:20px;height:20px;margin:1px 0 0;border:1.5px solid #8b8f96;border-radius:3px;background:#fff center/14px no-repeat;cursor:pointer}
+input.cb:checked{background-color:var(--green);border-color:var(--green);background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 14 14'%3E%3Cpath d='M2.5 7.5l3 3 6-7' fill='none' stroke='%23fff' stroke-width='2'/%3E%3C/svg%3E")}
+input.cb:indeterminate{background-color:var(--green);border-color:var(--green);background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 14 14'%3E%3Cpath d='M3 7h8' stroke='%23fff' stroke-width='2'/%3E%3C/svg%3E")}
+.gh{display:flex;align-items:center;gap:10px;padding:0 16px;background:#f3f4f6;border-bottom:1px solid var(--bd);min-height:48px}
+.gtoggle{flex:1;min-width:0;display:flex;align-items:center;gap:6px;border:0;background:none;text-align:left;padding:8px 0}
+.gtoggle svg{flex:none;transition:transform .1s}
+.gtoggle[aria-expanded=true] svg{transform:rotate(90deg)}
+.gname{font-weight:600}
+.gcount{margin-left:auto;font-size:13px;color:var(--mu);text-align:right}
+.grp ul{list-style:none;margin:0;padding:0}
+.grp ul[hidden]{display:none}
+.rowwrap{display:flex}
+
+/* tray */
+.tray{border-top:1px solid var(--bd2);background:#fff;box-shadow:0 -2px 8px rgba(0,0,0,.06);flex:none}
+.review{max-height:150px;overflow-y:auto;border-bottom:1px solid var(--bd);background:#fafbfa}
+.review h4{margin:0;padding:6px 16px;font-size:13px;background:#f3f4f6;border-bottom:1px solid var(--bd);display:flex;gap:6px;justify-content:space-between}
+.review h4 span{font-weight:400;color:var(--mu)}
+.review li{display:flex;align-items:center;gap:8px;padding:4px 8px 4px 16px;border-bottom:1px solid var(--bd);font-size:14px}
+.review li .tx{flex:1;min-width:0;overflow-wrap:anywhere}
+.tr1{display:flex;align-items:center;gap:10px;padding:8px 16px 0}
+.tr1 .tg{border:0;background:none;display:inline-flex;align-items:center;gap:6px;padding:2px 0;font-weight:600}
+.tr1 .tg svg{transition:transform .1s}
+.tr1 .tg[aria-expanded=true] svg{transform:rotate(180deg)}
+.tr1 .units{font-size:13px;color:var(--mu);flex:1;min-width:0}
+.tr2{display:flex;gap:8px;padding:8px 16px 12px}
+.tr2 select{flex:1;min-width:0}
+
+@media (max-width:900px){.cols{grid-template-columns:1fr}}
+@media (max-width:640px){
+  .doc{padding:16px 16px 32px}
+  .stage{border-radius:0;border-left:0;border-right:0;margin:0 -16px}
+  .stage.phone{max-width:none;width:auto;margin:0 -16px}
+  .row .right{max-width:48%}
+}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<div class="doc">
+
+<header>
+  <h1>Add series, concept B: choose an entry point, then drill in</h1>
+  <p class="kicker">Open Data Hub databrowser, redesign of the timeseries chart picker. Mockup with fake South Tyrol data; every control on this page works.</p>
+  <p><strong>The idea.</strong> A light two-level browser, not a wizard. Two equal tabs at the top, <em>By station</em> and <em>By timeseries</em>, are both always available and none is a gate. Level 1 is a searchable list of the entry objects (stations, or timeseries such as air-temperature), each with a one-line size summary, so you know what is behind it before you open it. Optional filters hide in a compact disclosure: station type, an optional searchable multi-select of catalog distributions (grouped by station type, with counts), fresh only (last value within 24 h), and show not active (inactive stations are hidden by default). The distribution is never a first step: it is a filter and a label on every station and series, in the catalog's vocabulary ("Air quality stations by A22, timeseries"). Clicking an item drills into level 2 inside the same drawer: a station shows its series, a timeseries shows its stations grouped by station type. The selection lives in a tray that survives every drill-in, back-step and tab switch, so one chart can be assembled from several places.</p>
+  <div class="cols">
+    <div>
+      <h3>User flows it was designed for</h3>
+      <ul>
+        <li><strong>All series of one station.</strong> By station, type "BZ4" or "amba", click the station, "Select all fresh", Add.</li>
+        <li><strong>One timeseries across many stations.</strong> By timeseries, click air-temperature, tick the MeteoStation group header (tri-state), Add.</li>
+        <li><strong>Compare across both.</strong> Tick NO2 at three stations in the timeseries view, go back, open a station, tick its air-temperature, then Add once; the tray shows the series split per unit and the chart each lands in.</li>
+        <li><strong>Narrow, or widen.</strong> Type "temp" in By station: too many, so the list offers station type and distribution buttons and a hand-off to By timeseries with the text carried over. Looking for a decommissioned station? Turn on Show not active; each such station and its series carry a "not active" marker, apart from "stale".</li>
+      </ul>
+    </div>
+    <div>
+      <h3>Trade-offs against the other concepts</h3>
+      <ul>
+        <li><strong>Pro:</strong> every screen has one job and a short list; the drawer width is never fought over by two panes, and as one column it works as a bottom sheet unchanged.</li>
+        <li><strong>Pro:</strong> counts before opening ("12 series", "64 stations") give the borders the matrix needs without a flat list of pairs.</li>
+        <li><strong>Pro:</strong> the distribution is an optional filter and a label, never a step; it is resolved from (station type, <code>sorigin</code>), so two providers of one station type stay apart without asking the user to know the catalog.</li>
+        <li><strong>Con:</strong> one click deeper than a flat grouped search: you cannot tick a series from level 1.</li>
+        <li><strong>Con:</strong> cross-station, cross-type picks need back-and-forth, softened by the tray and the persistent selection.</li>
+        <li><strong>Con:</strong> level 1 counts, and the counts beside each distribution option, need data the timeseries API does not aggregate today (see the data note at the end). Inactive stations stay hidden until asked for, so the no-result state offers them.</li>
+      </ul>
+    </div>
+  </div>
+</header>
+
+<div class="bar" aria-label="Mockup controls">
+  <div class="grp" role="group" aria-label="Viewport">
+    <strong>Frame:</strong>
+    <button class="chip-btn" type="button" data-view="desktop" aria-pressed="false">Desktop drawer</button>
+    <button class="chip-btn" type="button" data-view="phone" aria-pressed="false">Phone bottom sheet</button>
+  </div>
+  <div class="grp" role="group" aria-label="Jump to a state">
+    <strong>Jump to:</strong>
+    <button class="chip-btn" type="button" data-jump="stations">Stations, level 1</button>
+    <button class="chip-btn" type="button" data-jump="station">Station, level 2</button>
+    <button class="chip-btn" type="button" data-jump="tslist">Timeseries, level 1</button>
+    <button class="chip-btn" type="button" data-jump="ts">Timeseries, level 2</button>
+    <button class="chip-btn" type="button" data-jump="toomany">Too many</button>
+    <button class="chip-btn" type="button" data-jump="noresult">No result</button>
+    <button class="chip-btn" type="button" data-jump="dist">Distribution filter</button>
+    <button class="chip-btn" type="button" data-jump="inactive">Not active shown</button>
+    <button class="chip-btn" type="button" data-jump="tray">Tray with review</button>
+  </div>
+</div>
+
+<div class="stage" id="stage">
+  <section class="chart" id="chart" aria-label="Chart area (placeholder)"></section>
+  <aside class="drawer" id="drawer" aria-label="Add series">
+    <div class="handle" aria-hidden="true"></div>
+    <div class="dh">
+      <h2>Add series</h2>
+      <button class="iconbtn" type="button" data-act="close" aria-label="Close panel"><svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true"><path d="M5 5l10 10M15 5L5 15" stroke="currentColor" stroke-width="1.8" fill="none"/></svg></button>
+    </div>
+    <div class="tabs" role="tablist" aria-label="Entry point">
+      <button class="tab" role="tab" id="tab-station" aria-controls="panel" data-tab="station" type="button">By station</button>
+      <button class="tab" role="tab" id="tab-timeseries" aria-controls="panel" data-tab="timeseries" type="button">By timeseries</button>
+    </div>
+    <div id="crumb"></div>
+    <div class="pin" id="pin"></div>
+    <div class="scroller" id="panel" role="tabpanel" tabindex="-1"></div>
+    <div class="tray" id="tray" role="region" aria-label="Selection"></div>
+  </aside>
+</div>
+<div class="sr-only" id="live" role="status" aria-live="polite"></div>
+
+<section>
+  <h2>Data it needs</h2>
+  <p>Honest mapping to <code>data.md</code>. <span class="tag ok">API today</span> works as measured, <span class="tag cl">client</span> is computed in the browser, <span class="tag new">new capability</span> is not served today. Absolute timestamps show on hover (title) and are never the only carrier of staleness: the word "stale" is. "Not active" is its own word on its own marker: an active station can be stale, and an inactive one can have recent data.</p>
+  <div class="tablewrap">
+  <table>
+    <thead><tr><th>Element</th><th>Source</th><th>Status</th></tr></thead>
+    <tbody>
+      <tr><td>Level 1 stations: name, code, type</td><td><code>GET /v2/flat/*?select=stype,scode,sname,sorigin,sactive&amp;where=or(sname.ire."q",scode.ire."q")&amp;limit=50</code>, 0.3 to 1 s, under 50 KB. Code prefix search with <code>^</code>, percent-encoded.</td><td><span class="tag ok">API today</span></td></tr>
+      <tr><td>Distribution of a station or series (the provider name on items and rows, the full title on hover and in the station summary)</td><td>Resolved client side from (<code>stype</code>, <code>sorigin</code>) through the catalog's timeseries distributions (<code>GET /v1/distributions?standard=opendatahub-timeseries&amp;pagesize=100</code>, loaded once, about 114 KB; data.md §3 and §4). Each distribution gives <code>standard.entity</code>, its title, its provider names and the fixed <code>where=sorigin...</code> of its <code>accessURL</code>. The catalog stores no station and no <code>sorigin</code> per station; the join is in the browser.</td><td><span class="tag cl">client</span></td></tr>
+      <tr><td>Show not active: hide or show inactive stations, and the "not active" marker</td><td><code>sactive</code> is a station property and comes from the station rows the timeseries API returns, in both calls (it is in the <code>select</code> of level 1 and level 2). Off (default) adds <code>sactive.eq.true</code> to the <code>where</code>; on drops it. It says nothing about freshness: an active station can be stale and an inactive one can have recent data, so the two markers are independent.</td><td><span class="tag ok">API today</span></td></tr>
+      <tr><td>Level 1 stations: "12 series · last data 3 min ago"</td><td>Not in the station call. For the visible page, one <code>/latest?select=scode,tname,mvalidtime&amp;where=scode.in.(...)</code> per station type involved (about 0.2 s, about 10 KB per station), reduced to count and maximum on the client.</td><td><span class="tag cl">client, extra calls</span> <span class="tag new">a per-station summary would be cleaner</span></td></tr>
+      <tr><td>Station search that also matches timeseries names (the "temp" demo)</td><td>The API cannot join stations to timeseries. With the 75 KB pair list it can only narrow to station types that carry the type, not to stations that do. The real build should match name and code only and send data type text to the other tab, which is what the too-many state's hand-off does.</td><td><span class="tag new">not honest today</span></td></tr>
+      <tr><td>Level 1 timeseries: name, unit, description</td><td>Once per session <code>GET /v2/flat/*/*?select=stype,tname,tdescription,tunit,ttype&amp;limit=-1</code> (598 pairs, 75 KB, 0.7 s), grouped by <code>tname</code>, searched client side.</td><td><span class="tag ok">API today</span></td></tr>
+      <tr><td>Level 1 timeseries: "5 station types"</td><td>Distinct <code>stype</code> per <code>tname</code> in the same pair list.</td><td><span class="tag cl">client</span></td></tr>
+      <tr><td>Level 1 timeseries: "64 stations · 58 fresh"</td><td>Needs a count of stations and fresh series per timeseries. Today only by opening the type (<code>/v2/flat/*/{tname}/latest</code>: 0.24 s and 248 KB for air-temperature, 10 MB for number-available). A grouped-count capability or a catalog index field is required; until then show only "5 station types" at level 1 and the counts at level 2.</td><td><span class="tag new">new capability</span></td></tr>
+      <tr><td>Filters: station type, distribution</td><td>Station type is <code>where=stype.eq</code> server side. A chosen distribution applies its own fixed query (<code>stype</code> plus <code>sorigin.eq</code> from its <code>accessURL</code>); several distributions are an <code>or(...)</code>. The option list is the loaded catalog distributions, grouped by <code>standard.entity</code>, searched client side. The counts in the mockup cover the whole fake set; the real API gives no totals, so counts would cover only loaded rows, or be left out.</td><td><span class="tag ok">API today</span> <span class="tag new">counts</span></td></tr>
+      <tr><td>Filter "fresh only", all freshness</td><td><code>mvalidtime</code> is a string, cannot be filtered or ordered; age is computed client side, future and absurd years clamped. Stale means older than 24 h, no expected-interval logic.</td><td><span class="tag cl">client</span></td></tr>
+      <tr><td>Level 2 station: series with unit, period, value, timestamp</td><td><code>GET /v2/flat/{stype}/*/latest?select=scode,sname,tname,tdescription,tunit,ttype,mperiod,mvalidtime,mvalue&amp;where=scode.eq."105"&amp;limit=-1</code>, 0.14 s, about 10 KB.</td><td><span class="tag ok">API today</span></td></tr>
+      <tr><td>Level 2 timeseries: stations grouped by station type, distribution on each row</td><td><code>GET /v2/flat/*/{tname}/latest?select=stype,scode,sname,sorigin,sactive,mperiod,mvalidtime,mvalue&amp;limit=50</code>, grouped on the client. Never <code>limit=-1</code> for the 13 types over 1,000 series. The mockup shows full group totals; with paging the group counts and the tri-state header cover what is loaded, and a "Load more" row replaces "Show N more". True totals per group need a count capability.</td><td><span class="tag ok">API today, paged</span> <span class="tag new">totals</span></td></tr>
+      <tr><td>Tick, tri-state group headers, selection tray, unit split</td><td>Client state, in the URL for sharing. The series' unit is <code>tunit</code>.</td><td><span class="tag cl">client</span></td></tr>
+      <tr><td>Add to: chart of its unit, or new chart</td><td>Existing chart panels from URL state; chart key needs a distribution id, resolved at tick time from (<code>stype</code>, <code>sorigin</code>) through the same catalog lookup as the labels above (data.md §3 and §4).</td><td><span class="tag cl">client</span></td></tr>
+      <tr><td>Optional fuzzy station search</td><td><code>GET /v1/entries?q=</code> once deployed; it skips realtime-only stations and returns no data types.</td><td><span class="tag ok">optional</span></td></tr>
+    </tbody>
+  </table>
+  </div>
+</section>
+</div>
+
+<script>
+'use strict';
+/* ---------- fake data ---------- */
+const NOW = Date.now();
+const FRESH_MIN = 24 * 60;
+let seed = 11;
+const R = () => (seed = (seed * 1664525 + 1013904223) >>> 0) / 4294967296;
+const DT = {
+  'free': ['slots','Free parking slots',5,[0,320,0]],
+  'occupied': ['slots','Occupied parking slots',5,[0,420,0]],
+  'NO2-Alphasense': ['µg/m³','Nitrogen dioxide, Alphasense sensor',10,[4,62,1]],
+  'O3': ['µg/m³','Ozone',10,[8,95,1]],
+  'PM10': ['µg/m³','Particulate matter below 10 µm',10,[3,48,1]],
+  'PM2.5': ['µg/m³','Particulate matter below 2.5 µm',10,[2,32,1]],
+  'CO': ['mg/m³','Carbon monoxide',10,[0.1,1.2,2]],
+  'SO2': ['µg/m³','Sulphur dioxide',10,[0,6,1]],
+  'air-temperature': ['°C','Air temperature',10,[-4,11,1]],
+  'relative-humidity': ['%','Relative humidity',10,[38,96,0]],
+  'wind-speed': ['m/s','Wind speed',10,[0,9,1]],
+  'wind-direction': ['°','Wind direction',10,[0,359,0]],
+  'precipitation': ['mm','Precipitation, cumulated',10,[0,3,1]],
+  'air-pressure': ['hPa','Air pressure',10,[780,1020,0]],
+  'global-radiation': ['W/m²','Global solar radiation',10,[0,160,0]],
+  'snow-height': ['cm','Snow height',60,[0,64,0]],
+  'water-temperature': ['°C','Water temperature',10,[1,9,1]],
+  'soil-temperature': ['°C','Soil temperature at 10 cm',60,[-1,6,1]],
+  'road-surface-temperature': ['°C','Road surface temperature',5,[-5,8,1]],
+  'number-available': ['plugs','Available charging plugs',5,[0,6,0]],
+  'number-total': ['plugs','Total charging plugs',60,[2,6,0]],
+  'Nr. Light Vehicles': ['vehicles/h','Light vehicles counted',5,[20,900,0]],
+  'Nr. Heavy Vehicles': ['vehicles/h','Heavy vehicles counted',5,[2,160,0]],
+  'Average Speed Light Vehicles': ['km/h','Average speed of light vehicles',5,[58,122,0]],
+  'bluetooth-detections': ['devices/h','Bluetooth devices detected',5,[0,240,0]],
+  'bikes-available': ['bikes','Available bikes',5,[0,14,0]]
+};
+const DISTS = [
+  ['MeteoStation','MET','Province of Bolzano','weather','Weather stations by the Province of Bolzano, timeseries','weather-stations.bolzano.timeseries'],
+  ['EnvironmentStation','APPABZ','Province of Bolzano','air quality','Air quality stations by the Province of Bolzano, timeseries','air-quality-stations.bolzano.timeseries'],
+  ['EnvironmentStation','MUN','Municipality of Bolzano','air quality','Air quality stations by the Municipality of Bolzano, timeseries','air-quality-stations.municipality-bolzano.timeseries'],
+  ['EnvironmentStation','A22','A22','air quality','Air quality stations by A22, timeseries','air-quality-stations.a22.timeseries'],
+  ['TrafficSensor','A22','A22','traffic','Traffic sensors by A22, timeseries','traffic-sensors.a22.timeseries'],
+  ['TrafficSensor','PRV','Province of Bolzano','traffic','Traffic sensors by the Province of Bolzano, timeseries','traffic-sensors.bolzano.timeseries'],
+  ['ParkingStation','MUN','Municipality of Bolzano','parking','Parking stations by the Municipality of Bolzano, timeseries','parking-stations.bolzano.timeseries'],
+  ['ParkingStation','SKI','Skidata','parking','Parking stations by Skidata, timeseries','parking-stations.skidata.timeseries'],
+  ['EChargingStation','NEO','Neogy','charging','Charging stations by Neogy, timeseries','charging-stations.neogy.timeseries'],
+  ['EChargingStation','ALP','Alperia','charging','Charging stations by Alperia, timeseries','charging-stations.alperia.timeseries'],
+  ['BluetoothStation','PRV','Province of Bolzano','Bluetooth','Bluetooth stations by the Province of Bolzano, timeseries','bluetooth-stations.bolzano.timeseries'],
+  ['BikesharingStation','MUN','Municipality of Bolzano','bike sharing','Bike sharing stations by the Municipality of Bolzano, timeseries','bikesharing-stations.bolzano.timeseries']
+].map(([stype,origin,provider,kind,title,id])=>({id,stype,origin,provider,kind,title,short:provider+' ('+kind+')'}));
+const DIST_BY = new Map(DISTS.map(d=>[d.stype+'|'+d.origin,d]));
+const DIST_BY_ID = new Map(DISTS.map(d=>[d.id,d]));
+const STYPES = ['MeteoStation','EnvironmentStation','TrafficSensor','ParkingStation','EChargingStation','BluetoothStation','BikesharingStation'];
+
+const stations = [];
+const seriesById = new Map();
+const stationById = new Map();
+function period(t){const p=DT[t][2];return p<60?'every '+p+' min':'every '+p/60+' h'}
+function addStation(name, code, stype, origin, defs, active=true){
+  const dist = DIST_BY.get(stype+'|'+origin);
+  const st = {id: stype+':'+code, name, code, stype, origin, dist, provider: dist.provider, active, series: []};
+  for (const [t, a] of defs){
+    const [min,max,dec] = DT[t][3];
+    const age = a==='f' ? DT[t][2]*(0.1+R()*1.3) : a==='s' ? 1500+R()*60*24*6 : a==='S' ? 60*24*365*3+R()*60*24*300 : a;
+    const v = (min + R()*(max-min)).toFixed(dec);
+    const s = {id: st.id+'|'+t, st, t, v, age, fresh: age <= FRESH_MIN};
+    st.series.push(s); seriesById.set(s.id, s);
+  }
+  st.hay = norm([name,code,stype,dist.title,...st.series.map(s=>s.t+' '+DT[s.t][1])].join(' '));
+  stations.push(st); stationById.set(st.id, st);
+}
+function norm(s){return s.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'')}
+
+/* meteo */
+const PLACES = ['Bozen/Bolzano','Meran/Merano','Brixen/Bressanone','Bruneck/Brunico','Sterzing/Vipiteno','Schlanders/Silandro','Sulden/Solda','Toblach/Dobbiaco','Klausen/Chiusa','Vahrn/Varna','Welsberg/Monguelfo','Gossensass/Colle Isarco','Mals/Malles','Prad/Prato allo Stelvio','Latsch/Laces','Naturns/Naturno','Lana','Kaltern/Caldaro','Eppan/Appiano','Auer/Ora','Neumarkt/Egna','Kastelruth/Castelrotto','St. Ulrich/Ortisei','Corvara','Sexten/Sesto','Innichen/San Candido','Olang/Valdaora','Kiens/Chienes','Mühlbach/Rio di Pusteria','Franzensfeste/Fortezza','Brenner/Brennero','Ratschings/Racines','Tiers/Tires','Welschnofen/Nova Levante','Jenesien/San Genesio','Ritten/Renon','Villanders/Villandro','Barbian/Barbiano'];
+const STALE_MET = {3:'S', 11:'s', 17:'s', 26:'s', 29:'S'};
+const INACT_MET = new Set([19, 26, 29]);
+PLACES.forEach((p,i)=>{
+  const code = i===2 ? '22200MS' : String(10000+Math.floor(R()*89000))+'MS';
+  const st = STALE_MET[i];
+  const defs = [['air-temperature', st||'f'],['relative-humidity', st||'f'],['precipitation', st||'f'],['wind-speed', st||'f']];
+  if (R()<.5) defs.push(['wind-direction','f']);
+  if (R()<.5) defs.push(['global-radiation','f']);
+  if (R()<.4) defs.push(['air-pressure','f']);
+  if (i%3===0) defs.push(['snow-height', i===6?'s':'f']);
+  if ([4,9,22,27].includes(i)) defs.push(['soil-temperature','f']);
+  if ([19,20,16].includes(i)) defs.push(['water-temperature','f']);
+  addStation(p+' meteo', code, 'MeteoStation','MET', defs, !INACT_MET.has(i));
+});
+/* environment */
+const ENV = [
+ ['Bolzano - Via Amba Alagai','BZ4','APPABZ'],['Bolzano - Piazza Adriano','BZ5','MUN'],['Bolzano - Via Claudia de\' Medici','BZ6','MUN'],
+ ['Merano - Piazza Mazzini','ME1','APPABZ'],['Merano - Via Marconi','ME2','APPABZ'],['Laives - Via Kennedy','LS1','APPABZ'],
+ ['Bressanone - Via Dante','BX1','APPABZ'],['Vipiteno - Via Stazione','VP1','APPABZ'],['Brunico - Via Kraus','BR1','APPABZ'],
+ ['Egna - Via Stazione','EG1','APPABZ'],['Renon - Cima Renon','RE1','APPABZ'],['Naturno - Via Stazione','NT1','APPABZ'],
+ ['A22 Bressanone Nord - qualità aria','A22_AQ_BXN','A22'],['A22 Egna - qualità aria','A22_AQ_EGN','A22']];
+const ENV_ALL = ['NO2-Alphasense','O3','PM10','PM2.5','CO','SO2','air-temperature','relative-humidity','wind-speed','air-pressure','precipitation','global-radiation'];
+ENV.forEach(([n,c,p],i)=>{
+  const keep = i===0 ? ENV_ALL : ENV_ALL.filter((t,j)=> j<2 || (j+i)%3!==0);
+  const defs = keep.map(t=>[t, c==='EG1'?'S' : (c==='BZ6'&&t==='O3')?'s' : (c==='RE1'&&t==='PM10')?'S' : 'f']);
+  addStation(n, c, 'EnvironmentStation', p, defs, !['LS1','EG1'].includes(c));
+});
+/* traffic */
+const A22 = ['012-200','034-500','058-100','071-800','089-300','101-050','118-600','125-400'];
+A22.forEach((k,i)=>{
+  const defs=[['Nr. Light Vehicles','f'],['Nr. Heavy Vehicles','f'],['Average Speed Light Vehicles',i===5?'s':'f']];
+  if (i<7) defs.push(['air-temperature','f']);
+  addStation('A22 km '+k, 'A22_KM_'+k, 'TrafficSensor','A22', defs);
+});
+[['SS12 Bolzano Sud','SS12_BZS'],['SS38 Merano Ovest','SS38_MEW'],['SS49 Bruneck Ost','SS49_BRE'],['SS12 Brixen Nord','SS12_BXN'],['SS38 Lana','SS38_LAN'],['SS508 Meran 2000','SS508_M2K']].forEach(([n,c],i)=>{
+  const a = c==='SS49_BRE' ? 'S' : 'f';
+  const defs=[['Nr. Light Vehicles',a],['Nr. Heavy Vehicles',a]];
+  if (i<4) defs.push(['road-surface-temperature',a]);
+  addStation(n,c,'TrafficSensor','PRV',defs,c!=='SS49_BRE');
+});
+/* parking */
+[['Parcheggio Bolzano Centro','105','MUN',1],['Parcheggio Bolzano Mercato','107','MUN',0],['Parcheggio Piazza Walther','101','MUN',0],['Parcheggio Via Mayr Nusser','111','MUN',0],
+ ['Parking Merano Terme','Me-12','SKI',1],['Parking Brixen Bahnhof','Bx-03','SKI',1],['Parking Bruneck Stadtmitte','Br-07','SKI',0],['Parking Sterzing Zentrum','St-02','SKI',0],
+ ['Parking Meran Passerpark','Me-04','SKI',0],['Parking Kaltern Zentrum','Ka-01','SKI',0],['Parking Schlanders Dorf','Sc-01','SKI',0],['Parking Klausen Tiefgarage','Kl-02','SKI',0]].forEach(([n,c,p,tmp])=>{
+  const a = (c==='Sc-01'||c==='Kl-02') ? 'S' : 'f';
+  const defs=[['free',a],['occupied',a]];
+  if (tmp) defs.push(['air-temperature','f']);
+  addStation(n,c,'ParkingStation',p,defs,!['Kl-02','St-02'].includes(c));
+});
+/* e-charging */
+['Bozen Waltherplatz','Meran Bahnhof','Brixen Bahnhof','Bruneck Stadt','Sterzing Zentrum','Leifers Zentrum','Klausen Altstadt','Auer Dorf','Schlanders Bahnhof'].forEach((n,i)=>{
+  const c='NEO-'+String(42+i).padStart(4,'0');
+  const defs=[['number-available', i===8?'s':'f'],['number-total','f']];
+  if (i===0) defs.push(['air-temperature','f']);
+  addStation('E-charging Neogy '+n,c,'EChargingStation','NEO',defs);
+});
+['Bolzano Via Volta','Merano Via Roma','Bressanone Via Julius Durst','Brunico Via Europa','Egna Via Nazionale','Silandro Via Cappuccini'].forEach((n,i)=>{
+  const c='ALP-'+String(17+i).padStart(3,'0');
+  const defs=[['number-available','f'],['number-total','f']];
+  if (i===0) defs.push(['air-temperature','f']);
+  addStation('Alperia Plus '+n,c,'EChargingStation','ALP',defs);
+});
+/* bluetooth + bike */
+['Bolzano Via Roma','Merano Passeggiata','Brixen Zentrum','Bruneck Bahnhof','Bozen Süd'].forEach((n,i)=>addStation('Bluetooth '+n,'BT-0'+(i+1),'BluetoothStation','PRV',[['bluetooth-detections','f']],i!==4));
+['Piazza Walther','Stazione','Via Druso','Lungotalvera','Ospedale','Fiera'].forEach((n,i)=>addStation('Bici Bolzano '+n,'BIKE-0'+(i+1),'BikesharingStation','MUN',[['bikes-available', i===5?'s':'f']]));
+
+/* ---------- helpers ---------- */
+const $ = (s,r=document)=>r.querySelector(s);
+const esc = s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+function rel(min){
+  if (min<1) return 'just now';
+  if (min<60) return Math.round(min)+' min ago';
+  const h=min/60; if (h<24) return Math.round(h)+' h ago';
+  const d=h/24; if (d<60) return Math.round(d)+' days ago';
+  if (d<700) return Math.round(d/30)+' months ago';
+  return Math.round(d/365)+' years ago';
+}
+function abs(min){
+  return new Date(NOW-min*60000).toLocaleString('en-GB',{timeZone:'Europe/Rome',dateStyle:'medium',timeStyle:'short'})+' (Europe/Rome)';
+}
+const unitOf = s=>DT[s.t][0];
+const plural=(n,a,b)=>n+' '+(n===1?a:b);
+const IC = {
+  chev:'<svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M6 3l5 5-5 5" fill="none" stroke="currentColor" stroke-width="1.8"/></svg>',
+  back:'<svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true"><path d="M12 4l-6 6 6 6M6 10h10" fill="none" stroke="currentColor" stroke-width="1.8"/></svg>',
+  x:'<svg width="12" height="12" viewBox="0 0 12 12" aria-hidden="true"><path d="M2 2l8 8M10 2l-8 8" stroke="currentColor" stroke-width="1.6" fill="none"/></svg>',
+  up:'<svg width="14" height="14" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 10l5-5 5 5" fill="none" stroke="currentColor" stroke-width="1.8"/></svg>',
+  off:'<svg width="11" height="11" viewBox="0 0 12 12" aria-hidden="true"><circle cx="6" cy="6" r="4.6" fill="none" stroke="currentColor" stroke-width="1.3"/><path d="M2.8 9.2l6.4-6.4" stroke="currentColor" stroke-width="1.3"/></svg>',
+  clock:'<svg width="11" height="11" viewBox="0 0 12 12" aria-hidden="true"><circle cx="6" cy="6" r="4.6" fill="none" stroke="currentColor" stroke-width="1.3"/><path d="M6 3.4V6l1.8 1" fill="none" stroke="currentColor" stroke-width="1.3"/></svg>'
+};
+const staleBadge = ()=>`<span class="stale">${IC.clock}stale</span>`;
+const inactBadge = ()=>`<span class="inact">${IC.off}not active</span>`;
+const distTag = d=>`<span class="dist" title="${esc(d.title)}">${esc(d.provider)}</span>`;
+const timeEl = (age)=>`<time datetime="${new Date(NOW-age*60000).toISOString()}" title="${esc(abs(age))}">${rel(age)}</time>`;
+
+/* ---------- state ---------- */
+const TOO_MANY = 40, L1_PAGE = 25, GROUP_PAGE = 8, MEAS_PAGE = 12;
+const S = {
+  tab:'station', level:1, focus:null,
+  q:{station:'',timeseries:''}, f:{stype:'',dist:[],fresh:false,inactive:false}, filtersOpen:false, distOpen:false, dq:'',
+  l1more:0, l2q:'', open:new Set(), more:{},
+  sel:new Set(), trayOpen:false, target:'auto',
+  charts:[{n:1,unit:'°C',count:2,fresh:false},{n:2,unit:'µg/m³',count:1,fresh:false}],
+  view:null, closed:false
+};
+
+/* ---------- queries ---------- */
+const stationPass = (st,f)=>(!f.stype||st.stype===f.stype)&&(!f.dist.length||f.dist.includes(st.dist.id))&&(f.inactive||st.active);
+const seriesPass = (s,f)=>!f.fresh||s.fresh;
+const tokens = q=>norm(q).split(/\s+/).filter(Boolean);
+function stationResults(q,f){
+  const tk=tokens(q);
+  return stations.filter(st=>stationPass(st,f)&&tk.every(t=>st.hay.includes(t))&&st.series.some(s=>seriesPass(s,f)));
+}
+function timeseriesResults(q,f){
+  const tk=tokens(q), by=new Map();
+  for (const st of stations){
+    if (!stationPass(st,f)) continue;
+    for (const s of st.series){ if(!seriesPass(s,f)) continue;
+      if(!by.has(s.t)) by.set(s.t,{t:s.t,series:[]}); by.get(s.t).series.push(s);}
+  }
+  return [...by.values()].filter(m=>{const h=norm(m.t+' '+DT[m.t][1]+' '+DT[m.t][0]);return tk.every(x=>h.includes(x))})
+    .map(m=>({...m,stations:new Set(m.series.map(s=>s.st.id)).size,inact:new Set(m.series.filter(s=>!s.st.active).map(s=>s.st.id)).size,types:new Set(m.series.map(s=>s.st.stype)).size,fresh:m.series.filter(s=>s.fresh).length}))
+    .sort((a,b)=>b.stations-a.stations||a.t.localeCompare(b.t));
+}
+const results = (tab,q,f)=>tab==='station'?stationResults(q,f):timeseriesResults(q,f);
+const noun = tab=>tab==='station'?['station','stations']:['timeseries','timeseries'];
+function activeFilters(){
+  const a=[];
+  if (S.f.stype) a.push({k:'stype',label:'Station type: '+S.f.stype});
+  S.f.dist.forEach(id=>a.push({k:'dist',id,label:'Distribution: '+DIST_BY_ID.get(id).short}));
+  if (S.f.fresh) a.push({k:'fresh',label:'Fresh only (last 24 h)'});
+  if (S.f.inactive) a.push({k:'inactive',label:'Including not active stations',widens:true});
+  return a;
+}
+function dropFilter(f,k,id){
+  if (k==='dist') return {...f,dist:f.dist.filter(x=>x!==id)};
+  return {...f,[k]:k==='stype'?'':false};
+}
+
+/* ---------- selection ---------- */
+const selCount = ids=>ids.filter(id=>S.sel.has(id)).length;
+function setIds(ids,on){ids.forEach(id=>on?S.sel.add(id):S.sel.delete(id))}
+function live(msg){const l=$('#live');l.textContent='';setTimeout(()=>l.textContent=msg,30)}
+
+/* ---------- render: chart placeholder ---------- */
+function renderChart(){
+  const el=$('#chart');
+  const line='<svg viewBox="0 0 300 80" preserveAspectRatio="none" aria-hidden="true"><path d="M0 60 C40 20 70 70 110 40 S190 10 220 45 S280 30 300 20" fill="none" stroke="#9aa0a8" stroke-width="2"/></svg>';
+  el.innerHTML=`<h2>Chart area (placeholder, not part of the mockup)</h2>`+
+    S.charts.map(c=>`<div class="cbox ${c.fresh?'new':''}"><strong>Chart ${c.n} · ${esc(c.unit)}</strong><span>${plural(c.count,'series','series')}${c.fresh?' · just added':''}</span>${line}</div>`).join('')+
+    (S.closed?'<button class="reopen" type="button" data-act="reopen">Add series</button>':'');
+}
+
+/* ---------- render: tabs + crumb ---------- */
+function renderTabs(){
+  for (const b of document.querySelectorAll('.tab')){
+    const on=b.dataset.tab===S.tab; b.setAttribute('aria-selected',on); b.tabIndex=on?0:-1;
+  }
+  $('#panel').setAttribute('aria-labelledby','tab-'+S.tab);
+  const c=$('#crumb');
+  if (S.level===1){c.innerHTML='';return}
+  const tabName=S.tab==='station'?'By station':'By timeseries';
+  let leaf;
+  if (S.tab==='station'){const st=stationById.get(S.focus);leaf=`${st.name} (${st.code})`}
+  else leaf=`${S.focus} (${DT[S.focus][0]})`;
+  c.innerHTML=`<div class="crumb"><button class="iconbtn" type="button" data-act="back" data-k="back" aria-label="Back to the ${S.tab==='station'?'station':'timeseries'} list">${IC.back}</button>
+    <nav aria-label="Breadcrumb"><button type="button" data-act="back" data-k="crumb">${tabName}</button><span class="sep" aria-hidden="true">›</span><span aria-current="page">${esc(leaf)}</span></nav></div>`;
+}
+
+/* ---------- level 1 ---------- */
+function renderL1Pin(){
+  const tab=S.tab, ph=tab==='station'?'Search by station name or code':'Search by timeseries name or description';
+  const nf=activeFilters().length;
+  $('#pin').innerHTML=`
+    <form class="field" role="search" data-form="q" onsubmit="return false">
+      <label class="sr-only" for="q">${ph}</label>
+      <input class="inp" id="q" type="search" autocomplete="off" placeholder="${ph}" value="${esc(S.q[tab])}">
+    </form>
+    <div><button class="disc" type="button" data-act="filters" data-k="filters" aria-expanded="${S.filtersOpen}" aria-controls="filters">${IC.chev}Filters ${nf?`<span class="badge" aria-label="${nf} active">${nf}</span>`:''}</button></div>
+    <div class="filters" id="filters" ${S.filtersOpen?'':'hidden'}>
+      <label class="wide">Station type<select class="inp" id="f-stype" data-f="stype"></select></label>
+      <div class="dfield wide">
+        <span class="flbl" id="dist-lbl">Distribution <small>(optional)</small></span>
+        <button class="inp dbtn" id="dist-btn" type="button" data-act="distpop" data-k="distpop" aria-labelledby="dist-lbl dist-sum" aria-expanded="${S.distOpen}" aria-controls="dist-pop" aria-haspopup="true"><span class="sum1" id="dist-sum"></span>${IC.chev}</button>
+        <div class="dpop" id="dist-pop" role="group" aria-label="Choose distributions" ${S.distOpen?'':'hidden'}>
+          <input class="inp" id="dq" type="search" autocomplete="off" placeholder="Search distributions" aria-label="Search distributions" value="${esc(S.dq)}">
+          <div class="dlist" id="dist-list"></div>
+          <div class="dfoot"><button class="link" type="button" data-act="distclear" data-k="distclear">Clear distributions</button><button class="btn sm" type="button" data-act="distpop" data-k="distdone">Done</button></div>
+        </div>
+      </div>
+      <label class="chk"><input class="cb" type="checkbox" id="f-fresh" data-f="fresh" data-k="f-fresh" ${S.f.fresh?'checked':''}>Fresh only (last data within 24 h)</label>
+      <label class="chk"><input class="cb" type="checkbox" id="f-inactive" data-f="inactive" data-k="f-inactive" ${S.f.inactive?'checked':''}>Show not active stations</label>
+    </div>
+    <div class="chips" id="chips"></div>`;
+  fillFilterOptions();
+  renderChips();
+}
+function fillFilterOptions(){
+  const q=S.q[S.tab], tab=S.tab, [,pl]=noun(tab);
+  const mk=(sel,key,values,anyLabel)=>{
+    const el=$(sel);if(!el)return;
+    const opts=[`<option value="">${anyLabel}</option>`];
+    for (const v of values){
+      const n=results(tab,q,{...S.f,[key]:v}).length;
+      opts.push(`<option value="${esc(v)}" ${S.f[key]===v?'selected':''} ${n===0&&S.f[key]!==v?'disabled':''}>${esc(v)} (${n})</option>`);
+    }
+    el.innerHTML=opts.join('');
+  };
+  mk('#f-stype','stype',STYPES,'Any station type');
+  renderDistField();
+  const fr=$('#f-fresh'); if(fr) fr.checked=S.f.fresh;
+  const ia=$('#f-inactive'); if(ia) ia.checked=S.f.inactive;
+  const d=$('.disc .badge'); const nf=activeFilters().length;
+  const disc=$('.disc'); if(disc){ let b=$('.badge',disc); if(nf){ if(!b){b=document.createElement('span');b.className='badge';disc.appendChild(b)} b.textContent=nf; b.setAttribute('aria-label',nf+' active')} else if(b) b.remove(); }
+}
+function renderDistField(){
+  const list=$('#dist-list'); if(!list)return;
+  const n=S.f.dist.length;
+  $('#dist-sum').textContent=n===0?'Any distribution':n===1?DIST_BY_ID.get(S.f.dist[0]).short:n+' distributions';
+  const tk=tokens(S.dq), unit=S.tab==='station'?'stations':'timeseries', sc=list.scrollTop, groups=[];
+  for (const st of STYPES){
+    const ds=DISTS.filter(d=>d.stype===st&&tk.every(t=>norm(d.title+' '+d.stype).includes(t)))
+      .map(d=>({d,c:results(S.tab,S.q[S.tab],{...S.f,dist:[d.id]}).length,on:S.f.dist.includes(d.id)}));
+    if (ds.length) groups.push([st,ds]);
+  }
+  list.innerHTML=groups.length?groups.map(([st,ds])=>`<div role="group" aria-labelledby="dg-${st}"><div class="dgh" id="dg-${st}">${esc(st)} <span>${ds.reduce((a,x)=>a+x.c,0)}</span></div>`+
+    ds.map(({d,c,on})=>{const off=c===0&&!on;
+      return `<label class="dopt ${off?'zero':''}"><input class="cb" type="checkbox" data-dist="${d.id}" data-k="d:${d.id}" ${on?'checked':''} ${off?'disabled':''}><span class="dtitle">${esc(d.title)}</span><span class="dcount">${c}<span class="sr-only"> ${unit}</span></span></label>`}).join('')+`</div>`).join('')
+    :`<p class="dnone">No distribution matches “${esc(S.dq)}”.</p>`;
+  list.scrollTop=sc;
+}
+function setDistOpen(open){
+  S.distOpen=open;
+  const pop=$('#dist-pop'), b=$('#dist-btn'); if(!pop)return;
+  pop.hidden=!open; b.setAttribute('aria-expanded',open);
+  if(open) $('#dq').focus();
+}
+function renderChips(){
+  const el=$('#chips'); if(!el)return;
+  el.innerHTML=activeFilters().map(a=>`<span class="fchip">${esc(a.label)}<button type="button" data-act="rmf" data-key="${a.k}" data-id="${esc(a.id||'')}" aria-label="Remove filter ${esc(a.label)}">${IC.x}</button></span>`).join('');
+}
+function stationItem(st){
+  const ss=st.series.filter(s=>seriesPass(s,S.f)), age=Math.min(...ss.map(s=>s.age)), n=selCount(ss.map(s=>s.id));
+  return `<li><button class="item" type="button" data-act="open" data-id="${esc(st.id)}">
+    <span class="main"><span class="t1">${esc(st.name)} <span class="code">(${esc(st.code)})</span></span>
+    <span class="t2"><span class="dt">${esc(st.stype)}</span>${distTag(st.dist)}</span>
+    <span class="t3">${plural(ss.length,'series','series')} · last data ${timeEl(age)} ${age>FRESH_MIN?staleBadge():''} ${st.active?'':inactBadge()}</span></span>
+    ${n?`<span class="selpill">${n} selected</span>`:''}${IC.chev}</button></li>`;
+}
+function tsItem(m){
+  const n=selCount(m.series.map(s=>s.id)), [u,d]=DT[m.t];
+  return `<li><button class="item" type="button" data-act="open" data-id="${esc(m.t)}">
+    <span class="main"><span class="t1">${esc(m.t)} <span class="code">(${esc(u)})</span></span>
+    <span class="t2">${esc(d)}</span>
+    <span class="t3">${m.stations} stations · ${plural(m.types,'station type','station types')} · ${m.fresh} fresh${m.fresh<m.series.length?' · '+(m.series.length-m.fresh)+' stale':''}${m.inact?' · '+m.inact+' not active':''}</span></span>
+    ${n?`<span class="selpill">${n} selected</span>`:''}${IC.chev}</button></li>`;
+}
+function typeButtons(res){
+  const by=new Map(); res.forEach(r=>{const t=r.stype; by.set(t,(by.get(t)||0)+1)});
+  return STYPES.filter(t=>by.has(t)).map(t=>`<button class="opt" type="button" data-act="setf" data-key="stype" data-val="${t}"><b>${t}</b> <span>${by.get(t)}</span></button>`).join('');
+}
+function distButtons(res){
+  const by=new Map(); res.forEach(r=>by.set(r.dist.id,(by.get(r.dist.id)||0)+1));
+  return DISTS.filter(d=>by.has(d.id)).sort((a,b)=>by.get(b.id)-by.get(a.id)).map(d=>`<button class="opt" type="button" data-act="setf" data-key="dist" data-val="${d.id}" title="${esc(d.title)}"><b>${esc(d.short)}</b> <span>${by.get(d.id)}</span></button>`).join('');
+}
+function renderL1Results(){
+  const tab=S.tab, q=S.q[tab].trim(), nf=activeFilters().length, res=results(tab,q,S.f), [sg,pl]=noun(tab);
+  let html='', msg;
+  if (tab==='station' && !q && !nf){
+    html=`<div class="state"><h3>Pick a station, or narrow first</h3>
+      <p>${res.length} stations${S.f.inactive?'':` (${stations.length-res.length} not active, hidden)`}. Search by name or code, or start from a station type or a distribution.</p>
+      <div class="lbl">Station type</div><div class="opts">${typeButtons(res)}</div>
+      <div class="lbl">Distribution</div><div class="opts">${distButtons(res)}</div></div>`;
+    msg=`${res.length} stations`;
+  } else if (res.length===0){
+    html=noResult(tab,q);
+    msg='No results';
+  } else if (res.length>TOO_MANY){
+    html=tooMany(tab,q,res);
+    msg=`${res.length} ${pl} match, too many to list`;
+  } else {
+    const cap=tab==='station'?L1_PAGE:MEAS_PAGE, shown=cap+S.l1more, part=res.slice(0,shown);
+    html=`<p class="count">${res.length} ${res.length===1?sg:pl}${q?` matching “${esc(q)}”`:''}</p><ul class="list">${part.map(tab==='station'?stationItem:tsItem).join('')}</ul>`;
+    if(res.length>shown){const step=Math.min(15,res.length-shown);html+=`<button class="more" type="button" data-act="l1more" data-k="l1more">Show ${step} more (${res.length-shown} not shown)</button>`}
+    msg=`${res.length} ${res.length===1?sg:pl}`;
+  }
+  $('#panel').innerHTML=html;
+  live(msg);
+}
+function tooMany(tab,q,res){
+  const hand=tab==='station'?`<div class="lbl">Or go by timeseries</div><p>“${esc(q)}” also names timeseries. Pick the timeseries once, then choose its stations.</p>
+     <button class="btn" type="button" data-act="handoff">Search “${esc(q)}” in By timeseries</button>`:'';
+  return `<div class="state"><h3>${res.length} ${noun(tab)[1]} match${q?` “${esc(q)}”`:''}</h3>
+    <p>That is too many to list. Narrow it down, or refine the search.</p>
+    ${tab==='station'?`<div class="lbl">Narrow by station type</div><div class="opts">${typeButtons(res)}</div><div class="lbl">Narrow by distribution</div><div class="opts">${distButtons(res)}</div>`:''}
+    ${hand}</div>`;
+}
+function noResult(tab,q){
+  const [sg,pl]=noun(tab), fs=activeFilters().filter(a=>!a.widens);
+  const what=q?`No ${sg} matches “${esc(q)}”`:`No ${sg} matches`;
+  const why=fs.length?` with ${fs.map(a=>esc(a.label)).join(' and ')}.`:'.';
+  let btns='';
+  fs.forEach(a=>{
+    const n=results(tab,q,dropFilter(S.f,a.k,a.id)).length;
+    btns+=`<button class="opt" type="button" data-act="rmf" data-key="${a.k}" data-id="${esc(a.id||'')}"><b>Remove “${esc(a.label)}”</b> <span>${n?`${n} ${n===1?sg:pl}`:'still nothing'}</span></button>`;
+  });
+  if(!S.f.inactive){
+    const n=results(tab,q,{...S.f,inactive:true}).length;
+    if(n) btns+=`<button class="opt" type="button" data-act="showinactive"><b>Show not active stations</b> <span>${n} ${n===1?sg:pl}</span></button>`;
+  }
+  if(q&&!fs.length){
+    const otherTab=tab==='station'?'timeseries':'station', n=results(otherTab,q,S.f).length;
+    if(n) btns+=`<button class="opt" type="button" data-act="handoff"><b>Search “${esc(q)}” in ${otherTab==='station'?'By station':'By timeseries'}</b> <span>${n} ${noun(otherTab)[n===1?0:1]}</span></button>`;
+  }
+  if(q) btns+=`<button class="opt" type="button" data-act="clearq"><b>Clear the search</b></button>`;
+  return `<div class="state"><h3>${what}${why}</h3><p>${fs.length?'Filters can hide everything. Remove one to see what comes back.':'Check the spelling, or try a code, or a shorter word.'}</p><div class="opts">${btns}</div></div>`;
+}
+
+/* ---------- level 2: station ---------- */
+function seriesRow(s,withStation){
+  const [u,d]=DT[s.t], on=S.sel.has(s.id), stale=!s.fresh;
+  const title=withStation
+    ? `<span class="t1">${esc(s.st.name)} <span class="code">(${esc(s.st.code)})</span></span><span class="t3">${distTag(s.st.dist)} ${s.st.active?'':inactBadge()}</span>`
+    : `<span class="t1">${esc(s.t)} <span class="code">(${esc(u)})</span></span><span class="t3">${period(s.t)} · ${esc(d)} ${s.st.active?'':inactBadge()}</span>`;
+  return `<li><label class="row ${on?'on':''} ${stale?'isstale':''}">
+    <input class="cb" type="checkbox" data-cb="${esc(s.id)}" data-k="cb:${esc(s.id)}" ${on?'checked':''}>
+    <span class="main">${title}</span>
+    <span class="right"><span class="val">${s.v} ${esc(u)}</span><span class="ts">${timeEl(s.age)} ${stale?staleBadge():''}</span></span></label></li>`;
+}
+function renderL2StationPin(){
+  const st=stationById.get(S.focus), ids=st.series.map(s=>s.id), fresh=st.series.filter(s=>s.fresh);
+  $('#pin').innerHTML=`<div class="sum"><h3>${esc(st.name)} <span class="code">(${esc(st.code)})</span></h3>
+    <p><span class="dt">${esc(st.stype)}</span>${plural(st.series.length,'series','series')} ${st.active?'':inactBadge()}</p>
+    <p class="t3">Distribution: ${esc(st.dist.title)}</p></div>
+    <div class="tools">
+      <button class="btn sm" type="button" data-act="selfresh" data-k="selfresh" ${fresh.length?'':'disabled'}>Select all fresh (${fresh.length})</button>
+      <button class="btn sm" type="button" data-act="selall" data-k="selall">Select all (${ids.length})</button>
+      <button class="btn sm" type="button" data-act="clearhere" data-k="clearhere">Clear</button>
+      <span class="tally" id="tally"></span></div>`;
+}
+function renderL2Station(){
+  const st=stationById.get(S.focus), ids=st.series.map(s=>s.id);
+  const list=[...st.series].sort((a,b)=>(b.fresh-a.fresh)||a.t.localeCompare(b.t));
+  $('#tally').textContent=`${selCount(ids)} of ${ids.length} selected`;
+  const cl=$('[data-act=clearhere]'); if(cl) cl.disabled=selCount(ids)===0;
+  $('#panel').innerHTML=`<fieldset><legend class="sr-only">Series of ${esc(st.name)}</legend><ul class="list">${list.map(s=>seriesRow(s,false)).join('')}</ul></fieldset>`;
+}
+
+/* ---------- level 2: timeseries ---------- */
+function tsStations(){
+  const tk=tokens(S.l2q);
+  return stations.filter(st=>stationPass(st,S.f)&&st.series.some(s=>s.t===S.focus&&seriesPass(s,S.f))&&
+      tk.every(t=>norm(st.name+' '+st.code+' '+st.provider).includes(t)))
+    .map(st=>st.series.find(s=>s.t===S.focus));
+}
+function hiddenInactive(){
+  if (S.f.inactive) return 0;
+  return stations.filter(st=>!st.active&&stationPass(st,{...S.f,inactive:true})&&st.series.some(s=>s.t===S.focus&&seriesPass(s,S.f))).length;
+}
+function refreshL2(){keep(()=>{renderL2TsPin();renderL2Ts();renderTray()})}
+function renderL2TsPin(){
+  const t=S.focus,[u,d]=DT[t], nf=activeFilters().filter(a=>!a.widens), hid=hiddenInactive();
+  $('#pin').innerHTML=`<div class="sum"><h3>${esc(t)} <span class="code">(${esc(u)})</span></h3>
+    <p>${esc(d)} · <span id="msum"></span></p></div>
+    ${nf.length?`<div class="chips" id="chips2">${nf.map(a=>`<span class="fchip">${esc(a.label)}<button type="button" data-act="rmf2" data-key="${a.k}" data-id="${esc(a.id||'')}" aria-label="Remove filter ${esc(a.label)}">${IC.x}</button></span>`).join('')}</div>`:''}
+    <label class="chkline"><input class="cb" type="checkbox" data-f2="inactive" data-k="f2-inactive" ${S.f.inactive?'checked':''}>Show not active stations${hid?` <span class="t3">(${hid} hidden)</span>`:''}</label>
+    <form class="field" role="search" onsubmit="return false"><label class="sr-only" for="l2q">Filter these stations</label>
+      <input class="inp" id="l2q" type="search" autocomplete="off" placeholder="Filter these stations" value="${esc(S.l2q)}"></form>
+    <div class="tools"><button class="btn sm" type="button" data-act="selshown" data-k="selshown"></button>
+      <button class="btn sm" type="button" data-act="clearshown" data-k="clearshown">Clear</button>
+      <span class="tally" id="tally"></span></div>`;
+}
+function renderL2Ts(){
+  const all=tsStations(), ids=all.map(s=>s.id), types=new Set(all.map(s=>s.st.stype)).size, nf=all.filter(s=>s.fresh).length, ni=all.filter(s=>!s.st.active).length;
+  $('#msum').textContent=`${all.length} stations · ${plural(types,'station type','station types')} · ${nf} fresh${ni?' · '+ni+' not active':''}`;
+  const b=$('[data-act=selshown]'); b.textContent=`Select all ${all.length} shown`; b.disabled=!all.length;
+  $('[data-act=clearshown]').disabled=selCount(ids)===0;
+  $('#tally').textContent=`${selCount(ids)} of ${all.length} selected`;
+  if(!all.length){$('#panel').innerHTML=`<div class="state"><h3>No station matches</h3><p>No station with ${esc(S.focus)} matches “${esc(S.l2q)}”.</p><div class="opts"><button class="opt" type="button" data-act="clearl2q"><b>Clear the filter</b></button></div></div>`;return}
+  const groups=new Map(); all.forEach(s=>{if(!groups.has(s.st.stype))groups.set(s.st.stype,[]);groups.get(s.st.stype).push(s)});
+  const order=[...groups].sort((a,b)=>b[1].length-a[1].length||a[0].localeCompare(b[0]));
+  if(!S.openInit){S.openInit=true;S.open=new Set(order.slice(0,2).map(g=>g[0]))}
+  let html=`<fieldset><legend class="sr-only">Stations with ${esc(S.focus)}, grouped by station type</legend>`;
+  for (const [type,rows] of order){
+    const gids=rows.map(s=>s.id), n=selCount(gids), open=S.open.has(type) || !!S.l2q.trim();
+    const state=n===0?'false':n===gids.length?'true':'mixed';
+    const shown=GROUP_PAGE+(S.more[type]||0), part=[...rows].sort((a,b)=>a.st.name.localeCompare(b.st.name)).slice(0,shown), left=rows.length-part.length;
+    const fresh=rows.filter(s=>s.fresh).length, inact=rows.filter(s=>!s.st.active).length;
+    html+=`<section class="grp" aria-label="${esc(type)}"><div class="gh">
+      <input class="cb" type="checkbox" data-gcb="${esc(type)}" data-k="g:${esc(type)}" aria-checked="${state}" aria-label="Select all ${rows.length} ${esc(type)} stations" ${state==='true'?'checked':''} data-mixed="${state==='mixed'}">
+      <button class="gtoggle" type="button" data-act="gtoggle" data-type="${esc(type)}" data-k="t:${esc(type)}" aria-expanded="${open}" aria-controls="g-${esc(type)}">${IC.chev}<span class="gname">${esc(type)}</span>
+        <span class="gcount">${rows.length} stations${n?` · ${n} selected`:''}${fresh<rows.length?` · ${rows.length-fresh} stale`:''}${inact?` · ${inact} not active`:''}</span></button></div>
+      <ul id="g-${esc(type)}" ${open?'':'hidden'}>${part.map(s=>seriesRow(s,true)).join('')}
+      ${left>0?`<li><button class="more" type="button" data-act="gmore" data-type="${esc(type)}" data-k="m:${esc(type)}">Show ${Math.min(10,left)} more (${left} not shown)</button></li>`:''}</ul></section>`;
+  }
+  $('#panel').innerHTML=html+'</fieldset>';
+  document.querySelectorAll('[data-mixed=true]').forEach(c=>c.indeterminate=true);
+}
+
+/* ---------- tray ---------- */
+function renderTray(){
+  const ids=[...S.sel], items=ids.map(id=>seriesById.get(id)), n=items.length;
+  const byUnit=new Map(); items.forEach(s=>{const u=unitOf(s);if(!byUnit.has(u))byUnit.set(u,[]);byUnit.get(u).push(s)});
+  const dest=u=>{
+    if(S.target==='new')return 'new chart';
+    const c=S.charts.find(c=>c.unit===u);return c?`Chart ${c.n}`:'new chart';
+  };
+  let review='';
+  if(S.trayOpen&&n){
+    review=`<div class="review" id="review">`+[...byUnit].map(([u,list])=>`<h4>${esc(u)} · ${list.length} <span>goes to ${dest(u)}</span></h4><ul class="list">${list.map(s=>`<li><span class="tx"><strong>${esc(s.t)}</strong> · ${esc(s.st.name)} (${esc(s.st.code)}) · ${esc(s.st.dist.provider)} ${s.fresh?'':staleBadge()} ${s.st.active?'':inactBadge()}</span><button class="iconbtn" type="button" data-act="rmsel" data-id="${esc(s.id)}" data-k="rm:${esc(s.id)}" aria-label="Remove ${esc(s.t)} at ${esc(s.st.name)} from the selection">${IC.x}</button></li>`).join('')}</ul>`).join('')+`</div>`;
+  }
+  $('#tray').innerHTML=review+`
+    <div class="tr1">
+      ${n?`<button class="tg" type="button" data-act="tray" data-k="tray" aria-expanded="${S.trayOpen}" aria-controls="review">${n} selected ${IC.up}<span class="sr-only">review list</span></button>
+      <span class="units">${[...byUnit].map(([u,l])=>`${esc(u)} ${l.length}`).join(' · ')}${byUnit.size>1?` → ${byUnit.size} charts`:''}</span>
+      <button class="link" type="button" data-act="clearsel" data-k="clearsel">Clear</button>`
+      :`<span class="units">Nothing selected yet. Your picks stay when you go back or switch tab.</span>`}
+    </div>
+    <div class="tr2"><label class="sr-only" for="target">Add to</label>
+      <select class="inp" id="target" data-k="target" ${n?'':'disabled'}>
+        <option value="auto" ${S.target==='auto'?'selected':''}>Add to the chart of its unit</option>
+        <option value="new" ${S.target==='new'?'selected':''}>Add to a new chart</option></select>
+      <button class="btn pri" type="button" data-act="add" data-k="add" ${n?'':'disabled'}>${n?`Add ${plural(n,'series','series')}`:'Add series'}</button></div>`;
+}
+
+/* ---------- orchestration ---------- */
+function keep(fn){
+  const k=document.activeElement&&document.activeElement.dataset&&document.activeElement.dataset.k, sc=$('#panel').scrollTop;
+  fn();
+  $('#panel').scrollTop=sc;
+  if(k){const el=document.querySelector(`[data-k="${CSS.escape(k)}"]`);if(el&&!el.disabled)el.focus()}
+}
+function renderAll(){
+  renderTabs();
+  if(S.level===1){renderL1Pin();renderL1Results()}
+  else if(S.tab==='station'){renderL2StationPin();renderL2Station()}
+  else{renderL2TsPin();renderL2Ts()}
+  renderTray();renderChart();
+}
+function refreshBody(){
+  keep(()=>{
+    if(S.level===1){fillFilterOptions();renderChips();renderL1Results()}
+    else if(S.tab==='station')renderL2Station();
+    else renderL2Ts();
+    renderTray();
+  });
+}
+function go(tab,level,focus){
+  S.tab=tab;S.level=level;S.focus=focus||null;S.l1more=0;S.l2q='';S.open=new Set();S.more={};S.openInit=false;
+  renderAll();
+}
+function applyView(){
+  const stage=$('#stage'), small=matchMedia('(max-width:640px)').matches;
+  const phone=S.view?S.view==='phone':small;
+  stage.classList.toggle('phone',phone);
+  document.querySelectorAll('[data-view]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.view===(phone?'phone':'desktop'))));
+}
+
+/* ---------- events ---------- */
+document.addEventListener('click',e=>{
+  if(S.distOpen&&!e.target.closest('.dfield'))setDistOpen(false);
+  const v=e.target.closest('[data-view]'); if(v){S.view=v.dataset.view;applyView();return}
+  const j=e.target.closest('[data-jump]'); if(j){jump(j.dataset.jump);return}
+  const t=e.target.closest('[data-tab]'); if(t){go(t.dataset.tab,1);return}
+  const b=e.target.closest('[data-act]'); if(!b)return;
+  const a=b.dataset.act, id=b.dataset.id;
+  switch(a){
+    case 'close':S.closed=true;$('#drawer').hidden=true;renderChart();break;
+    case 'reopen':S.closed=false;$('#drawer').hidden=false;renderChart();break;
+    case 'open':go(S.tab,2,id);break;
+    case 'back':go(S.tab,1);break;
+    case 'filters':S.filtersOpen=!S.filtersOpen;$('#filters').hidden=!S.filtersOpen;b.setAttribute('aria-expanded',S.filtersOpen);break;
+    case 'rmf':S.f=dropFilter(S.f,b.dataset.key,b.dataset.id);S.l1more=0;if(S.level===1&&b.closest('#panel'))renderL1Pin();refreshBody();break;
+    case 'rmf2':S.f=dropFilter(S.f,b.dataset.key,b.dataset.id);renderL2TsPin();refreshBody();break;
+    case 'setf':if(b.dataset.key==='dist')S.f.dist=[b.dataset.val];else S.f[b.dataset.key]=b.dataset.val;S.filtersOpen=true;S.l1more=0;renderL1Pin();refreshBody();break;
+    case 'showinactive':S.f.inactive=true;S.filtersOpen=true;S.l1more=0;renderL1Pin();refreshBody();break;
+    case 'distpop':setDistOpen(!S.distOpen);if(!S.distOpen)$('#dist-btn').focus();break;
+    case 'distclear':S.f.dist=[];S.l1more=0;refreshBody();break;
+    case 'clearq':S.q[S.tab]='';S.l1more=0;renderL1Pin();refreshBody();break;
+    case 'handoff':{const q=S.q[S.tab];S.tab=S.tab==='station'?'timeseries':'station';S.q[S.tab]=q;S.level=1;S.l1more=0;renderAll();$('#q').focus();break}
+    case 'l1more':S.l1more+=15;refreshBody();break;
+    case 'gtoggle':{const ty=b.dataset.type;S.open.has(ty)?S.open.delete(ty):S.open.add(ty);refreshBody();break}
+    case 'gmore':S.more[b.dataset.type]=(S.more[b.dataset.type]||0)+10;refreshBody();break;
+    case 'selfresh':{const st=stationById.get(S.focus);setIds(st.series.filter(s=>s.fresh).map(s=>s.id),true);live('Fresh series selected');refreshBody();break}
+    case 'selall':{const st=stationById.get(S.focus);setIds(st.series.map(s=>s.id),true);live('All series selected');refreshBody();break}
+    case 'clearhere':{const st=stationById.get(S.focus);setIds(st.series.map(s=>s.id),false);refreshBody();break}
+    case 'selshown':setIds(tsStations().map(s=>s.id),true);live('All shown stations selected');refreshBody();break;
+    case 'clearshown':setIds(tsStations().map(s=>s.id),false);refreshBody();break;
+    case 'clearl2q':S.l2q='';renderL2TsPin();refreshBody();break;
+    case 'tray':S.trayOpen=!S.trayOpen;keep(renderTray);break;
+    case 'rmsel':S.sel.delete(id);if(!S.sel.size)S.trayOpen=false;refreshBody();if(S.sel.size&&S.trayOpen){const nx=$('[data-act=rmsel]');nx&&nx.focus()}break;
+    case 'clearsel':S.sel.clear();S.trayOpen=false;refreshBody();break;
+    case 'add':addToChart();break;
+  }
+});
+document.addEventListener('change',e=>{
+  const c=e.target;
+  if(c.dataset.cb){c.checked?S.sel.add(c.dataset.cb):S.sel.delete(c.dataset.cb);refreshBody();return}
+  if(c.dataset.gcb){
+    const rows=tsStations().filter(s=>s.st.stype===c.dataset.gcb).map(s=>s.id);
+    setIds(rows,selCount(rows)!==rows.length);live(`${c.dataset.gcb} group updated`);refreshBody();return}
+  if(c.dataset.dist){
+    const id=c.dataset.dist;S.f.dist=c.checked?[...S.f.dist,id]:S.f.dist.filter(x=>x!==id);S.l1more=0;
+    keep(()=>{renderChips();renderL1Results();fillFilterOptions()});return}
+  if(c.dataset.f2){S.f[c.dataset.f2]=c.checked;refreshL2();return}
+  if(c.dataset.f){
+    S.f[c.dataset.f]=c.type==='checkbox'?c.checked:c.value;S.l1more=0;
+    keep(()=>{renderChips();renderL1Results();fillFilterOptions()});return}
+  if(c.id==='target'){S.target=c.value;keep(renderTray)}
+});
+document.addEventListener('input',e=>{
+  if(e.target.id==='q'){S.q[S.tab]=e.target.value;S.l1more=0;fillFilterOptions();renderL1Results()}
+  if(e.target.id==='dq'){S.dq=e.target.value;renderDistField()}
+  if(e.target.id==='l2q'){S.l2q=e.target.value;const k=1;renderL2Ts();renderTray()}
+});
+document.addEventListener('keydown',e=>{
+  if(e.key==='Escape'&&S.distOpen&&e.target.closest&&e.target.closest('.dfield')){setDistOpen(false);$('#dist-btn').focus();e.preventDefault();return}
+  const tab=e.target.closest&&e.target.closest('[role=tab]');
+  if(tab&&(e.key==='ArrowRight'||e.key==='ArrowLeft')){
+    const next=tab.dataset.tab==='station'?'timeseries':'station';go(next,1);$('#tab-'+next).focus();e.preventDefault();return}
+  if(e.key==='Escape'&&S.level===2&&e.target.closest&&e.target.closest('#drawer')){go(S.tab,1)}
+});
+matchMedia('(max-width:640px)').addEventListener('change',applyView);
+
+function addToChart(){
+  const items=[...S.sel].map(id=>seriesById.get(id)), units=new Map();
+  items.forEach(s=>units.set(unitOf(s),(units.get(unitOf(s))||0)+1));
+  S.charts.forEach(c=>c.fresh=false);
+  const where=[];
+  for(const [u,n] of units){
+    let c=S.target==='auto'?S.charts.find(c=>c.unit===u):null;
+    if(!c){c={n:S.charts.length+1,unit:u,count:0,fresh:true};S.charts.push(c)}
+    c.count+=n;c.fresh=true;where.push(`Chart ${c.n}`);
+  }
+  live(`Added ${items.length} series to ${where.join(', ')}`);
+  S.sel.clear();S.trayOpen=false;
+  renderAll();
+}
+
+/* ---------- jumps ---------- */
+function reset(){S.sel.clear();S.trayOpen=false;S.f={stype:'',dist:[],fresh:false,inactive:false};S.q={station:'',timeseries:''};S.filtersOpen=false;S.distOpen=false;S.dq='';S.target='auto'}
+function jump(name){
+  reset();S.closed=false;$('#drawer').hidden=false;
+  if(name==='stations')go('station',1);
+  if(name==='station'){go('station',2,'EnvironmentStation:BZ4');['NO2-Alphasense','O3','PM10'].forEach(t=>S.sel.add('EnvironmentStation:BZ4|'+t));renderAll()}
+  if(name==='tslist')go('timeseries',1);
+  if(name==='ts')go('timeseries',2,'air-temperature');
+  if(name==='toomany'){S.q.station='temp';go('station',1)}
+  if(name==='noresult'){S.q.station='ozone';S.f.dist=[DIST_BY.get('ParkingStation|SKI').id];S.filtersOpen=true;go('station',1)}
+  if(name==='dist'){S.f.dist=[DIST_BY.get('EnvironmentStation|A22').id];S.filtersOpen=true;S.distOpen=true;go('station',1)}
+  if(name==='inactive'){S.q.station='klausen';S.f.inactive=true;S.filtersOpen=true;go('station',1)}
+  if(name==='tray'){
+    ['air-temperature'].forEach(t=>stations.filter(s=>s.stype==='MeteoStation').slice(0,3).forEach(s=>S.sel.add(s.id+'|'+t)));
+    ['NO2-Alphasense','PM10'].forEach(t=>S.sel.add('EnvironmentStation:BZ4|'+t));
+    S.trayOpen=true;go('timeseries',2,'air-temperature');
+  }
+}
+
+S.charts.forEach(c=>c.fresh=false);
+applyView();
+go('station',1);
+</script>
+</body>
+</html>
