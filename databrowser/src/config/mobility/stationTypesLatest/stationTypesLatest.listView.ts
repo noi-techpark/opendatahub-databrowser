@@ -52,7 +52,7 @@ export const stationTypesLatestListView: ListViewConfig = {
     {
       title: 'Station Coordinate',
       component: CellComponent.GeoDataCell,
-      class: 'w-48',
+      class: 'w-42.5',
       objectMapping: {
         latitude: 'scoordinate.y',
         longitude: 'scoordinate.x',
@@ -151,7 +151,7 @@ export const stationTypesLatestListView: ListViewConfig = {
     {
       title: 'Parent Coordinate',
       component: CellComponent.GeoDataCell,
-      class: 'w-48',
+      class: 'w-42.5',
       objectMapping: {
         latitude: 'pcoordinate.y',
         longitude: 'pcoordinate.x',

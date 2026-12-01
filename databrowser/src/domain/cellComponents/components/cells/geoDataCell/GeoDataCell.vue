@@ -57,7 +57,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
       <div class="flex items-center gap-2 border-b border-gray-300 p-2 pl-4">
         <IconLocationOn class="size-5 shrink-0 text-green-400" />
         <span class="font-semibold">{{ t('datasets.listView.map') }}</span>
-        <span class="truncate font-mono text-sm text-gray-600">
+        <span class="mt-1 truncate font-mono text-sm text-gray-600">
           {{ headerText }}
         </span>
         <ButtonCustom

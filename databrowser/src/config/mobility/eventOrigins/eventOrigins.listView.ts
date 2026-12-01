@@ -37,7 +37,7 @@ export const eventOriginsListView: ListViewConfig = {
     {
       title: 'Coordinate',
       component: CellComponent.GeoDataCell,
-      class: 'w-48',
+      class: 'w-42.5',
       objectMapping: {
         longitude: 'evlgeometry.coordinates.0',
         latitude: 'evlgeometry.coordinates.1',
