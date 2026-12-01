@@ -270,7 +270,10 @@ const showRecordForceSync = computed(
     syncSourceStore.hasSyncConfig(recordSource.value)
 );
 const showRecordPush = computed(
-  () => isRecordView.value && isAuthenticated.value
+  () =>
+    isRecordView.value &&
+    isAuthenticated.value &&
+    publishersWithUrl.value.length > 0
 );
 
 const { editLocation } = storeToRefs(useDatasetLocationStore());
