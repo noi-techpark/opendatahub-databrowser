@@ -1,0 +1,895 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Add series, concept A: grouped search</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Source+Sans+3:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root {
+  --green: #50742f;
+  --green-d: #3d5a23;
+  --green-soft: #eef3e8;
+  --border: #e3e4e7;
+  --border-strong: #c9ccd1;
+  --text: #1f2125;
+  --muted: #5d626a;
+  --soft: #f5f6f7;
+  --amber-bg: #fdf1dc;
+  --amber-text: #7a4a00;
+  --amber-border: #e3b866;
+  --focus: #1f2125;
+  --radius: 4px;
+}
+* { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+body {
+  margin: 0;
+  font-family: "Source Sans 3", system-ui, -apple-system, "Segoe UI", sans-serif;
+  font-size: 16px;
+  line-height: 1.4;
+  color: var(--text);
+  background: #fff;
+}
+button, input, select { font: inherit; color: inherit; }
+button { cursor: pointer; }
+:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+.sr-only { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
+
+/* ---------- page chrome ---------- */
+.page { max-width: 1240px; margin: 0 auto; padding: 24px 16px 64px; }
+.page h1 { font-size: 28px; line-height: 1.15; margin: 0 0 4px; }
+.page .eyebrow { margin: 0 0 4px; font-size: 14px; font-weight: 600; color: var(--green); text-transform: uppercase; letter-spacing: .04em; }
+.intro > * { min-width: 0; }
+.intro { display: grid; grid-template-columns: minmax(0, 1fr); gap: 24px; margin: 16px 0 32px; }
+@media (min-width: 900px) { .intro { grid-template-columns: 1.1fr 1fr 1fr; } }
+.intro h2 { font-size: 16px; margin: 0 0 6px; }
+.intro p, .intro li { font-size: 15px; margin: 0 0 8px; }
+.intro ol, .intro ul { margin: 0; padding-left: 20px; }
+.intro .lead { font-size: 17px; }
+.intro .tag { font-weight: 600; }
+.pro::marker { color: var(--green); }
+.con::marker { color: #9a5b00; }
+
+.datanote { margin-top: 32px; min-width: 0; }
+.datanote h2 { font-size: 16px; margin: 0 0 6px; }
+.datanote p { font-size: 15px; margin: 0 0 8px; }
+.controls { display: flex; flex-wrap: wrap; gap: 8px 24px; align-items: center; padding: 12px 0; border-top: 1px solid var(--border); border-bottom: 1px solid var(--border); margin-bottom: 16px; }
+.controls .grp { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; border: 0; margin: 0; padding: 0; }
+.controls legend { float: left; font-size: 14px; font-weight: 600; margin-right: 8px; padding: 0; line-height: 32px; }
+.pill { height: 32px; padding: 0 12px; border: 1px solid var(--border-strong); background: #fff; border-radius: 16px; font-size: 14px; }
+.pill:hover { background: var(--soft); }
+.pill[aria-pressed="true"] { background: var(--green); border-color: var(--green); color: #fff; }
+
+/* ---------- stage: chart placeholder + drawer ---------- */
+.stage { container: stage / inline-size; position: relative; display: flex; height: 880px; border: 1px solid var(--border); border-radius: 6px; overflow: hidden; background: #e9eaec; }
+.stage.phone { max-width: 375px; margin: 0 auto; height: 840px; }
+.chart { flex: 1; min-width: 0; padding: 16px; display: flex; flex-direction: column; gap: 12px; color: #6b7078; }
+.chart .card { flex: 1; background: #f1f2f4; border: 1px dashed #b9bcc3; border-radius: var(--radius); padding: 10px 12px; display: flex; flex-direction: column; min-height: 0; }
+.chart .card h3 { margin: 0; font-size: 14px; font-weight: 600; }
+.chart .card svg { flex: 1; width: 100%; min-height: 0; }
+.chart .note { font-size: 13px; }
+
+.drawer { container: drawer / inline-size; width: 460px; flex: none; display: flex; flex-direction: column; background: #fff; border-left: 1px solid var(--border-strong); min-height: 0; position: relative; }
+.handle { display: none; width: 40px; height: 4px; border-radius: 2px; background: var(--border-strong); margin: 8px auto 0; }
+.dhead { display: flex; align-items: center; gap: 8px; padding: 12px 16px 4px; }
+.dhead h2 { margin: 0; font-size: 18px; font-weight: 600; }
+.iconbtn { margin-left: auto; width: 32px; height: 32px; display: grid; place-items: center; background: none; border: 0; border-radius: var(--radius); }
+.iconbtn:hover { background: var(--soft); }
+
+.scope { padding: 8px 16px 12px; display: flex; flex-direction: column; gap: 10px; border-bottom: 1px solid var(--border); }
+.searchbox { position: relative; }
+.searchbox svg.ico { position: absolute; left: 10px; top: 0; bottom: 0; margin: auto; color: var(--green); pointer-events: none; }
+.searchbox input { width: 100%; height: 40px; padding: 0 38px 0 36px; border: 1px solid #9ea3ab; border-radius: var(--radius); background: #fff; font-size: 15px; }
+.searchbox input:focus { border-color: var(--green); outline: 2px solid var(--green); outline-offset: 0; }
+.searchbox input::-webkit-search-cancel-button { display: none; }
+.searchbox .clear { position: absolute; right: 4px; top: 4px; width: 32px; height: 32px; display: none; place-items: center; border: 0; background: none; border-radius: var(--radius); }
+.searchbox .clear:hover { background: var(--soft); }
+.searchbox.has-text .clear { display: grid; }
+
+.switchrow { display: flex; align-items: center; gap: 10px; border: 0; margin: 0; padding: 0; min-width: 0; }
+.switchrow legend { float: left; padding: 0; margin-right: 10px; font-size: 14px; font-weight: 600; line-height: 40px; }
+.seg { display: inline-flex; height: 40px; border: 1px solid #9ea3ab; border-radius: var(--radius); overflow: hidden; background: #fff; flex: 1; max-width: 300px; }
+.seg label { flex: 1; position: relative; display: grid; place-items: center; padding: 0 12px; font-size: 15px; cursor: pointer; white-space: nowrap; }
+.seg label + label { border-left: 1px solid #9ea3ab; }
+.seg input { position: absolute; opacity: 0; inset: 0; margin: 0; cursor: pointer; }
+.seg label:has(input:checked) { background: var(--green); color: #fff; font-weight: 600; }
+.seg label:has(input:focus-visible) { outline: 2px solid var(--focus); outline-offset: -4px; }
+.seg label:not(:has(input:checked)):hover { background: var(--soft); }
+
+.chips { position: relative; display: flex; flex-wrap: wrap; gap: 6px; }
+.chipwrap { position: relative; }
+.chip { height: 32px; padding: 0 10px; display: inline-flex; align-items: center; gap: 6px; background: #fff; border: 1px solid var(--border-strong); border-radius: 16px; font-size: 14px; white-space: nowrap; max-width: 100%; }
+.chip:hover { background: var(--soft); }
+.chip.on { background: var(--green-soft); border-color: var(--green); color: var(--green-d); font-weight: 600; }
+.chip .n { color: var(--muted); font-weight: 400; font-variant-numeric: tabular-nums; }
+.chip.on .n { color: var(--green-d); }
+.chip svg { flex: none; }
+.pop { position: absolute; z-index: 20; top: 38px; left: 0; width: 280px; max-width: calc(100vw - 48px); max-height: 320px; overflow: auto; background: #fff; border: 1px solid var(--border-strong); border-radius: var(--radius); box-shadow: 0 8px 24px rgba(0,0,0,.14); padding: 8px; }
+.pop fieldset { border: 0; margin: 0; padding: 0; }
+.pop legend { font-size: 13px; font-weight: 600; color: var(--muted); padding: 2px 4px 6px; }
+.pop label { display: flex; align-items: center; gap: 8px; padding: 6px 4px; border-radius: var(--radius); font-size: 15px; cursor: pointer; }
+.pop label:hover { background: var(--soft); }
+.pop label.zero { color: #8a8f97; cursor: not-allowed; }
+.pop .n { margin-left: auto; color: var(--muted); font-variant-numeric: tabular-nums; font-size: 14px; }
+.pop .foot { display: flex; justify-content: space-between; border-top: 1px solid var(--border); margin-top: 6px; padding-top: 6px; }
+
+input[type="checkbox"] { width: 20px; height: 20px; margin: 0; flex: none; accent-color: var(--green); cursor: pointer; }
+input[type="checkbox"]:disabled { cursor: not-allowed; }
+.link { background: none; border: 0; padding: 4px 2px; color: var(--green-d); text-decoration: underline; text-underline-offset: 2px; font-size: 14px; border-radius: var(--radius); }
+.link:hover { color: var(--text); }
+
+/* ---------- results ---------- */
+.results { flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain; }
+.count { margin: 0; padding: 10px 16px 6px; font-size: 14px; color: var(--muted); }
+.count b { color: var(--text); font-weight: 600; }
+ul.plain { list-style: none; margin: 0; padding: 0; }
+.grp-item { border-top: 1px solid var(--border); }
+.grp-item:last-child { border-bottom: 1px solid var(--border); }
+.gh { display: flex; align-items: flex-start; gap: 4px; padding: 0 16px 0 14px; }
+.gh > input { margin-top: 15px; }
+.gcbwrap { padding: 0 6px 0 2px; display: flex; }
+.gtoggle { flex: 1; min-width: 0; display: flex; align-items: flex-start; gap: 8px; text-align: left; background: none; border: 0; padding: 10px 0 10px 4px; border-radius: var(--radius); }
+.gtoggle:hover .gname { text-decoration: underline; text-underline-offset: 2px; }
+.gtoggle .chev { margin-top: 3px; flex: none; transition: transform .12s; color: var(--muted); }
+.gtoggle[aria-expanded="true"] .chev { transform: rotate(90deg); }
+.gmain { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 1px; }
+.gname { font-weight: 600; font-size: 15px; overflow-wrap: anywhere; }
+.code { font-weight: 400; color: var(--muted); }
+.gmeta { font-size: 13.5px; color: var(--muted); }
+.gcount { flex: none; text-align: right; font-size: 13.5px; color: var(--muted); font-variant-numeric: tabular-nums; max-width: 38%; }
+.gcount .sel { color: var(--green-d); font-weight: 600; }
+.gbody { background: #fbfbfb; border-top: 1px solid var(--border); }
+.row { display: flex; align-items: flex-start; gap: 10px; padding: 9px 16px 9px 44px; cursor: pointer; border-top: 1px solid var(--border); }
+.gbody > li:first-child .row, .gbody > li:first-child { border-top: 0; }
+.row:hover { background: #f3f5f0; }
+.row:has(input:focus-visible) { outline: 2px solid var(--focus); outline-offset: -2px; }
+.row input { margin-top: 2px; }
+.row-main { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+.row-t { font-size: 15px; font-weight: 600; overflow-wrap: anywhere; }
+.row-s { font-size: 13.5px; color: var(--muted); }
+.row-r { flex: none; text-align: right; display: flex; flex-direction: column; align-items: flex-end; font-variant-numeric: tabular-nums; max-width: 42%; }
+.val { font-size: 15px; font-weight: 600; }
+.val .u { font-weight: 400; color: var(--muted); font-size: 13.5px; }
+.when { font-size: 13px; color: var(--muted); }
+.when time { cursor: help; text-decoration: underline dotted #9ea3ab; text-underline-offset: 3px; }
+.stale-badge { display: inline-flex; align-items: center; gap: 3px; padding: 0 6px; border-radius: 10px; font-size: 12px; font-weight: 600; background: var(--amber-bg); color: var(--amber-text); border: 1px solid var(--amber-border); line-height: 18px; margin-right: 4px; }
+.row.stale .row-t, .row.stale .row-s, .row.stale .val { color: #6b6f77; }
+.row.stale .row-t { font-weight: 400; }
+.row.stale .val { font-weight: 400; }
+.more { padding: 6px 16px 10px 44px; }
+.more button { background: none; border: 1px solid var(--border-strong); border-radius: var(--radius); height: 32px; padding: 0 12px; font-size: 14px; }
+.more button:hover { background: #fff; border-color: var(--green); }
+.more .left { color: var(--muted); }
+
+/* too-many / start / empty */
+.summary { padding: 14px 16px 20px; }
+.summary h3 { margin: 0 0 4px; font-size: 17px; }
+.summary p { margin: 0 0 10px; font-size: 14.5px; }
+.summary h4 { margin: 16px 0 6px; font-size: 13px; text-transform: uppercase; letter-spacing: .04em; color: var(--muted); }
+.bars { display: flex; flex-direction: column; gap: 4px; }
+.bar { position: relative; display: flex; justify-content: space-between; gap: 8px; width: 100%; text-align: left; border: 1px solid var(--border); border-radius: var(--radius); background: #fff; min-height: 36px; padding: 6px 10px; align-items: center; overflow: hidden; font-size: 14.5px; }
+.bar::before { content: ""; position: absolute; inset: 0 auto 0 0; width: var(--w); background: var(--green-soft); z-index: 0; }
+.bar > * { position: relative; z-index: 1; }
+.bar:hover { border-color: var(--green); }
+.bar .m { color: var(--muted); font-size: 13.5px; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.hints { margin: 14px 0 0; padding: 10px 12px; background: var(--soft); border-radius: var(--radius); font-size: 14px; }
+.hints ul { margin: 4px 0 0; padding-left: 18px; }
+.hints li { margin: 2px 0; }
+.btn { height: 40px; padding: 0 16px; border-radius: var(--radius); border: 1px solid var(--border-strong); background: #fff; font-size: 15px; font-weight: 600; white-space: nowrap; }
+.btn:hover { background: var(--soft); }
+.btn.primary { background: var(--green); border-color: var(--green); color: #fff; }
+.btn.primary:hover { background: var(--green-d); border-color: var(--green-d); }
+.btn:disabled { background: #eceef0; border-color: #d6d8dc; color: #80858d; cursor: not-allowed; }
+.btn.sm { height: 32px; font-size: 14px; padding: 0 12px; }
+.fixes { display: flex; flex-direction: column; gap: 6px; margin-top: 10px; }
+.fix { display: flex; align-items: center; justify-content: space-between; gap: 10px; border: 1px solid var(--border); border-radius: var(--radius); padding: 8px 10px; background: #fff; font-size: 14.5px; }
+.fix .m { color: var(--muted); font-size: 13.5px; }
+
+/* ---------- selection tray ---------- */
+.tray { flex: none; border-top: 1px solid var(--border-strong); background: #fff; box-shadow: 0 -4px 12px rgba(0,0,0,.06); padding: 8px 16px 10px; display: flex; flex-direction: column; gap: 6px; max-height: 62%; min-height: 0; }
+.tray-top { display: flex; align-items: center; gap: 12px; }
+.tray-top strong { font-size: 16px; }
+.tray-top .link:last-child { margin-left: auto; }
+.units { display: flex; flex-wrap: wrap; gap: 4px; align-items: center; font-size: 13.5px; color: var(--muted); }
+.unit { display: inline-flex; gap: 5px; align-items: baseline; padding: 1px 8px; border-radius: 12px; background: var(--soft); border: 1px solid var(--border); color: var(--text); font-size: 13.5px; }
+.unit b { font-weight: 600; }
+.review { overflow-y: auto; border: 1px solid var(--border); border-radius: var(--radius); background: #fbfbfb; min-height: 0; max-height: 280px; }
+.review h5 { margin: 0; padding: 6px 10px; background: var(--soft); font-size: 13px; position: sticky; top: 0; border-bottom: 1px solid var(--border); }
+.review li { display: flex; align-items: center; gap: 8px; padding: 4px 6px 4px 10px; border-top: 1px solid var(--border); font-size: 14px; }
+.review li:first-child { border-top: 0; }
+.review li span.t { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+.review li .m { color: var(--muted); }
+.review .x { flex: none; width: 28px; height: 28px; display: grid; place-items: center; background: none; border: 0; border-radius: var(--radius); }
+.review .x:hover { background: #e9ebee; }
+.tray-act { display: flex; gap: 8px; align-items: flex-end; }
+.addto { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.addto label { font-size: 13px; font-weight: 600; color: var(--muted); }
+.addto select { width: 100%; height: 40px; padding: 0 30px 0 10px; border: 1px solid #9ea3ab; border-radius: var(--radius); background: #fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%231f2125' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E") no-repeat right 8px center; appearance: none; font-size: 15px; text-overflow: ellipsis; }
+.addto select:disabled { background-color: #eceef0; color: #80858d; cursor: not-allowed; }
+.resolve { margin: 0; font-size: 13px; color: var(--muted); }
+.resolve:empty { display: none; }
+.toast { margin: 0; padding: 8px 10px; background: var(--green-soft); border: 1px solid var(--green); border-radius: var(--radius); font-size: 14px; color: var(--green-d); }
+
+@container drawer (max-width: 420px) {
+  .tray-act .btn { padding: 0 12px; }
+  .gcount { max-width: 34%; }
+  .row { padding-left: 38px; }
+  .more { padding-left: 38px; }
+}
+
+/* ---------- phone: the drawer becomes a bottom sheet ---------- */
+@container stage (max-width: 720px) {
+  .chart { padding: 12px; }
+  .chart .card + .card { display: none; }
+  .drawer { position: absolute; left: 0; right: 0; bottom: 0; width: auto; height: 94%; border-left: 0; border-radius: 14px 14px 0 0; box-shadow: 0 -8px 28px rgba(0,0,0,.22); }
+  .handle { display: block; }
+  .dhead { padding-top: 6px; }
+}
+@media (max-width: 720px) {
+  .stage { height: 840px; }
+  .page { padding: 16px; }
+  .page h1 { font-size: 24px; }
+  .stage-wrap { margin-inline: -16px; }
+  .stage { border-radius: 0; border-inline: 0; }
+}
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+</style>
+</head>
+<body>
+<div class="page">
+
+<header>
+  <p class="eyebrow">Add series redesign · concept A</p>
+  <h1>One search, grouped results, switchable grouping</h1>
+  <div class="intro">
+    <section>
+      <h2>The idea</h2>
+      <p class="lead">One search box, one switch, no gate. The user types a station name or code, or a data type name or description, and the results come back as collapsed groups. The switch "Group by: Stations | Data types" decides what a group is: a station with its series, or a data type with the stations that report it. Each group header carries a tri-state checkbox that ticks everything under it, and a sticky tray collects the selection across searches and groupings until "Add".</p>
+      <p>Distribution, provider and station type are optional chips with counts; the map is not a filter. Terms are combined: "merano temp" finds temperature series at Merano stations.</p>
+    </section>
+    <section>
+      <h2>Flows it is designed for</h2>
+      <ol>
+        <li><span class="tag">All series of one station.</span> Type "merano", tick the header of "Merano - Piazza Mazzini (ME1)", read "5 series selected", press "Add 5 series".</li>
+        <li><span class="tag">One data type across stations.</span> Switch to Data types, type "air-temp", tick the header ("at all shown stations"), narrow with the Station type chip, untick two stations, add to the temperature chart.</li>
+        <li><span class="tag">What is alive.</span> Stale rows are dimmed and carry the word "stale" plus how long ago; "Hide stale" is a chip with its count, never a silent cut.</li>
+        <li><span class="tag">A mixed pick.</span> Tick a station, switch grouping, tick a data type elsewhere: the selection survives, "Review" lists it by unit, and "Add to" resolves each unit to its chart.</li>
+      </ol>
+    </section>
+    <section>
+      <h2>Trade-offs against the other concepts</h2>
+      <ul>
+        <li class="pro"><b>Pro:</b> one column, so it fits a 420 px drawer and a phone sheet unchanged.</li>
+        <li class="pro"><b>Pro:</b> both entry points are one component; the switch re-groups the same results and keeps the selection.</li>
+        <li class="pro"><b>Pro:</b> the frequent path is search, tick, add: no wizard, no mandatory first filter.</li>
+        <li class="con"><b>Con:</b> a stations-by-data-types cross pick (a few of each) takes two passes through the switch; a two-pane browser does it in one view.</li>
+        <li class="con"><b>Con:</b> a data type header tick selects series that are not on screen; it is counted in the label and the tray, but a tree shows them.</li>
+        <li class="con"><b>Con:</b> header counts ("12 series · 3 stale", "present at 64 stations") need data the cheap first call does not return (see the data note).</li>
+      </ul>
+    </section>
+  </div>
+</header>
+
+<div class="controls" role="group" aria-label="Mockup controls">
+  <fieldset class="grp" id="scenarios">
+    <legend>Jump to state</legend>
+    <button class="pill" type="button" data-scn="station">Station search</button>
+    <button class="pill" type="button" data-scn="type">Data type across stations</button>
+    <button class="pill" type="button" data-scn="start">Opening state</button>
+    <button class="pill" type="button" data-scn="many">Too many ("temp")</button>
+    <button class="pill" type="button" data-scn="none">No result</button>
+  </fieldset>
+  <fieldset class="grp" id="views">
+    <legend>Frame</legend>
+    <button class="pill" type="button" data-view="desktop" aria-pressed="true">Drawer</button>
+    <button class="pill" type="button" data-view="phone" aria-pressed="false">Phone bottom sheet (375 px)</button>
+  </fieldset>
+</div>
+
+<div class="stage-wrap">
+<div class="stage" id="stage">
+  <div class="chart" aria-hidden="true">
+    <div class="card"><h3>Chart 1 · °C</h3>
+      <svg viewBox="0 0 400 120" preserveAspectRatio="none"><g fill="none" stroke="#a9adb4" stroke-width="2"><polyline points="0,80 60,70 120,76 180,50 240,58 300,40 360,52 400,44"/><polyline points="0,95 60,92 120,88 180,84 240,86 300,70 360,74 400,68" stroke-dasharray="6 4"/></g></svg>
+    </div>
+    <div class="card"><h3>Chart 2 · slots</h3>
+      <svg viewBox="0 0 400 120" preserveAspectRatio="none"><g fill="none" stroke="#a9adb4" stroke-width="2"><polyline points="0,40 60,50 120,30 180,66 240,80 300,60 360,70 400,64"/></g></svg>
+    </div>
+    <div class="note">Chart area (placeholder). Two charts exist: one in °C, one in slots.</div>
+  </div>
+
+  <aside class="drawer" aria-labelledby="dtitle">
+    <div class="handle" aria-hidden="true"></div>
+    <div class="dhead">
+      <h2 id="dtitle">Add series</h2>
+      <button class="iconbtn" type="button" aria-label="Close"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
+    </div>
+
+    <div class="scope">
+      <form role="search" class="searchbox" id="searchform" onsubmit="return false">
+        <svg class="ico" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg>
+        <input id="q" type="search" autocomplete="off" spellcheck="false" placeholder="Station name or code, data type" aria-label="Search by station name or code, or by data type name or description">
+        <button class="clear" type="button" id="clearq" aria-label="Clear search"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
+      </form>
+      <fieldset class="switchrow">
+        <legend>Group by</legend>
+        <div class="seg">
+          <label><input type="radio" name="group" value="station" checked>Stations</label>
+          <label><input type="radio" name="group" value="type">Data types</label>
+        </div>
+      </fieldset>
+      <div class="chips" id="chips" role="group" aria-label="Optional filters"></div>
+    </div>
+
+    <div class="results" id="results" role="region" aria-label="Search results" tabindex="-1"></div>
+    <div id="tray" class="tray" role="region" aria-label="Selection"></div>
+    <p class="sr-only" id="live" role="status" aria-live="polite"></p>
+  </aside>
+</div>
+</div>
+
+<section class="datanote">
+  <div>
+    <h2>Data it needs</h2>
+    <p style="max-width:80ch">Numbers are from <code>docs/design/add-series/data.md</code> (production timeseries API, measured 2026-12-01). The mock holds a sample of about 340 series, so the "too many" cap is 20 groups here instead of the production figure (about 50 groups or 500 series); the logic is the same.</p>
+    <style>
+      table.need { border-collapse: collapse; width: 100%; min-width: 760px; font-size: 14.5px; }
+      table.need th, table.need td { text-align: left; vertical-align: top; padding: 8px 10px; border-top: 1px solid var(--border); }
+      table.need th { font-size: 13px; color: var(--muted); border-top: 0; }
+      table.need code { font-size: 13px; background: var(--soft); padding: 0 4px; border-radius: 3px; overflow-wrap: anywhere; }
+      .tbl { overflow-x: auto; }
+    </style>
+    <div class="tbl">
+    <table class="need">
+      <thead><tr><th>Element</th><th>Source</th><th>Status</th></tr></thead>
+      <tbody>
+        <tr><td>Station search, grouped by station, header "12 series · 3 stale", expanded rows with value, period and last timestamp</td><td>One call: <code>/v2/flat/*/*/latest?select=stype,scode,sname,sorigin,tname,tdescription,tunit,mperiod,mvalidtime,mvalue&amp;where=or(sname.ire."q",scode.ire."q")&amp;limit=501</code>, grouped client side (76 series: 22 KB, 1.2 s). Terms of a multi-word query become <code>and(or(...),or(...))</code>.</td><td>Existing API. The 501st row is the "too many" signal. Stale is computed client side from <code>mvalidtime</code> (clamped for future and absurd years); no filter or sort on it exists.</td></tr>
+        <tr><td>Data type search, header with description and unit</td><td>Once per session: <code>/v2/flat/*/*?select=stype,tname,tdescription,tunit,ttype&amp;limit=-1</code> (75 KB, 0.7 s, 500 names), searched client side.</td><td>Existing API.</td></tr>
+        <tr><td>Data type header "present at 64 stations · 5 station types", "this data type at all stations" tick</td><td>Station types come free from the 75 KB list. Stations: <code>/v2/flat/*/{tname}/latest?select=...&amp;limit=…</code> (248 KB for <code>air-temperature</code>, 10 MB for <code>number-available</code>).</td><td><b>Gap.</b> No count exists, and 13 types exceed 1,000 series. Needs either a count / group-by capability in the timeseries API, or the header shows "5 station types" first and fills the station count when the group is opened, and a group tick is capped (for example 200 series, with a message). The mock does not show the cap.</td></tr>
+        <tr><td>Filter chips with counts (station type, provider)</td><td>Station types and providers (origin to name via the loaded catalog distributions). Counts over the loaded result.</td><td>Counts of the loaded rows are client side. Counts over an unloaded result (the opening state, a capped result) need a count / group-by capability; otherwise show "500+" or no count.</td></tr>
+        <tr><td>"Hide stale"</td><td>Client side over loaded rows.</td><td>Cannot be pushed to the server: <code>mvalidtime</code> is a string and rejects <code>gt</code>.</td></tr>
+        <tr><td>Last value, relative time, absolute time on hover</td><td><code>mvalue</code>, <code>mvalidtime</code> in the same <code>/latest</code> rows.</td><td>Existing API.</td></tr>
+        <tr><td>Selection tray, Review, units, "Add to"</td><td>Client side. Charts and their units come from the page; the chart key needs a distribution id resolved at tick time from (<code>stype</code>, <code>sorigin</code>) against the loaded distributions.</td><td>Client side; no new API.</td></tr>
+        <tr><td>Search by fuzzy station name, typo tolerance</td><td><code>/v1/entries?q=</code> (ranked, 3 to 120 ms) as an optional helper.</td><td>Optional; it answered 503 on the test catalog and skips realtime-only stations.</td></tr>
+      </tbody>
+    </table>
+    </div>
+  </div>
+</section>
+</div>
+
+<script>
+'use strict';
+
+/* ================== fake data ================== */
+const NOW = Date.UTC(2026, 11, 1, 16, 20); // 2026-12-01 16:20 UTC
+const STALE_MIN = 24 * 60;
+const MAX_GROUPS = 20;
+const PAGE = 10;
+
+const STYPE = {
+  ParkingStation: 'Parking station', EChargingStation: 'E-charging station',
+  EnvironmentStation: 'Environment station', MeteoStation: 'Meteo station',
+  TrafficSensor: 'Traffic sensor', BluetoothStation: 'Bluetooth station',
+  BikesharingStation: 'Bikesharing station',
+};
+const P = {
+  A22: 'A22', PROV_APPABZ: 'Province of Bolzano (APPABZ)', PROV_METEO: 'Province of Bolzano (Meteo)',
+  MUNI: 'Municipality of Bolzano', ALPERIA: 'Alperia', NEOGY: 'Neogy', SKIDATA: 'Skidata',
+};
+const DT = {
+  'free': ['Free parking slots', 'slots', 300],
+  'occupied': ['Occupied parking slots', 'slots', 300],
+  'NO2-Alphasense': ['Nitrogen dioxide (Alphasense sensor)', 'µg/m³', 600],
+  'O3': ['Ozone', 'µg/m³', 600],
+  'PM10': ['Particulate matter below 10 µm', 'µg/m³', 600],
+  'air-temperature': ['Air temperature', '°C', 600],
+  'relative-humidity': ['Relative humidity', '%', 600],
+  'wind-speed': ['Wind speed', 'm/s', 600],
+  'wind-direction': ['Wind direction', '°', 600],
+  'wind-gust': ['Wind gust (max)', 'm/s', 600],
+  'precipitation': ['Precipitation (accumulated)', 'mm', 600],
+  'global-radiation': ['Global solar radiation', 'W/m²', 600],
+  'air-pressure': ['Air pressure', 'hPa', 600],
+  'snow-height': ['Snow height', 'cm', 600],
+  'sunshine-duration': ['Sunshine duration', 'min', 600],
+  'soil-temperature': ['Soil temperature (10 cm)', '°C', 600],
+  'dew-point': ['Dew point temperature', '°C', 600],
+  'number-available': ['Available charging plugs', 'plugs', 300],
+  'Nr. Light Vehicles': ['Number of light vehicles', 'vehicles/h', 3600],
+  'Nr. Heavy Vehicles': ['Number of heavy vehicles', 'vehicles/h', 3600],
+  'Average Speed': ['Average speed of vehicles', 'km/h', 3600],
+  'bluetooth-count': ['Detected Bluetooth devices', 'devices', 900],
+  'bikes-available': ['Available bikes', 'bikes', 300],
+  'slots-available': ['Free bike slots', 'slots', 300],
+};
+
+function rng(seed) { return () => { seed |= 0; seed = seed + 0x6D2B79F5 | 0; let t = Math.imul(seed ^ seed >>> 15, 1 | seed); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; };
+const rnd = rng(20261201);
+const STALE_AGES = [1700, 3100, 6000, 14000, 43000, 120000, 2400000];
+
+const STATIONS = [];
+const SERIES = [];
+function station(stype, code, name, origin, dts, opt = {}) {
+  const st = { skey: stype + '|' + code, stype, scode: code, sname: name, origin };
+  STATIONS.push(st);
+  for (const tname of dts) {
+    const [desc, unit, period] = DT[tname];
+    const stale = opt.stale === 'all' || (opt.stale || []).includes(tname) || (!opt.stale && rnd() < 0.1);
+    const age = opt.age && stale ? opt.age
+      : stale ? STALE_AGES[Math.floor(rnd() * STALE_AGES.length)]
+      : 1 + Math.floor(rnd() * Math.min(95, period / 60 * 2.5 + 3));
+    SERIES.push({
+      id: st.skey + '|' + tname, skey: st.skey, stype, scode: code, sname: name, origin,
+      tname, desc, unit, period, age, stale: age > STALE_MIN, value: sample(tname),
+      fs: fold(name + ' ' + code), ft: fold(tname + ' ' + desc),
+    });
+  }
+}
+function sample(t) {
+  const r = rnd();
+  switch (t) {
+    case 'free': return Math.round(r * 380);
+    case 'occupied': return Math.round(r * 420);
+    case 'NO2-Alphasense': return (6 + r * 40).toFixed(1);
+    case 'O3': return (20 + r * 70).toFixed(1);
+    case 'PM10': return (4 + r * 30).toFixed(1);
+    case 'air-temperature': case 'soil-temperature': return (-6 + r * 14).toFixed(1);
+    case 'dew-point': return (-9 + r * 10).toFixed(1);
+    case 'relative-humidity': return Math.round(35 + r * 60);
+    case 'wind-speed': case 'wind-gust': return (r * 9).toFixed(1);
+    case 'wind-direction': return Math.round(r * 359);
+    case 'precipitation': return (r * 4).toFixed(1);
+    case 'global-radiation': return Math.round(r * 220);
+    case 'air-pressure': return Math.round(840 + r * 170);
+    case 'snow-height': return Math.round(r * 90);
+    case 'sunshine-duration': return Math.round(r * 10);
+    case 'number-available': return Math.round(r * 4);
+    case 'bikes-available': return Math.round(r * 12);
+    case 'slots-available': return Math.round(r * 9);
+    case 'Average Speed': return Math.round(60 + r * 70);
+    case 'bluetooth-count': return Math.round(r * 60);
+    default: return Math.round(r * 900);
+  }
+}
+
+// parking
+station('ParkingStation', '105', 'Parcheggio Bolzano Centro', P.MUNI, ['free', 'occupied'], { stale: [] });
+station('ParkingStation', '103', 'Parcheggio Bolzano Piazza Walther', P.MUNI, ['free', 'occupied'], { stale: [] });
+station('ParkingStation', '104', 'Parcheggio Laurin', P.MUNI, ['free', 'occupied'], { stale: [] });
+station('ParkingStation', '107', 'Parcheggio Bolzano Stazione', P.MUNI, ['free', 'occupied'], { stale: [] });
+station('ParkingStation', '110', 'Parcheggio Bolzano Fiera', P.MUNI, ['free', 'occupied'], { stale: 'all', age: 2400000 });
+station('ParkingStation', 'Me-12', 'Parking Merano Terme', P.SKIDATA, ['free', 'occupied'], { stale: [] });
+station('ParkingStation', 'Me-05', 'Parking Merano Sandplatz', P.SKIDATA, ['free', 'occupied'], { stale: ['occupied'] });
+station('ParkingStation', 'Me-03', 'Parking Merano Theater', P.SKIDATA, ['free'], { stale: [] });
+station('ParkingStation', 'Bx-01', 'Parkhaus Brixen Bahnhof', P.SKIDATA, ['free', 'occupied'], { stale: [] });
+station('ParkingStation', 'Bk-02', 'Parkplatz Bruneck Stadt', P.SKIDATA, ['free', 'occupied'], { stale: 'all', age: 5400 });
+station('ParkingStation', 'Kl-01', 'Parkhaus Klausen Zentrum', P.SKIDATA, ['free', 'occupied'], { stale: [] });
+// environment
+const ENV = [
+  ['BZ4', 'Bolzano - Via Amba Alagai', ['NO2-Alphasense', 'O3', 'PM10', 'air-temperature', 'relative-humidity']],
+  ['BZ5', 'Bolzano - Piazza Adriano', ['NO2-Alphasense', 'PM10', 'air-temperature']],
+  ['BZ2', 'Bolzano - Via Claudia Augusta', ['NO2-Alphasense', 'O3', 'PM10', 'air-temperature']],
+  ['ME1', 'Merano - Piazza Mazzini', ['NO2-Alphasense', 'O3', 'PM10', 'air-temperature', 'relative-humidity']],
+  ['ME2', 'Merano - Via Maia Bassa', ['PM10', 'air-temperature']],
+  ['LS1', 'Laives - Via Kennedy', ['NO2-Alphasense', 'PM10', 'air-temperature']],
+  ['BX1', 'Bressanone - Via Dante', ['NO2-Alphasense', 'O3', 'PM10', 'air-temperature']],
+  ['BK1', 'Brunico - Via Bruder Willram', ['NO2-Alphasense', 'PM10', 'air-temperature', 'relative-humidity']],
+  ['VP1', 'Vipiteno - Via Stazione', ['NO2-Alphasense', 'PM10', 'air-temperature']],
+  ['EG1', 'Egna - Via Roma', ['NO2-Alphasense', 'PM10', 'air-temperature']],
+];
+for (const [c, n, d] of ENV) station('EnvironmentStation', c, n, P.PROV_APPABZ, d, c === 'LS1' ? { stale: ['NO2-Alphasense', 'PM10'] } : { stale: c === 'BZ2' ? ['O3'] : [] });
+// meteo
+const PLACES = ['Brixen/Bressanone', 'Bozen/Bolzano Sigmundskron', 'Meran/Merano', 'Bruneck/Brunico', 'Sterzing/Vipiteno', 'Klausen/Chiusa', 'Sand in Taufers/Campo Tures', 'Toblach/Dobbiaco', 'Innichen/San Candido', 'Schlanders/Silandro', 'Mals/Malles', 'Latsch/Laces', 'Kaltern/Caldaro', 'Auer/Ora', 'Neumarkt/Egna', 'Leifers/Laives', 'Welsberg/Monguelfo', 'Sexten/Sesto', 'St. Ulrich/Ortisei', 'Wolkenstein/Selva', 'Corvara', 'Kastelruth/Castelrotto', 'Ritten/Renon Oberbozen', 'Jenesien/San Genesio', 'Sarntal/Sarentino', 'Passeier/Passiria St. Leonhard', 'Moos/Moso', 'Ulten/Ultimo', 'Martell/Martello', 'Stilfs/Stelvio', 'Trafoi', 'Langtaufers/Vallelunga', 'Tartsch/Tarces', 'Pfunders/Fundres', 'Ridnaun/Ridanna', 'Brenner/Brennero', 'Gossensass/Colle Isarco', 'Pfitsch/Vizze', 'Lüsen/Luson', 'Villnöss/Funes', 'Plan de Gralba', 'Seiser Alm/Alpe di Siusi', 'Karerpass/Passo Costalunga', 'Tiers/Tires', 'Deutschnofen/Nova Ponente', 'Kurtatsch/Cortaccia', 'Salurn/Salorno', 'Terlan/Terlano', 'Partschins/Parcines', 'Naturns/Naturno', 'Prad am Stilfserjoch/Prato'];
+const METEO_EXTRA = [['precipitation', 'global-radiation'], ['air-pressure', 'snow-height'], ['wind-direction', 'wind-gust', 'dew-point'], [], ['precipitation', 'snow-height', 'sunshine-duration']];
+PLACES.forEach((place, i) => {
+  const code = i === 0 ? '22200MS' : `${(23100 + i * 37) % 100000}MS`;
+  const dts = i === 0
+    ? ['air-temperature', 'relative-humidity', 'wind-speed', 'wind-direction', 'wind-gust', 'precipitation', 'global-radiation', 'air-pressure', 'snow-height', 'sunshine-duration', 'soil-temperature', 'dew-point']
+    : ['air-temperature', 'relative-humidity', 'wind-speed', ...METEO_EXTRA[i % METEO_EXTRA.length]];
+  const opt = i === 0 ? { stale: ['snow-height', 'soil-temperature', 'dew-point'] }
+    : i % 7 === 3 ? { stale: 'all' } : {};
+  station('MeteoStation', code, (i === 0 ? place + ' meteo' : place + ' meteo'), P.PROV_METEO, dts, opt);
+});
+// traffic
+const A22 = ['012-200', '020-400', '031-100', '044-050', '052-300', '063-700', '071-100', '088-250'];
+A22.forEach((k, i) => station('TrafficSensor', 'A22_KM_' + k, 'A22 km ' + k, P.A22, ['Nr. Light Vehicles', 'Nr. Heavy Vehicles', 'Average Speed'].concat(i === 2 ? ['air-temperature'] : []), i === 5 ? { stale: 'all' } : { stale: [] }));
+station('TrafficSensor', 'SS12_PR', 'Bolzano - SS12 Ponte Roma', P.PROV_APPABZ, ['Nr. Light Vehicles', 'Nr. Heavy Vehicles', 'Average Speed']);
+station('TrafficSensor', 'SS38_MA', 'Merano - SS38 Via Verdi', P.PROV_APPABZ, ['Nr. Light Vehicles', 'Nr. Heavy Vehicles']);
+station('TrafficSensor', 'SS49_BK', 'Brunico - SS49 Via Riemerstrasse', P.PROV_APPABZ, ['Nr. Light Vehicles', 'Average Speed', 'air-temperature'], { stale: [] });
+// bluetooth
+['BT-BZ-07 Bolzano Via Druso', 'BT-BZ-11 Bolzano Via Roma', 'BT-ME-02 Merano Via Roma', 'BT-BX-01 Bressanone Via Stazione', 'BT-LS-01 Laives Via Kennedy', 'BT-EG-01 Egna Via Roma'].forEach((s, i) => {
+  const [code, ...name] = s.split(' ');
+  station('BluetoothStation', code, 'Bluetooth ' + name.join(' '), P.PROV_APPABZ, ['bluetooth-count'], i === 4 ? { stale: 'all' } : { stale: [] });
+});
+// e-charging
+const CH = [
+  ['NEO-0042', 'E-charging Neogy Bozen Waltherplatz', P.NEOGY], ['NEO-0043', 'E-charging Neogy Bozen Bahnhof', P.NEOGY],
+  ['NEO-0057', 'E-charging Neogy Bruneck Stadtmitte', P.NEOGY], ['NEO-0061', 'E-charging Neogy Brixen Zentrum', P.NEOGY],
+  ['NEO-0070', 'E-charging Neogy Sterzing Bahnhof', P.NEOGY], ['NEO-0072', 'E-charging Neogy Schlanders', P.NEOGY],
+  ['ALP-0211', 'E-charging Alperia Merano Via Roma', P.ALPERIA], ['ALP-0212', 'E-charging Alperia Merano Terme', P.ALPERIA],
+  ['ALP-0230', 'E-charging Alperia Bolzano Via Druso', P.ALPERIA], ['ALP-0231', 'E-charging Alperia Laives', P.ALPERIA],
+  ['ALP-0245', 'E-charging Alperia Egna', P.ALPERIA], ['ALP-0250', 'E-charging Alperia Naturno', P.ALPERIA],
+];
+CH.forEach(([c, n, o], i) => station('EChargingStation', c, n, o, ['number-available'], i === 5 || i === 11 ? { stale: 'all' } : { stale: [] }));
+// bikesharing
+['Bike Bolzano Stazione|BZ-01', 'Bike Bolzano Piazza Walther|BZ-02', 'Bike Bolzano Via Druso|BZ-03', 'Bike Bolzano Ospedale|BZ-04', 'Bike Bolzano Università|BZ-05', 'Bike Bressanone Stazione|BX-01', 'Bike Bruneck Zentrum|BK-01', 'Bike Laives Municipio|LS-01'].forEach((s, i) => {
+  const [n, c] = s.split('|');
+  station('BikesharingStation', c, n, P.MUNI, ['bikes-available', 'slots-available'], i === 3 ? { stale: 'all' } : { stale: [] });
+});
+
+/* ================== helpers ================== */
+function fold(s) { return String(s).normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase(); }
+const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const plural = (n, one, many) => `${n} ${n === 1 ? one : many || one + 's'}`;
+const $ = sel => document.querySelector(sel);
+const byId = Object.fromEntries(SERIES.map(s => [s.id, s]));
+const fmtAbs = ms => new Intl.DateTimeFormat('en-GB', { timeZone: 'Europe/Rome', day: 'numeric', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit', hour12: false }).format(ms) + ' CET';
+function ago(min) {
+  if (min < 1) return 'just now';
+  if (min < 60) return `${min} min ago`;
+  if (min < 48 * 60) return `${Math.round(min / 60)} h ago`;
+  if (min < 365 * 24 * 60) return `${Math.round(min / 1440)} d ago`;
+  return `${Math.round(min / 525600)} y ago`;
+}
+function period(sec) { return sec >= 3600 ? `every ${sec / 3600} h` : `every ${sec / 60} min`; }
+const CHARTS = [{ id: 'c1', name: 'Chart 1', unit: '°C' }, { id: 'c2', name: 'Chart 2', unit: 'slots' }];
+
+/* ================== state ================== */
+const S = {
+  q: '', group: 'station', types: new Set(), provs: new Set(), hideStale: false,
+  sel: new Set(), open: { station: new Set(), type: new Set() }, shown: {},
+  target: 'unit', review: false, menu: null, toast: '',
+};
+let toastTimer = 0;
+
+function terms() { return fold(S.q).split(/\s+/).filter(Boolean); }
+function match(exclude) {
+  const ts = terms();
+  return SERIES.filter(s => {
+    if (!ts.every(t => s.fs.includes(t) || s.ft.includes(t))) return false;
+    if (exclude !== 'stale' && S.hideStale && s.stale) return false;
+    if (exclude !== 'stype' && S.types.size && !S.types.has(s.stype)) return false;
+    if (exclude !== 'origin' && S.provs.size && !S.provs.has(s.origin)) return false;
+    return true;
+  });
+}
+function groupsOf(rows, mode) {
+  const m = new Map();
+  for (const s of rows) {
+    const key = mode === 'station' ? s.skey : s.tname;
+    let g = m.get(key);
+    if (!g) {
+      g = mode === 'station'
+        ? { key, mode, name: s.sname, code: s.scode, stype: s.stype, origin: s.origin, series: [] }
+        : { key, mode, name: s.tname, desc: s.desc, unit: s.unit, series: [], stations: new Set(), stypes: new Set() };
+      m.set(key, g);
+    }
+    g.series.push(s);
+    if (mode === 'type') { g.stations.add(s.skey); g.stypes.add(s.stype); }
+  }
+  const list = [...m.values()];
+  for (const g of list) g.series.sort(mode === 'station'
+    ? (a, b) => a.tname.localeCompare(b.tname) : (a, b) => a.sname.localeCompare(b.sname));
+  return list.sort((a, b) => a.name.localeCompare(b.name));
+}
+const hasConstraints = () => S.q.trim() !== '' || S.types.size > 0 || S.provs.size > 0 || S.hideStale;
+
+/* ================== rendering ================== */
+const els = { results: $('#results'), tray: $('#tray'), chips: $('#chips'), live: $('#live'), q: $('#q') };
+
+function render() {
+  const active = document.activeElement;
+  const fk = active && active.dataset ? active.dataset.fk : null;
+  const top = els.results.scrollTop;
+  const rows = match();
+  renderChips();
+  renderResults(rows);
+  renderTray();
+  els.results.scrollTop = top;
+  if (fk) { const el = document.querySelector(`[data-fk="${CSS.escape(fk)}"]`); if (el) el.focus({ preventScroll: true }); }
+  $('#searchform').classList.toggle('has-text', S.q !== '');
+  const g = S.group === 'station' ? plural(new Set(rows.map(r => r.skey)).size, 'station') : plural(new Set(rows.map(r => r.tname)).size, 'data type');
+  els.live.textContent = `${plural(rows.length, 'series', 'series')} in ${g}. ${S.sel.size} selected.`;
+}
+
+function renderChips() {
+  const facet = (key, label, set, labelOf) => {
+    const base = match(key);
+    const counts = {};
+    for (const s of base) counts[s[key]] = (counts[s[key]] || 0) + 1;
+    const all = [...new Set(SERIES.map(s => s[key]))].sort((a, b) => labelOf(a).localeCompare(labelOf(b)));
+    const open = S.menu === key;
+    const value = set.size === 0 ? '' : set.size === 1 ? labelOf([...set][0]) : `${set.size} selected`;
+    return `<div class="chipwrap">
+      <button type="button" class="chip${set.size ? ' on' : ''}" data-act="menu" data-key="${key}" data-fk="chip:${key}" aria-expanded="${open}" aria-haspopup="true">
+        <span>${label}${value ? ': ' + esc(value) : ''}</span>
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+      </button>
+      ${open ? `<div class="pop" role="group" aria-label="${label}"><fieldset><legend>${label}</legend>
+        ${all.map(v => { const n = counts[v] || 0, on = set.has(v), dis = n === 0 && !on;
+          return `<label class="${dis ? 'zero' : ''}"><input type="checkbox" data-act="facet" data-key="${key}" data-val="${esc(v)}" data-fk="f:${key}:${esc(v)}" ${on ? 'checked' : ''} ${dis ? 'disabled' : ''}><span>${esc(labelOf(v))}</span><span class="n">${n}</span></label>`; }).join('')}
+        </fieldset><div class="foot"><button type="button" class="link" data-act="facet-clear" data-key="${key}" ${set.size ? '' : 'disabled'}>Clear</button><button type="button" class="link" data-act="menu-close">Done</button></div></div>` : ''}
+    </div>`;
+  };
+  const staleN = match('stale').filter(s => s.stale).length;
+  els.chips.innerHTML =
+    facet('stype', 'Station type', S.types, v => STYPE[v]) +
+    facet('origin', 'Provider', S.provs, v => v) +
+    `<button type="button" class="chip${S.hideStale ? ' on' : ''}" data-act="stale" data-fk="chip:stale" aria-pressed="${S.hideStale}">Hide stale <span class="n">${staleN}</span></button>`;
+}
+
+function renderResults(rows) {
+  const r = els.results;
+  const groups = groupsOf(rows, S.group);
+  if (rows.length === 0) return (r.innerHTML = noResult());
+  if (groups.length > MAX_GROUPS) return (r.innerHTML = tooMany(rows, groups));
+  const stale = rows.filter(s => s.stale).length;
+  const head = S.group === 'station'
+    ? `<b>${plural(groups.length, 'station')}</b> · ${plural(rows.length, 'series', 'series')}${stale ? ` · ${stale} stale` : ''}`
+    : `<b>${plural(groups.length, 'data type')}</b> · ${plural(rows.length, 'series', 'series')}${stale ? ` · ${stale} stale` : ''}`;
+  r.innerHTML = `<p class="count">${head}</p><ul class="plain">${groups.map(groupHtml).join('')}</ul>`;
+  for (const cb of r.querySelectorAll('input[data-gids]')) {
+    const ids = cb.dataset.gids.split('\n');
+    const n = ids.filter(id => S.sel.has(id)).length;
+    cb.checked = n === ids.length; cb.indeterminate = n > 0 && n < ids.length;
+    if (cb.indeterminate) cb.setAttribute('aria-checked', 'mixed');
+  }
+}
+
+function groupHtml(g) {
+  const mode = g.mode, open = S.open[mode].has(g.key);
+  const ids = g.series.map(s => s.id);
+  const sel = ids.filter(id => S.sel.has(id)).length;
+  const stale = g.series.filter(s => s.stale).length;
+  const bodyId = `b-${mode}-${g.key.replace(/[^a-z0-9]/gi, '_')}`;
+  let name, meta, count, label;
+  if (mode === 'station') {
+    name = `${esc(g.name)} <span class="code">(${esc(g.code)})</span>`;
+    meta = `${esc(STYPE[g.stype])} · ${esc(g.origin)}`;
+    count = `${plural(ids.length, 'series', 'series')}${stale ? ` · ${stale} stale` : ''}`;
+    label = `Select all ${plural(ids.length, 'series', 'series')} of ${g.name}`;
+  } else {
+    name = `${esc(g.name)} <span class="code">· ${esc(g.unit)}</span>`;
+    meta = `${esc(g.desc)}<br>present at ${g.stations.size} stations · ${plural(g.stypes.size, 'station type')}${stale ? ` · ${stale} stale` : ''}`;
+    count = '';
+    label = `Select ${g.name} at all ${g.stations.size} shown stations`;
+  }
+  const shownN = S.shown[mode + g.key] || PAGE;
+  const body = open ? `<ul class="plain gbody" id="${bodyId}" role="group" aria-label="${esc(g.name)}">
+    ${g.series.slice(0, shownN).map(s => `<li>${rowHtml(s, mode)}</li>`).join('')}
+    ${g.series.length > shownN ? `<li class="more"><button type="button" data-act="more" data-key="${esc(g.key)}" data-fk="m:${mode}:${esc(g.key)}">Show ${Math.min(PAGE, g.series.length - shownN)} more <span class="left">(${g.series.length - shownN} left)</span></button></li>` : ''}
+  </ul>` : '';
+  return `<li class="grp-item">
+    <div class="gh">
+      <span class="gcbwrap"><input type="checkbox" data-act="group" data-gids="${esc(ids.join('\n'))}" data-fk="g:${mode}:${esc(g.key)}" aria-label="${esc(label)}"></span>
+      <button type="button" class="gtoggle" data-act="toggle" data-key="${esc(g.key)}" data-fk="t:${mode}:${esc(g.key)}" aria-expanded="${open}" ${open ? `aria-controls="${bodyId}"` : ''}>
+        <svg class="chev" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg>
+        <span class="gmain"><span class="gname">${name}</span><span class="gmeta">${meta}</span></span>
+        <span class="gcount">${count}${sel ? `${count ? '<br>' : ''}<span class="sel">${sel} selected</span>` : ''}</span>
+      </button>
+    </div>${body}</li>`;
+}
+
+function rowHtml(s, mode) {
+  const id = 'r' + SERIES.indexOf(s);
+  const t = mode === 'station'
+    ? `${esc(s.tname)}`
+    : `${esc(s.sname)} <span class="code" style="font-weight:400">(${esc(s.scode)})</span>`;
+  const sub = mode === 'station'
+    ? `${esc(s.desc)} · ${esc(s.unit)} · ${period(s.period)}`
+    : `${esc(STYPE[s.stype])} · ${esc(s.origin)} · ${period(s.period)}`;
+  const abs = fmtAbs(NOW - s.age * 60000);
+  const when = s.stale
+    ? `<span class="stale-badge"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>stale</span><time datetime="${new Date(NOW - s.age * 60000).toISOString()}" title="${abs}">${ago(s.age)}</time>`
+    : `<time datetime="${new Date(NOW - s.age * 60000).toISOString()}" title="${abs}">${ago(s.age)}</time>`;
+  return `<label class="row${s.stale ? ' stale' : ''}">
+    <input type="checkbox" data-act="series" data-id="${esc(s.id)}" data-fk="s:${esc(s.id)}" ${S.sel.has(s.id) ? 'checked' : ''} aria-labelledby="${id}t" aria-describedby="${id}s ${id}r">
+    <span class="row-main"><span class="row-t" id="${id}t">${t}</span><span class="row-s" id="${id}s">${sub}</span></span>
+    <span class="row-r" id="${id}r"><span class="val">${esc(s.value)} <span class="u">${esc(s.unit)}</span></span><span class="when">${when}</span></span>
+  </label>`;
+}
+
+function barList(rows, key, labelOf, act) {
+  const counts = new Map();
+  for (const s of rows) { const c = counts.get(s[key]) || { st: new Set(), n: 0 }; c.st.add(s.skey); c.n++; counts.set(s[key], c); }
+  const list = [...counts.entries()].sort((a, b) => b[1].n - a[1].n);
+  const max = list[0][1].n;
+  return `<div class="bars">${list.map(([v, c]) => `<button type="button" class="bar" style="--w:${Math.max(4, Math.round(c.n / max * 100))}%" data-act="${act}" data-val="${esc(v)}" data-fk="bar:${key}:${esc(v)}"><span>${esc(labelOf(v))}</span><span class="m">${plural(c.st.size, 'station')} · ${c.n} series</span></button>`).join('')}</div>`;
+}
+
+function tooMany(rows, groups) {
+  const stations = new Set(rows.map(r => r.skey)).size;
+  const start = !hasConstraints();
+  const other = S.group === 'station' ? 'type' : 'station';
+  const otherGroups = groupsOf(rows, other).length;
+  const otherName = other === 'type' ? 'Data types' : 'Stations';
+  const tips = [];
+  if (otherGroups <= MAX_GROUPS) tips.push(`<li>Group by ${otherName}: only <b>${plural(otherGroups, other === 'type' ? 'group' : 'group')}</b> for this search. <button type="button" class="link" data-act="regroup" data-val="${other}" data-fk="regroup">Switch to ${otherName}</button></li>`);
+  tips.push('<li>Type more of the station name, or its code (for example <i>ME1</i>).</li>');
+  tips.push('<li>Combine terms: <i>merano temp</i> finds temperature series at Merano stations.</li>');
+  tips.push('<li>Pick a station type or a provider with the chips above.</li>');
+  return `<div class="summary">
+    <h3>${start ? 'Search stations or data types' : `Too many to list: ${plural(groups.length, S.group === 'station' ? 'station' : 'data type')}`}</h3>
+    <p>${start ? `${rows.length} series at ${stations} stations. Type above, or narrow by` : `${plural(rows.length, 'series', 'series')} at ${plural(stations, 'station')} match${S.q.trim() ? ` “${esc(S.q.trim())}”` : ''}. Only counts are shown; narrow by`} one of these:</p>
+    <h4>Station type</h4>${barList(rows, 'stype', v => STYPE[v], 'pick-stype')}
+    <h4>Provider</h4>${barList(rows, 'origin', v => v, 'pick-origin')}
+    <div class="hints"><b>Narrow it down</b><ul>${tips.join('')}</ul></div>
+  </div>`;
+}
+
+function noResult() {
+  const fixes = [];
+  const without = patch => { const keep = { q: S.q, types: S.types, provs: S.provs, hideStale: S.hideStale }; Object.assign(S, patch); const n = match().length; Object.assign(S, keep); return n; };
+  if (S.q.trim()) fixes.push({ label: `Search: “${esc(S.q.trim())}”`, act: 'rm-q', n: without({ q: '' }) });
+  for (const v of S.types) fixes.push({ label: `Station type: ${esc(STYPE[v])}`, act: 'rm-stype', val: v, n: without({ types: new Set([...S.types].filter(x => x !== v)) }) });
+  for (const v of S.provs) fixes.push({ label: `Provider: ${esc(v)}`, act: 'rm-origin', val: v, n: without({ provs: new Set([...S.provs].filter(x => x !== v)) }) });
+  if (S.hideStale) fixes.push({ label: 'Hide stale', act: 'rm-stale', n: without({ hideStale: false }) });
+  return `<div class="summary">
+    <h3>No series match</h3>
+    <p>${S.q.trim() ? `Nothing for “${esc(S.q.trim())}” with these filters.` : 'Nothing matches these filters.'} Remove one to see results:</p>
+    <div class="fixes">${fixes.map(f => `<div class="fix"><span>${f.label}<br><span class="m">${f.n ? `Removing it shows ${plural(f.n, 'series', 'series')}` : 'Still no result without it'}</span></span><button type="button" class="btn sm" data-act="${f.act}" data-val="${esc(f.val || '')}" data-fk="fix:${f.act}:${esc(f.val || '')}">Remove</button></div>`).join('')}</div>
+  </div>`;
+}
+
+/* ----- tray ----- */
+function selInfo() {
+  const units = new Map();
+  for (const id of S.sel) { const s = byId[id]; units.set(s.unit, (units.get(s.unit) || 0) + 1); }
+  return units;
+}
+function plan(units) {
+  const us = [...units.keys()];
+  if (S.target === 'new') return us.map(u => ({ unit: u, to: 'a new chart' }));
+  if (S.target === 'unit') return us.map(u => { const c = CHARTS.find(c => c.unit === u); return { unit: u, to: c ? c.name : 'a new chart' }; });
+  const c = CHARTS.find(c => c.id === S.target);
+  return us.map(u => ({ unit: u, to: c.name }));
+}
+function renderTray() {
+  const n = S.sel.size, units = selInfo();
+  const us = [...units.keys()];
+  const okChart = c => us.length === 0 || (us.length === 1 && us[0] === c.unit);
+  if (!okChart({ unit: '' }) && S.target !== 'unit' && S.target !== 'new') {
+    const c = CHARTS.find(c => c.id === S.target);
+    if (c && !okChart(c)) S.target = 'unit';
+  }
+  const p = plan(units);
+  const resolve = n === 0 ? '' : 'Goes to: ' + p.map(x => `${x.unit} → ${x.to}`).join(' · ');
+  let review = '';
+  if (S.review && n) {
+    review = `<div class="review" id="review" role="region" aria-label="Selected series">` + us.map(u => {
+      const ids = [...S.sel].filter(id => byId[id].unit === u);
+      return `<h5>${esc(u)} · ${ids.length}</h5><ul class="plain">${ids.map(id => { const s = byId[id];
+        return `<li><span class="t"><b>${esc(s.tname)}</b> <span class="m">at ${esc(s.sname)} (${esc(s.scode)})${s.stale ? ' · stale' : ''}</span></span><button type="button" class="x" data-act="unsel" data-id="${esc(id)}" data-fk="x:${esc(id)}" aria-label="Remove ${esc(s.tname)} at ${esc(s.sname)} from the selection"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button></li>`; }).join('')}</ul>`;
+    }).join('') + '</div>';
+  }
+  els.tray.innerHTML = `
+    ${S.toast ? `<p class="toast" role="status">${esc(S.toast)}</p>` : ''}
+    ${review}
+    <div class="tray-top">
+      <strong>${n === 0 ? 'Nothing selected' : plural(n, 'series', 'series') + ' selected'}</strong>
+      ${n ? `<button type="button" class="link" data-act="review" data-fk="review" aria-expanded="${S.review}" aria-controls="review">${S.review ? 'Hide list' : 'Review'}</button><button type="button" class="link" data-act="clear" data-fk="clear">Clear</button>` : ''}
+    </div>
+    <div class="units" aria-label="Units involved">${n === 0
+      ? 'Tick series, or tick a station or data type header for all of its series.'
+      : us.map(u => `<span class="unit"><b>${esc(u)}</b> ${units.get(u)}</span>`).join('')}</div>
+    <div class="tray-act">
+      <div class="addto"><label for="target">Add to</label>
+        <select id="target" data-fk="target" ${n === 0 ? 'disabled' : ''}>
+          <option value="unit" ${S.target === 'unit' ? 'selected' : ''}>Chart of its unit</option>
+          ${CHARTS.map(c => `<option value="${c.id}" ${S.target === c.id ? 'selected' : ''} ${okChart(c) ? '' : 'disabled'}>${c.name} · ${esc(c.unit)}${okChart(c) ? '' : ' (other unit)'}</option>`).join('')}
+          <option value="new" ${S.target === 'new' ? 'selected' : ''}>New chart${us.length > 1 ? ' per unit' : ''}</option>
+        </select></div>
+      <button type="button" class="btn primary" data-act="add" data-fk="add" ${n === 0 ? 'disabled' : ''}>${n === 0 ? 'Add series' : 'Add ' + plural(n, 'series', 'series')}</button>
+    </div>
+    <p class="resolve">${esc(resolve)}</p>`;
+}
+
+/* ================== events ================== */
+const drawer = $('.drawer');
+function setSel(ids, on) { for (const id of ids) on ? S.sel.add(id) : S.sel.delete(id); }
+function resetShown() { S.shown = {}; }
+
+drawer.addEventListener('click', e => {
+  const b = e.target.closest('[data-act]');
+  if (!b) return;
+  const act = b.dataset.act, v = b.dataset.val, key = b.dataset.key;
+  switch (act) {
+    case 'toggle': { const set = S.open[S.group]; set.has(key) ? set.delete(key) : set.add(key); break; }
+    case 'more': S.shown[S.group + key] = (S.shown[S.group + key] || PAGE) + PAGE; break;
+    case 'menu': S.menu = S.menu === key ? null : key; break;
+    case 'menu-close': { const k = S.menu; S.menu = null; render(); const f = document.querySelector(`[data-fk="chip:${k}"]`); if (f) f.focus(); return; }
+    case 'facet-clear': (key === 'stype' ? S.types : S.provs).clear(); break;
+    case 'stale': S.hideStale = !S.hideStale; break;
+    case 'pick-stype': S.types.add(v); break;
+    case 'pick-origin': S.provs.add(v); break;
+    case 'regroup': setGroup(v); break;
+    case 'rm-q': setQuery(''); break;
+    case 'rm-stype': S.types.delete(v); break;
+    case 'rm-origin': S.provs.delete(v); break;
+    case 'rm-stale': S.hideStale = false; break;
+    case 'review': S.review = !S.review; break;
+    case 'clear': S.sel.clear(); S.review = false; break;
+    case 'unsel': S.sel.delete(b.dataset.id); if (!S.sel.size) S.review = false; break;
+    case 'add': doAdd(); return;
+    default: return;
+  }
+  render();
+});
+drawer.addEventListener('change', e => {
+  const t = e.target, act = t.dataset.act;
+  if (t.name === 'group') { setGroup(t.value); render(); return; }
+  if (t.id === 'target') { S.target = t.value; render(); return; }
+  if (act === 'facet') { const set = t.dataset.key === 'stype' ? S.types : S.provs; t.checked ? set.add(t.dataset.val) : set.delete(t.dataset.val); }
+  else if (act === 'series') setSel([t.dataset.id], t.checked);
+  else if (act === 'group') setSel(t.dataset.gids.split('\n'), t.checked);
+  else return;
+  render();
+});
+drawer.addEventListener('keydown', e => {
+  if (e.key === 'Escape' && S.menu) { const k = S.menu; S.menu = null; render(); const f = document.querySelector(`[data-fk="chip:${k}"]`); if (f) f.focus(); return; }
+  const t = e.target.closest('.gtoggle');
+  if (!t) return;
+  const open = t.getAttribute('aria-expanded') === 'true';
+  if ((e.key === 'ArrowRight' && !open) || (e.key === 'ArrowLeft' && open)) { e.preventDefault(); t.click(); }
+});
+document.addEventListener('click', e => {
+  if (S.menu && !e.target.closest('.chipwrap')) { S.menu = null; render(); }
+});
+els.q.addEventListener('input', () => { S.q = els.q.value; resetShown(); render(); });
+$('#clearq').addEventListener('click', () => { setQuery(''); render(); els.q.focus(); });
+
+function setQuery(v) { S.q = v; els.q.value = v; resetShown(); }
+function setGroup(g) {
+  S.group = g;
+  document.querySelector(`input[name="group"][value="${g}"]`).checked = true;
+}
+function doAdd() {
+  const units = selInfo(), p = plan(units), n = S.sel.size;
+  S.toast = `Added ${plural(n, 'series', 'series')}: ${p.map(x => `${x.unit} to ${x.to}`).join(', ')}.`;
+  S.sel.clear(); S.review = false; S.target = 'unit';
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => { S.toast = ''; renderTray(); }, 5000);
+  render();
+  els.q.focus();
+}
+
+/* ================== mockup controls ================== */
+function scenario(name) {
+  S.types = new Set(); S.provs = new Set(); S.hideStale = false; S.sel = new Set(); S.review = false; S.menu = null; S.toast = '';
+  S.open = { station: new Set(), type: new Set() }; S.shown = {}; S.target = 'unit';
+  if (name === 'start') { setGroup('station'); setQuery(''); }
+  if (name === 'station') {
+    setGroup('station'); setQuery('merano');
+    S.open.station.add('EnvironmentStation|ME1');
+    ['NO2-Alphasense', 'PM10', 'air-temperature'].forEach(t => S.sel.add(`EnvironmentStation|ME1|${t}`));
+    S.sel.add('ParkingStation|Me-12|free');
+  }
+  if (name === 'type') {
+    setGroup('type'); setQuery('air-temp');
+    S.open.type.add('air-temperature'); S.shown['typeair-temperature'] = PAGE;
+    SERIES.filter(s => s.tname === 'air-temperature').slice(0, 3).forEach(s => S.sel.add(s.id));
+    S.sel.add('EnvironmentStation|BZ4|PM10'); S.sel.add('EnvironmentStation|ME1|PM10');
+  }
+  if (name === 'many') { setGroup('station'); setQuery('temp'); }
+  if (name === 'none') { setGroup('station'); setQuery('merano'); S.types.add('BikesharingStation'); S.provs.add('Skidata'); }
+  render();
+  els.results.scrollTop = 0;
+}
+document.addEventListener('click', e => {
+  const sc = e.target.closest('[data-scn]'); if (sc) scenario(sc.dataset.scn);
+  const vw = e.target.closest('[data-view]');
+  if (vw) {
+    $('#stage').classList.toggle('phone', vw.dataset.view === 'phone');
+    document.querySelectorAll('[data-view]').forEach(b => b.setAttribute('aria-pressed', String(b === vw)));
+  }
+});
+const params = new URLSearchParams(location.search);
+scenario(params.get('scn') || 'station');
+if (params.get('view') === 'phone') document.querySelector('[data-view="phone"]').click();
+</script>
+</body>
+</html>

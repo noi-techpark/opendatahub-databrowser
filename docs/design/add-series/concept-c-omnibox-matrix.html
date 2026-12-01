@@ -1,0 +1,1035 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Add series, concept C: omnibox + scoped matrix</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Source+Sans+3:ital,wght@0,400;0,600;0,700;1,400&display=swap" rel="stylesheet">
+<style>
+:root{
+  --green:#50742f;--green-dark:#3d5a23;--green-soft:#eef3e8;--green-line:#c9d8b8;
+  --text:#1f2125;--muted:#5f656d;--border:#e3e4e7;--border-strong:#c9ccd1;
+  --bg:#f4f5f6;--white:#fff;--warn-bg:#fff6e5;--warn-line:#f0c36d;--warn-text:#7a4b00;
+  --radius:4px;
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;font:16px/1.45 "Source Sans 3",system-ui,-apple-system,"Segoe UI",sans-serif;color:var(--text);background:var(--bg)}
+button,input,select{font:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--green);outline-offset:1px}
+.sr-only{position:absolute;width:1px;height:1px;margin:-1px;padding:0;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0}
+.wrap{max-width:1240px;margin:0 auto;padding:0 16px}
+h1{font-size:28px;line-height:1.2;margin:0 0 4px}
+h2{font-size:18px;margin:0 0 8px}
+.intro{padding:24px 0 8px}
+.intro .tag{display:inline-block;font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--green-dark);background:var(--green-soft);border-radius:var(--radius);padding:2px 8px;margin-bottom:8px}
+.intro p{margin:0 0 12px;max-width:80ch}
+.cols{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.card{background:var(--white);border:1px solid var(--border);border-radius:var(--radius);padding:14px 16px}
+.card ol,.card ul{margin:0;padding-left:20px}
+.card li{margin:0 0 6px}
+.card li:last-child{margin:0}
+.plus::marker{color:var(--green)}
+.demo{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;margin:20px 0 10px;font-size:14px}
+.demo .grp{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.demo b{font-weight:600;color:var(--muted)}
+.pill{border:1px solid var(--border-strong);background:var(--white);border-radius:var(--radius);padding:4px 10px;font-size:14px;cursor:pointer}
+.pill:hover{border-color:var(--green)}
+.pill[aria-pressed=true]{background:var(--green);border-color:var(--green);color:#fff}
+
+/* stage: container for drawer vs bottom-sheet layouts */
+.stage-wrap{container:stage/inline-size;margin:0 auto;max-width:1208px}
+.stage-wrap[data-device=phone]{max-width:375px}
+.stage{display:grid;grid-template-columns:minmax(0,1fr) 480px;height:800px;border:1px solid var(--border-strong);background:var(--white);position:relative;overflow:hidden;border-radius:var(--radius)}
+.chartarea{background:#e8e9eb;padding:16px;overflow:auto;display:flex;flex-direction:column;gap:12px}
+.chartarea .ph-title{font-size:13px;color:var(--muted);text-transform:uppercase;letter-spacing:.05em;margin:0}
+.chart{flex:none;background:#d9dbde;border:1px dashed #aeb2b8;border-radius:var(--radius);padding:10px 12px;min-height:150px}
+.chart h3{margin:0 0 4px;font-size:14px;font-weight:600}
+.chart ul{margin:6px 0 0;padding-left:18px;font-size:12px;color:#3c4046;max-height:96px;overflow:auto}
+.chart svg{display:block;width:100%;height:46px;margin-top:4px}
+.grab{display:none}
+@container stage (max-width:700px){
+  .stage{display:block;height:780px}
+  .chartarea{height:140px;padding:10px 12px;overflow:hidden}
+  .chartarea .chart{min-height:0;padding:6px 8px}
+  .chartarea .chart:nth-of-type(n+3){display:none}
+  .chartarea .chart svg,.chartarea .chart ul{display:none}
+  .panel{position:absolute!important;left:0;right:0;bottom:0;top:84px;border-left:0!important;border-radius:14px 14px 0 0;box-shadow:0 -8px 24px rgba(0,0,0,.18)}
+  .grab{display:block;width:40px;height:4px;border-radius:2px;background:#c3c6cb;margin:8px auto 0}
+}
+
+/* panel */
+.panel{position:relative;background:var(--white);border-left:1px solid var(--border-strong);display:flex;flex-direction:column;min-height:0;min-width:0}
+.ph{display:flex;align-items:center;gap:8px;padding:10px 12px;background:#f9fafb}
+.ph h2{margin:0;font-size:16px;font-weight:600}
+.ph .x{margin-left:auto;border:0;background:none;border-radius:var(--radius);padding:4px;cursor:pointer;line-height:0}
+.ph .x:hover{background:#eceef0}
+.omni{position:relative;padding:10px 12px 6px}
+.box{display:flex;flex-wrap:wrap;align-items:center;gap:4px;min-height:40px;border:1px solid var(--border-strong);border-radius:var(--radius);background:#fff;padding:3px 6px 3px 30px;position:relative;cursor:text}
+.box:focus-within{border-color:var(--green);box-shadow:0 0 0 2px #d8e4cb}
+.box>svg.mag{position:absolute;left:9px;top:12px;width:16px;height:16px;color:var(--muted)}
+#chips{display:contents}
+.chip{display:inline-flex;align-items:center;gap:4px;max-width:100%;height:28px;border-radius:14px;background:var(--green-soft);border:1px solid var(--green-line);padding:0 2px 0 8px;font-size:14px;color:var(--green-dark)}
+.chip svg{width:13px;height:13px;flex:none}
+.chip-l{font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:230px}
+.chip-s{color:#4b5b3c;font-size:12px;white-space:nowrap}
+.chip-x{border:0;background:none;width:22px;height:22px;border-radius:50%;cursor:pointer;display:grid;place-items:center;color:var(--green-dark);font-size:16px;line-height:1}
+.chip-x:hover{background:#d8e4cb}
+.chip-measure{background:#eef2fb;border-color:#c5d1ee;color:#26407a}
+.chip-measure .chip-x{color:#26407a}.chip-measure .chip-x:hover{background:#d4ddf3}
+.chip-type{background:#f6efe3;border-color:#e2d0ac;color:#6a4a0b}
+.chip-type .chip-x{color:#6a4a0b}.chip-type .chip-x:hover{background:#ecdcbb}
+#q{flex:1 1 120px;min-width:90px;border:0;outline:0;background:none;height:32px;padding:0 4px}
+#q::placeholder{color:#767b83}
+.clear-all{border:0;background:none;color:var(--muted);text-decoration:underline;cursor:pointer;font-size:13px;padding:4px 6px}
+.sentence{margin:6px 2px 0;font-size:13px;color:var(--muted);min-height:19px}
+.sentence b{color:var(--text);font-weight:600}
+
+.dd{position:absolute;left:12px;right:12px;top:calc(100% - 4px);z-index:20;background:#fff;border:1px solid var(--border-strong);border-radius:var(--radius);box-shadow:0 10px 28px rgba(0,0,0,.18);max-height:min(560px,62vh);overflow:auto}
+.dd[hidden]{display:none}
+.sec-h{display:flex;align-items:baseline;gap:6px;padding:7px 10px 3px;font-size:11.5px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);background:#fafbfa;border-top:1px solid var(--border)}
+.sec-h:first-child{border-top:0}
+.sec-h span{font-weight:400;letter-spacing:0;text-transform:none}
+.opt{display:flex;align-items:center;gap:8px;padding:5px 10px;cursor:pointer;min-height:34px}
+.opt:hover,.opt[aria-selected=true]{background:var(--green-soft)}
+.opt[aria-selected=true]{box-shadow:inset 3px 0 0 var(--green)}
+.opt .main{min-width:0;flex:1}
+.opt .l1{font-size:14.5px;line-height:1.25;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.opt .l1 b{font-weight:600}
+.opt .l2{font-size:12px;color:var(--muted);line-height:1.25;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.opt .r{font-size:12px;color:var(--muted);white-space:nowrap;text-align:right}
+.opt .r.stale{font-style:italic}
+.opt.seeall{color:var(--green-dark);font-size:13px;font-weight:600;min-height:28px;justify-content:flex-end}
+.opt mark{background:#e3edd3;color:inherit;border-radius:2px}
+.nores{padding:14px 12px;font-size:14px}
+.nores small{display:block;color:var(--muted);margin-top:4px}
+.seeall-h{display:flex;align-items:center;gap:8px;padding:8px 10px;border-bottom:1px solid var(--border);position:sticky;top:0;background:#fff;z-index:1}
+.seeall-h button.back{border:1px solid var(--border-strong);background:#fff;border-radius:var(--radius);padding:2px 8px;cursor:pointer;font-size:13px}
+.seeall-h .t{font-weight:600;font-size:14px}
+.seeall-row{display:flex;align-items:center;gap:10px;padding:6px 10px;border-bottom:1px solid #f0f1f2;cursor:pointer}
+.seeall-row:hover{background:var(--green-soft)}
+.seeall-foot{position:sticky;bottom:0;background:#fff;border-top:1px solid var(--border);padding:8px 10px;display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.seeall-foot .note{font-size:12px;color:var(--muted);flex-basis:100%}
+
+.btn{height:40px;border-radius:var(--radius);border:1px solid var(--border-strong);background:#fff;padding:0 14px;cursor:pointer;font-weight:600}
+.btn:hover{border-color:var(--green)}
+.btn.primary{background:var(--green);border-color:var(--green);color:#fff}
+.btn.primary:hover{background:var(--green-dark)}
+.btn:disabled{background:#eceef0;border-color:#eceef0;color:#8a8f96;cursor:not-allowed}
+.btn.sm{height:30px;padding:0 10px;font-size:13px}
+
+#body{flex:1;overflow:auto;min-height:0;padding:6px 12px 12px;position:relative}
+.toolbar{display:flex;flex-wrap:wrap;gap:4px 12px;align-items:center;font-size:13px;color:var(--muted);margin:2px 0 6px}
+.toolbar b{color:var(--text);font-weight:600}
+.toolbar .sp{margin-left:auto}
+.legend{display:inline-flex;gap:6px;align-items:center}
+.legend i{font-style:italic;opacity:.6;border-bottom:1px dashed #888;padding:0 2px;color:var(--text)}
+.pager{display:inline-flex;align-items:center;gap:6px}
+.pager button{width:26px;height:26px;border:1px solid var(--border-strong);background:#fff;border-radius:var(--radius);cursor:pointer;line-height:1}
+.pager button:disabled{opacity:.4;cursor:not-allowed}
+.pager button:not(:disabled):hover{border-color:var(--green)}
+
+table.matrix{border-collapse:separate;border-spacing:0;table-layout:fixed;width:100%}
+.mxscroll{overflow-x:auto;border:1px solid var(--border);border-radius:var(--radius)}
+.matrix th,.matrix td{padding:0;border-bottom:1px solid var(--border);border-right:1px solid #f0f1f2}
+.matrix tr:last-child>*{border-bottom:0}
+.matrix th.rowh{text-align:left;font-weight:400;padding:0 6px;background:#fff;position:sticky;left:0;z-index:2;border-right:1px solid var(--border)}
+.matrix thead th{background:#fafbfa;vertical-align:bottom}
+.matrix th.corner{position:sticky;left:0;z-index:3;text-align:left;padding:6px;font-size:12px;color:var(--muted);font-weight:400;border-right:1px solid var(--border)}
+.matrix th.colh{width:34px;min-width:34px;max-width:34px;padding:4px 0 5px;text-align:center}
+.vwrap{display:flex;flex-direction:row;justify-content:center;gap:2px;height:104px;margin-bottom:5px}
+.vname,.vunit{writing-mode:vertical-rl;transform:rotate(180deg);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-height:104px;line-height:1.15}
+.vname{font-size:12.5px;font-weight:600}
+.vunit{font-size:11px;color:var(--muted)}
+.rowline{display:flex;align-items:center;gap:6px;height:42px}
+.rowline .nm{min-width:0;flex:1}
+.rowline .n1{font-size:13px;font-weight:600;line-height:1.2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rowline .n2{font-size:11.5px;color:var(--muted);line-height:1.2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rowline .n2 em{font-style:italic}
+td.cell{width:34px;height:42px;text-align:center}
+td.cell label{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;height:42px;cursor:pointer}
+td.cell label:hover{background:var(--green-soft)}
+td.cell input{width:15px;height:15px;margin:0;accent-color:var(--green)}
+td.cell .v{font-size:11px;line-height:1;font-variant-numeric:tabular-nums}
+td.cell.stale{background:repeating-linear-gradient(135deg,#fff,#fff 4px,#f6f6f7 4px,#f6f6f7 8px)}
+td.cell.stale label{opacity:.55}
+td.cell.stale .v{font-style:italic;border-bottom:1px dashed #6b7078}
+td.cell.sel{background:var(--green-soft)}
+td.cell.none{background:#fafafa;text-align:center;color:#c0c3c8;font-size:12px}
+.tri{width:16px;height:16px;border:1.5px solid #7b8088;border-radius:3px;background:#fff;padding:0;display:inline-grid;place-items:center;flex:none;cursor:pointer}
+.tri svg{width:10px;height:10px;display:none;stroke:#fff;fill:none;stroke-width:2.2}
+.tri[aria-checked=true],.tri[aria-checked=mixed]{background:var(--green);border-color:var(--green)}
+.tri[aria-checked=true] .ck{display:block}
+.tri[aria-checked=mixed] .dash{display:block}
+.tri:disabled{opacity:.4;cursor:not-allowed}
+.colh .tri{margin:0 auto}
+.note{font-size:12.5px;color:var(--muted)}
+.hint{display:flex;gap:6px;align-items:flex-start;margin:0 0 8px;font-size:12.5px;color:var(--muted)}
+
+/* cards (phone, and any single-station scope) */
+.cardlist{display:flex;flex-direction:column;gap:10px}
+.sc{border:1px solid var(--border);border-radius:var(--radius);background:#fff}
+.sc-h{display:flex;align-items:center;gap:10px;padding:8px 10px;border-bottom:1px solid var(--border);background:#fafbfa}
+.sc-h .tri{width:20px;height:20px}
+.sc-h .nm{min-width:0;flex:1}
+.sc-h .n1{font-weight:600;font-size:15px;line-height:1.2}
+.sc-h .n2{font-size:12.5px;color:var(--muted);line-height:1.3}
+.sc-h .n2 em{font-style:italic}
+.chips{display:flex;flex-wrap:wrap;gap:6px;padding:8px 10px}
+.sch{display:flex;align-items:center;gap:8px;border:1px solid var(--border-strong);border-radius:var(--radius);padding:5px 8px;min-height:44px;cursor:pointer;background:#fff;flex:1 1 150px;max-width:100%}
+.sch:hover{border-color:var(--green)}
+.sch input{width:18px;height:18px;margin:0;accent-color:var(--green);flex:none}
+.sch .tx{min-width:0;line-height:1.2}
+.sch .t1{font-size:13.5px;font-weight:600;overflow-wrap:anywhere}
+.sch .t2{font-size:12px;color:var(--muted)}
+.sch.stale{background:repeating-linear-gradient(135deg,#fff,#fff 4px,#f6f6f7 4px,#f6f6f7 8px)}
+.sch.stale .tx{opacity:.6}
+.sch.stale .t2{font-style:italic}
+.sch.sel{background:var(--green-soft);border-color:var(--green-line)}
+.colbar{border:1px solid var(--border);border-radius:var(--radius);padding:8px 10px;margin-bottom:10px;background:#fafbfa}
+.colbar .cap{font-size:12.5px;color:var(--muted);margin-bottom:6px}
+.colbar .row{display:flex;flex-wrap:wrap;gap:6px}
+.colchip{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--border-strong);background:#fff;border-radius:var(--radius);padding:4px 8px;font-size:13px;cursor:pointer}
+.colchip .tri{width:18px;height:18px}
+.colchip:hover{border-color:var(--green)}
+.colchip small{color:var(--muted)}
+
+/* states */
+.state{border:1px dashed var(--border-strong);border-radius:var(--radius);padding:16px;background:#fcfcfc;margin-top:6px}
+.state h3{margin:0 0 4px;font-size:16px}
+.state p{margin:0 0 10px;font-size:14px}
+.state.warn{background:var(--warn-bg);border:1px solid var(--warn-line)}
+.state.warn h3{color:var(--warn-text)}
+.qs{display:flex;flex-wrap:wrap;gap:6px;margin:4px 0 12px}
+.qs .lbl{flex-basis:100%;font-size:12px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;color:var(--muted);margin-top:4px}
+.qbtn{border:1px solid var(--border-strong);background:#fff;border-radius:16px;padding:4px 12px;font-size:13.5px;cursor:pointer;min-height:32px}
+.qbtn:hover{border-color:var(--green);background:var(--green-soft)}
+.qbtn small{color:var(--muted)}
+.exl{list-style:none;margin:6px 0 10px;padding:0}
+.exl li{display:flex;align-items:center;gap:8px;padding:6px 0;border-bottom:1px solid var(--border);font-size:14px}
+.exl li span{flex:1}
+
+/* tray */
+.tray{position:relative;border-top:1px solid var(--border-strong);background:#fff;padding:8px 12px 12px;box-shadow:0 -4px 12px rgba(0,0,0,.06)}
+.tray-top{display:flex;align-items:center;gap:12px;font-size:14px;margin-bottom:6px}
+.tray-top b{font-weight:700}
+.tray-top .lk{border:0;background:none;color:var(--green-dark);text-decoration:underline;cursor:pointer;padding:2px 0;font-size:14px}
+.tray-top .lk:disabled{color:#8a8f96;text-decoration:none;cursor:default}
+.tray-top .msg{margin-left:auto;font-size:12.5px;color:var(--warn-text)}
+.review{position:absolute;left:12px;right:12px;bottom:calc(100% - 2px);z-index:10;background:#fff;box-shadow:0 -6px 20px rgba(0,0,0,.2);max-height:240px;overflow:auto;border:1px solid var(--border-strong);border-radius:var(--radius);margin:0;padding:0;list-style:none;font-size:13px}
+.review .grp{padding:4px 8px;background:#fafbfa;font-weight:600;font-size:12px;border-bottom:1px solid var(--border);position:sticky;top:0}
+.review li.it{display:flex;align-items:center;gap:6px;padding:3px 8px;border-bottom:1px solid #f0f1f2}
+.review li.it span{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.review li.it em{color:var(--muted)}
+.review button{border:0;background:none;cursor:pointer;width:24px;height:24px;border-radius:50%;font-size:16px;line-height:1}
+.review button:hover{background:#eceef0}
+.tray-act{display:flex;gap:8px;align-items:center}
+.tray-act label{font-size:13px;color:var(--muted);white-space:nowrap}
+.tray-act select{height:40px;flex:1;min-width:0;border:1px solid var(--border-strong);border-radius:var(--radius);background:#fff;padding:0 8px}
+.tray-act .btn.primary{white-space:nowrap}
+.done{margin:0 0 8px;padding:6px 10px;background:var(--green-soft);border:1px solid var(--green-line);border-radius:var(--radius);font-size:13px}
+
+#tip{position:fixed;z-index:100;background:#1f2125;color:#fff;border-radius:4px;padding:5px 8px;font-size:12.5px;line-height:1.3;max-width:260px;white-space:pre-line;pointer-events:none;box-shadow:0 4px 12px rgba(0,0,0,.25)}
+#tip[hidden]{display:none}
+
+.notes{margin:28px 0 48px}
+table.map{border-collapse:collapse;width:100%;font-size:14px;background:#fff}
+table.map th,table.map td{border:1px solid var(--border);padding:7px 10px;text-align:left;vertical-align:top}
+table.map th{background:#fafbfa;font-weight:600}
+.tagc{display:inline-block;font-size:11.5px;font-weight:700;border-radius:3px;padding:0 6px;white-space:nowrap}
+.tagc.ok{background:#e3edd3;color:#2e4a16}.tagc.new{background:#fde8c8;color:#7a4b00}.tagc.cl{background:#e4e8f4;color:#26407a}
+code{font-size:12.5px;background:#eef0f2;border-radius:3px;padding:0 4px;word-break:break-word}
+@media (max-width:760px){
+  .cols{grid-template-columns:1fr}
+  h1{font-size:24px}
+  table.map thead{display:none}
+  table.map,table.map tbody,table.map tr,table.map td{display:block;width:100%}
+  table.map tr{margin-bottom:10px;border:1px solid var(--border)}
+  table.map td{border:0;border-bottom:1px solid var(--border)}
+  table.map td:first-child{font-weight:600;background:#fafbfa}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header class="intro">
+  <span class="tag">Concept C</span>
+  <h1>Type anything, get a small scoped matrix</h1>
+  <p><b>The idea.</b> One omnibox replaces the distribution step and both entry points. Whatever you type, a station, a measurement or a station type, becomes a scope chip, and chips combine. Below the box the scope is drawn as a compact matrix, stations as rows and data types as columns, so you see at once what is measured where, how fresh it is, and can tick a whole row, a whole column or single cells. The matrix never shows more than 15 rows by 8 columns: beyond that it pages and sorts by freshness. A scope that is too broad refuses to draw and offers one-click chips to narrow it.</p>
+  <div class="cols">
+    <section class="card" aria-labelledby="flows-h">
+      <h2 id="flows-h">User flows it was designed for</h2>
+      <ol>
+        <li><b>I know the station.</b> Type <code>BZ4</code> or "Amba", pick the station: one card with all its data types as chips, tick the row box, <i>Add 7 series</i>.</li>
+        <li><b>One data type across stations.</b> Type <code>NO2</code>, pick the measurement: stations that measure it become rows. Add the chip <code>EnvironmentStation</code> to narrow, tick the column box, add.</li>
+        <li><b>Compare a whole station type.</b> Pick <code>MeteoStation</code> (64 rows, newest first), tick the <code>air-temperature</code> column header, optionally tick a few other cells, add to the &deg;C chart.</li>
+        <li><b>Too broad.</b> Type <code>temp</code>, "See all" measurements, "Add all as one scope": the panel says it is too broad and offers station type and measurement chips.</li>
+      </ol>
+    </section>
+    <section class="card" aria-labelledby="to-h">
+      <h2 id="to-h">Trade-offs against the other concepts</h2>
+      <ul>
+        <li class="plus"><b>One input, no mode switch.</b> Station-first and data-type-first are the same gesture; the grouping switch of a list concept is not needed.</li>
+        <li class="plus"><b>Coverage is visible.</b> The empty cell is information ("not measured here"); only the matrix shows it, and cross-picks (many stations by many types) take two clicks.</li>
+        <li><b>Chip semantics must be learned.</b> Stations and station types add rows, measurements add columns, rows and columns intersect. A plain-language sentence under the box states it every time.</li>
+        <li><b>Dense.</b> 34 px cells fit 8 columns in a 480 px drawer, wider scopes page by column, and a single station or a phone renders as cards: two layouts to build and test.</li>
+        <li><b>Suggestions need counts the API does not serve</b> (stations per measurement, series per station); see the data note at the bottom.</li>
+        <li><b>Powerful but less browsable.</b> A user who does not know what to type starts from the example chips; there is no tree to wander through.</li>
+      </ul>
+    </section>
+  </div>
+</header>
+
+<div class="demo" aria-label="Demo shortcuts">
+  <div class="grp" role="group" aria-label="Layout"><b>Layout:</b>
+    <button class="pill" type="button" data-device="desktop" aria-pressed="true">Desktop drawer (480 px)</button>
+    <button class="pill" type="button" data-device="phone" aria-pressed="false">Phone bottom sheet (375 px)</button>
+  </div>
+  <div class="grp" role="group" aria-label="Jump to a state"><b>Jump to:</b>
+    <button class="pill" type="button" data-demo="empty">Empty</button>
+    <button class="pill" type="button" data-demo="station">One station</button>
+    <button class="pill" type="button" data-demo="a22">A22 station (12 types)</button>
+    <button class="pill" type="button" data-demo="typemeas">Type + measurement</button>
+    <button class="pill" type="button" data-demo="meteo">64 rows, paged</button>
+    <button class="pill" type="button" data-demo="toomany">Too broad</button>
+    <button class="pill" type="button" data-demo="noscope">No result (scope)</button>
+    <button class="pill" type="button" data-demo="nomatch">No result (typing)</button>
+  </div>
+</div>
+</div>
+
+<div class="wrap">
+<div class="stage-wrap" id="stagewrap" data-device="desktop">
+ <div class="stage">
+  <div class="chartarea" id="chartarea" aria-label="Chart area placeholder">
+    <p class="ph-title">Chart area (placeholder)</p>
+  </div>
+
+  <aside class="panel" id="panel" role="dialog" aria-labelledby="ptitle" tabindex="-1">
+    <div class="grab" aria-hidden="true"></div>
+    <div class="ph">
+      <h2 id="ptitle">Add series</h2>
+      <button type="button" class="x" aria-label="Close panel"><svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M5 5l10 10M15 5L5 15"/></svg></button>
+    </div>
+
+    <div class="omni" id="omni">
+      <div class="box" id="box">
+        <svg class="mag" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="8.5" cy="8.5" r="5.5"/><path d="M13 13l4 4"/></svg>
+        <span id="chips"></span>
+        <input id="q" type="text" role="combobox" aria-expanded="false" aria-controls="dd" aria-autocomplete="list" aria-label="Search stations, measurements and station types" placeholder="Station, measurement or station type" autocomplete="off" spellcheck="false">
+        <button type="button" class="clear-all" id="clearall" hidden>Clear</button>
+      </div>
+      <div class="sentence" id="sentence" aria-live="polite"></div>
+      <div class="dd" id="dd" role="listbox" aria-label="Suggestions" hidden></div>
+    </div>
+
+    <div id="body" aria-live="off"></div>
+
+    <footer class="tray" id="tray" aria-label="Selection">
+      <div id="done"></div>
+      <div class="tray-top">
+        <span id="count" role="status"></span>
+        <button type="button" class="lk" id="reviewbtn" aria-expanded="false" aria-controls="review">Review</button>
+        <button type="button" class="lk" id="clearsel">Clear</button>
+        <span class="msg" id="selmsg"></span>
+      </div>
+      <ul class="review" id="review" hidden></ul>
+      <div class="tray-act">
+        <label for="target">Add to</label>
+        <select id="target"></select>
+        <button type="button" class="btn primary" id="addbtn">Add</button>
+      </div>
+    </footer>
+  </aside>
+ </div>
+</div>
+<div class="sr-only" id="live" role="status" aria-live="polite"></div>
+<div id="tip" role="tooltip" hidden></div>
+
+<section class="notes wrap" style="padding:0">
+  <h2>Data it needs</h2>
+  <p class="note" style="max-width:85ch">Mapped to <code>docs/design/add-series/data.md</code>. Timeseries API base is <code>/v2/flat</code>; "client" means computed in the browser from a response already fetched.</p>
+  <div class="tablewrap">
+  <table class="map">
+    <thead><tr><th>Element</th><th>Source</th><th>Status</th></tr></thead>
+    <tbody>
+      <tr><td>Stations suggestions (name, code, type, provider)</td><td><code>GET /v2/flat/*?select=stype,scode,sname,sorigin,sactive&amp;where=or(sname.ire."q",scode.ire."q")&amp;limit=-1</code> (about 1 s, a few KB for a typical query); first 5 shown, the rest behind "See all". Provider name from <code>sorigin</code> mapped through the loaded catalog distributions.</td><td><span class="tagc ok">exists</span></td></tr>
+      <tr><td>Station suggestion's series count and freshness ("7 series", "5 min ago")</td><td>Needs a <code>/latest</code> call per suggested station (5 calls, about 0.15 s each) or an aggregate endpoint. Mockup shows them; the cheapest honest version drops them from suggestions and shows them once the station is a chip.</td><td><span class="tagc new">new capability or extra calls</span></td></tr>
+      <tr><td>Measurement suggestions (data type, unit)</td><td>One request per session: <code>/v2/flat/*/*?select=stype,tname,tdescription,tunit,ttype&amp;limit=-1</code> (75 KB, 0.7 s), searched client side.</td><td><span class="tagc ok">exists</span></td></tr>
+      <tr><td>"N stations" on a measurement, "28 stations" on a station type</td><td>No count in the API. Client aggregation only after the list is loaded (<code>/v2/flat/*/{tname}/latest?select=stype,scode</code>, 66 KB to 10 MB) or a count in the catalog's <code>timeseries-index</code> (lags). Without it, show "many" or hide the count.</td><td><span class="tagc new">new capability</span></td></tr>
+      <tr><td>Station types list</td><td><code>GET /v2/flat</code> (53 types, 0.75 s), or the loaded catalog distributions (<code>standard.entity</code>); no per-type station count either.</td><td><span class="tagc ok">exists</span> / <span class="tagc new">count</span></td></tr>
+      <tr><td>Matrix cells (value, last timestamp, period)</td><td>Station type chip + measurement chip: <code>/v2/flat/{stype}/{tname}/latest?select=scode,sname,sorigin,mperiod,mvalidtime,mvalue&amp;limit=-1</code>. Type alone: <code>/v2/flat/{stype}/*/latest?select=...,tname,tunit&amp;limit=-1</code>. Measurement alone: <code>/v2/flat/*/{tname}/latest</code> (271 to 39,867 series: page with <code>limit=50</code> or cap the scope). One station: <code>where=scode.eq."BZ4"</code>.</td><td><span class="tagc ok">exists</span></td></tr>
+      <tr><td>Sorting by freshness, row and column paging, stale test (over 24 h), clamping future and absurd <code>mvalidtime</code></td><td>Client only. The API cannot order or filter on <code>mvalidtime</code>, so "newest 15 of 64" is computed after loading all 64 rows of the scope.</td><td><span class="tagc cl">client</span></td></tr>
+      <tr><td>Too-broad guard (here: over 80 stations or 24 measurements)</td><td>Needs the scope's row count before fetching it. A cheap probe is <code>select=scode&amp;limit=81</code> on the same <code>where</code>; the cross-type cases (measurement alone) are the ones that need it.</td><td><span class="tagc cl">client + probe</span></td></tr>
+      <tr><td>Tri-state row and column boxes, selection tray, "Add to" resolution by unit, 200-series cap</td><td>Client. Distribution id for each placed series resolved at add time from (<code>stype</code>, <code>sorigin</code>) against the loaded distributions.</td><td><span class="tagc cl">client</span></td></tr>
+      <tr><td>Scope in the URL</td><td>Chips are serialised into the hash (<code>#scope=t:EnvironmentStation;m:NO2-Alphasense</code>), as the shareable-view rule asks; try reloading.</td><td><span class="tagc cl">client</span></td></tr>
+    </tbody>
+  </table>
+  </div>
+  <p class="note" style="margin-top:12px;max-width:85ch"><b>Behaviours a reader may not see at first.</b> A single-station scope renders as the card (all its data types, no column paging) instead of a one-row matrix. The row box means "all of this station's series in the current scope" (so with a measurement chip it is only those), the column box means "this data type at all rows of the scope", including rows on other pages. Selections persist while the scope changes and are capped at 200 series per add. Stations and station types add rows (OR); measurements add columns (OR); rows and columns intersect (AND). Keyboard: Tab to a matrix, then arrow keys move between boxes, Space toggles.</p>
+</section>
+</div>
+
+<script>
+'use strict';
+/* ---------- fake data ---------- */
+const NOW = Date.UTC(2026, 11, 1, 15, 20); // 2026-12-01 16:20 CET
+const DAY = 86400000;
+const STALE_MS = DAY;
+const ROWS_PER_PAGE = 15, COLS_PER_PAGE = 8, ROW_LIMIT = 80, COL_LIMIT = 24, SEL_CAP = 200;
+
+function rng(seed){return function(){seed|=0;seed=seed+0x6D2B79F5|0;let t=Math.imul(seed^seed>>>15,1|seed);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+const R = rng(20261201);
+
+const MEAS = {
+  'free':{unit:'slots',desc:'Free parking slots',period:300,range:[0,180],dec:0},
+  'occupied':{unit:'slots',desc:'Occupied parking slots',period:300,range:[0,180],dec:0},
+  'number-available':{unit:'plugs',desc:'Available charging plugs',period:300,range:[0,6],dec:0},
+  'max-power':{unit:'kW',desc:'Maximum power available',period:3600,range:[7,150],dec:0},
+  'NO2-Alphasense':{unit:'µg/m³',desc:'Nitrogen dioxide',period:600,range:[2,60],dec:1},
+  'O3':{unit:'µg/m³',desc:'Ozone',period:600,range:[5,110],dec:1},
+  'PM10':{unit:'µg/m³',desc:'Particulate matter PM10',period:600,range:[3,55],dec:1},
+  'PM2.5':{unit:'µg/m³',desc:'Particulate matter PM2.5',period:600,range:[2,40],dec:1},
+  'CO-Alphasense':{unit:'mg/m³',desc:'Carbon monoxide',period:600,range:[0.1,1.4],dec:2},
+  'air-temperature':{unit:'°C',desc:'Air temperature',period:600,range:[-8,12],dec:1},
+  'air-temperature-max':{unit:'°C',desc:'Air temperature, daily maximum',period:3600,range:[-4,16],dec:1},
+  'air-temperature-min':{unit:'°C',desc:'Air temperature, daily minimum',period:3600,range:[-14,6],dec:1},
+  'road-temperature':{unit:'°C',desc:'Road surface temperature',period:600,range:[-5,9],dec:1},
+  'relative-humidity':{unit:'%',desc:'Relative humidity',period:600,range:[35,98],dec:0},
+  'air-pressure':{unit:'hPa',desc:'Air pressure',period:600,range:[870,1022],dec:0},
+  'wind-speed':{unit:'m/s',desc:'Wind speed',period:600,range:[0,14],dec:1},
+  'wind-direction':{unit:'°',desc:'Wind direction',period:600,range:[0,359],dec:0},
+  'precipitation':{unit:'mm',desc:'Precipitation, last hour',period:3600,range:[0,6],dec:1},
+  'global-radiation':{unit:'W/m²',desc:'Global radiation',period:600,range:[0,340],dec:0},
+  'snow-height':{unit:'cm',desc:'Snow height',period:3600,range:[0,95],dec:0},
+  'Nr. Light Vehicles':{unit:'vehicles/h',desc:'Light vehicles per hour',period:300,range:[40,1900],dec:0},
+  'Nr. Heavy Vehicles':{unit:'vehicles/h',desc:'Heavy vehicles per hour',period:300,range:[5,420],dec:0},
+  'Nr. Buses':{unit:'vehicles/h',desc:'Buses per hour',period:300,range:[0,30],dec:0},
+  'Nr. Equivalent Vehicles':{unit:'vehicles/h',desc:'Equivalent vehicles per hour',period:300,range:[60,2800],dec:0},
+  'Average Speed Light Vehicles':{unit:'km/h',desc:'Average speed, light vehicles',period:300,range:[48,128],dec:0},
+  'Average Speed Heavy Vehicles':{unit:'km/h',desc:'Average speed, heavy vehicles',period:300,range:[45,92],dec:0},
+  'Average Speed Buses':{unit:'km/h',desc:'Average speed, buses',period:300,range:[40,100],dec:0},
+  'Average Gap Light Vehicles':{unit:'s',desc:'Average gap, light vehicles',period:300,range:[2,90],dec:1},
+  'Average Gap Heavy Vehicles':{unit:'s',desc:'Average gap, heavy vehicles',period:300,range:[8,300],dec:1},
+  'Average Headway Light Vehicles':{unit:'s',desc:'Average headway, light vehicles',period:300,range:[1,60],dec:1},
+  'Average Headway Heavy Vehicles':{unit:'s',desc:'Average headway, heavy vehicles',period:300,range:[4,200],dec:1},
+  'bluetooth-count':{unit:'devices',desc:'Bluetooth devices counted',period:300,range:[0,140],dec:0},
+  'travel-time':{unit:'s',desc:'Average travel time',period:300,range:[40,420],dec:0},
+  'bikes-available':{unit:'bikes',desc:'Bikes available',period:300,range:[0,14],dec:0},
+  'docks-available':{unit:'docks',desc:'Free docks',period:300,range:[0,14],dec:0}
+};
+const TRAFFIC = ['Nr. Light Vehicles','Nr. Heavy Vehicles','Nr. Buses','Nr. Equivalent Vehicles','Average Speed Light Vehicles','Average Speed Heavy Vehicles','Average Speed Buses','Average Gap Light Vehicles','Average Gap Heavy Vehicles','Average Headway Light Vehicles','Average Headway Heavy Vehicles','road-temperature'];
+const PROV = {a22:'A22',appabz:'Province of Bolzano (APPABZ)',meteo:'Province of Bolzano (Meteo)',bz:'Municipality of Bolzano',alp:'Alperia',neo:'Neogy',ski:'Skidata'};
+
+const ALL = [];
+const BYID = new Map();
+function pick(r,a){return a[Math.floor(r()*a.length)]}
+function seriesOf(spec, forced, allStale){
+  const s = {};
+  const names = new Set(forced||[]);
+  spec.forEach(([t,p]) => { if (R() < p) names.add(t); });
+  names.forEach(t => {
+    const m = MEAS[t];
+    const stale = allStale || R() < 0.1;
+    const age = stale ? (1.4 + R()*R()*380) * DAY : 30000 + R() * m.period * 2200;
+    const v = m.range[0] + R() * (m.range[1] - m.range[0]);
+    s[t] = {v: +v.toFixed(m.dec), ts: NOW - age};
+  });
+  return s;
+}
+function add(stype, code, name, provider, spec, forced, allStale){
+  const st = {id: stype + ':' + code, stype, code, name, provider, series: seriesOf(spec, forced, allStale ?? R() < 0.04)};
+  ALL.push(st); BYID.set(st.id, st);
+}
+(function build(){
+  const parkPlaces = ['Bolzano Centro','Bolzano Walther','Bolzano Stazione','Bolzano Fiera','Bolzano Ospedale','Bolzano Laurin','Merano Terme','Merano Centro','Merano Kurhaus','Bressanone Stazione','Bressanone Centro','Brunico Stadtmitte','Brunico Stazione','Vipiteno Centro','Silandro','Lana Centro','Laives Centro','Egna Centro','Chiusa Centro','Appiano','Ora','Caldaro','Dobbiaco','San Candido','Ortisei Piazza','Selva Gardena','Naturno','Malles','Sarentino','Castelrotto','Renon Collalbo','Campo Tures','Corvara','Colle Isarco','Prato allo Stelvio','Glorenza','Termeno','Salorno','Fiè allo Sciliar','Tirolo'];
+  const bzCodes = [105,101,102,103,104,106];
+  const parkSpec = [['free',1],['occupied',.9]];
+  parkPlaces.forEach((p,i) => {
+    let code, prov, pre = i % 3 === 0 ? 'Parking' : 'Parcheggio';
+    if (i < 6) { code = String(bzCodes[i]); prov = PROV.bz; pre = 'Parcheggio'; }
+    else if (i < 20) { code = 'Me-' + String(i + 6).padStart(2,'0'); prov = PROV.ski; if (i === 6) { code = 'Me-12'; } }
+    else { code = 'APPABZ-' + String(i).padStart(2,'0'); prov = PROV.appabz; }
+    if (i === 6) pre = 'Parking';
+    add('ParkingStation', code, `${pre} ${p}`, prov, parkSpec, ['free'], i === 6);
+  });
+  const evPlaces = ['Bozen Waltherplatz','Bozen Bahnhof','Bozen Messe','Meran Kurhaus','Meran Bahnhof','Brixen Zentrum','Bruneck Stadtmitte','Sterzing Bahnhof','Schlanders','Leifers','Lana','Kaltern','Auer','Klausen','Naturns','Mals','Sand in Taufers','Toblach','Innichen','St. Ulrich'];
+  const evSuf = ['','Nord','Süd'];
+  let evN = 42;
+  evSuf.forEach((suf,si) => evPlaces.forEach((p,pi) => {
+    const neo = (pi + si) % 2 === 0;
+    const code = (neo ? 'NEO-' : 'ALP-') + String(evN).padStart(4,'0'); evN += 1 + Math.floor(R()*5);
+    add('EChargingStation', (si===0&&pi===0)?'NEO-0042':code, `E-charging ${neo ? 'Neogy' : 'Alperia'} ${p}${suf ? ' ' + suf : ''}`, neo ? PROV.neo : PROV.alp, [['number-available',1],['max-power',.7]], ['number-available']);
+  }));
+  const envList = [
+    ['Bolzano - Via Amba Alagai','BZ4',PROV.bz],['Merano - Piazza Mazzini','ME1',PROV.appabz],['Bolzano - Via Claudia Augusta','BZ2',PROV.bz],['Bolzano - Piazza Adriano','BZ1',PROV.bz],['Bolzano - Via Cadorna','BZ3',PROV.bz],['Bolzano - Marconi','BZ5',PROV.bz],
+    ['Merano - Via Trogmann','ME2',PROV.appabz],['Merano - Via Roma','ME3',PROV.appabz],['Laives - Via Kennedy','LS1',PROV.appabz],['Bressanone - Via Dante','BX1',PROV.appabz],['Brunico - Via Stegona','BK1',PROV.appabz],['Vipiteno - Via Brennero','ST1',PROV.appabz],
+    ['Egna - Via Bolzano','EG1',PROV.appabz],['Silandro - Via Principale','SL1',PROV.appabz],['Chiusa - Via Cesare Battisti','CL1',PROV.appabz],['Lana - Via Gampen','LA1',PROV.appabz],['Naturno - Via Stazione','NT1',PROV.appabz],['Appiano - Via Principale','AP1',PROV.appabz],
+    ['Ora - Via Stazione','OR1',PROV.appabz],['Renon - Collalbo','RE1',PROV.appabz],['Sarentino - Via Sarentino','SA1',PROV.appabz],['Dobbiaco - Via Herbstenburg','DO1',PROV.appabz],['San Candido - Via Duca Tassilo','SC1',PROV.appabz],['Ortisei - Via Rezia','OT1',PROV.appabz],
+    ['Brennero - A22 Brenner','BR1',PROV.appabz],['Caldaro - Via Stazione','CA1',PROV.appabz],['Termeno - Via Rovere della Croce','TE1',PROV.appabz],['Salorno - Via Trento','SO1',PROV.appabz]
+  ];
+  const envSpec = [['NO2-Alphasense',.8],['O3',.7],['PM10',.85],['PM2.5',.7],['CO-Alphasense',.3],['air-temperature',.75],['relative-humidity',.55],['air-pressure',.25]];
+  envList.forEach(([n,c,p],i) => add('EnvironmentStation', c, n, p, envSpec, i===0 ? ['NO2-Alphasense','O3','PM10','PM2.5','CO-Alphasense','air-temperature','relative-humidity'] : (i===1 ? ['NO2-Alphasense','O3','PM10'] : []), i === 0 ? false : undefined));
+  const places = ['Bolzano','Merano','Bressanone','Brunico','Vipiteno','Silandro','Lana','Egna','Laives','Chiusa','Naturno','Appiano','Ora','Caldaro','Termeno','Salorno','Renon','Sarentino','Castelrotto','Ortisei','Selva Gardena','Corvara','La Villa','San Candido','Dobbiaco','Villabassa','Campo Tures','Valle Aurina','Racines','Fleres','Brennero','Colle Isarco','Passo Resia','Curon','Malles','Glorenza','Prato allo Stelvio','Solda','Trafoi','Martello','Senales','Avelengo','Tirolo','Scena','Moso in Passiria','San Leonardo','Plose','Passo Pennes','Passo Rombo','Passo Gardena','Passo Sella','Alpe di Siusi','Plan de Corones','Vals','Luson','Funes','Marebbe','San Vigilio','Braies','Sesto','Anterselva','Lasa','Tubre','Nova Levante'];
+  const meteoSpec = [['air-temperature',1],['air-temperature-max',.85],['air-temperature-min',.85],['relative-humidity',.9],['wind-speed',.85],['wind-direction',.75],['precipitation',.9],['global-radiation',.5],['snow-height',.45],['air-pressure',.3]];
+  places.slice(0,64).forEach((p,i) => {
+    const code = i === 2 ? '22200MS' : String(10000 + Math.floor(R()*89000)).slice(0,3) + '00' + (i % 3 === 0 ? 'SF' : 'MS');
+    add('MeteoStation', code, i === 2 ? 'Brixen/Bressanone meteo' : `${p} meteo`, PROV.meteo, meteoSpec, ['air-temperature']);
+  });
+  const kms = [['012-200'],['018-600'],['025-400'],['031-100'],['037-800'],['044-300'],['051-700'],['058-200'],['064-900'],['071-500'],['078-100'],['085-600'],['092-300'],['099-800'],['106-400'],['113-900'],['121-200'],['128-700'],['135-300'],['142-100']];
+  kms.forEach(([k],i) => add('TrafficSensor', 'A22_KM_' + k, 'A22 km ' + k, PROV.a22, TRAFFIC.map(t => [t,.9]), i === 0 ? TRAFFIC : [], i === 0 ? false : undefined));
+  ['SS12 Bolzano Sud','SS12 Egna','SS38 Merano Ovest','SS38 Lana','SS49 Bressanone','SS49 Vandoies','SS12 Vipiteno','SS40 Prato Stelvio','SS12 Laives','MeBo Bolzano Nord'].forEach((n,i) => add('TrafficSensor', n.replace(/ /g,'_').toUpperCase().slice(0,14) + i, n, PROV.appabz, TRAFFIC.map(t => [t,.8]), ['Nr. Light Vehicles']));
+  ['Via Druso','Piazza Walther','Via Roma Merano','Brennero','Ponte Roma','Via Resia','Egna Nord','Laives Sud','Bressanone Nord','Brunico Est','Vipiteno Sud','Chiusa','Ora','Silandro'].forEach((n,i) => add('BluetoothStation', 'BT-' + String(12 + i*3).padStart(4,'0'), 'Bluetooth ' + n, PROV.appabz, [['bluetooth-count',1],['travel-time',.6]], ['bluetooth-count']));
+  ['Bolzano Stazione','Bolzano Walther','Bolzano Fiera','Merano Kurhaus','Merano Stazione','Bressanone','Brunico','Vipiteno','Laives','Lana','Egna','Chiusa','Ora','Appiano','Caldaro','Silandro','Naturno','Dobbiaco','San Candido','Ortisei','Selva Gardena','Corvara'].forEach((n,i) => add('BikesharingStation', 'BIKE-' + n.slice(0,2).toUpperCase() + '-' + String(i+1).padStart(2,'0'), 'Bike ' + n, PROV.bz, [['bikes-available',1],['docks-available',.9]], ['bikes-available']));
+})();
+
+/* derived indexes */
+const STYPES = {};
+ALL.forEach(s => { (STYPES[s.stype] ||= []).push(s); });
+const TYPE_LIST = Object.keys(STYPES).map(k => ({id:k, n:STYPES[k].length}));
+const MSTATS = {};
+ALL.forEach(s => Object.keys(s.series).forEach(t => { (MSTATS[t] ||= {n:0}).n++; }));
+const MLIST = Object.keys(MSTATS).map(t => ({id:t, n:MSTATS[t].n, unit:MEAS[t].unit, desc:MEAS[t].desc}));
+
+/* ---------- helpers ---------- */
+const $ = (s, r=document) => r.querySelector(s);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const norm = s => s.normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase();
+const isStale = ts => NOW - ts > STALE_MS;
+const fmtAbs = ts => new Intl.DateTimeFormat('en-GB',{timeZone:'Europe/Rome',year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',hour12:false}).format(ts).replace(',','') + ' CET';
+function rel(ts){
+  const m = Math.round((NOW - ts) / 60000);
+  if (m < 1) return 'just now';
+  if (m < 60) return m + ' min ago';
+  const h = Math.round(m / 60);
+  if (h < 48) return h + ' h ago';
+  const d = Math.round(h / 24);
+  if (d < 90) return d + ' d ago';
+  return Math.round(d / 30) + ' months ago';
+}
+const fmtVal = (v, dec) => Math.abs(v) >= 10000 ? (v/1000).toFixed(1) + 'k' : (dec ? v.toFixed(dec) : String(v));
+const plural = (n, a, b) => n + ' ' + (n === 1 ? a : b || a + 's');
+const keyOf = (s, t) => s.id + '|' + t;
+function freshest(s, cols){ let m = 0; (cols || Object.keys(s.series)).forEach(t => { if (s.series[t] && s.series[t].ts > m) m = s.series[t].ts; }); return m; }
+function hilite(text, nq){
+  if (!nq) return esc(text);
+  const i = norm(text).indexOf(nq.split(' ')[0]);
+  if (i < 0 || !nq.split(' ')[0]) return esc(text);
+  const l = nq.split(' ')[0].length;
+  return esc(text.slice(0,i)) + '<mark>' + esc(text.slice(i,i+l)) + '</mark>' + esc(text.slice(i+l));
+}
+
+const ICON = {
+  station:'<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M8 14s4.5-4 4.5-7.5a4.5 4.5 0 10-9 0C3.5 10 8 14 8 14z"/><circle cx="8" cy="6.5" r="1.6"/></svg>',
+  type:'<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M8 2l6 3-6 3-6-3 6-3zM2 8l6 3 6-3M2 11l6 3 6-3"/></svg>',
+  measure:'<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M1.5 9c2-5 3.500-5 5 0s3 5 5 0 1.500-3 3-3"/></svg>'
+};
+
+/* ---------- state ---------- */
+const state = {chips:[], sel:new Map(), rowPage:0, colPage:0, narrow:false, q:'', open:false, active:-1, seeAll:null, seeSel:new Set(), reviewOpen:false, target:'unit', note:'', done:'', scope:null, opts:[]};
+const charts = [{name:'Chart 1', unit:'µg/m³', items:[]}, {name:'Chart 2', unit:'slots', items:[]}];
+
+/* ---------- chips ---------- */
+function chipKey(c){ return c.kind + ':' + (c.id ?? c.q) + (c.sec ? ':' + c.sec : ''); }
+function mkStationChip(s){ return {kind:'station', id:s.id, label:s.name, sub:s.code, axis:'rows'}; }
+function mkTypeChip(t){ return {kind:'type', id:t, label:t, sub:plural(STYPES[t].length,'station'), axis:'rows'}; }
+function mkMeasureChip(t){ return {kind:'measure', id:t, label:t, sub:MEAS[t].unit, axis:'cols'}; }
+function mkGroupChip(sec, q){
+  const items = sectionItems(sec, q, true);
+  const nq = q.trim();
+  if (sec === 'ms') return {kind:'group', sec, q:nq, axis:'cols', cols:items.map(m => m.id), label: nq ? `Measurements matching “${nq}”` : 'All measurements', sub:plural(items.length,'measurement')};
+  if (sec === 'ty') return {kind:'group', sec, q:nq, axis:'rows', types:items.map(m => m.id), label: nq ? `Station types matching “${nq}”` : 'All station types', sub:plural(items.length,'type')};
+  return {kind:'group', sec, q:nq, axis:'rows', ids:items.map(s => s.id), label:`Stations matching “${nq}”`, sub:plural(items.length,'station')};
+}
+function rowMatch(c, s){
+  if (c.kind === 'station') return s.id === c.id;
+  if (c.kind === 'type') return s.stype === c.id;
+  if (c.ids) return c.ids.includes(s.id);
+  if (c.types) return c.types.includes(s.stype);
+  return false;
+}
+function colSetOf(c){ return c.kind === 'measure' ? [c.id] : c.cols; }
+function chipSvgKind(c){ return c.kind === 'group' ? (c.sec === 'ms' ? 'measure' : c.sec === 'ty' ? 'type' : 'station') : c.kind; }
+
+function addChip(c){
+  if (state.chips.some(x => chipKey(x) === chipKey(c))) return;
+  state.chips.push(c);
+  state.rowPage = 0; state.colPage = 0;
+  afterScopeChange();
+}
+function removeChip(i){ state.chips.splice(i, 1); state.rowPage = 0; state.colPage = 0; afterScopeChange(); }
+function setChips(list){ state.chips = list; state.rowPage = 0; state.colPage = 0; afterScopeChange(); }
+function afterScopeChange(){ syncHash(); renderChips(); renderBody(); renderTray(); renderSentence(); }
+
+/* ---------- scope ---------- */
+function computeScope(){
+  const rowC = state.chips.filter(c => c.axis === 'rows'), colC = state.chips.filter(c => c.axis === 'cols');
+  if (!rowC.length && !colC.length) return {kind:'empty'};
+  const colSet = colC.length ? [...new Set(colC.flatMap(colSetOf))] : null;
+  let stations;
+  if (rowC.length) stations = ALL.filter(s => rowC.some(c => rowMatch(c, s)));
+  else stations = ALL.filter(s => colSet.some(t => s.series[t]));
+  const candidates = stations.length;
+  const cols = colSet || [...new Set(stations.flatMap(s => Object.keys(s.series)))];
+  stations = stations.filter(s => cols.some(t => s.series[t]));
+  const cover = {};
+  stations.forEach(s => cols.forEach(t => { if (s.series[t]) cover[t] = (cover[t] || 0) + 1; }));
+  const useCols = cols.filter(t => cover[t]).sort((a,b) => cover[b] - cover[a] || a.localeCompare(b));
+  if (!stations.length) return {kind:'none', rowC, colC};
+  if (stations.length > ROW_LIMIT || useCols.length > COL_LIMIT) return {kind:'toomany', stations, cols:useCols, cover, rowC, colC};
+  stations.sort((a,b) => freshest(b, useCols) - freshest(a, useCols) || a.name.localeCompare(b.name));
+  let n = 0, stale = 0;
+  stations.forEach(s => useCols.forEach(t => { const x = s.series[t]; if (x) { n++; if (isStale(x.ts)) stale++; } }));
+  return {kind:'ok', stations, cols:useCols, cover, n, stale, rowC, colC};
+}
+function describeChips(cs){ return cs.map(c => `<b>${esc(c.label)}</b>`).join(' or '); }
+function renderSentence(){
+  const sc = state.scope, el = $('#sentence');
+  if (!sc || sc.kind === 'empty') { el.innerHTML = ''; return; }
+  const r = sc.rowC || [], c = sc.colC || [];
+  let t;
+  if (r.length && c.length) t = `Stations of ${describeChips(r)} that measure ${describeChips(c)}`;
+  else if (r.length) t = `Everything measured at ${describeChips(r)}`;
+  else t = `${describeChips(c)} at every station that measures it`;
+  el.innerHTML = t;
+}
+
+/* ---------- selection ---------- */
+function setKeys(keys, on){
+  state.note = '';
+  if (!on) { keys.forEach(k => state.sel.delete(k)); return; }
+  for (const k of keys) {
+    if (state.sel.has(k)) continue;
+    if (state.sel.size >= SEL_CAP) { state.note = `Limit of ${SEL_CAP} series per add reached`; break; }
+    state.sel.set(k, true);
+  }
+}
+function triState(keys){
+  if (!keys.length) return 'false';
+  let n = 0; keys.forEach(k => { if (state.sel.has(k)) n++; });
+  return n === 0 ? 'false' : n === keys.length ? 'true' : 'mixed';
+}
+const rowKeys = (sc, s) => sc.cols.filter(t => s.series[t]).map(t => keyOf(s, t));
+const colKeys = (sc, t) => sc.stations.filter(s => s.series[t]).map(s => keyOf(s, t));
+const allKeys = sc => sc.stations.flatMap(s => rowKeys(sc, s));
+
+function triBtn(state_, label, attrs){
+  return `<button type="button" class="tri" role="checkbox" aria-checked="${state_}" aria-label="${esc(label)}" ${attrs}>`
+    + '<svg class="ck" viewBox="0 0 10 10"><path d="M1.5 5.2l2.4 2.4 4.6-5"/></svg><svg class="dash" viewBox="0 0 10 10"><path d="M2 5h6"/></svg></button>';
+}
+function tipOfSeries(s, t, x){
+  const stale = isStale(x.ts), m = MEAS[t];
+  return `${s.name} · ${t}\n${fmtVal(x.v, m.dec)} ${m.unit}\n${stale ? 'Stale: last measured ' : 'Last measured '}${rel(x.ts)}\n${fmtAbs(x.ts)}`;
+}
+
+/* ---------- body ---------- */
+function renderBody(){
+  const sc = state.scope = computeScope();
+  const body = $('#body');
+  const fid = document.activeElement && document.activeElement.dataset ? document.activeElement.dataset.fid : null;
+  let html = '';
+  if (sc.kind === 'empty') html = emptyState();
+  else if (sc.kind === 'none') html = noneState(sc);
+  else if (sc.kind === 'toomany') html = tooManyState(sc);
+  else html = scopeView(sc);
+  body.innerHTML = html;
+  $('#live').textContent = sc.kind === 'ok' ? `${plural(sc.stations.length,'station')}, ${plural(sc.cols.length,'measurement')}, ${plural(sc.n,'series','series')} in scope` : (sc.kind === 'toomany' ? 'Scope too broad, narrow it' : sc.kind === 'none' ? 'No series in this scope' : '');
+  if (fid) { const el = body.querySelector(`[data-fid="${CSS.escape(fid)}"]`); if (el) el.focus({preventScroll:true}); }
+}
+function emptyState(){
+  const biggest = [...TYPE_LIST].sort((a,b) => b.n - a.n).slice(0,4);
+  return `<div class="state"><h3>Pick what to look at</h3>
+  <p>Type in the box above, or start from one of these. Nothing is listed until you pick, so you never scroll a list of every station and data type.</p>
+  <div class="qs"><span class="lbl">A station</span>
+   <button class="qbtn" type="button" data-act="addstation" data-id="EnvironmentStation:BZ4">Bolzano - Via Amba Alagai <small>BZ4</small></button>
+   <button class="qbtn" type="button" data-act="addstation" data-id="TrafficSensor:A22_KM_012-200">A22 km 012-200 <small>12 data types</small></button>
+   <span class="lbl">One measurement across stations</span>
+   <button class="qbtn" type="button" data-act="addmeas" data-id="air-temperature">air-temperature <small>°C</small></button>
+   <button class="qbtn" type="button" data-act="addmeas" data-id="NO2-Alphasense">NO2-Alphasense <small>µg/m³</small></button>
+   <button class="qbtn" type="button" data-act="addmeas" data-id="free">free <small>slots</small></button>
+   <span class="lbl">A whole station type</span>
+   ${biggest.map(t => `<button class="qbtn" type="button" data-act="addtype" data-id="${t.id}">${t.id} <small>${plural(t.n,'station')}</small></button>`).join('')}
+  </div></div>`;
+}
+function chipAlone(c){
+  if (c.axis === 'rows') return ALL.filter(s => rowMatch(c, s)).length;
+  return ALL.filter(s => colSetOf(c).some(t => s.series[t])).length;
+}
+function noneState(sc){
+  const rows = sc.rowC.length ? `${sc.rowC.map(c => esc(c.label)).join(' or ')}` : '';
+  const li = state.chips.map((c,i) => `<li><span><b>${esc(c.label)}</b> alone: ${c.axis === 'rows' ? plural(chipAlone(c),'station') : 'measured at ' + plural(chipAlone(c),'station')}</span><button class="btn sm" type="button" data-act="rm" data-i="${i}" data-fid="rm${i}">Remove</button></li>`).join('');
+  return `<div class="state warn" role="status"><h3>No series in this scope</h3>
+  <p>No station of ${rows || 'the scope'} measures ${sc.colC.map(c => esc(c.label)).join(' or ')}. These chips exclude each other, remove one:</p>
+  <ul class="exl">${li}</ul>
+  <button class="btn sm" type="button" data-act="clearscope">Clear scope</button></div>`;
+}
+function tooManyState(sc){
+  const byType = {};
+  sc.stations.forEach(s => { byType[s.stype] = (byType[s.stype] || 0) + 1; });
+  const types = Object.keys(byType).sort((a,b) => byType[b] - byType[a]).slice(0,5);
+  const meas = sc.cols.slice(0,5);
+  return `<div class="state warn" role="status"><h3>Too broad to show: ${plural(sc.stations.length,'station')} by ${plural(sc.cols.length,'measurement')}</h3>
+  <p>The matrix shows scopes up to ${ROW_LIMIT} stations. <b>Narrow by station type or measurement</b> to continue; one click keeps only that one.</p>
+  <div class="qs"><span class="lbl">Only this station type</span>
+  ${types.map(t => `<button class="qbtn" type="button" data-act="only" data-axis="rows" data-kind="type" data-id="${esc(t)}">${esc(t)} <small>${byType[t]}</small></button>`).join('')}
+  <span class="lbl">Only this measurement</span>
+  ${meas.map(t => `<button class="qbtn" type="button" data-act="only" data-axis="cols" data-kind="measure" data-id="${esc(t)}">${esc(t)} <small>${sc.cover[t]} stations</small></button>`).join('')}
+  </div><button class="btn sm" type="button" data-act="clearscope">Clear scope</button></div>`;
+}
+
+function scopeView(sc){
+  const cardMode = state.narrow || sc.stations.length === 1;
+  const rp = Math.max(0, Math.min(state.rowPage, Math.ceil(sc.stations.length / (cardMode && state.narrow ? 8 : ROWS_PER_PAGE)) - 1));
+  state.rowPage = rp;
+  const per = cardMode && state.narrow ? 8 : ROWS_PER_PAGE;
+  const rows = sc.stations.slice(rp * per, rp * per + per);
+  const cp = Math.max(0, Math.min(state.colPage, Math.ceil(sc.cols.length / COLS_PER_PAGE) - 1));
+  state.colPage = cp;
+  const cols = sc.cols.slice(cp * COLS_PER_PAGE, cp * COLS_PER_PAGE + COLS_PER_PAGE);
+  const showColPager = sc.cols.length > COLS_PER_PAGE && !(cardMode && sc.stations.length === 1);
+  const rowPager = sc.stations.length > per
+    ? `<span class="pager"><button type="button" data-act="rowpage" data-d="-1" aria-label="Previous rows" ${rp === 0 ? 'disabled' : ''}>‹</button><span>rows ${rp*per+1}–${Math.min(sc.stations.length, rp*per+per)} of ${sc.stations.length}, freshest first</span><button type="button" data-act="rowpage" data-d="1" aria-label="Next rows" ${(rp+1)*per >= sc.stations.length ? 'disabled' : ''}>›</button></span>` : '';
+  const colPager = showColPager
+    ? `<span class="pager"><button type="button" data-act="colpage" data-d="-1" aria-label="Previous measurements" ${cp === 0 ? 'disabled' : ''}>‹</button><span>measurements ${cp*COLS_PER_PAGE+1}–${Math.min(sc.cols.length, cp*COLS_PER_PAGE+COLS_PER_PAGE)} of ${sc.cols.length}</span><button type="button" data-act="colpage" data-d="1" aria-label="Next measurements" ${(cp+1)*COLS_PER_PAGE >= sc.cols.length ? 'disabled' : ''}>›</button></span>` : '';
+  const head = `<div class="toolbar"><span><b>${plural(sc.stations.length,'station')}</b> · <b>${plural(sc.cols.length,'measurement')}</b> · ${plural(sc.n,'series','series')}${sc.stale ? ` · ${sc.stale} stale` : ''}</span></div>
+    ${colPager || rowPager ? `<div class="toolbar">${colPager}${rowPager}</div>` : ''}`;
+  return head + (cardMode ? cardsHtml(sc, rows, cols) : matrixHtml(sc, rows, cols));
+}
+
+function matrixHtml(sc, rows, cols){
+  const all = allKeys(sc);
+  const corner = triBtn(triState(all), `All ${all.length} series in this scope`, `data-act="tri" data-kind="all" data-r="-1" data-c="-1" data-fid="tri-all"`);
+  const thead = `<tr><th class="corner" scope="col"><div style="display:flex;gap:6px;align-items:center">${corner}<span>all ${all.length}</span></div></th>`
+    + cols.map((t,ci) => {
+      const ks = colKeys(sc, t), m = MEAS[t];
+      return `<th class="colh" scope="col" data-tip="${esc(t)}\n${esc(m.desc)} (${esc(m.unit)})\nat ${plural(ks.length,'station')} in scope">
+        <div class="vwrap"><span class="vname">${esc(t)}</span><span class="vunit">${esc(m.unit)}</span></div>
+        ${triBtn(triState(ks), `${t} at all ${ks.length} stations in scope`, `data-act="tri" data-kind="col" data-t="${esc(t)}" data-r="-1" data-c="${ci}" data-fid="tc-${esc(t)}"`)}</th>`;
+    }).join('') + '</tr>';
+  const tbody = rows.map((s, ri) => {
+    const ks = rowKeys(sc, s), fr = freshest(s, sc.cols), stale = isStale(fr);
+    const cells = cols.map((t, ci) => {
+      const x = s.series[t];
+      if (!x) return `<td class="cell none" data-tip="${esc(t)} is not measured at ${esc(s.name)}" aria-label="Not measured here"><span aria-hidden="true">·</span></td>`;
+      const k = keyOf(s, t), on = state.sel.has(k), st = isStale(x.ts), m = MEAS[t];
+      return `<td class="cell${st ? ' stale' : ''}${on ? ' sel' : ''}" data-tip="${esc(tipOfSeries(s, t, x))}"><label><input type="checkbox" data-act="cell" data-k="${esc(k)}" data-r="${ri}" data-c="${ci}" data-fid="c-${esc(k)}" ${on ? 'checked' : ''} aria-label="${esc(s.name + ', ' + t + ': ' + fmtVal(x.v, m.dec) + ' ' + m.unit + ', ' + (st ? 'stale, ' : '') + 'last measured ' + rel(x.ts))}"><span class="v" aria-hidden="true">${fmtVal(x.v, m.dec)}</span></label></td>`;
+    }).join('');
+    return `<tr><th class="rowh" scope="row" data-tip="${esc(s.name + '\n' + s.code + ' · ' + s.stype + '\n' + s.provider + '\nLast measurement ' + rel(fr) + '\n' + fmtAbs(fr))}"><div class="rowline">${triBtn(triState(ks), `All ${ks.length} series of ${s.name} in this scope`, `data-act="tri" data-kind="row" data-id="${esc(s.id)}" data-r="${ri}" data-c="-1" data-fid="tr-${esc(s.id)}"`)}
+      <div class="nm"><div class="n1">${esc(s.name)}</div><div class="n2">${esc(s.code)} · ${stale ? '<em>stale, ' : '<span>'}${rel(fr)}${stale ? '</em>' : '</span>'}</div></div></div></th>${cells}</tr>`;
+  }).join('');
+  return `<div class="mxscroll"><table class="matrix" style="min-width:${160 + cols.length * 34}px" aria-label="Series in scope: stations by measurements"><colgroup><col style="min-width:160px">${cols.map(() => '<col style="width:34px">').join('')}</colgroup><thead>${thead}</thead><tbody>${tbody}</tbody></table></div>
+  <p class="note" style="margin:6px 0 0"><span class="legend"><i>12.4</i> stale (last value over 24 h old), still selectable</span> · a dot means "not measured here" · row box: that station's series in scope · column box: that measurement at every station in scope, also on other pages.</p>`;
+}
+
+function cardsHtml(sc, rows, cols){
+  const colbar = sc.stations.length > 1 ? `<fieldset class="colbar" style="margin-inline:0"><legend class="sr-only">One measurement at all stations in scope</legend><div class="cap">One measurement at all ${sc.stations.length} stations</div><div class="row">${cols.map(t => {
+    const ks = colKeys(sc, t);
+    return `<span class="colchip">${triBtn(triState(ks), `${t} at all ${ks.length} stations in scope`, `data-act="tri" data-kind="col" data-t="${esc(t)}" data-fid="tc-${esc(t)}"`)}<span>${esc(t)}</span><small>${esc(MEAS[t].unit)} · ${ks.length}</small></span>`;
+  }).join('')}</div></fieldset>` : '';
+  const cards = rows.map(s => {
+    const ks = rowKeys(sc, s), fr = freshest(s, sc.cols), stale = isStale(fr);
+    const mine = s.series;
+    const chips = sc.cols.filter(t => mine[t]).sort((a,b) => mine[b].ts - mine[a].ts).map(t => {
+      const x = mine[t], k = keyOf(s, t), on = state.sel.has(k), st = isStale(x.ts), m = MEAS[t];
+      return `<label class="sch${st ? ' stale' : ''}${on ? ' sel' : ''}" data-tip="${esc(tipOfSeries(s, t, x))}"><input type="checkbox" data-act="cell" data-k="${esc(k)}" data-fid="c-${esc(k)}" ${on ? 'checked' : ''} aria-label="${esc(s.name + ', ' + t + ': ' + fmtVal(x.v, m.dec) + ' ' + m.unit + ', ' + (st ? 'stale, ' : '') + 'last measured ' + rel(x.ts))}"><span class="tx"><span class="t1">${esc(t)}</span><br><span class="t2">${fmtVal(x.v, m.dec)} ${esc(m.unit)} · ${st ? 'stale, ' : ''}${rel(x.ts)}</span></span></label>`;
+    }).join('');
+    return `<fieldset class="sc" style="margin:0;padding:0;min-width:0"><legend class="sr-only">${esc(s.name)}</legend><div class="sc-h">${triBtn(triState(ks), `All ${ks.length} series of ${s.name} in this scope`, `data-act="tri" data-kind="row" data-id="${esc(s.id)}" data-fid="tr-${esc(s.id)}"`)}
+      <div class="nm"><div class="n1">${esc(s.name)}</div><div class="n2">${esc(s.code)} · ${esc(s.stype)} · ${esc(s.provider)}</div><div class="n2">${stale ? '<em>Stale, last measurement ' : 'Last measurement '}${rel(fr)}${stale ? '</em>' : ''} · ${plural(ks.length,'series','series')}</div></div></div>
+      <div class="chips">${chips}</div></fieldset>`;
+  }).join('');
+  return colbar + `<div class="cardlist">${cards}</div>`;
+}
+
+/* ---------- tray ---------- */
+function seriesOfKey(k){ const [id, t] = k.split('|'); const s = BYID.get(id); return {s, t, x: s.series[t]}; }
+function plan(){
+  const units = {};
+  [...state.sel.keys()].forEach(k => { const {t} = seriesOfKey(k); (units[MEAS[t].unit] ||= []).push(k); });
+  return Object.keys(units).map(u => {
+    let target;
+    if (state.target === 'unit') { const c = charts.find(c => c.unit === u); target = c ? c.name + ' (existing)' : 'a new chart'; }
+    else target = 'a new chart';
+    return {unit:u, keys:units[u], target};
+  });
+}
+function renderTray(){
+  const n = state.sel.size, p = plan();
+  $('#count').innerHTML = n ? `<b>${n}</b> ${n === 1 ? 'series' : 'series'} selected` + (p.length > 1 ? ` · ${p.length} units` : '') : 'Nothing selected';
+  $('#reviewbtn').disabled = !n; $('#clearsel').disabled = !n;
+  $('#reviewbtn').setAttribute('aria-expanded', String(state.reviewOpen && n > 0));
+  $('#selmsg').textContent = state.note;
+  const addb = $('#addbtn'); addb.disabled = !n; addb.textContent = n ? `Add ${n} ${n === 1 ? 'series' : 'series'}` : 'Add';
+  const sel = $('#target');
+  const multi = p.length > 1;
+  sel.innerHTML = `<option value="unit">Chart of its unit${multi ? 's' : ''}</option><option value="new">${multi ? 'A new chart per unit' : 'A new chart'}</option>`;
+  sel.value = state.target;
+  const rv = $('#review');
+  rv.hidden = !(state.reviewOpen && n > 0);
+  if (!rv.hidden) rv.innerHTML = p.map(g => `<li class="grp" role="presentation">${esc(g.unit)} → ${esc(g.target)} · ${g.keys.length}</li>` + g.keys.map(k => { const {s, t, x} = seriesOfKey(k); const st = isStale(x.ts);
+    return `<li class="it"><span>${esc(s.name)} · <b>${esc(t)}</b> <em>${st ? 'stale, ' : ''}${rel(x.ts)}</em></span><button type="button" data-act="unsel" data-k="${esc(k)}" aria-label="Remove ${esc(s.name + ' ' + t)} from selection">×</button></li>`; }).join('')).join('');
+}
+function renderCharts(){
+  const el = $('#chartarea');
+  el.innerHTML = '<p class="ph-title">Chart area (placeholder)</p>' + charts.map(c => `<div class="chart"><h3>${esc(c.name)} · ${esc(c.unit)}</h3>
+    <svg viewBox="0 0 300 46" preserveAspectRatio="none" aria-hidden="true"><polyline fill="none" stroke="#9a9ea5" stroke-width="2" points="0,34 40,28 80,31 120,18 160,22 200,10 240,16 300,8"/></svg>
+    ${c.items.length ? `<ul>${c.items.map(i => `<li>${esc(i)}</li>`).join('')}</ul>` : '<ul><li style="list-style:none;margin-left:-18px">no series yet</li></ul>'}</div>`).join('');
+}
+function doAdd(){
+  const p = plan(); if (!p.length) return;
+  const names = [];
+  p.forEach(g => {
+    let c = state.target === 'unit' ? charts.find(c => c.unit === g.unit) : null;
+    if (!c) { c = {name:'Chart ' + (charts.length + 1), unit:g.unit, items:[]}; charts.push(c); }
+    g.keys.forEach(k => { const {s, t} = seriesOfKey(k); c.items.push(`${s.name} · ${t}`); });
+    names.push(c.name);
+  });
+  const n = state.sel.size;
+  state.sel.clear(); state.note = ''; state.reviewOpen = false;
+  state.done = `Added ${plural(n,'series','series')} to ${[...new Set(names)].join(', ')}.`;
+  $('#done').innerHTML = `<p class="done" role="status">${esc(state.done)}</p>`;
+  setTimeout(() => { if ($('#done').textContent.trim() === state.done) $('#done').innerHTML = ''; }, 6000);
+  renderCharts(); renderBody(); renderTray();
+}
+
+/* ---------- omnibox ---------- */
+function sectionItems(sec, q, all){
+  const nq = norm(q.trim());
+  const have = new Set(state.chips.map(chipKey));
+  const toks = nq.split(/\s+/).filter(Boolean);
+  if (sec === 'st') {
+    if (!toks.length) return [];
+    return ALL.filter(s => !have.has('station:' + s.id)).map(s => {
+      const h = norm(`${s.name} ${s.code} ${s.stype} ${s.provider}`);
+      if (!toks.every(t => h.includes(t))) return null;
+      const code = norm(s.code), name = norm(s.name);
+      const score = code === nq ? 0 : code.startsWith(nq) ? 1 : name.startsWith(nq) ? 2 : name.includes(nq) ? 3 : 4;
+      return {s, score};
+    }).filter(Boolean).sort((a,b) => a.score - b.score || freshest(b.s) - freshest(a.s)).map(x => x.s);
+  }
+  if (sec === 'ms') {
+    const list = MLIST.filter(m => !have.has('measure:' + m.id));
+    const f = toks.length ? list.filter(m => { const h = norm(`${m.id} ${m.desc} ${m.unit}`); return toks.every(t => h.includes(t)); }) : list;
+    return f.sort((a,b) => (norm(a.id).startsWith(nq) ? 0 : 1) - (norm(b.id).startsWith(nq) ? 0 : 1) || b.n - a.n);
+  }
+  const list = TYPE_LIST.filter(t => !have.has('type:' + t.id));
+  const f = toks.length ? list.filter(t => toks.every(k => norm(t.id).includes(k))) : list;
+  return f.sort((a,b) => b.n - a.n);
+}
+const SEC = {st:'Stations', ms:'Measurements', ty:'Station types'};
+function renderDropdown(){
+  const dd = $('#dd'), q = $('#q');
+  state.opts = [];
+  if (!state.open) { dd.hidden = true; q.setAttribute('aria-expanded','false'); q.removeAttribute('aria-activedescendant'); return; }
+  dd.hidden = false; q.setAttribute('aria-expanded','true');
+  if (state.seeAll) { dd.innerHTML = seeAllHtml(); q.removeAttribute('aria-activedescendant'); return; }
+  const nq = norm(state.q.trim());
+  let html = '';
+  let any = false;
+  ['st','ms','ty'].forEach(sec => {
+    const items = sectionItems(sec, state.q);
+    if (!items.length) return;
+    any = true;
+    const shown = items.slice(0,5);
+    html += `<div role="group" aria-labelledby="sh-${sec}"><div class="sec-h" id="sh-${sec}">${SEC[sec]}${!nq && sec === 'st' ? '' : ''} <span>${items.length}${!nq ? ' to browse' : ''}</span></div>`;
+    shown.forEach(it => {
+      const idx = state.opts.length;
+      state.opts.push({type:'item', sec, it});
+      html += optHtml(sec, it, idx, nq);
+    });
+    const idx = state.opts.length;
+    state.opts.push({type:'seeall', sec});
+    html += `<div class="opt seeall" role="option" id="opt-${idx}" data-idx="${idx}" aria-selected="${state.active === idx}">See all ${items.length} ${SEC[sec].toLowerCase()}${nq ? '' : ''} →</div></div>`;
+  });
+  if (!any) html = `<div class="nores" role="status">${nq ? `No station, measurement or station type matches “${esc(state.q.trim())}”.` : 'Everything is already in your scope.'}<small>Try a station code (BZ4), a data type (NO2, free) or a station type (MeteoStation). Accents and capitals do not matter.</small></div>`;
+  dd.innerHTML = html;
+  if (state.active >= state.opts.length) state.active = state.opts.length - 1;
+  if (state.active >= 0) { q.setAttribute('aria-activedescendant', 'opt-' + state.active); const a = $('#opt-' + state.active); if (a && a.scrollIntoView) a.scrollIntoView({block:'nearest'}); }
+  else q.removeAttribute('aria-activedescendant');
+}
+function optHtml(sec, it, idx, nq){
+  const sel = state.active === idx;
+  if (sec === 'st') {
+    const fr = freshest(it), st = isStale(fr);
+    return `<div class="opt" role="option" id="opt-${idx}" data-idx="${idx}" aria-selected="${sel}"><div class="main"><div class="l1"><b>${hilite(it.name, nq)}</b> <span style="color:var(--muted)">(${hilite(it.code, nq)})</span></div><div class="l2">${esc(it.stype)} · ${esc(it.provider)}</div></div><div class="r${st ? ' stale' : ''}">${plural(Object.keys(it.series).length,'series','series')}<br>${st ? 'stale, ' : ''}${rel(fr)}</div></div>`;
+  }
+  if (sec === 'ms') return `<div class="opt" role="option" id="opt-${idx}" data-idx="${idx}" aria-selected="${sel}"><div class="main"><div class="l1"><b>${hilite(it.id, nq)}</b> <span style="color:var(--muted)">${esc(it.unit)}</span></div><div class="l2">${esc(it.desc)}</div></div><div class="r">${plural(it.n,'station')}</div></div>`;
+  return `<div class="opt" role="option" id="opt-${idx}" data-idx="${idx}" aria-selected="${sel}"><div class="main"><div class="l1"><b>${hilite(it.id, nq)}</b></div></div><div class="r">${plural(it.n,'station')}</div></div>`;
+}
+function seeAllHtml(){
+  const {sec, q} = state.seeAll;
+  const items = sectionItems(sec, q);
+  const CAPN = 60, shown = items.slice(0, CAPN);
+  const nq = norm(q.trim());
+  const rows = shown.map(it => {
+    const id = sec === 'st' ? it.id : it.id;
+    const l1 = sec === 'st' ? `<b>${esc(it.name)}</b> <span style="color:var(--muted)">(${esc(it.code)})</span>` : `<b>${esc(it.id)}</b>${sec === 'ms' ? ` <span style="color:var(--muted)">${esc(it.unit)}</span>` : ''}`;
+    const l2 = sec === 'st' ? `${esc(it.stype)} · ${esc(it.provider)}` : sec === 'ms' ? esc(it.desc) : '';
+    const r = sec === 'st' ? `${plural(Object.keys(it.series).length,'series','series')}` : plural(it.n,'station');
+    return `<label class="seeall-row"><input type="checkbox" data-act="seesel" data-id="${esc(id)}" ${state.seeSel.has(id) ? 'checked' : ''} style="width:16px;height:16px;accent-color:var(--green)"><span style="flex:1;min-width:0"><span style="display:block;font-size:14.5px">${l1}</span>${l2 ? `<span style="display:block;font-size:12px;color:var(--muted)">${l2}</span>` : ''}</span><span class="r" style="font-size:12px;color:var(--muted)">${r}</span></label>`;
+  }).join('');
+  const n = state.seeSel.size;
+  return `<div class="seeall-h"><button type="button" class="back" data-act="seeback">‹ Back</button><span class="t">${SEC[sec]}${nq ? ` matching “${esc(q.trim())}”` : ''} · ${items.length}</span></div>${rows}
+   <div class="seeall-foot"><button type="button" class="btn sm primary" data-act="seeadd" ${n ? '' : 'disabled'}>Add ${n} selected</button><button type="button" class="btn sm" data-act="seeall-group">Add all ${items.length} as one scope</button>${items.length > CAPN ? `<span class="note">Showing the first ${CAPN}; refine the search or add all as one scope.</span>` : ''}</div>`;
+}
+function openDd(){ state.open = true; renderDropdown(); }
+function closeDd(){ state.open = false; state.seeAll = null; state.seeSel.clear(); state.active = -1; renderDropdown(); }
+function commitOpt(o){
+  if (!o) return;
+  if (o.type === 'seeall') { state.seeAll = {sec:o.sec, q:state.q}; state.seeSel.clear(); renderDropdown(); return; }
+  if (o.sec === 'st') addChip(mkStationChip(o.it));
+  else if (o.sec === 'ms') addChip(mkMeasureChip(o.it.id));
+  else addChip(mkTypeChip(o.it.id));
+  state.q = ''; $('#q').value = ''; state.active = -1;
+  closeDd();
+  $('#q').focus();
+}
+function renderChips(){
+  $('#chips').innerHTML = state.chips.map((c,i) => `<span class="chip chip-${chipSvgKind(c)}" data-tip="${esc((c.kind === 'group' ? 'Group: ' : c.kind[0].toUpperCase() + c.kind.slice(1) + ': ') + c.label)}">${ICON[chipSvgKind(c)]}<span class="chip-l">${esc(c.label)}</span>${c.sub ? `<span class="chip-s">${esc(c.sub)}</span>` : ''}<button type="button" class="chip-x" data-act="rm" data-i="${i}" aria-label="Remove ${esc(c.label)}">×</button></span>`).join('');
+  $('#clearall').hidden = state.chips.length < 2;
+  $('#q').placeholder = state.chips.length ? 'Add another station, measurement or type' : 'Station, measurement or station type';
+}
+
+/* ---------- hash ---------- */
+function ser(c){
+  if (c.kind === 'station') return 's:' + encodeURIComponent(c.id);
+  if (c.kind === 'type') return 't:' + encodeURIComponent(c.id);
+  if (c.kind === 'measure') return 'm:' + encodeURIComponent(c.id);
+  return 'g' + c.sec + ':' + encodeURIComponent(c.q);
+}
+function syncHash(){
+  try { history.replaceState(null, '', state.chips.length ? '#scope=' + state.chips.map(ser).join(';') : location.pathname + location.search); } catch (e) { /* file:// previews may refuse */ }
+}
+function readHash(){
+  const m = /^#scope=(.*)$/.exec(location.hash); if (!m) return [];
+  return m[1].split(';').map(p => {
+    const i = p.indexOf(':'), k = p.slice(0,i), v = decodeURIComponent(p.slice(i+1));
+    if (k === 's' && BYID.has(v)) return mkStationChip(BYID.get(v));
+    if (k === 't' && STYPES[v]) return mkTypeChip(v);
+    if (k === 'm' && MEAS[v] && MSTATS[v]) return mkMeasureChip(v);
+    if (/^g(st|ms|ty)$/.test(k)) return mkGroupChip(k.slice(1), v);
+    return null;
+  }).filter(Boolean);
+}
+
+/* ---------- events ---------- */
+const panel = $('#panel'), q = $('#q'), dd = $('#dd'), body = $('#body');
+q.addEventListener('input', () => { state.q = q.value; state.seeAll = null; state.active = -1; state.open = true; renderDropdown(); });
+q.addEventListener('focus', () => { if (!state.open) openDd(); });
+$('#box').addEventListener('mousedown', e => { if (e.target === $('#box')) { e.preventDefault(); q.focus(); } });
+q.addEventListener('keydown', e => {
+  const n = state.opts.length;
+  if (e.key === 'ArrowDown') { e.preventDefault(); if (!state.open) { openDd(); return; } state.active = n ? (state.active + 1) % n : -1; renderDropdown(); }
+  else if (e.key === 'ArrowUp') { e.preventDefault(); if (!state.open) { openDd(); return; } state.active = n ? (state.active - 1 + n) % n : -1; renderDropdown(); }
+  else if (e.key === 'Enter') { if (state.open && !state.seeAll) { e.preventDefault(); commitOpt(state.opts[state.active >= 0 ? state.active : 0]); } }
+  else if (e.key === 'Escape') { if (state.open) { e.stopPropagation(); closeDd(); } }
+  else if (e.key === 'Backspace' && !q.value && state.chips.length) { removeChip(state.chips.length - 1); }
+});
+dd.addEventListener('mousedown', e => { if (!e.target.closest('input,button,select,label')) e.preventDefault(); });
+dd.addEventListener('click', e => {
+  const o = e.target.closest('.opt'); if (o) { commitOpt(state.opts[+o.dataset.idx]); return; }
+  const a = e.target.closest('[data-act]'); if (!a) return;
+  const act = a.dataset.act;
+  if (act === 'seeback') { state.seeAll = null; renderDropdown(); q.focus(); }
+  else if (act === 'seeadd') {
+    const {sec} = state.seeAll;
+    [...state.seeSel].forEach(id => addChip(sec === 'st' ? mkStationChip(BYID.get(id)) : sec === 'ms' ? mkMeasureChip(id) : mkTypeChip(id)));
+    state.q = ''; q.value = ''; closeDd(); q.focus();
+  } else if (act === 'seeall-group') {
+    addChip(mkGroupChip(state.seeAll.sec, state.seeAll.q)); state.q = ''; q.value = ''; closeDd(); q.focus();
+  }
+});
+dd.addEventListener('change', e => {
+  if (e.target.dataset.act === 'seesel') { const id = e.target.dataset.id; e.target.checked ? state.seeSel.add(id) : state.seeSel.delete(id); renderDropdown(); const el = dd.querySelector(`[data-id="${CSS.escape(id)}"]`); if (el) el.focus(); }
+});
+$('#omni').addEventListener('focusout', e => { if (!$('#omni').contains(e.relatedTarget)) closeDd(); });
+$('#omni').addEventListener('keydown', e => { if (e.key === 'Escape' && state.open) { e.stopPropagation(); closeDd(); q.focus(); } });
+document.addEventListener('click', e => { if (state.open && !e.composedPath().includes($('#omni'))) closeDd(); });
+$('#clearall').addEventListener('click', () => { setChips([]); q.focus(); });
+
+panel.addEventListener('click', e => {
+  const a = e.target.closest('[data-act]'); if (!a || dd.contains(a)) return;
+  const act = a.dataset.act;
+  if (act === 'rm') { removeChip(+a.dataset.i); q.focus(); }
+  else if (act === 'clearscope') { setChips([]); q.focus(); }
+  else if (act === 'addstation') addChip(mkStationChip(BYID.get(a.dataset.id)));
+  else if (act === 'addmeas') addChip(mkMeasureChip(a.dataset.id));
+  else if (act === 'addtype') addChip(mkTypeChip(a.dataset.id));
+  else if (act === 'only') {
+    const axis = a.dataset.axis, kept = state.chips.filter(c => c.axis !== axis);
+    kept.push(axis === 'rows' ? mkTypeChip(a.dataset.id) : mkMeasureChip(a.dataset.id));
+    setChips(kept);
+  }
+  else if (act === 'rowpage') { state.rowPage += +a.dataset.d; renderBody(); }
+  else if (act === 'colpage') { state.colPage += +a.dataset.d; renderBody(); }
+  else if (act === 'tri') {
+    const sc = state.scope; if (!sc || sc.kind !== 'ok') return;
+    const kind = a.dataset.kind;
+    const keys = kind === 'all' ? allKeys(sc) : kind === 'row' ? rowKeys(sc, BYID.get(a.dataset.id)) : colKeys(sc, a.dataset.t);
+    setKeys(keys, triState(keys) !== 'true');
+    renderBody(); renderTray();
+  }
+  else if (act === 'unsel') { state.sel.delete(a.dataset.k); state.note = ''; renderBody(); renderTray(); }
+});
+panel.addEventListener('change', e => {
+  const t = e.target;
+  if (t.dataset && t.dataset.act === 'cell') { setKeys([t.dataset.k], t.checked); renderBody(); renderTray(); }
+  else if (t.id === 'target') { state.target = t.value; renderTray(); }
+});
+$('#tray').addEventListener('click', e => {
+  const id = e.target.id;
+  if (id === 'reviewbtn') { state.reviewOpen = !state.reviewOpen; renderTray(); }
+  else if (id === 'clearsel') { state.sel.clear(); state.note = ''; state.reviewOpen = false; renderBody(); renderTray(); }
+  else if (id === 'addbtn') doAdd();
+  else if (e.target.dataset.act === 'unsel') { state.sel.delete(e.target.dataset.k); state.note = ''; if (!state.sel.size) state.reviewOpen = false; renderBody(); renderTray(); }
+});
+body.addEventListener('keydown', e => {
+  const dirs = {ArrowRight:[0,1], ArrowLeft:[0,-1], ArrowDown:[1,0], ArrowUp:[-1,0]};
+  const d = dirs[e.key]; const t = e.target.closest('[data-r]'); if (!d || !t) return;
+  let r = +t.dataset.r + d[0], c = +t.dataset.c + d[1];
+  for (let i = 0; i < 40 && r >= -1 && c >= -1 && r < 40 && c < 12; i++, r += d[0], c += d[1]) {
+    const el = body.querySelector(`[data-r="${r}"][data-c="${c}"]`);
+    if (el) { el.focus(); e.preventDefault(); return; }
+  }
+});
+panel.addEventListener('keydown', e => { if (e.key === 'Escape' && !state.open) { e.preventDefault(); } });
+$('.ph .x').addEventListener('click', () => { $('#done').innerHTML = '<p class="done" role="status">Close would collapse the drawer; the chart area takes the full width.</p>'; });
+
+/* tooltip */
+const tip = $('#tip');
+function showTip(el){ const t = el.getAttribute('data-tip'); if (!t) return; tip.textContent = t; tip.hidden = false; const r = el.getBoundingClientRect(); const tr = tip.getBoundingClientRect(); let x = r.left + r.width / 2 - tr.width / 2; x = Math.max(6, Math.min(innerWidth - tr.width - 6, x)); let y = r.bottom + 6; if (y + tr.height > innerHeight - 6) y = r.top - tr.height - 6; tip.style.left = x + 'px'; tip.style.top = y + 'px'; }
+function hideTip(){ tip.hidden = true; }
+document.addEventListener('mouseover', e => { const el = e.target.closest('[data-tip]'); el ? showTip(el) : hideTip(); });
+document.addEventListener('focusin', e => { const el = e.target.closest('[data-tip]') || (e.target.closest('td,th') && e.target.closest('td,th').matches('[data-tip]') ? e.target.closest('td,th') : null); el ? showTip(el) : hideTip(); });
+document.addEventListener('focusout', hideTip);
+document.addEventListener('scroll', hideTip, true);
+document.addEventListener('keydown', e => { if (e.key === 'Escape') hideTip(); });
+
+/* layout */
+new ResizeObserver(() => { const n = panel.clientWidth < 440; if (n !== state.narrow) { state.narrow = n; state.rowPage = 0; renderBody(); } }).observe(panel);
+document.querySelectorAll('[data-device]').forEach(b => b.addEventListener('click', () => {
+  $('#stagewrap').dataset.device = b.dataset.device;
+  document.querySelectorAll('[data-device]').forEach(x => x.setAttribute('aria-pressed', String(x === b)));
+}));
+
+/* demo shortcuts */
+const station = id => mkStationChip(BYID.get(id));
+const DEMOS = {
+  empty: () => setChips([]),
+  station: () => setChips([station('EnvironmentStation:BZ4')]),
+  a22: () => setChips([station('TrafficSensor:A22_KM_012-200')]),
+  typemeas: () => setChips([mkTypeChip('EnvironmentStation'), mkMeasureChip('NO2-Alphasense')]),
+  meteo: () => setChips([mkTypeChip('MeteoStation')]),
+  toomany: () => setChips([mkGroupChip('ms','temp')]),
+  noscope: () => setChips([mkTypeChip('ParkingStation'), mkMeasureChip('air-temperature')]),
+  nomatch: () => { setChips([]); state.q = 'zzq'; q.value = 'zzq'; q.focus(); openDd(); }
+};
+document.querySelectorAll('[data-demo]').forEach(b => b.addEventListener('click', () => { closeDd(); q.value = ''; state.q = ''; DEMOS[b.dataset.demo](); }));
+
+/* init */
+state.chips = readHash();
+renderCharts(); renderChips(); renderBody(); renderTray(); renderSentence(); renderDropdown();
+</script>
+</body>
+</html>
