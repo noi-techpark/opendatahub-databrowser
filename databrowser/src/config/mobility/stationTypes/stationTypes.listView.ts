@@ -22,7 +22,7 @@ export const stationTypesListView: ListViewConfig = {
     {
       title: 'Station coordinate',
       component: CellComponent.GeoDataCell,
-      class: 'w-48',
+      class: 'w-42.5',
       objectMapping: {
         latitude: 'scoordinate.y',
         longitude: 'scoordinate.x',

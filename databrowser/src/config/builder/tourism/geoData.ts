@@ -30,7 +30,7 @@ export const geoDataCategory = (): DetailElements => ({
 export const geoDataTableCell = (): PropertyConfig => ({
   title: 'Geo Data',
   component: CellComponent.GeoDataCell,
-  class: 'w-48',
+  class: 'w-42.5',
   objectMapping: {
     geoData: 'Geo',
   },

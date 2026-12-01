@@ -45,7 +45,7 @@ export const gpsDataCategory = (): DetailElements => ({
 export const gpsMapTableCell = (): PropertyConfig => ({
   title: 'Map',
   component: CellComponent.GeoDataCell,
-  class: 'w-48',
+  class: 'w-42.5',
   objectMapping: {
     latitude: 'GpsInfo.0.Latitude',
     longitude: 'GpsInfo.0.Longitude',
