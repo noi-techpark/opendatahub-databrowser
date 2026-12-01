@@ -21,7 +21,7 @@ export const PAGE_SIZE = 50;
 
 // The pages of the series of one data type, 1000 rows each. Sizes are of
 // the response the API sends, uncompressed (what the browser parses) and
-// gzipped (what it transfers), measured on 2026-12-01:
+// gzipped (what it transfers), as data.md of the design records them:
 // - with numbers or text a page holds the values: 300 to 420 KB
 //   uncompressed and 19 to 31 KB gzipped, all series of all but 13 data
 //   types;
@@ -34,7 +34,9 @@ export const PAGE_SIZE = 50;
 export const SERIES_PAGE_SIZE = 1000;
 
 // Rows read to tell the kind of a data type's values: a series may have no
-// value, so one row alone could read a JSON type as one of numbers
+// value, so one row alone could read a JSON type as one of numbers. A type
+// with no value in its first three rows still reads as not JSON, and lists
+// its series with their values
 const VALUE_KIND_ROWS = 3;
 
 /** The few values of a data type that tell their kind. */

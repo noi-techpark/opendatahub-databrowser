@@ -32,6 +32,7 @@ the way over to timeseries, and the page itself -->
     </ul>
     <TimeseriesHandoff :text="text" @go="emit('handoff')" />
     <button
+      ref="listAnyway"
       type="button"
       class="self-start text-sm text-green-500 underline"
       data-test="too-many-list"
@@ -46,9 +47,10 @@ the way over to timeseries, and the page itself -->
 
 <script setup lang="ts">
 import OptionButton from './OptionButton.vue';
-import { computed } from 'vue';
+import { computed, useTemplateRef } from 'vue';
 import { useI18n } from 'vue-i18n';
 import type { StationRow } from '../../timeseriesApi';
+import { useFocusHandoff } from './panelFocus';
 import TimeseriesHandoff from './TimeseriesHandoff.vue';
 
 const props = defineProps<{ text: string; loaded: readonly StationRow[] }>();
@@ -56,6 +58,9 @@ const props = defineProps<{ text: string; loaded: readonly StationRow[] }>();
 const emit = defineEmits<{ stype: [string]; handoff: []; list: [] }>();
 
 const { t } = useI18n();
+
+// Listing replaces this state, and the button with it
+useFocusHandoff(useTemplateRef<HTMLElement>('listAnyway'));
 
 const typeCounts = computed(() => {
   const counts = new Map<string, number>();

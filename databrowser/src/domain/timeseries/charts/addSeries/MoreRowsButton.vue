@@ -17,15 +17,10 @@ while it holds the focus, the focus stays in the panel -->
 </template>
 
 <script setup lang="ts">
-import { onBeforeUnmount, useTemplateRef } from 'vue';
-import { usePanelFocus } from './panelFocus';
+import { useTemplateRef } from 'vue';
+import { useFocusHandoff } from './panelFocus';
 
-const focusPanel = usePanelFocus();
 const button = useTemplateRef<HTMLButtonElement>('button');
 
-onBeforeUnmount(() => {
-  if (button.value != null && document.activeElement === button.value) {
-    focusPanel();
-  }
-});
+useFocusHandoff(button);
 </script>

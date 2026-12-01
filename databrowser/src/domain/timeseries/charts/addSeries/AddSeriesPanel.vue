@@ -267,12 +267,14 @@ const handoffToTimeseries = () =>
   });
 // A station opened to choose the parts of a JSON series goes back to the
 // data type it came from, at the place it was left
-let partsOrigin: { station: string; scrollTop: number } | undefined;
+let partsOrigin:
+  { station: string; series: string; scrollTop: number } | undefined;
 let tabJump: 'parts' | 'return' | undefined;
 
-const openStation = (station: StationTarget) => {
+const openStation = (station: StationTarget, series: string) => {
   partsOrigin = {
     station: stationTargetKey(station),
+    series,
     scrollTop: tabpanel.value?.scrollTop ?? 0,
   };
   tabJump = 'parts';
@@ -347,7 +349,8 @@ watch(
     const jump = tabJump;
     tabJump = undefined;
     if (tab !== oldTab) {
-      if (jump != null) await focusAfterJump(jump);
+      if (jump == null) partsOrigin = undefined;
+      else await focusAfterJump(jump);
       return;
     }
     if (drilled != null && oldDrilled == null) {
@@ -380,7 +383,7 @@ const focusAfterJump = async (jump: 'parts' | 'return') => {
     if (tabpanel.value != null) tabpanel.value.scrollTop = 0;
     await view.value?.focusEntry();
   } else {
-    await view.value?.focusEntry(undefined, { preventScroll: true });
+    await view.value?.focusEntry(origin.series, { preventScroll: true });
     tabpanel.value.scrollTop = origin.scrollTop;
   }
   keepFocusInPanel();

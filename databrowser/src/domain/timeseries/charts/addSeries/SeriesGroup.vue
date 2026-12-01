@@ -110,7 +110,7 @@ anew, so its steps start over -->
 </template>
 
 <script setup lang="ts">
-import { computed, ref, useId } from 'vue';
+import { computed, nextTick, ref, useId } from 'vue';
 import { useI18n } from 'vue-i18n';
 import ChevronRight from '@/components/svg/ChevronRight.vue';
 import GroupCheckbox from './GroupCheckbox.vue';
@@ -148,6 +148,27 @@ const fresh = computed(() => props.series.filter((s) => !s.freshness.stale));
 const stale = computed(() => props.series.filter((s) => s.freshness.stale));
 const freshRows = useRowSteps(fresh);
 const staleRows = useRowSteps(stale);
+
+defineExpose({
+  /**
+   * Mounts a series of the group, its stale part opened if it is stale, and
+   * focuses it. Says whether the group holds it.
+   */
+  reveal: async (key: string, options?: FocusOptions): Promise<boolean> => {
+    const freshAt = fresh.value.findIndex((s) => s.key === key);
+    if (freshAt >= 0) {
+      await freshRows.reveal(freshAt, options);
+      return true;
+    }
+    const staleAt = stale.value.findIndex((s) => s.key === key);
+    if (staleAt < 0) return false;
+    open.value = true;
+    staleOpen.value = true;
+    await nextTick();
+    await staleRows.reveal(staleAt, options);
+    return true;
+  },
+});
 
 const staleToggleText = computed(() =>
   staleOpen.value
