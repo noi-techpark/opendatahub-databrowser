@@ -22,7 +22,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
           :show-edit="editRecordSupported"
           :show-delete="deleteRecordSupported"
           :show-duplicate="addRecordSupported"
-          :show-push="isAuthenticated"
+          :can-push="canPushRow"
           :can-force-sync="canForceSyncRow"
           :row-actions="rowActions"
           @edit="edit"
@@ -139,8 +139,16 @@ const { addRecordSupported } = storeToRefs(useDatasetPermissionStore());
 const { distribution } = storeToRefs(useCatalogContextStore());
 const { navigation } = storeToRefs(useNavigationStore());
 
-const { recordLocation, edit, remove, duplicate, push, canForceSync, sync } =
-  useRecordActions();
+const {
+  recordLocation,
+  edit,
+  remove,
+  duplicate,
+  canPush,
+  push,
+  canForceSync,
+  sync,
+} = useRecordActions();
 
 const { view } = storeToRefs(useDatasetViewStore());
 const rowActionRegistry = useRowActionRegistry();
@@ -166,6 +174,8 @@ const auth = useAuth();
 const isAuthenticated = computed(() => auth.isAuthenticated);
 const canForceSyncRow = (row: RecordActionsData) =>
   isAuthenticated.value && canForceSync(row);
+const canPushRow = (row: RecordActionsData) =>
+  isAuthenticated.value && canPush(row);
 
 const { deleteDialog, onDelete, isDeleting, closeDeleteConfirmation } =
   useTableDelete(fullPath, refetch);
