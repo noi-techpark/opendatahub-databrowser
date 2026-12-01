@@ -125,6 +125,7 @@ charts on a desktop, a bottom sheet on a phone -->
           @filters="update({ filters: $event })"
           @station-filter="update({ stationFilter: $event })"
           @back="update({ dataType: undefined, stationFilter: undefined })"
+          @open-station="openStation"
         />
         <DataTypeListView
           v-else
@@ -191,6 +192,7 @@ import {
   stationTargetKey,
   type AddSeriesState,
   type AddSeriesTab,
+  type StationTarget,
 } from './addSeriesUrlState';
 import DataTypeListView from './DataTypeListView.vue';
 import DataTypeStationsView from './DataTypeStationsView.vue';
@@ -263,6 +265,10 @@ const handoffToTimeseries = () =>
     typeQuery: props.state.stationQuery,
     dataType: undefined,
   });
+const openStation = (station: StationTarget) => {
+  openedInOtherTab = true;
+  update({ tab: 'station', station });
+};
 const handoffToStations = () =>
   update({
     tab: 'station',
@@ -312,11 +318,21 @@ const keepFocusInPanel = () => {
 // heading, and the list's place is kept. A step back restores the place and
 // focuses the entry it opened; without a place kept, as after a deep link,
 // the focus scrolls the entry into view, or goes to the search when the entry
-// is not listed. A tab switch moves the focus itself
+// is not listed. A tab switch moves the focus itself, unless it opens a
+// station to choose the parts of a JSON series. The sources are apart, and the
+// drill-in a string, so any other change of the state, a filter or a search,
+// runs nothing here
+let openedInOtherTab = false;
 watch(
-  () => [props.state.tab, drilledOf(props.state)] as const,
+  [() => props.state.tab, () => drilledOf(props.state)],
   async ([tab, drilled], [oldTab, oldDrilled]) => {
-    if (tab !== oldTab) return;
+    if (tab !== oldTab) {
+      if (!openedInOtherTab) return;
+      openedInOtherTab = false;
+      await nextTick();
+      await view.value?.focusEntry();
+      return;
+    }
     if (drilled != null && oldDrilled == null) {
       props.session.keepPlace(tab, {
         key: drilled,

@@ -19,7 +19,7 @@ import {
 } from '../../timeseriesApi';
 import { latestStaleTime, retryTimeseries } from '../../useTimeseries';
 import type { StationTarget } from './addSeriesUrlState';
-import { seriesPageLimit, stationSeriesQuery } from './browseQuery';
+import { nextSeriesPage, stationSeriesQuery } from './browseQuery';
 import { dataTypeEntriesOf } from './dataTypes';
 import { seriesSourcesOf } from './seriesSources';
 
@@ -40,15 +40,20 @@ interface Page<T> {
   hasMore: boolean;
 }
 
+// What a page asks otherwise than its query
+interface PageChange {
+  limit?: number;
+  select?: readonly string[];
+}
+
 interface PageParam {
   offset: number;
-  // The query's own limit when unset
-  limit?: number;
+  change?: PageChange;
 }
 
 // Pages of one query read one after the other on request: the rows of every
-// page read so far, and whether the last was full. The size of each page may
-// follow what the pages before it held. Pages read are kept until the query
+// page read so far, and whether the last was full. The size and the fields of
+// a page may follow what the pages before it held. Pages read are kept until the query
 // is asked again explicitly: any refresh, on a timer, focus, mount or
 // reconnect, would read every page again, up to several hundred KB each
 const usePagedQuery = <Q extends { limit?: number }, T>(
@@ -58,7 +63,7 @@ const usePagedQuery = <Q extends { limit?: number }, T>(
     query: Q & { offset: number },
     signal: AbortSignal
   ) => Promise<Page<T>>,
-  nextLimit?: (read: readonly T[][]) => number
+  nextPage?: (read: readonly T[][]) => PageChange
 ) => {
   const key = computed(() => JSON.stringify(toValue(query) ?? null));
   const result = useInfiniteQuery({
@@ -72,8 +77,8 @@ const usePagedQuery = <Q extends { limit?: number }, T>(
       fetchPage(
         {
           ...(toValue(query) as Q),
+          ...pageParam.change,
           offset: pageParam.offset,
-          limit: pageParam.limit ?? toValue(query)?.limit,
         },
         signal
       ),
@@ -86,7 +91,7 @@ const usePagedQuery = <Q extends { limit?: number }, T>(
       const read = pages.map((p) => p.rows);
       return {
         offset: read.reduce((sum, rows) => sum + rows.length, 0),
-        limit: nextLimit?.(read),
+        change: nextPage?.(read),
       };
     },
     enabled: computed(() => toValue(query) != null),
@@ -99,6 +104,7 @@ const usePagedQuery = <Q extends { limit?: number }, T>(
   });
   return {
     key,
+    pages: computed(() => result.data.value?.pages.map((p) => p.rows) ?? []),
     rows: computed(() => result.data.value?.pages.flatMap((p) => p.rows) ?? []),
     pageCount: computed(() => result.data.value?.pages.length ?? 0),
     hasMore: computed(() => result.hasNextPage.value),
@@ -161,8 +167,8 @@ export const useStationSearch = (
 ) => usePagedQuery('stations', query, (q, signal) => fetchStations(q, signal));
 
 /**
- * The series of one data type, page by page: a first page small enough to
- * show at once whatever the values, then pages of the size their kind allows.
+ * The series of one data type, page by page: a first row that tells the kind
+ * of the values, then pages whose fields that kind decides.
  */
 export const useDataTypeStations = (
   query: MaybeRef<Omit<LatestQuery, 'offset'> | undefined>
@@ -171,7 +177,7 @@ export const useDataTypeStations = (
     'data-type-stations',
     query,
     (q, signal) => fetchLatest(q, signal),
-    seriesPageLimit
+    nextSeriesPage
   );
 
 /** Every series of one station. */

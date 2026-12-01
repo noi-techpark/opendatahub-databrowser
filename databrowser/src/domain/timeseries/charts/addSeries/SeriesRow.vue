@@ -6,7 +6,8 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 
 <!-- One series to tick: the slot names it, the right side gives its last value,
 when it came and the markers. A series already on a chart is shown ticked and
-locked; one that cannot be placed cannot be ticked -->
+locked; one that cannot be placed cannot be ticked. A JSON series listed whole
+offers to choose its parts in its station instead -->
 <template>
   <li
     class="border-b border-gray-250"
@@ -16,11 +17,13 @@ locked; one that cannot be placed cannot be ticked -->
     }"
     data-test="series-row"
   >
-    <label
+    <component
+      :is="series.partsInStation ? 'div' : 'label'"
       class="flex items-start gap-3 px-4 py-2"
       :class="selectable ? 'cursor-pointer hover:bg-gray-50' : 'cursor-default'"
     >
       <input
+        v-if="!series.partsInStation"
         type="checkbox"
         class="mt-0.5 size-5 shrink-0 cursor-pointer rounded-sm border-gray-600 text-green-500 disabled:cursor-default disabled:opacity-50"
         :checked="checked || shown"
@@ -32,7 +35,17 @@ locked; one that cannot be placed cannot be ticked -->
       <span
         class="flex max-w-[45%] shrink-0 flex-col items-end gap-0.5 text-right text-sm"
       >
+        <button
+          v-if="series.partsInStation"
+          type="button"
+          class="font-semibold text-green-500 underline"
+          data-test="series-row-parts"
+          @click="emit('parts')"
+        >
+          {{ t('timeseries.charts.add.chooseParts') }}
+        </button>
         <SeriesValue
+          v-else
           :value="series.info.value"
           :kind="series.info.kind"
           :unit="series.info.unit"
@@ -52,7 +65,7 @@ locked; one that cannot be placed cannot be ticked -->
           <StatusMarker v-if="!series.active" kind="inactive" />
         </span>
       </span>
-    </label>
+    </component>
   </li>
 </template>
 
@@ -71,7 +84,7 @@ const props = defineProps<{
   shown: boolean;
 }>();
 
-const emit = defineEmits<{ toggle: [on: boolean] }>();
+const emit = defineEmits<{ toggle: [on: boolean]; parts: [] }>();
 
 const { t } = useI18n();
 

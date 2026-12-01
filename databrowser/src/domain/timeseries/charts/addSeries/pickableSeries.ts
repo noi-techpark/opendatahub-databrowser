@@ -24,13 +24,18 @@ export interface PickableSeries {
   // The station's own flag; it says nothing about freshness
   active: boolean;
   freshness: Freshness;
+  // A JSON series listed whole, its parts chosen in its station
+  partsInStation: boolean;
+  // A leaf of a JSON value whose leaves were too many to list them all
+  leavesCut: boolean;
 }
 
 const pickable = (
   info: SeriesInfo,
   summary: SeriesSummary,
   source: SeriesSource | undefined,
-  now: number
+  now: number,
+  leavesCut = false
 ): PickableSeries => ({
   key: source == null ? info.key : chartKey(source.id, info.ref),
   info,
@@ -39,7 +44,17 @@ const pickable = (
   placed: source == null ? undefined : toPlaced(info, source.id),
   active: summary.stationActive !== false,
   freshness: freshnessOf(summary.validTime, now),
+  partsInStation: false,
+  leavesCut,
 });
+
+const sourceOf = (sources: readonly SeriesSource[], summary: SeriesSummary) =>
+  resolveSource(sources, {
+    stype: summary.ref.stype,
+    scode: summary.ref.scode,
+    sorigin: summary.origin,
+    sactive: summary.stationActive,
+  });
 
 /**
  * The series of latest rows, each with the distribution that holds it,
@@ -52,23 +67,40 @@ export const pickableSeriesOf = (
   now: number
 ): PickableSeries[] =>
   summaries.flatMap((summary) => {
-    const source = resolveSource(sources, {
-      stype: summary.ref.stype,
-      scode: summary.ref.scode,
-      sorigin: summary.origin,
-      sactive: summary.stationActive,
-    });
+    const source = sourceOf(sources, summary);
     const info = seriesInfo(summary.ref, summary);
     if (info.kind !== 'json') return [pickable(info, summary, source, now)];
-    return listLeaves([summary.value]).leaves.map((leaf) =>
+    const { leaves, truncated } = listLeaves([summary.value]);
+    return leaves.map((leaf) =>
       pickable(
         seriesInfo({ ...summary.ref, leaf: leaf.path }, summary),
         summary,
         source,
-        now
+        now,
+        truncated
       )
     );
   });
+
+/**
+ * The series of a data type whose values are JSON, one each, read without
+ * their values: none can be ticked, its parts are chosen in its station.
+ */
+export const wholeJsonSeriesOf = (
+  summaries: readonly SeriesSummary[],
+  sources: readonly SeriesSource[],
+  now: number
+): PickableSeries[] =>
+  summaries.map((summary) => ({
+    ...pickable(
+      seriesInfo(summary.ref, { ...summary, value: undefined }),
+      summary,
+      sourceOf(sources, summary),
+      now
+    ),
+    placed: undefined,
+    partsInStation: true,
+  }));
 
 /** Whether a series is on the charts already, named with or without its distribution. */
 export const isShown = (
