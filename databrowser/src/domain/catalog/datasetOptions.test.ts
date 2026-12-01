@@ -199,7 +199,7 @@ describe('searchDatasetOptions', () => {
   it('matches a dataset by its title and a distribution by its title or id', () => {
     const [byTitle] = searchDatasetOptions(options, 'cultur');
     expect(byTitle.dataset.id).toBe('museums');
-    expect([...byTitle.matched]).toEqual([]);
+    expect([...byTitle.matched]).toEqual(['museums.pois']);
     expect(byTitle.distributions).toEqual(byTitle.dataset.distributions);
 
     const [byId] = searchDatasetOptions(options, 'accommodation.ro');
@@ -208,5 +208,32 @@ describe('searchDatasetOptions', () => {
       'accommodation.rooms',
     ]);
     expect(searchDatasetOptions(options, 'nothing')).toEqual([]);
+  });
+
+  it('finds every word of a search, each in the dataset, the distribution or its provider', () => {
+    const withProvider = buildDatasetOptions(
+      [dataset('air', 'Air quality')],
+      [
+        {
+          ...distribution('air.a22', 'air', content('Accommodation')),
+          providers: [{ name: 'A22', closed: false }],
+        },
+        {
+          ...distribution('air.appa', 'air', content('Accommodation')),
+          providers: [{ name: 'APPA Bolzano', closed: false }],
+        },
+      ],
+      [],
+      'en',
+      'databrowser',
+      registry
+    );
+    const [found] = searchDatasetOptions(withProvider, 'air a22');
+    expect([...found.matched]).toEqual(['air.a22']);
+    expect(searchDatasetOptions(withProvider, 'air trento')).toEqual([]);
+  });
+
+  it('carries the categories of each dataset', () => {
+    expect(options.map((o) => o.categories)).toEqual([[], []]);
   });
 });

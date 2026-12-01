@@ -8,7 +8,7 @@ import { ViewRegistry } from '../datasets/config/registry/types';
 import { resolveViewer } from './viewerLookup';
 import { ViewerResolution } from './viewerContract';
 import { pickLocalized } from './localized';
-import { matchesTerm, normalizeTerm } from '@/components/utils/searchTerm';
+import { matchesWords, searchWords } from '@/components/utils/searchTerm';
 import { toolsForDistribution } from './toolLinks';
 import { CatalogTool, DatasetSummary, DistributionSummary } from './types';
 
@@ -28,6 +28,8 @@ export interface DistributionOption {
 export interface DatasetOption {
   id: string;
   title: string;
+  // The fixed categories of the catalog the dataset is in
+  categories: string[];
   distributions: DistributionOption[];
   openable: DistributionOption[];
 }
@@ -88,6 +90,9 @@ export const buildDatasetOptions = (
       pickLocalized(dataset.detail, language)?.title ?? dataset.id,
     ])
   );
+  const categoriesOf = new Map(
+    datasets.map((dataset) => [dataset.id, dataset.categories])
+  );
 
   const byDataset = Map.groupBy(
     distributions.filter(({ lifecycle }) => lifecycle !== 'retired'),
@@ -115,6 +120,7 @@ export const buildDatasetOptions = (
       return {
         id,
         title: titles.get(id) ?? id,
+        categories: categoriesOf.get(id) ?? [],
         distributions: options,
         openable,
       };
@@ -125,23 +131,28 @@ export const buildDatasetOptions = (
 
 export interface DatasetMatch {
   dataset: DatasetOption;
-  // The distributions to list: all of them, or only those the term found when
-  // the dataset's own title does not hold it
+  // The distributions to list: all of them, or only those the search found
+  // when the dataset's own title does not hold it
   distributions: DistributionOption[];
-  // The distributions whose title or id holds the term, empty without a term
+  // The distributions the search found, empty without a search
   matched: ReadonlySet<string>;
 }
 
+const providersOf = (option: DistributionOption) =>
+  option.summary.providers.map(({ name }) => name);
+
 /**
- * The datasets whose title, or whose distributions' titles or ids, hold the
- * term; all of them for an empty term.
+ * The datasets whose title, or whose distributions, hold every word of the
+ * search; all of them for a blank one. A distribution holds a word in its
+ * title, its id, a provider's name or its dataset's title, so "air a22"
+ * finds the air quality distribution of A22.
  */
 export const searchDatasetOptions = (
   options: DatasetOption[],
   rawTerm: string
 ): DatasetMatch[] => {
-  const term = normalizeTerm(rawTerm);
-  if (term === '') {
+  const words = searchWords(rawTerm);
+  if (words.length === 0) {
     return options.map((dataset) => ({
       dataset,
       distributions: dataset.distributions,
@@ -149,11 +160,17 @@ export const searchDatasetOptions = (
     }));
   }
   return options.flatMap((dataset) => {
-    const found = dataset.distributions.filter(({ id, title }) =>
-      matchesTerm(term, title, id)
+    const found = dataset.distributions.filter((option) =>
+      matchesWords(
+        words,
+        dataset.title,
+        option.title,
+        option.id,
+        ...providersOf(option)
+      )
     );
-    const titled = matchesTerm(term, dataset.title);
-    return found.length > 0 || titled
+    const titled = matchesWords(words, dataset.title);
+    return found.length > 0
       ? [
           {
             dataset,

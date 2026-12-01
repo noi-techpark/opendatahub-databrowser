@@ -694,12 +694,23 @@
       "loading": "Loading datasets",
       "error": "The dataset list could not be loaded from the catalog",
       "distributionsOf": "Distributions of {dataset}",
-      "back": "All datasets",
       "deprecated": "deprecated",
       "noView": "No databrowser view",
       "notSupportedYet": "Not supported yet",
       "openIn": "Open in {tool}",
-      "openInCatalog": "Open in the catalog"
+      "openInCatalog": "Open in the catalog",
+      "placeholder": "Search datasets, providers or ids",
+      "nowShowing": "Now showing",
+      "recent": "Recent",
+      "expandAll": "Expand all",
+      "collapseAll": "Collapse all",
+      "countOf": "{count} of {total}",
+      "datasetCount": "no dataset | 1 dataset | {count} datasets",
+      "nature": {
+        "realtime": "Realtime",
+        "static": "Static",
+        "archive": "Archive"
+      }
     },
     "view": {
       "label": "View",
@@ -747,9 +758,39 @@
       "remove": "Remove the area filter",
       "hint": "Only records inside this area are shown"
     },
-    "pick": {
-      "title": "No distribution chosen yet",
-      "hint": "Pick a distribution below to see its records as a table. Search by a dataset, a distribution or its id."
+    "choose": {
+      "title": "Choose data",
+      "hint": "No data chosen yet. Pick a distribution of a dataset to show it as a table.",
+      "placeholder": "Search by name, provider or id",
+      "submit": "Search",
+      "activeFilters": "Active filters",
+      "clearAll": "Clear all",
+      "removeFilter": "Remove filter",
+      "filters": "Filters",
+      "showResults": "Show results",
+      "recent": "Recent",
+      "byCategory": "Browse by category",
+      "empty": "No dataset matches the search and the filters.",
+      "pickHint": "Pick a distribution to show it as a table.",
+      "showInTable": "Show in table",
+      "showAll": "Show all {count}",
+      "distributionsOf": "Distributions of {dataset}",
+      "distributions": "no distribution | 1 distribution | {count} distributions",
+      "facet": {
+        "category": "Category",
+        "nature": "Data type",
+        "format": "Format",
+        "provider": "Provider"
+      },
+      "format": {
+        "opendatahub-timeseries": "Open Data Hub time series",
+        "opendatahub-content": "Open Data Hub content",
+        "gtfs": "GTFS",
+        "gtfs-rt": "GTFS-RT",
+        "siri": "SIRI",
+        "netex": "NeTEx",
+        "gbfs": "GBFS"
+      }
     }
   },
   "timeseries": {

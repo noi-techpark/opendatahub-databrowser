@@ -14,6 +14,7 @@ import { ViewRegistry } from '../../datasets/config/registry/types';
 import { DatasetConfig } from '../../datasets/config/types';
 import { buildDatasetOptions } from '../datasetOptions';
 import { DatasetSummary, DistributionSummary } from '../types';
+import { CatalogPage } from '../routeNames';
 import DatasetPicker from './DatasetPicker.vue';
 
 const config = {} as DatasetConfig;
@@ -88,6 +89,12 @@ const options = buildDatasetOptions(
   registry
 );
 
+// Opening a distribution reads it ahead for its page
+vi.mock('../catalogApi', async (importOriginal) => ({
+  ...(await importOriginal<object>()),
+  fetchDistribution: vi.fn(() => new Promise(() => {})),
+}));
+
 vi.mock('../useDatasetOptions', () => ({
   useDatasetOptions: () => ({
     options: ref(options),
@@ -129,23 +136,49 @@ const mountPicker = (props: Record<string, string> = {}) =>
         createI18n({ legacy: false, locale: 'en', messages: { en } }),
         createRouter({
           history: createMemoryHistory(),
-          routes: [{ path: '/', component: {} }],
+          routes: [
+            { path: '/', component: {} },
+            {
+              path: '/catalog/distributions/:distributionId',
+              name: CatalogPage.TABLE,
+              component: {},
+            },
+          ],
         }),
       ],
     },
   });
 
-it('opens with the current distribution shown, highlighted and scrolled to', async () => {
+const search = async (picker: ReturnType<typeof mountPicker>, term: string) => {
+  await picker.get('[data-test=dataset-picker-search]').setValue(term);
+  await flushPromises();
+};
+
+const key = async (picker: ReturnType<typeof mountPicker>, name: string) => {
+  await picker.get('[data-test=dataset-picker-search]').trigger('keydown', {
+    key: name,
+  });
+  await flushPromises();
+};
+
+const activeText = (picker: ReturnType<typeof mountPicker>) => {
+  const id = picker
+    .get('[data-test=dataset-picker-search]')
+    .attributes('aria-activedescendant');
+  return id == null ? undefined : document.getElementById(id)?.textContent;
+};
+
+beforeEach(() => localStorage.clear());
+
+it('pins the current distribution on top, opens its dataset and scrolls to it', async () => {
   const picker = mountPicker({
     currentDatasetId: 'accommodation',
     currentDistributionId: 'accommodation.rooms',
   });
   await flushPromises();
-
-  const current = picker.get(
-    '[data-test="distribution-option-accommodation.rooms"]'
-  );
-  expect(current.attributes('aria-current')).toBe('true');
+  const pinned = picker.get('[data-test=picker-current]');
+  expect(pinned.text()).toContain('Now showing');
+  expect(pinned.text()).toContain('accommodation.rooms');
   expect(
     picker
       .get('[data-test=dataset-option-accommodation]')
@@ -153,59 +186,146 @@ it('opens with the current distribution shown, highlighted and scrolled to', asy
   ).toBe('true');
   expect(
     picker.get<HTMLElement>('[data-test=dataset-picker-list]').element.scrollTop
-  ).toBe(470);
+  ).toBe(440);
+  // Pinned again while searching
+  await search(picker, 'zebra');
+  expect(picker.find('[data-test=picker-current]').exists()).toBe(true);
 });
 
-it('expands a dataset in place, marks it and scrolls its group to the top', async () => {
+it('marks the found parts of a title and an id, bold and underlined, never a fill', async () => {
   const picker = mountPicker();
-  const group = picker.get('[data-test=dataset-option-zebra]');
-  expect(group.attributes('aria-expanded')).toBe('false');
-
-  const item = group.element.closest('li')!;
-  item.getBoundingClientRect = () =>
-    ({ top: 350, height: 60, bottom: 410 }) as DOMRect;
-  await group.trigger('click');
-  await flushPromises();
-
-  expect(group.attributes('aria-expanded')).toBe('true');
+  await search(picker, 'zebra.net');
   expect(
-    picker.find('[data-test="distribution-option-zebra.gtfs"]').exists()
-  ).toBe(true);
-  expect(
-    picker.get<HTMLElement>('[data-test=dataset-picker-list]').element.scrollTop
-  ).toBe(350);
-  expect(group.classes()).toContain('bg-green-400/10');
-});
-
-it('finds a distribution by its id and shows its dataset expanded with the match marked', async () => {
-  const picker = mountPicker();
-  await picker.get('[data-test=dataset-picker-search]').setValue('zebra.net');
-  await flushPromises();
-
-  const items = picker.findAll('[data-test^="dataset-item-"]');
-  expect(items.map((item) => item.attributes('data-test'))).toEqual([
-    'dataset-item-zebra',
+    picker
+      .findAll('[data-test^="dataset-item-"]')
+      .map((i) => i.attributes('data-test'))
+  ).toEqual(['dataset-item-zebra']);
+  const netex = picker.get('[data-test="distribution-option-zebra.netex"]');
+  // Its title and its id
+  expect(netex.findAll('[data-test=highlight]').map((m) => m.text())).toEqual([
+    'zebra.net',
+    'zebra.net',
   ]);
-  expect(
-    picker.get('[data-test="distribution-option-zebra.netex"]').classes()
-  ).toContain('bg-green-400/25');
+  expect(netex.get('[data-test=highlight]').classes()).toEqual(
+    expect.arrayContaining(['font-bold', 'underline', 'bg-transparent'])
+  );
+  expect(netex.classes().some((c) => c.startsWith('bg-green'))).toBe(false);
   expect(
     picker.find('[data-test="distribution-option-zebra.gtfs"]').exists()
   ).toBe(false);
+  expect(picker.get('[data-test=picker-group-count]').text()).toBe('1 of 2');
 });
 
-it('finds a distribution by a part of its title', async () => {
+it('finds a distribution by every word of a search', async () => {
   const picker = mountPicker();
-  await picker.get('[data-test=dataset-picker-search]').setValue('rooms');
-  await flushPromises();
-
-  expect(picker.find('[data-test=dataset-option-accommodation]').exists()).toBe(
-    true
-  );
-  expect(picker.find('[data-test=dataset-option-zebra]').exists()).toBe(false);
+  await search(picker, 'accommodation rooms');
   expect(
     picker
       .find('[data-test="distribution-option-accommodation.rooms"]')
       .exists()
   ).toBe(true);
+  expect(
+    picker.find('[data-test="distribution-option-accommodation.all"]').exists()
+  ).toBe(false);
+});
+
+it('folds and unfolds a group while searching', async () => {
+  const picker = mountPicker();
+  await search(picker, 'a');
+  const group = () => picker.get('[data-test=dataset-option-accommodation]');
+  expect(group().attributes('aria-expanded')).toBe('true');
+  await group().trigger('click');
+  expect(group().attributes('aria-expanded')).toBe('false');
+  expect(
+    picker
+      .find('[data-test="distribution-option-accommodation.rooms"]')
+      .exists()
+  ).toBe(false);
+  await picker.get('[data-test=picker-expand-all]').trigger('click');
+  expect(group().attributes('aria-expanded')).toBe('true');
+  await picker.get('[data-test=picker-collapse-all]').trigger('click');
+  expect(picker.findAll('[aria-expanded="true"][role=treeitem]')).toHaveLength(
+    0
+  );
+});
+
+it('lists the recent picks before a search, the current one apart', async () => {
+  localStorage.setItem(
+    'databrowser.recentDistributions',
+    JSON.stringify(['zebra.gtfs', 'accommodation.rooms', 'museums.pois'])
+  );
+  const picker = mountPicker({
+    currentDatasetId: 'accommodation',
+    currentDistributionId: 'accommodation.rooms',
+  });
+  await flushPromises();
+  const recent = picker.get('[data-test=picker-recent]');
+  expect(
+    recent
+      .findAll('[data-test^="distribution-option-"]')
+      .map((r) => r.attributes('data-test'))
+  ).toEqual([
+    'distribution-option-zebra.gtfs',
+    'distribution-option-museums.pois',
+  ]);
+  await search(picker, 'zebra');
+  expect(picker.find('[data-test=picker-recent]').exists()).toBe(false);
+});
+
+it('remembers a distribution opened as a recent pick', async () => {
+  const picker = mountPicker();
+  await picker.get('[data-test=dataset-option-zebra]').trigger('click');
+  await picker
+    .get('[data-test="distribution-option-zebra.netex"]')
+    .trigger('click');
+  expect(
+    JSON.parse(localStorage.getItem('databrowser.recentDistributions') ?? '[]')
+  ).toEqual(['zebra.netex']);
+  expect(picker.emitted('opened')).toEqual([['zebra.netex']]);
+});
+
+it('moves through the tree with the arrows, folds with Right and Left, opens with Enter', async () => {
+  const picker = mountPicker();
+  await flushPromises();
+  await key(picker, 'ArrowDown');
+  expect(activeText(picker)).toContain('Accommodation');
+  await key(picker, 'ArrowRight');
+  expect(
+    picker
+      .get('[data-test=dataset-option-accommodation]')
+      .attributes('aria-expanded')
+  ).toBe('true');
+  await key(picker, 'ArrowRight');
+  expect(activeText(picker)).toContain('accommodation.all');
+  await key(picker, 'ArrowLeft');
+  expect(activeText(picker)).toContain('Accommodation');
+  await key(picker, 'ArrowLeft');
+  expect(
+    picker
+      .get('[data-test=dataset-option-accommodation]')
+      .attributes('aria-expanded')
+  ).toBe('false');
+  await key(picker, 'ArrowRight');
+  await key(picker, 'ArrowDown');
+  await key(picker, 'Enter');
+  expect(picker.emitted('opened')).toEqual([['accommodation.all']]);
+});
+
+it('empties a search on Escape, and lets Escape close the selector from an empty one', async () => {
+  const picker = mountPicker();
+  await search(picker, 'zebra');
+  const escape = new KeyboardEvent('keydown', { key: 'Escape', bubbles: true });
+  let reachedOutside = false;
+  document.body.addEventListener('keydown', () => (reachedOutside = true), {
+    once: true,
+  });
+  picker.get('[data-test=dataset-picker-search]').element.dispatchEvent(escape);
+  await flushPromises();
+  expect(
+    (
+      picker.get('[data-test=dataset-picker-search]')
+        .element as HTMLInputElement
+    ).value
+  ).toBe('');
+  expect(reachedOutside).toBe(false);
 });
