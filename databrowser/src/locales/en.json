@@ -182,7 +182,7 @@
     },
     "header": {
       "addRecord": "Add a record",
-      "attributes": "Attributes",
+      "attributes": "Columns",
       "filters": "Filters",
       "actions": {
         "title": "Actions",
@@ -440,7 +440,7 @@
     },
     "toolBox": {
       "attributes": {
-        "panelName": "Attributes"
+        "panelName": "Columns"
       },
       "exportDatasets": {
         "apiDatasets": {
