@@ -94,7 +94,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
         t('timeseries.charts.picker.selected', { count: ticked.size })
       }}</span>
       <ButtonCustom
-        class="ml-auto px-4"
+        class="ml-auto px-4 py-2"
         :size="Size.xs"
         :disabled="ticked.size === 0"
         data-test="charts-picker-add"
