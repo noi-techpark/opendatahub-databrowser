@@ -12,7 +12,11 @@ import {
   decodeChartsState,
   encodeChartsState,
 } from '../chartsUrlState';
-import { decodePicker, encodePicker, PickerState } from './pickerUrlState';
+import {
+  AddSeriesState,
+  decodeAddSeries,
+  encodeAddSeries,
+} from './addSeries/addSeriesUrlState';
 
 const VALUE_ROW_KEY = 'vr';
 
@@ -23,13 +27,13 @@ const sameState = (a: ChartsState, b: ChartsState) =>
 
 export interface ChartsWrite {
   state?: ChartsState;
-  picker?: PickerState | null;
+  addSeries?: AddSeriesState | null;
   sent?: number;
   valueRow?: boolean;
 }
 
 /**
- * The address of the charts page: its state, the picker, the line of values
+ * The address of the charts page: its state, the Add series panel, the line of values
  * and the cursor, read from the query and written back. The cursor moves
  * without redrawing, and reaches the address debounced.
  */
@@ -37,15 +41,15 @@ export const useChartsUrl = () => {
   const route = useRoute();
   const router = useRouter();
 
-  // The charts and the picker keep their value while only the cursor moves
+  // The charts and the panel keep their value while only the cursor moves
   // in the address, so a cursor write redraws nothing
   const state = computed<ChartsState>((previous) => {
     const next = decodeChartsState({ ...route.query, x: undefined });
     return previous != null && sameState(previous, next) ? previous : next;
   });
   const urlCursor = computed(() => decodeChartsState(route.query).cursor);
-  const picker = computed<PickerState | undefined>((previous) => {
-    const next = decodePicker(route.query);
+  const addSeriesState = computed<AddSeriesState | undefined>((previous) => {
+    const next = decodeAddSeries(route.query);
     return JSON.stringify(previous) === JSON.stringify(next) ? previous : next;
   });
 
@@ -61,8 +65,10 @@ export const useChartsUrl = () => {
         cursor: cursor.value,
         ...(next.state ?? state.value),
       }),
-      ...encodePicker(
-        next.picker === undefined ? picker.value : (next.picker ?? undefined)
+      ...encodeAddSeries(
+        next.addSeries === undefined
+          ? addSeriesState.value
+          : (next.addSeries ?? undefined)
       ),
       ...sentQuery(next.sent ?? 0),
       ...((next.valueRow ?? valueRow.value) ? { [VALUE_ROW_KEY]: '1' } : {}),
@@ -88,7 +94,7 @@ export const useChartsUrl = () => {
 
   return {
     state,
-    picker,
+    addSeriesState,
     valueRow,
     sent: computed(() => decodeSent(route.query)),
     write,

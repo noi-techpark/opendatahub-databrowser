@@ -12,13 +12,14 @@ import {
   placeSeries,
   PlacementTarget,
   removePanel,
+  UnitOf,
   removeSeries,
   shiftPanel,
 } from '../placement';
 import { presetsFor, RangeSelection } from '../ranges';
 import { errorReason } from '../timeseriesErrors';
 import { panelViews, railCards, type ChartsModel } from './chartsPanels';
-import { PickerState } from './pickerUrlState';
+import type { AddSeriesState } from './addSeries/addSeriesUrlState';
 import { useChartsRange } from './useChartsRange';
 import { useChartsSeries } from './useChartsSeries';
 import { useChartsUrl } from './useChartsUrl';
@@ -29,7 +30,7 @@ import { useChartsUrl } from './useChartsUrl';
  */
 export const useChartsPage = () => {
   const { t } = useI18n();
-  const { state, picker, valueRow, sent, write } = useChartsUrl();
+  const { state, addSeriesState, valueRow, sent, write } = useChartsUrl();
   const range = useChartsRange(computed(() => state.value.range));
   const series = useChartsSeries(state, range.range);
 
@@ -43,7 +44,7 @@ export const useChartsPage = () => {
     errorText: (err) => t(`timeseries.errors.${errorReason(err)}`),
   }));
 
-  const unitOf = (key: string) => {
+  const unitOf: UnitOf = (key) => {
     const info = series.infos.value.get(key);
     return info?.kind === 'number' ? info.unit : undefined;
   };
@@ -53,7 +54,8 @@ export const useChartsPage = () => {
 
   return {
     state,
-    picker,
+    addSeriesState,
+    unitOf,
     range: range.range,
     selection: range.selection,
     clamped: range.clamped,
@@ -93,6 +95,7 @@ export const useChartsPage = () => {
     removePanel: (id: string) => setPanels(removePanel(state.value.panels, id)),
     shiftPanel: (id: string, by: -1 | 1) =>
       setPanels(shiftPanel(state.value.panels, id, by)),
-    setPicker: (next: PickerState | null) => write({ picker: next }, true),
+    setAddSeries: (next: AddSeriesState | null) =>
+      write({ addSeries: next }, true),
   };
 };

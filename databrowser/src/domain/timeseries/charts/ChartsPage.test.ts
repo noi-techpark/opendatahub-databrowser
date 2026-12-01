@@ -13,7 +13,7 @@ import {
 import { http } from '../../../pages/__fixtures__/recordedHttp';
 import { ChartsPageName, chartsLocation } from '../chartsRoute';
 import { decodeChartsState, encodeChartsState } from '../chartsUrlState';
-import { decodePicker } from './pickerUrlState';
+import { decodeAddSeries, emptyAddSeries } from './addSeries/addSeriesUrlState';
 import { resolvePreset } from '../ranges';
 import { chartKey } from '../chartKey';
 import { seriesKey } from '../seriesKey';
@@ -246,38 +246,71 @@ describe('the charts page', () => {
     expect(w.find('[data-test="charts-clamped"]').text()).toContain('5 days');
   });
 
-  it('opens the picker from the address and keeps it there', async () => {
+  it('opens Add series from the address, an older link included, and keeps it there', async () => {
     const w = await openPage(
-      `${chartsUrl([{ id: 'a', keys: [occupied] }])}&tb=add&a.d=parking-stations.latest&a.to=new`
+      `${chartsUrl([{ id: 'a', keys: [occupied] }])}&tb=add&a.d=parking-stations.latest&a.to=new&a.o=50`
     );
-    await settle((w) => w.find('[data-test="charts-picker"]').exists());
-    expect(decodePicker(router.currentRoute.value.query)).toEqual({
-      distribution: 'parking-stations.latest',
-      activeOnly: false,
+    await settle((w) => w.find('[data-test="add-series"]').exists());
+    expect(decodeAddSeries(router.currentRoute.value.query)).toEqual({
+      ...emptyAddSeries(),
+      filters: {
+        ...emptyAddSeries().filters,
+        distributions: ['parking-stations.latest'],
+      },
       target: 'new',
-      offset: 0,
     });
     expect(document.activeElement).toBe(
-      w.find('[data-test="charts-picker"]').element
+      w.find('[data-test="add-series"]').element
     );
-    await w.find('[data-test="charts-picker"]').trigger('keydown', {
+    await w.find('[data-test="add-series"]').trigger('keydown', {
       key: 'Escape',
     });
-    await settle((w) => !w.find('[data-test="charts-picker"]').exists());
-    expect(decodePicker(router.currentRoute.value.query)).toBeUndefined();
+    await settle((w) => !w.find('[data-test="add-series"]').exists());
+    expect(decodeAddSeries(router.currentRoute.value.query)).toBeUndefined();
   });
 
-  it('closes the picker with its close button', async () => {
-    const w = await openPage(
-      `${chartsUrl([{ id: 'a', keys: [occupied] }])}&tb=add`
-    );
-    await settle((w) => w.find('[data-test="charts-picker"]').exists());
-    await w.find('[data-test="charts-picker-close"]').trigger('click');
-    await settle((w) => !w.find('[data-test="charts-picker"]').exists());
-    expect(decodePicker(router.currentRoute.value.query)).toBeUndefined();
+  it('opens Add series with its button and closes it with its close button', async () => {
+    const w = await openPage(chartsUrl([{ id: 'a', keys: [occupied] }]));
+    await settle(ready);
+    await w.find('[data-test="charts-add-series"]').trigger('click');
+    await settle((w) => w.find('[data-test="add-series"]').exists());
+    expect(router.currentRoute.value.query.tb).toBe('add');
+    await w.find('[data-test="add-series-close"]').trigger('click');
+    await settle((w) => !w.find('[data-test="add-series"]').exists());
+    expect(decodeAddSeries(router.currentRoute.value.query)).toBeUndefined();
     expect(decodeChartsState(router.currentRoute.value.query).panels).toEqual([
       { id: 'a', keys: [occupied] },
     ]);
+  });
+
+  it('adds the series of a station opened in Add series from the address', async () => {
+    const w = await openPage('/charts?tb=add&a.s=ParkingStation:105');
+    await settle((w) => w.findAll('[data-test="series-row"]').length === 3);
+    expect(
+      w.find('[data-test="drill-crumb"] [aria-current="page"]').text()
+    ).toBe('P05 - Laurin (105)');
+
+    await w.find('[data-test="select-all"]').trigger('click');
+    await w.find('[data-test="tray-add"]').trigger('click');
+    await settle(
+      () => decodeChartsState(router.currentRoute.value.query).panels.length > 0
+    );
+    // The recorded series carry no unit, so they share one chart, in the
+    // order of the list: by data type label
+    const distribution = 'parking-stations.latest';
+    expect(decodeChartsState(router.currentRoute.value.query).panels).toEqual([
+      {
+        id: 'a',
+        keys: ['free', 'parking-forecast-rmse-30', 'occupied'].map((tname) =>
+          chartKey(distribution, ref(tname))
+        ),
+      },
+    ]);
+    // The panel stays open where it was, its series now on a chart
+    expect(decodeAddSeries(router.currentRoute.value.query)?.station).toEqual({
+      stype: 'ParkingStation',
+      scode: '105',
+    });
   });
 
   it('says it shows the first 16 of the series sent, until dismissed', async () => {

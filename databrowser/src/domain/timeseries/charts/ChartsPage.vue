@@ -41,7 +41,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
             :size="Size.sm"
             :disabled="keys.length >= MAX_SERIES"
             data-test="charts-add-series"
-            @click="openPicker"
+            @click="openAddSeries"
           >
             <IconAdd class="size-4" />
             {{ t('timeseries.charts.addSeries') }}
@@ -147,14 +147,15 @@ SPDX-License-Identifier: AGPL-3.0-or-later
         </div>
       </main>
 
-      <ChartsSeriesPicker
-        v-if="picker != null"
-        :picker="picker"
+      <AddSeriesPanel
+        v-if="addSeriesState != null"
+        :state="addSeriesState"
         :panels="state.panels"
         :shown="keys"
-        @update="setPicker"
+        :unit-of="unitOf"
+        @update="setAddSeries"
         @add="addSeries"
-        @close="setPicker(null)"
+        @close="setAddSeries(null)"
       />
     </div>
   </AppLayout>
@@ -175,7 +176,8 @@ import { MAX_PER_PANEL, MAX_SERIES } from '../chartsUrlState';
 import RangePicker from '../ui/RangePicker.vue';
 import ChartsPanel from './ChartsPanel.vue';
 import ChartsSeriesCard from './ChartsSeriesCard.vue';
-import ChartsSeriesPicker from './ChartsSeriesPicker.vue';
+import AddSeriesPanel from './addSeries/AddSeriesPanel.vue';
+import { emptyAddSeries } from './addSeries/addSeriesUrlState';
 import type { PanelView, RailCard } from './chartsPanels';
 import { useChartsPage } from './useChartsPage';
 
@@ -183,7 +185,8 @@ const { t } = useI18n();
 
 const {
   state,
-  picker,
+  addSeriesState,
+  unitOf,
   range,
   selection,
   clamped,
@@ -203,13 +206,13 @@ const {
   addPanel,
   removePanel,
   shiftPanel,
-  setPicker,
+  setAddSeries,
 } = useChartsPage();
 
 const railOpen = ref(false);
 
-const openPicker = () =>
-  setPicker({ activeOnly: false, target: 'auto', offset: 0, ...picker.value });
+const openAddSeries = () =>
+  setAddSeries(addSeriesState.value ?? emptyAddSeries());
 
 const moveTargetsOf = (card: RailCard) =>
   state.value.panels

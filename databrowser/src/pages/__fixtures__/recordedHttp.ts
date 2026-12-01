@@ -81,7 +81,11 @@ export const answerRecorded = (url: URL): unknown => {
   }
   if (path === '/v2/flat/ParkingStation/*/latest') {
     const where = url.searchParams.get('where');
-    return where === 'and(scode.eq."105")' || where === 'scode.in.("105")'
+    return [
+      'and(scode.eq."105")',
+      'scode.eq."105"',
+      'scode.in.("105")',
+    ].includes(where ?? '')
       ? fixture('parking-station-record.json')
       : fixture('parking-station-latest.json');
   }

@@ -807,24 +807,133 @@
         "title": "No series yet",
         "hint": "Add a time series from the list, or pick series in a timeseries distribution and send them here."
       },
-      "picker": {
+      "add": {
         "title": "Add series",
         "close": "Close",
-        "distribution": "Distribution",
-        "distributionSearch": "Search by title or id",
-        "noDistribution": "No distribution matches.",
-        "addTo": "Add to",
-        "toUnit": "The chart of its unit",
-        "toNew": "A new chart",
-        "search": "Station or data type",
-        "searchButton": "Search",
-        "activeOnly": "Active stations only",
-        "loading": "Loading series …",
-        "none": "No series match.",
-        "shown": "In the charts",
-        "selected": "{count} selected",
-        "add": "Add series",
-        "select": "Select {series}, {station}"
+        "tabs": "Start from",
+        "byStation": "By station",
+        "byTimeseries": "By timeseries",
+        "back": "Back to {level}",
+        "breadcrumb": "Where you are",
+        "loading": "Loading …",
+        "showMore": "Show {count} more",
+        "stationSearch": "Search by station name or code",
+        "typeSearch": "Search by timeseries name or description",
+        "stationFilter": "Filter these stations by name or code",
+        "start": {
+          "title": "Pick a station, or narrow first",
+          "hint": "Type at least two characters of a station's name or code, or start from a station type.",
+          "stationTypes": "Station type"
+        },
+        "stations": {
+          "loaded": "{count} stations loaded, more exist",
+          "match": "no station matches | 1 station matches “{q}” | {count} stations match “{q}”",
+          "listed": "no station | 1 station | {count} stations"
+        },
+        "tooMany": {
+          "title": "More than {count} stations match “{q}”",
+          "hint": "That is too many to read through. Narrow it down, or refine the search.",
+          "byType": "Narrow by station type, counted in the first {count}",
+          "listAnyway": "List the first {count} anyway"
+        },
+        "handoff": {
+          "label": "Or go by timeseries",
+          "hint": "“{q}” also names timeseries. Pick the timeseries once, then choose its stations.",
+          "button": "Search timeseries for “{q}” ({count})",
+          "toStations": "Search stations for “{q}”"
+        },
+        "noResult": {
+          "stations": "No station matches “{q}”.",
+          "stationsFiltered": "No station matches “{q}” with these filters.",
+          "listFiltered": "No station is listed with these filters.",
+          "types": "No timeseries matches “{q}”.",
+          "typesFiltered": "No timeseries matches with these filters.",
+          "typeStations": "No station has a value of this timeseries with these filters.",
+          "hint": "Filters can hide everything. Remove one to see what comes back.",
+          "remove": "Remove “{filter}”",
+          "clearSearch": "Clear the search",
+          "showInactive": "Include not active stations"
+        },
+        "filters": {
+          "toggle": "Filters",
+          "active": "{count} active",
+          "stationType": "Station type",
+          "anyStationType": "Any station type",
+          "distribution": "Distribution",
+          "optional": "(optional)",
+          "anyDistribution": "Any distribution",
+          "someDistributions": "{count} distributions",
+          "distributionSearch": "Search distributions",
+          "noDistribution": "No distribution matches.",
+          "clearDistributions": "Clear distributions",
+          "done": "Done",
+          "freshOnly": "Fresh only (last value within 24 h)",
+          "showInactive": "Show not active stations",
+          "chip": {
+            "stationType": "Station type: {value}",
+            "distribution": "Distribution: {value}",
+            "freshOnly": "Fresh only",
+            "showInactive": "Including not active stations"
+          },
+          "removeChip": "Remove filter {filter}"
+        },
+        "types": {
+          "count": "no timeseries | 1 timeseries | {count} timeseries",
+          "stationTypes": "no station type | 1 station type | {count} station types"
+        },
+        "station": {
+          "series": "no series | 1 series | {count} series",
+          "distribution": "Distribution: {title}",
+          "selectFresh": "Select all fresh ({count})",
+          "selectAll": "Select all ({count})",
+          "legend": "Series of {station}",
+          "notFound": "This station has no series with a last value."
+        },
+        "typeStations": {
+          "summary": "{count} stations loaded | 1 station loaded | {count} stations loaded",
+          "selectShown": "Select all {count} shown",
+          "groupCount": "{count} loaded",
+          "groupStale": "{count} stale",
+          "groupSelected": "{count} selected",
+          "legend": "{stype} stations with {type}",
+          "selectGroup": "Select all {count} loaded {stype} stations",
+          "toggleGroup": "Show or hide the {stype} stations"
+        },
+        "staleHidden": "no stale series hidden | 1 stale series hidden by Fresh only | {count} stale series hidden by Fresh only",
+        "showStale": "Show them",
+        "clear": "Clear",
+        "selectedOf": "{selected} of {count} selected",
+        "select": "Select {series}",
+        "shown": "On a chart",
+        "markers": {
+          "stale": "stale",
+          "inactive": "not active",
+          "uncataloged": "not in the catalog"
+        },
+        "time": {
+          "unknown": "no time",
+          "justNow": "just now",
+          "ahead": "ahead of now",
+          "at": "last value at {time}"
+        },
+        "noUnit": "no unit",
+        "text": "text",
+        "tray": {
+          "label": "Selection",
+          "empty": "Nothing selected yet. Your picks stay when you go back or switch tab.",
+          "selected": "{count} selected",
+          "review": "Review the selection",
+          "toCharts": "→ no chart | → 1 chart | → {count} charts",
+          "toChart": "goes to Chart {n}",
+          "toNewChart": "goes to a new chart, Chart {n}",
+          "full": "does not fit, the charts hold {max} series",
+          "remove": "Remove {series}",
+          "addTo": "Add to",
+          "toUnit": "The chart of its unit",
+          "toNew": "A new chart",
+          "add": "Add series | Add 1 series | Add {count} series"
+        },
+        "live": "No series selected | 1 series selected | {count} series selected"
       },
       "firstOf": "The charts show the first {max} of the {count} series sent here.",
       "dismiss": "Dismiss",
