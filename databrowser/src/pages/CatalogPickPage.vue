@@ -86,8 +86,13 @@ searched and chosen lives in the address -->
               >
                 <SectionHeading :title="t('catalog.choose.recent')" />
                 <ul class="flex flex-wrap gap-1.5">
-                  <li v-for="pick in recents" :key="pick.option.id">
+                  <li
+                    v-for="pick in recents"
+                    :key="pick.option.id"
+                    class="max-w-full"
+                  >
                     <ChoiceChip
+                      class="max-w-full"
                       :selected="staged === pick.option.id"
                       :title="pick.option.title"
                       @update:selected="
@@ -98,7 +103,10 @@ searched and chosen lives in the address -->
                       @dblclick="open(pick.option.id)"
                       @keydown.enter.prevent="open(pick.option.id)"
                     >
-                      {{ pick.dataset.title }} · {{ pick.option.title }}
+                      <span class="min-w-0 truncate"
+                        >{{ pick.dataset.title }} ·
+                        {{ pick.option.title }}</span
+                      >
                     </ChoiceChip>
                   </li>
                 </ul>
