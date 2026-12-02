@@ -24,6 +24,7 @@ series, the table of leaves to draw -->
         :now="info.forecast ? now : undefined"
         :loading="chart.loading"
         :error="chart.error"
+        :gaps="chartGaps(false)"
       />
     </div>
   </ContentAlignmentX>
@@ -52,6 +53,7 @@ import { useI18n } from 'vue-i18n';
 import { useSeriesChartText } from '@/components/chart/useSeriesChartText';
 import ContentAlignmentX from '@/components/content/ContentAlignmentX.vue';
 import type { RecordLocation } from '../../../datasets/ui/tableView/types';
+import { chartGaps } from '../../../timeseries/chartGaps';
 import type { TimeRange } from '../../../timeseries/ranges';
 import type { SeriesInfo } from '../../../timeseries/seriesInfo';
 import type { SeriesSummary } from '../../../timeseries/rows';

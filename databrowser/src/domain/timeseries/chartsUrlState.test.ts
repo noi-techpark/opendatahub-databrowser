@@ -307,6 +307,40 @@ describe('series hidden in a legend', () => {
   });
 });
 
+describe('gaps shown in a chart', () => {
+  const keys = [key('free'), key('occupied')];
+  const run = 'ParkingStation~103~free~300,ParkingStation~103~occupied~300';
+
+  it('writes `g` after the runs and the hidden series, and nothing by default', () => {
+    expect(
+      encodeChartsState({
+        panels: [
+          { id: 'a', keys, showGaps: true },
+          { id: 'b', keys, hidden: [keys[1]!], showGaps: true },
+          { id: 'c', keys },
+        ],
+      }).p
+    ).toEqual([`a:${run};g`, `b:${run};1;g`, `c:${run}`]);
+  });
+
+  it('round-trips through an address', () => {
+    const state: ChartsState = {
+      panels: [
+        { id: 'a', keys, hidden: [keys[0]!], showGaps: true },
+        { id: 'b', keys: [], showGaps: true },
+        { id: 'c', keys: [key('level')] },
+      ],
+    };
+    expect(roundTrip(state)).toEqual(state);
+  });
+
+  it('reads the options in any order and drops those it does not know', () => {
+    expect(
+      decodeChartsState({ v: '2', p: `a:${run};g;z;1` }).panels[0]
+    ).toEqual({ id: 'a', keys, hidden: [keys[1]!], showGaps: true });
+  });
+});
+
 describe('nextPanelId', () => {
   it('goes on to numbered ids and skips the taken ones', () => {
     const letters = [...'abcdefghijklmnopqrstuvwxyz'].map((id) => ({

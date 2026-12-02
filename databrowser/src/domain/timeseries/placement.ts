@@ -80,11 +80,13 @@ export const placeSeries = (
 
 // A chart whose hidden series are those of `hidden` it holds
 const withHidden = (
-  { id, keys }: ChartPanel,
+  panel: ChartPanel,
   hidden: readonly string[] = []
 ): ChartPanel => {
-  const kept = keys.filter((key) => hidden.includes(key));
-  return kept.length === 0 ? { id, keys } : { id, keys, hidden: kept };
+  const kept = panel.keys.filter((key) => hidden.includes(key));
+  const next: ChartPanel = { ...panel, hidden: kept };
+  if (kept.length === 0) delete next.hidden;
+  return next;
 };
 
 // A removed series is no longer hidden either, so it comes back shown
@@ -102,6 +104,19 @@ export const setHidden = (
   id: string,
   hidden: readonly string[]
 ): ChartPanel[] => panels.map((p) => (p.id === id ? withHidden(p, hidden) : p));
+
+const withShowGaps = (panel: ChartPanel, show: boolean): ChartPanel => {
+  const next: ChartPanel = { ...panel, showGaps: true };
+  if (!show) delete next.showGaps;
+  return next;
+};
+
+/** Shows the gaps in the data of the chart `id`, or holds its values over them again. */
+export const setShowGaps = (
+  panels: readonly ChartPanel[],
+  id: string,
+  show: boolean
+): ChartPanel[] => panels.map((p) => (p.id === id ? withShowGaps(p, show) : p));
 
 // Into another chart, or a new one at the end with 'new'
 export const moveSeries = (

@@ -12,6 +12,7 @@ import {
   removePanel,
   removeSeries,
   setHidden,
+  setShowGaps,
   shiftPanel,
 } from './placement';
 
@@ -159,6 +160,23 @@ describe('panel operations', () => {
     expect(setHidden(setHidden(panels, 'a', ['free']), 'a', [])).toEqual(
       panels
     );
+  });
+
+  it('shows the gaps of one chart and keeps them shown as its series change', () => {
+    const shown = setShowGaps(panels, 'a', true);
+    expect(shown).toEqual([{ ...panels[0], showGaps: true }, panels[1]]);
+    expect(setHidden(shown, 'a', ['free'])[0]).toEqual({
+      id: 'a',
+      keys: ['occ', 'free'],
+      hidden: ['free'],
+      showGaps: true,
+    });
+    expect(removeSeries(shown, 'occ')[0]).toEqual({
+      id: 'a',
+      keys: ['free'],
+      showGaps: true,
+    });
+    expect(setShowGaps(shown, 'a', false)).toEqual(panels);
   });
 
   it('moves a series to another chart or to a new one', () => {

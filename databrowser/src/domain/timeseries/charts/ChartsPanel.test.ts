@@ -35,6 +35,8 @@ const panel = (series = [pinnedSeries('105')]): PanelView => ({
   units: [],
   series: [],
   hidden: [],
+  showGaps: false,
+  gaps: 'hold',
   csv: [],
   loading: false,
   retrying: false,
@@ -207,5 +209,27 @@ describe('the legend of a chart of many series', () => {
     );
     await wrapper.get('[data-testid="chart-legend-show-all"]').trigger('click');
     expect(wrapper.emitted('hide')).toEqual([[[]]]);
+  });
+});
+
+describe('the gaps of a chart', () => {
+  const chartOf = (wrapper: ReturnType<typeof mountPanel>) =>
+    wrapper.findComponent({ name: 'SeriesChart' });
+
+  it('holds each value until the next one unless the gaps are shown', () => {
+    expect(chartOf(mountPanel(panel())).props('gaps')).toBe('hold');
+    expect(
+      chartOf(mountPanel({ ...panel(), showGaps: true, gaps: 'break' })).props(
+        'gaps'
+      )
+    ).toBe('break');
+  });
+
+  it('asks to show the gaps from the toggle in its header', async () => {
+    const wrapper = mountPanel(panel());
+    const toggle = wrapper.get('[data-test="charts-panel-gaps"]');
+    expect(toggle.text()).toBe('Show gaps');
+    await toggle.get('button').trigger('click');
+    expect(wrapper.emitted('showGaps')).toEqual([[true]]);
   });
 });
