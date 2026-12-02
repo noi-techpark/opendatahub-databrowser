@@ -47,7 +47,7 @@ searched by title or id. Several may be chosen; none means any -->
         :aria-label="t('timeseries.charts.add.filters.distributionSearch')"
       />
       <div
-        class="-mx-2 max-h-64 overflow-y-auto overscroll-contain border-y border-gray-250"
+        class="scroll-panel -mx-2 max-h-64 overscroll-contain border-y border-gray-250"
       >
         <fieldset v-for="group in groups" :key="group.stype">
           <legend

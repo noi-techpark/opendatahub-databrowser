@@ -19,8 +19,9 @@ SPDX-License-Identifier: AGPL-3.0-or-later
       data-test="charts-page"
     >
       <aside
-        class="shrink-0 border-b border-gray-300 max-md:max-h-[33%] max-md:overflow-y-auto md:w-72 md:overflow-y-auto md:border-r md:border-b-0"
+        class="scroll-panel shrink-0 border-b border-gray-300 max-md:max-h-[33%] md:w-72 md:border-r md:border-b-0"
         :aria-label="t('timeseries.charts.rail')"
+        data-test="charts-rail-panel"
       >
         <button
           type="button"
@@ -66,7 +67,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
       </aside>
 
       <div
-        class="flex min-h-0 min-w-0 flex-1 flex-col overflow-y-auto bg-gray-50"
+        class="scroll-panel flex min-h-0 min-w-0 flex-1 flex-col bg-gray-50"
         data-test="charts-main"
       >
         <div

@@ -16,7 +16,7 @@ searched and chosen lives in the address -->
       <ViewSwitch current="table" />
     </div>
     <div class="flex min-h-0 flex-1 flex-col bg-surface">
-      <div class="min-h-0 flex-1 overflow-y-auto" data-test="choose-data">
+      <div class="scroll-panel min-h-0 flex-1" data-test="choose-data">
         <section class="border-b border-line">
           <div :class="[containerPadding, 'flex flex-col gap-4 py-5 sm:py-7']">
             <div>

@@ -1,0 +1,70 @@
+{
+  "TotalResults": 2,
+  "TotalPages": 1,
+  "CurrentPage": 1,
+  "PreviousPage": null,
+  "NextPage": null,
+  "Seed": null,
+  "Items": [
+    {
+      "Id": "suedtirol.info",
+      "Key": "suedtirol.info",
+      "Url": "https://www.suedtirol.info",
+      "Name": {
+        "de": "suedtirol.info",
+        "en": "suedtirol.info",
+        "it": "suedtirol.info"
+      },
+      "Self": "https://tourism.api.opendatahub.testingmachine.eu/v1/Publisher/suedtirol.info",
+      "_Meta": {
+        "Id": "suedtirol.info",
+        "Type": "publisher",
+        "Source": "noi",
+        "Reduced": false,
+        "LastUpdate": "2023-03-16T14:51:24.4911403+00:00",
+        "UpdateInfo": {
+          "UpdatedBy": "",
+          "UpdateSource": ""
+        }
+      },
+      "LastChange": "2023-03-16T14:51:24.4911403+00:00",
+      "FirstImport": "2023-03-16T14:51:24.4911403+00:00",
+      "LicenseInfo": {
+        "Author": "noi",
+        "License": "",
+        "ClosedData": false,
+        "LicenseHolder": "https://noi.bz.it"
+      }
+    },
+    {
+      "Id": "today.noi.bz.it",
+      "Key": "today.noi.bz.it",
+      "Url": "https://today.noi.bz.it",
+      "Name": {
+        "de": "today.noi.bz.it",
+        "en": "today.noi.bz.it",
+        "it": "today.noi.bz.it"
+      },
+      "Self": "https://tourism.api.opendatahub.testingmachine.eu/v1/Publisher/today.noi.bz.it",
+      "_Meta": {
+        "Id": "today.noi.bz.it",
+        "Type": "publisher",
+        "Source": "noi",
+        "Reduced": false,
+        "LastUpdate": "2023-03-16T14:51:24.4911403+00:00",
+        "UpdateInfo": {
+          "UpdatedBy": "",
+          "UpdateSource": ""
+        }
+      },
+      "LastChange": "2023-03-16T14:51:24.4911403+00:00",
+      "FirstImport": "2023-03-16T14:51:24.4911403+00:00",
+      "LicenseInfo": {
+        "Author": "noi",
+        "License": "",
+        "ClosedData": false,
+        "LicenseHolder": "https://noi.bz.it"
+      }
+    }
+  ]
+}

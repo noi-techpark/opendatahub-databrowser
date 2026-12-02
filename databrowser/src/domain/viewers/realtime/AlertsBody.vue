@@ -12,7 +12,7 @@ one row each, an alert opens as a record -->
     :chips="rows.chips.value"
     @clear="rows.clearChip"
   >
-    <div class="flex min-w-0 flex-1 flex-col overflow-y-auto">
+    <div class="scroll-panel flex min-w-0 flex-1 flex-col">
       <TableContent
         :rows="records"
         :cols="cols"

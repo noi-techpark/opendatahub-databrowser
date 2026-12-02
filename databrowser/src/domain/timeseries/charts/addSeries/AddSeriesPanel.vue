@@ -75,7 +75,8 @@ charts on a desktop, a bottom sheet on a phone -->
       role="tabpanel"
       :aria-labelledby="`${tabsId}-${state.tab}`"
       tabindex="-1"
-      class="min-h-0 flex-1 overflow-y-auto overscroll-contain outline-none"
+      class="scroll-panel min-h-0 flex-1 overscroll-contain outline-none"
+      data-test="add-series-list"
     >
       <QueryStatus
         v-if="sourcesPending || sourcesError != null"

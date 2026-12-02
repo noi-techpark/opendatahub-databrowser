@@ -31,7 +31,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
   </RecordSubBar>
   <ContentDivider />
 
-  <div class="flex flex-1 overflow-y-auto">
+  <div class="scroll-panel flex flex-1" data-test="detail-panel">
     <div class="flex min-w-0 flex-1 flex-col" data-test="series-page">
       <ContentAlignmentX class="flex flex-col gap-3 py-4">
         <SeriesFacts

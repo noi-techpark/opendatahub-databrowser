@@ -55,6 +55,17 @@
 }
 
 /*
+  A panel that scrolls its own content in a page that fills the window. It is
+  also the containing block of its absolutely placed content, as a visually
+  hidden checkbox or table, so that content scrolls and clips with the panel
+  instead of lengthening the frame around it.
+*/
+@utility scroll-panel {
+  position: relative;
+  overflow-y: auto;
+}
+
+/*
   The default border color has changed to `currentcolor` in Tailwind CSS v4,
   so we've added these compatibility styles to make sure everything still
   looks the same as it did with Tailwind CSS v3.

@@ -63,7 +63,7 @@ body's own URL keys, keyset pages with the exact count of matches -->
       </ContentAlignmentX>
       <div
         v-else
-        class="flex min-w-0 flex-1 flex-col overflow-y-auto"
+        class="scroll-panel flex min-w-0 flex-1 flex-col"
         :class="{ 'opacity-60': list.isPlaceholderData.value }"
         :aria-busy="list.isFetching.value"
       >

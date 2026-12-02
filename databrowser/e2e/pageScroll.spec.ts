@@ -1,0 +1,70 @@
+// SPDX-FileCopyrightText: NOI Techpark <digital@noi.bz.it>
+//
+// SPDX-License-Identifier: AGPL-3.0-or-later
+
+import { expect, test } from '@playwright/test';
+import { mockApis, stationCodes } from './support/mockApis';
+import { assertOnlyPanelsScroll } from './support/scrollInventory';
+
+// A fill page is as tall as the window and only its panels scroll. Content
+// that escapes the panel meant to scroll it, as the visually hidden inputs of
+// a long list, must not stretch the frame, which would scroll the whole page
+// and the header with it
+
+const distribution = 'parking-stations.sta.facilities-timeseries';
+
+const chartsUrl = () => {
+  const series = `a:${distribution}@ParkingFacility~${stationCodes(100).join('!')}~free~600`;
+  return `/charts?v=2&p=${encodeURIComponent(series)}&tb=add&a.tab=ts&a.tq=free&a.t=free`;
+};
+
+const viewports = [
+  { width: 1280, height: 800 },
+  { width: 375, height: 700 },
+];
+
+for (const viewport of viewports) {
+  test.describe(`at ${viewport.width}×${viewport.height}`, () => {
+    test.use({ viewport });
+
+    test.beforeEach(async ({ page }) => {
+      await mockApis(page);
+    });
+
+    test('the charts page with 100 series and the add drawer open scrolls only its panels', async ({
+      page,
+    }) => {
+      await page.goto(chartsUrl());
+      await expect(page.getByTestId('series-chart-line')).toHaveCount(100);
+      const list = page.locator('[data-test="add-series-list"]');
+      await expect(list.locator('input[type="checkbox"]')).not.toHaveCount(0);
+      expect(
+        await list.evaluate((panel) => panel.scrollHeight > panel.clientHeight),
+        'the drawer lists more stations than it can show'
+      ).toBe(true);
+
+      await assertOnlyPanelsScroll(page, [
+        '[data-test="charts-rail-panel"]',
+        '[data-test="charts-main"]',
+        '[data-test="add-series-list"]',
+        '[data-testid="chart-legend"]',
+      ]);
+    });
+
+    test('a table view scrolls only its panels', async ({ page }) => {
+      await page.goto(`/catalog/distributions/${distribution}`);
+      await expect(page.locator('table tbody tr')).not.toHaveCount(0);
+
+      await assertOnlyPanelsScroll(page, ['[data-test="table-panel"]']);
+    });
+
+    test('a detail view scrolls only its panels', async ({ page }) => {
+      await page.goto(
+        `/catalog/distributions/${distribution}/records/ParkingFacility~S001~free~600`
+      );
+      await expect(page.getByText('Parking S001').first()).toBeVisible();
+
+      await assertOnlyPanelsScroll(page, ['[data-test="detail-panel"]']);
+    });
+  });
+}

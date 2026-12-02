@@ -106,6 +106,19 @@ CATALOG_API_URL=http://catalog.localhost:8800/v1 npm run catalog:check
 
 A distribution that has no view yet is listed with a reason in `acknowledgedGaps` of the registry.
 
+### Browser tests
+
+Layout and scrolling are checked in a real browser by Playwright (`e2e/`): the built app is served
+by `vite preview` and every API answers from `e2e/fixtures` or from records made up per request, so
+no test reaches a live endpoint. A fill page must scroll only its panels (`assertOnlyPanelsScroll`
+in `e2e/support/scrollInventory.ts`); a panel that scrolls its content carries the `scroll-panel`
+utility of `src/index.css`. CI runs them on every push, and `deploy-test-v2` waits for them.
+
+```bash
+npx playwright install --only-shell chromium
+npm run build-only && npm run test:browser
+```
+
 ### Public transport archives
 
 GTFS and NeTEx archives are browsed through the public-transport-querify service, which the edge serves at

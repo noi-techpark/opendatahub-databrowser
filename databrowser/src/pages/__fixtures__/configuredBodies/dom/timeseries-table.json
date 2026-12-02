@@ -1,6 +1,6 @@
 [
   "<main id=\"main\" tabindex=\"-1\" class=\"flex-1 outline-none flex min-h-0 flex-col\">",
-  "  <div class=\"relative flex h-full overflow-y-auto\">",
+  "  <div class=\"scroll-panel flex h-full\">",
   "    <div class=\"flex flex-1 flex-col overflow-x-auto\">",
   "      <div class=\"mx-auto w-full px-4\">",
   "        <header class=\"flex flex-wrap items-center gap-2 py-1\">",
@@ -120,7 +120,7 @@
   "    </div>",
   "    <section class=\"flex flex-1 flex-col justify-start overflow-y-auto\">",
   "      <div class=\"flex flex-1 overflow-y-auto\">",
-  "        <div class=\"flex flex-1 flex-col overflow-y-auto\">",
+  "        <div class=\"scroll-panel flex flex-1 flex-col\" data-test=\"table-panel\">",
   "          <div class=\"flex-1 overflow-y-auto pb-12 md:pb-0\">",
   "            <table id=\"dataset-table\" class=\"data-table w-full table-fixed border-separate border-spacing-0\" data-test=\"dataset-table\">",
   "              <colgroup>",

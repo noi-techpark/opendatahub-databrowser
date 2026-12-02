@@ -1,0 +1,172 @@
+// SPDX-FileCopyrightText: NOI Techpark <digital@noi.bz.it>
+//
+// SPDX-License-Identifier: AGPL-3.0-or-later
+
+import { readFileSync } from 'node:fs';
+import type { Page, Route } from '@playwright/test';
+
+// The browser tests never reach a live endpoint: the catalog and the content
+// API answer with recorded, trimmed responses (e2e/fixtures), the timeseries
+// API with records made up from the request, and every other request off the
+// app's own origin is aborted, Keycloak included, so the app runs anonymous.
+
+const fixture = (name: string): unknown =>
+  JSON.parse(
+    readFileSync(new URL(`../fixtures/${name}`, import.meta.url), 'utf8')
+  );
+
+const json = (route: Route, body: unknown, status = 200) =>
+  route.fulfill({
+    status,
+    contentType: 'application/json',
+    body: JSON.stringify(body),
+  });
+
+const catalogResponses: [RegExp, string][] = [
+  [/^\/v1\/distributions$/, 'catalog-distributions.json'],
+  [
+    /^\/v1\/distributions\/parking-stations\.sta\.facilities-timeseries$/,
+    'catalog-distribution.json',
+  ],
+  [/^\/v1\/datasets\/parking-stations$/, 'catalog-dataset.json'],
+  [
+    /^\/v1\/data-services\/opendatahub-timeseries-api$/,
+    'catalog-data-service.json',
+  ],
+];
+
+const tourismResponses: [RegExp, string][] = [
+  [/^\/v1\/Source$/, 'tourism-sources.json'],
+  [/^\/v1\/Publisher$/, 'tourism-publishers.json'],
+];
+
+const answerFromFixtures = (route: Route, table: [RegExp, string][]) => {
+  const { pathname } = new URL(route.request().url());
+  if (pathname === '/v1/tools') {
+    return json(route, { items: [] });
+  }
+  const match = table.find(([path]) => path.test(pathname));
+  return match
+    ? json(route, fixture(match[1]))
+    : json(route, { title: 'Not Found', status: 404 }, 404);
+};
+
+// Stations the timeseries API knows when a request names none, as the list of
+// the add drawer asks for every active station of a data type
+export const knownStationCount = 150;
+const stationCode = (index: number) => `S${String(index).padStart(3, '0')}`;
+export const stationCodes = (count: number) =>
+  Array.from({ length: count }, (_, index) => stationCode(index + 1));
+
+const quoted = /"([^"]+)"/g;
+const requestedStations = (where: string): string[] => {
+  const list = /scode\.(?:in\.\(([^)]*)\)|eq\.("[^"]+"))/.exec(where);
+  if (!list) {
+    return stationCodes(knownStationCount);
+  }
+  return [...(list[1] ?? list[2]).matchAll(quoted)].map((found) => found[1]);
+};
+
+const dataTypes = ['free', 'occupied'];
+
+const measurement = (
+  stype: string,
+  scode: string,
+  tname: string,
+  time: Date,
+  index: number
+) => ({
+  _timestamp: time.toISOString(),
+  stype,
+  scode,
+  sname: `Parking ${scode}`,
+  sorigin: 'skidata',
+  sactive: true,
+  scoordinate: { srid: 4326, x: 11.3 + index / 1000, y: 46.5 },
+  tname,
+  tdescription: tname,
+  ttype: 'Instantaneous',
+  tunit: '',
+  mperiod: 600,
+  mvalidtime: time.toISOString(),
+  mvalue: (index * 7) % 300,
+});
+
+const history = (
+  stype: string,
+  tname: string,
+  stations: string[],
+  from: Date,
+  to: Date
+) => {
+  const step = Math.max(600_000, (to.getTime() - from.getTime()) / 48);
+  return stations.flatMap((scode, index) =>
+    Array.from(
+      { length: Math.floor((to.getTime() - from.getTime()) / step) },
+      (_, point) =>
+        measurement(
+          stype,
+          scode,
+          tname,
+          new Date(from.getTime() + point * step),
+          index + point
+        )
+    )
+  );
+};
+
+// /v2/flat/<stype>[/<type>[/latest | /<from>/<to>]]
+const answerTimeseries = (route: Route) => {
+  const url = new URL(route.request().url());
+  const [, , , stypeSegment, typeSegment, ...range] = url.pathname
+    .split('/')
+    .map(decodeURIComponent);
+  if (!url.pathname.startsWith('/v2/flat/')) {
+    return json(route, { message: 'Not Found' }, 404);
+  }
+  const stype = stypeSegment === '*' ? 'ParkingFacility' : stypeSegment;
+  const types =
+    typeSegment == null || typeSegment === '*' ? dataTypes : [typeSegment];
+  const stations = requestedStations(url.searchParams.get('where') ?? '');
+  const limit = Number(url.searchParams.get('limit') ?? -1);
+  const data =
+    range.length === 2
+      ? types.flatMap((tname) =>
+          history(
+            stype,
+            tname,
+            stations,
+            new Date(range[0]),
+            new Date(range[1])
+          )
+        )
+      : stations.flatMap((scode, index) =>
+          types.map((tname) =>
+            measurement(stype, scode, tname, new Date(), index)
+          )
+        );
+  return json(route, {
+    offset: 0,
+    limit,
+    data: limit > 0 ? data.slice(0, limit) : data,
+  });
+};
+
+export const mockApis = async (page: Page) => {
+  await page.route(
+    (url) => !['localhost', '127.0.0.1'].includes(url.hostname),
+    (route) => {
+      const { hostname } = new URL(route.request().url());
+      if (hostname.startsWith('catalog.')) {
+        return answerFromFixtures(route, catalogResponses);
+      }
+      if (hostname.startsWith('tourism.')) {
+        return answerFromFixtures(route, tourismResponses);
+      }
+      if (hostname.startsWith('mobility.')) {
+        return answerTimeseries(route);
+      }
+      return route.abort('blockedbyclient');
+    }
+  );
+};

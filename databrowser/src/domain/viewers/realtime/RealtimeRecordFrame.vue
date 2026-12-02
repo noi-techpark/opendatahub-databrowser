@@ -9,7 +9,7 @@ keeps reading the feed, so the record stays current, and brings its own
 sub-bar as the series page does; the record's view comes in its slot -->
 <template>
   <section
-    class="flex min-h-0 flex-1 flex-col overflow-y-auto"
+    class="scroll-panel flex min-h-0 flex-1 flex-col"
     data-test="realtime-record"
   >
     <LivePageBar :live="live" :url="url" :tabs="tabs">

@@ -92,3 +92,7 @@ sw.*
 
 dist-ssr
 *.local
+
+# Playwright output
+/test-results/
+/playwright-report/
