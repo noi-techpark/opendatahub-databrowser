@@ -24,7 +24,7 @@ one of them on a phone -->
     >
       <div
         ref="vehicleList"
-        class="min-h-0 min-w-0 flex-col overflow-y-auto md:flex md:w-[46%] md:border-r md:border-gray-300"
+        class="scroll-panel min-h-0 min-w-0 flex-col md:flex md:w-[46%] md:border-r md:border-gray-300"
         :class="state.mode === 'list' ? 'flex flex-1' : 'hidden'"
       >
         <TableContent

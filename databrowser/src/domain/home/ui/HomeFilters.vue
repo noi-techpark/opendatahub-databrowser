@@ -53,7 +53,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
           {{ t('home.filters.close') }}
         </button>
       </div>
-      <div :class="phone ? 'min-h-0 flex-1 overflow-y-auto px-3 pb-3' : ''">
+      <div :class="phone ? 'scroll-panel min-h-0 flex-1 px-3 pb-3' : ''">
         <MapLayerFilters
           v-model="filter"
           :layers="layers"

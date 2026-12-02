@@ -21,7 +21,7 @@ a row selects its pin and a pin its row -->
       data-test="gbfs-split"
     >
       <div
-        class="min-h-0 min-w-0 flex-col overflow-y-auto md:flex md:w-[52%] md:border-r md:border-gray-300"
+        class="scroll-panel min-h-0 min-w-0 flex-col md:flex md:w-[52%] md:border-r md:border-gray-300"
         :class="url.state.value.mode === 'list' ? 'flex flex-1' : 'hidden'"
       >
         <TableContent

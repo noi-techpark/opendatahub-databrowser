@@ -8,7 +8,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
   <DatasetBaseLayout>
     <RecordNavigation />
     <section
-      :class="ignoreSectionStyling ? '' : `flex flex-col overflow-y-auto`"
+      :class="ignoreSectionStyling ? '' : `scroll-panel flex flex-col`"
     >
       <slot></slot>
     </section>

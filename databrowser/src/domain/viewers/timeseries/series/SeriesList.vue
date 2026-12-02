@@ -13,7 +13,8 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 
     <div class="flex flex-1 overflow-y-auto">
       <div
-        class="flex flex-1 flex-col overflow-y-auto"
+        class="scroll-panel flex flex-1 flex-col"
+        data-test="table-panel"
         :class="{ 'opacity-60': isFetching && !isPending && error == null }"
       >
         <SeriesTable

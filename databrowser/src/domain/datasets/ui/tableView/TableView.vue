@@ -13,7 +13,11 @@ SPDX-License-Identifier: AGPL-3.0-or-later
       <div v-if="isError" class="grow">
         <LoadingError>{{ error }}</LoadingError>
       </div>
-      <div v-else class="flex flex-1 flex-col overflow-y-auto">
+      <div
+        v-else
+        class="scroll-panel flex flex-1 flex-col"
+        data-test="table-panel"
+      >
         <TableContent
           :cols="cols"
           :rows="rows"

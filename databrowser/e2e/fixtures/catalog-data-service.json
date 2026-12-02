@@ -1,0 +1,50 @@
+{
+  "authentication": "optional",
+  "detail": {
+    "de": {
+      "description": "Stationen und ihre Messwerte für Mobilitäts- und Umweltdaten.",
+      "title": "Open Data Hub Zeitreihen-API"
+    },
+    "en": {
+      "description": "Stations and their measurements for mobility and environment data.",
+      "title": "Open Data Hub timeseries API"
+    },
+    "it": {
+      "description": "Stazioni e relative misurazioni per dati di mobilità e ambiente.",
+      "title": "API serie temporali Open Data Hub"
+    }
+  },
+  "documentation": "https://docs.opendatahub.com/use-data/time-series-api/reference/",
+  "endpointDescription": "https://mobility.api.opendatahub.testingmachine.eu/v2/apispec",
+  "endpointURL": "https://mobility.api.opendatahub.testingmachine.eu",
+  "hasLanguage": ["en", "it", "de"],
+  "id": "opendatahub-timeseries-api",
+  "servesDatasets": [
+    "parking-stations",
+    "parking-sensors",
+    "e-charging-stations",
+    "air-quality",
+    "skyalps-flights",
+    "bike-sharing",
+    "carpooling",
+    "weather-stations",
+    "weather-forecasts",
+    "traffic",
+    "travel-times",
+    "variable-message-signs",
+    "road-weather",
+    "traffic-forecast",
+    "bike-counters",
+    "bike-parking",
+    "bike-chargers",
+    "suedtirol-radelt",
+    "car-sharing",
+    "scooter-sharing",
+    "shared-mobility",
+    "on-demand-transport",
+    "noi-places",
+    "web-statistics",
+    "creative-industries",
+    "people-counters"
+  ]
+}

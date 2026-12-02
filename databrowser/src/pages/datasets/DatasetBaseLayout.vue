@@ -10,7 +10,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
       <AlertError :title="'Error!'">{{ error?.message }}</AlertError>
     </div>
 
-    <div class="relative flex h-full overflow-y-auto">
+    <div class="scroll-panel flex h-full">
       <div class="flex flex-1 flex-col overflow-x-auto">
         <ContentAlignmentX>
           <DatasetHeader />

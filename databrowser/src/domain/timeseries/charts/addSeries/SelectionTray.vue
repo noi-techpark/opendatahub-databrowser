@@ -16,7 +16,7 @@ and Add -->
     <div
       v-if="reviewing && series.length > 0"
       :id="reviewId"
-      class="max-h-40 overflow-y-auto border-b border-gray-250 bg-gray-50"
+      class="scroll-panel max-h-40 border-b border-gray-250 bg-gray-50"
       data-test="tray-review"
     >
       <section v-for="share in plan" :key="share.id">

@@ -1,0 +1,76 @@
+{
+  "TotalResults": 2,
+  "TotalPages": 1,
+  "CurrentPage": 1,
+  "PreviousPage": null,
+  "NextPage": null,
+  "Seed": null,
+  "Items": [
+    {
+      "Id": "feratel",
+      "Key": "feratel",
+      "Url": "https://www.feratel.com/",
+      "Name": {
+        "de": "Feratel",
+        "en": "Feratel",
+        "it": "Feratel"
+      },
+      "Self": "https://tourism.api.opendatahub.testingmachine.eu/v1/Source/feratel",
+      "Types": ["webcam", "tag"],
+      "_Meta": {
+        "Id": "feratel",
+        "Type": "source",
+        "Source": "noi",
+        "Reduced": false,
+        "LastUpdate": "2024-03-01T22:39:23.0543+00:00",
+        "UpdateInfo": {
+          "UpdatedBy": "rthoeni",
+          "UpdateSource": "http://localhost:3000/"
+        }
+      },
+      "Interfaces": ["webcam"],
+      "LastChange": "2024-03-01T22:39:23.0543+00:00",
+      "Description": {},
+      "FirstImport": "2023-12-06T09:45:35.6895846+00:00",
+      "LicenseInfo": {
+        "Author": null,
+        "License": "CC0",
+        "ClosedData": false,
+        "LicenseHolder": "https://noi.bz.it"
+      }
+    },
+    {
+      "Id": "suedtirolwein",
+      "Key": "suedtirolwein",
+      "Url": "https://www.altoadigewines.com/",
+      "Name": {
+        "de": "Konsortium Südtirol Wein",
+        "en": "South Tyrolean Wines",
+        "it": "Consorzio Vini Alto Adige"
+      },
+      "Self": "https://tourism.api.opendatahub.testingmachine.eu/v1/Source/suedtirolwein",
+      "Types": ["odhactivitypoi", "wineaward", "tag"],
+      "_Meta": {
+        "Id": "suedtirolwein",
+        "Type": "source",
+        "Source": "noi",
+        "Reduced": false,
+        "LastUpdate": "2024-03-01T22:40:58.312547+00:00",
+        "UpdateInfo": {
+          "UpdatedBy": "rthoeni",
+          "UpdateSource": "http://localhost:3000/"
+        }
+      },
+      "Interfaces": ["wineaward", "companies"],
+      "LastChange": "2024-03-01T22:40:58.312547+00:00",
+      "Description": {},
+      "FirstImport": "2023-12-06T08:35:50.9409157+00:00",
+      "LicenseInfo": {
+        "Author": null,
+        "License": "CC0",
+        "ClosedData": false,
+        "LicenseHolder": "https://noi.bz.it"
+      }
+    }
+  ]
+}

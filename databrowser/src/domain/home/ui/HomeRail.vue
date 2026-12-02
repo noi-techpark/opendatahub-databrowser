@@ -20,7 +20,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
         :options="categoryOptions"
       />
     </div>
-    <ul ref="list" class="min-h-0 flex-1 overflow-y-auto">
+    <ul ref="list" class="scroll-panel min-h-0 flex-1">
       <HomeRailDataset
         v-for="dataset in shown"
         :key="dataset.id"

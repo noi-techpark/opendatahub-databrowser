@@ -23,6 +23,50 @@ jobs:
           working-directory: databrowser
           node-version: ${{ env.NODE_VERSION }}
 
+  # The built app in a real browser (Playwright, e2e/), every API mocked: layout
+  # and scrolling, which the unit tests' DOM cannot measure. Built with the
+  # test-v2 configuration of deploy-test-v2, whose environment it shares.
+  browser-test:
+    runs-on: ubuntu-22.04
+    env: &test-v2-env
+      DOCKER_TAG: ${{ github.sha }}-test-v2
+      VITE_APP_KEYCLOAK_URL: "https://auth.opendatahub.testingmachine.eu/auth"
+      VITE_APP_KEYCLOAK_REALM: "noi"
+      VITE_APP_KEYCLOAK_CLIENT_ID: "it.bz.opendatahub.databrowser"
+      VITE_APP_KEYCLOAK_REDIRECT_URI: "https://databrowser-v2.opendatahub.testingmachine.eu/silent-check-sso.html"
+      VITE_APP_IMAGE_UPLOAD_URL: "https://tourism.api.opendatahub.testingmachine.eu/v1/FileUpload/Image"
+      VITE_APP_FILE_UPLOAD_URL: "https://tourism.api.opendatahub.testingmachine.eu/v1/FileUpload/"
+      VITE_APP_ODH_LOOKUP_BASE_URL: "https://tourism.api.opendatahub.testingmachine.eu"
+      VITE_APP_ENV_BADGE: "TESTING"
+      VITE_APP_META_ROBOTS: "<meta name=\"robots\" content=\"noindex, nofollow\" />"
+      VITE_APP_CATALOG_API_URL: "https://catalog.opendatahub.testingmachine.eu/v1"
+      VITE_APP_CATALOG_TOOL_ID: "databrowser"
+      VITE_APP_DISCOVERY_URL: "https://discovery-v2.opendatahub.testingmachine.eu"
+      VITE_APP_CONSOLE_URL: "https://console.opendatahub.testingmachine.eu"
+      VITE_APP_WEBSITE_URL: "https://opendatahub.testingmachine.eu"
+      VITE_APP_HELP_EMAIL: "help@opendatahub.com"
+      VITE_APP_CANONICAL_ORIGIN: "https://databrowser-v2.opendatahub.testingmachine.eu"
+    defaults:
+      run:
+        working-directory: databrowser
+    steps:
+      - name: Checkout source code
+        uses: actions/checkout@v4
+      - name: Set up Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: npm
+          cache-dependency-path: databrowser/package-lock.json
+      - name: Install dependencies
+        run: npm ci
+      - name: Install Chromium
+        run: npx playwright install --with-deps --only-shell chromium
+      - name: Build
+        run: npm run build-only
+      - name: Browser tests
+        run: npm run test:browser
+
   # Deploy test (https://databrowser.opendatahub.testingmachine.eu) on Kubernetes
   # (Scaleway Kapsule, namespace core), from main. Chart: infrastructure/helm/databrowser,
   # values: infrastructure/helm/test.yaml (ingress host, resources). Keycloak
@@ -83,27 +127,10 @@ jobs:
   deploy-test-v2:
     runs-on: ubuntu-22.04
     if: github.ref == 'refs/heads/feat/catalog-integration'
-    needs: test
+    needs: [test, browser-test]
     environment: test
     concurrency: deploy-test-v2
-    env:
-      DOCKER_TAG: ${{ github.sha }}-test-v2
-      VITE_APP_KEYCLOAK_URL: "https://auth.opendatahub.testingmachine.eu/auth"
-      VITE_APP_KEYCLOAK_REALM: "noi"
-      VITE_APP_KEYCLOAK_CLIENT_ID: "it.bz.opendatahub.databrowser"
-      VITE_APP_KEYCLOAK_REDIRECT_URI: "https://databrowser-v2.opendatahub.testingmachine.eu/silent-check-sso.html"
-      VITE_APP_IMAGE_UPLOAD_URL: "https://tourism.api.opendatahub.testingmachine.eu/v1/FileUpload/Image"
-      VITE_APP_FILE_UPLOAD_URL: "https://tourism.api.opendatahub.testingmachine.eu/v1/FileUpload/"
-      VITE_APP_ODH_LOOKUP_BASE_URL: "https://tourism.api.opendatahub.testingmachine.eu"
-      VITE_APP_ENV_BADGE: "TESTING"
-      VITE_APP_META_ROBOTS: "<meta name=\"robots\" content=\"noindex, nofollow\" />"
-      VITE_APP_CATALOG_API_URL: "https://catalog.opendatahub.testingmachine.eu/v1"
-      VITE_APP_CATALOG_TOOL_ID: "databrowser"
-      VITE_APP_DISCOVERY_URL: "https://discovery-v2.opendatahub.testingmachine.eu"
-      VITE_APP_CONSOLE_URL: "https://console.opendatahub.testingmachine.eu"
-      VITE_APP_WEBSITE_URL: "https://opendatahub.testingmachine.eu"
-      VITE_APP_HELP_EMAIL: "help@opendatahub.com"
-      VITE_APP_CANONICAL_ORIGIN: "https://databrowser-v2.opendatahub.testingmachine.eu"
+    env: *test-v2-env
     steps:
       - name: Checkout source code
         uses: actions/checkout@v2

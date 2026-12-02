@@ -6,9 +6,9 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 
 <!-- Every page is framed by the design system's site shell, the full-width
 header of every Open Data Hub app. A `fill` page (a map, a table, the charts)
-is as tall as the window and scrolls inside itself, never the window, so
-absolutely placed content, as a visually hidden table, scrolls with it; the
-other pages grow with their text and end with the footer -->
+is as tall as the window and never scrolls: its parts that scroll are
+`scroll-panel`s (index.css). The other pages grow with their text and end with
+the footer -->
 <template>
   <SiteShell
     :fill="fill"

@@ -7,7 +7,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 <template>
   <LoadingError v-if="isError" :error="error" />
   <template v-else>
-    <div class="flex md:overflow-y-auto">
+    <div class="flex md:scroll-panel" data-test="detail-panel">
       <MainAndSubCategories
         :data="data"
         :categories="categories"
