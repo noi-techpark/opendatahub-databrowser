@@ -5,7 +5,7 @@
 import { QueryClient, VueQueryPlugin } from '@tanstack/vue-query';
 import { flushPromises, mount } from '@vue/test-utils';
 import { createPinia } from 'pinia';
-import { expect, it, vi } from 'vitest';
+import { beforeEach, expect, it, vi } from 'vitest';
 import { ref } from 'vue';
 import { createI18n } from 'vue-i18n';
 import { createMemoryHistory, createRouter } from 'vue-router';
@@ -15,6 +15,8 @@ import { CatalogPage } from '../domain/catalog/routeNames';
 import type { ViewRegistry } from '../domain/datasets/config/registry/types';
 import type { DatasetConfig } from '../domain/datasets/config/types';
 import { ChartsPageName } from '../domain/timeseries/chartsRoute';
+import DatasetPicker from '../domain/catalog/ui/DatasetPicker.vue';
+import DatasetTree from '../domain/catalog/ui/DatasetTree.vue';
 import CatalogPickPage from './CatalogPickPage.vue';
 
 const registry: ViewRegistry = {
@@ -27,7 +29,9 @@ const distribution = (
   id: string,
   datasetId: string,
   nature: 'static' | 'realtime',
-  provider: string
+  provider: string,
+  // An entity without a view of the databrowser makes it one it cannot open
+  entity = 'Accommodation'
 ) => ({
   id,
   datasetId,
@@ -35,7 +39,7 @@ const distribution = (
   standard: {
     name: 'opendatahub-content',
     version: 'v1',
-    entity: 'Accommodation',
+    entity,
   },
   mediaType: 'application/json',
   nature,
@@ -64,6 +68,7 @@ const options = buildDatasetOptions(
     distribution('museums.pois', 'museums', 'static', 'Tourism Board'),
     distribution('air.a22', 'air', 'static', 'A22'),
     distribution('air.appa', 'air', 'static', 'APPA Bolzano'),
+    distribution('air.history', 'air', 'static', 'APPA Bolzano', 'Unknown'),
   ],
   [],
   'en',
@@ -124,23 +129,44 @@ const mountPage = async () => {
   return { page, router };
 };
 
-it('asks for data, in the look of the dataset search, with the categories to browse', async () => {
+beforeEach(() => localStorage.clear());
+
+type Page = Awaited<ReturnType<typeof mountPage>>['page'];
+
+const listed = (page: Page) =>
+  page
+    .findAll('[data-test^="dataset-option-"]')
+    .map((row) => row.attributes('data-test'));
+
+const searchField = (page: Page) =>
+  page.get('[data-test="dataset-picker-search"]');
+
+const key = async (page: Page, name: string) => {
+  await searchField(page).trigger('keydown', { key: name });
+  await flushPromises();
+};
+
+it('asks for data with the selector of the table header, open on the page', async () => {
   const { page } = await mountPage();
   expect(page.get('h1').text()).toBe('Choose data');
   expect(page.get('[data-test="table-empty"]').text()).toContain(
     'No data chosen yet'
   );
-  expect(
-    page.findAll('[data-test="choose-categories"] h3').map((h) => h.text())
-  ).toEqual(['Tourism', 'Environment']);
-  expect(page.get('[data-test="choose-count"]').text()).toBe('2 datasets');
+  expect(page.findComponent(DatasetPicker).exists()).toBe(true);
+  expect(page.findComponent(DatasetTree).exists()).toBe(true);
+  expect(listed(page)).toEqual([
+    'dataset-option-air',
+    'dataset-option-museums',
+  ]);
+  expect(page.get('[data-test="picker-count"]').text()).toBe('2 datasets');
+  expect(page.find('[data-test^="choose-dataset-"]').exists()).toBe(false);
   expect(
     page.get('[data-test="view-switch-table"]').attributes('aria-current')
   ).toBe('page');
   page.unmount();
 });
 
-it('counts each facet value from the catalog lists and filters by it, in the address', async () => {
+it('counts each facet value from the catalog lists and narrows the tree by it, in the address', async () => {
   const { page, router } = await mountPage();
   const a22 = page.get('[data-test="facet-provider-A22"]');
   expect(a22.text()).toContain('A22');
@@ -149,11 +175,12 @@ it('counts each facet value from the catalog lists and filters by it, in the add
   await a22.get('input').setValue(true);
   await flushPromises();
   expect(router.currentRoute.value.query.prv).toEqual(['A22']);
-  expect(
-    page
-      .findAll('[data-test^="choose-dataset-"]')
-      .map((c) => c.attributes('data-test'))
-  ).toEqual(['choose-dataset-air']);
+  // The dataset keeps only the distribution of A22, so it is one row
+  expect(listed(page)).toEqual(['dataset-option-air']);
+  const row = page.get('[data-test="dataset-option-air"]');
+  expect(row.attributes('role')).toBe('treeitem');
+  expect(row.text()).toContain('air.a22');
+  expect(row.text()).not.toContain('air.appa');
   // The other values of the facet keep the count they would add
   expect(
     page.get('[data-test="facet-provider-Tourism Board"]').text()
@@ -162,33 +189,42 @@ it('counts each facet value from the catalog lists and filters by it, in the add
   page.unmount();
 });
 
-it('searches every word and marks it in the cards', async () => {
+it("searches the datasets the facets leave by the selector's rules, and counts under the search", async () => {
   const { page, router } = await mountPage();
-  await router.replace('/catalog/distributions?q=air%20a22');
+  await page
+    .get('[data-test="facet-category-environment"] input')
+    .setValue(true);
   await flushPromises();
-  const cards = page.findAll('[data-test^="choose-dataset-"]');
-  expect(cards).toHaveLength(1);
+  await searchField(page).setValue('appa');
+  await flushPromises();
+  expect(router.currentRoute.value.query).toEqual({
+    cat: ['environment'],
+    q: 'appa',
+  });
+  expect(listed(page)).toEqual(['dataset-option-air']);
+  const group = page.get('[data-test="dataset-option-air"]');
+  expect(group.attributes('aria-expanded')).toBe('true');
   expect(
-    cards[0]
-      .findAll('[data-test^="choose-distribution-"]')
-      .map((c) => c.attributes('data-test'))
-  ).toEqual(['choose-distribution-air.a22']);
+    group
+      .findAll('[data-test^="distribution-option-"]')
+      .map((row) => row.attributes('data-test'))
+  ).toEqual(['distribution-option-air.appa']);
+  expect(group.findAll('[data-test="highlight"]').map((m) => m.text())).toEqual(
+    ['appa']
+  );
+  expect(page.get('[data-test="facet-provider-A22"]').text()).toContain('0');
   expect(
-    cards[0].findAll('[data-test="highlight"]').map((m) => m.text())
-  ).toContain('A22');
+    page.get('[data-test="facet-provider-APPA Bolzano"]').text()
+  ).toContain('1');
   page.unmount();
 });
 
-it('stages a distribution and opens its table from the bar', async () => {
+it('opens the table of a distribution chosen in the tree', async () => {
   const { page, router } = await mountPage();
-  expect(
-    page.get('[data-test="choose-show"]').attributes('disabled')
-  ).toBeDefined();
-  await page.get('[data-test="choose-distribution-air.appa"]').trigger('click');
-  expect(page.get('[data-test="choose-bar"]').text()).toContain(
-    'air.appa title'
-  );
-  await page.get('[data-test="choose-show"]').trigger('click');
+  await page
+    .get('[data-test="dataset-option-air"] [data-test="picker-group-header"]')
+    .trigger('click');
+  await page.get('[data-test="distribution-option-air.appa"]').trigger('click');
   await flushPromises();
   expect(router.currentRoute.value.fullPath).toBe(
     '/catalog/distributions/air.appa'
@@ -196,14 +232,53 @@ it('stages a distribution and opens its table from the bar', async () => {
   page.unmount();
 });
 
-it('puts the focus in its search', async () => {
-  const { page } = await mountPage();
-  expect(document.activeElement).toBe(
-    page.get('[data-test="choose-search"] input').element
+it('opens a found distribution with the keys, from the search', async () => {
+  const { page, router } = await mountPage();
+  await searchField(page).setValue('museums');
+  await flushPromises();
+  await key(page, 'ArrowDown');
+  await key(page, 'Enter');
+  expect(router.currentRoute.value.fullPath).toBe(
+    '/catalog/distributions/museums.pois'
   );
   page.unmount();
 });
 
+it('shows a distribution it cannot open as the header selector does', async () => {
+  const { page } = await mountPage();
+  await page
+    .get('[data-test="dataset-option-air"] [data-test="picker-group-header"]')
+    .trigger('click');
+  const row = page.get('[data-test="distribution-disabled-air.history"]');
+  expect(row.attributes('aria-disabled')).toBe('true');
+  expect(row.text()).toContain('Open in the catalog');
+  page.unmount();
+});
+
+it('puts the focus in its search', async () => {
+  const { page } = await mountPage();
+  expect(document.activeElement).toBe(searchField(page).element);
+  page.unmount();
+});
+
+it('keeps the search in the address without a step per letter, and follows the address back', async () => {
+  const { page, router } = await mountPage();
+  await router.push('/catalog/distributions?q=museums');
+  await flushPromises();
+  expect((searchField(page).element as HTMLInputElement).value).toBe('museums');
+  expect(listed(page)).toEqual(['dataset-option-museums']);
+  await searchField(page).setValue('a');
+  await flushPromises();
+  await searchField(page).setValue('air');
+  await flushPromises();
+  expect(router.currentRoute.value.query.q).toBe('air');
+  router.back();
+  await vi.waitFor(() =>
+    expect(router.currentRoute.value.query.q).toBeUndefined()
+  );
+  expect((searchField(page).element as HTMLInputElement).value).toBe('');
+  page.unmount();
+});
 it('pushes each chosen facet, so Back undoes it', async () => {
   const { page, router } = await mountPage();
   await page.get('[data-test="facet-provider-A22"] input').setValue(true);
@@ -216,19 +291,30 @@ it('pushes each chosen facet, so Back undoes it', async () => {
   page.unmount();
 });
 
-it('opens a recent pick on Enter', async () => {
+it('lists the recent picks the facets keep, and opens one on Enter', async () => {
   localStorage.setItem(
     'databrowser.recentDistributions',
-    JSON.stringify(['air.a22'])
+    JSON.stringify(['museums.pois', 'air.a22'])
   );
   const { page, router } = await mountPage();
-  await page
-    .get('[data-test="choose-recent"] button')
-    .trigger('keydown', { key: 'Enter' });
+  const recent = () =>
+    page
+      .findAll(
+        '[data-test="picker-recent"] [data-test^="distribution-option-"]'
+      )
+      .map((row) => row.attributes('data-test'));
+  expect(recent()).toEqual([
+    'distribution-option-museums.pois',
+    'distribution-option-air.a22',
+  ]);
+  await page.get('[data-test="facet-provider-A22"] input').setValue(true);
   await flushPromises();
+  expect(recent()).toEqual(['distribution-option-air.a22']);
+  await key(page, 'ArrowDown');
+  await key(page, 'ArrowDown');
+  await key(page, 'Enter');
   expect(router.currentRoute.value.fullPath).toBe(
     '/catalog/distributions/air.a22'
   );
-  localStorage.clear();
   page.unmount();
 });

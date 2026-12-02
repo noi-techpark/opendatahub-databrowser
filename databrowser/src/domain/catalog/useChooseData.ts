@@ -3,57 +3,58 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
 import { computed, ref, watch } from 'vue';
-import { useI18n } from 'vue-i18n';
 import { useRoute, useRouter } from 'vue-router';
-import { searchWords } from '@/components/utils/searchTerm';
 import {
-  byOrder,
-  chooseDatasets,
   emptyChooseData,
   FACETS,
-  isBrowsing,
+  narrowDatasets,
   type ChooseDataState,
   type Facet,
 } from './chooseData';
 import { decodeChooseData, encodeChooseData } from './chooseDataUrlState';
 import { CatalogPage } from './routeNames';
 import { useDatasetOptions } from './useDatasetOptions';
-import { useDistributionPicks } from './useDistributionPicks';
 import { useFacetLabel } from './useFacetLabel';
 
 /**
  * The choose data view: what is searched and chosen, read from and written
- * to the address; the datasets found; the chips of the chosen facets; the
- * recent picks and the categories to browse; the pick staged before its
- * table opens.
+ * to the address; the datasets the chosen facets leave to the selector; the
+ * chips of the chosen facets.
  */
 export const useChooseData = () => {
-  const { t } = useI18n();
   const label = useFacetLabel();
   const route = useRoute();
   const router = useRouter();
 
   const { options, isLoading, error } = useDatasetOptions();
-  const { byId, recents, open } = useDistributionPicks(options);
 
   const state = computed(() => decodeChooseData(route.query));
-  const words = computed(() => searchWords(state.value.q));
-  const browsing = computed(() => isBrowsing(state.value));
-  const found = computed(() => chooseDatasets(options.value, state.value));
+  const datasets = computed(() =>
+    narrowDatasets(options.value, state.value.facets)
+  );
 
-  // Every write is a step a person took, a submitted search, a facet or a
-  // chip, never typing: each pushes, so Back undoes it
-  const write = (next: ChooseDataState) =>
-    router.push({ name: CatalogPage.PICK, query: encodeChooseData(next) });
+  const query = (next: ChooseDataState) => ({
+    name: CatalogPage.PICK,
+    query: encodeChooseData(next),
+  });
 
-  const draft = ref(state.value.q);
+  // A facet or a chip is a step a person took and pushes, so Back undoes it
+  const write = (next: ChooseDataState) => router.push(query(next));
+
+  // The search answers every key at once and the address follows it,
+  // replaced so Back does not step through every letter; the search follows
+  // the address only when it changes from elsewhere, as on Back
+  const search = ref(state.value.q);
   watch(
     () => state.value.q,
     (q) => {
-      draft.value = q;
+      if (q !== search.value.trim()) search.value = q;
     }
   );
-  const setQuery = (q: string) => write({ ...state.value, q });
+  watch(search, (q) => {
+    if (q.trim() !== state.value.q)
+      void router.replace(query({ ...state.value, q }));
+  });
 
   const toggle = (facet: Facet, value: string, on: boolean) => {
     const chosen = state.value.facets[facet].filter((v) => v !== value);
@@ -81,58 +82,17 @@ export const useChooseData = () => {
   };
   const clearAll = () => write(emptyChooseData());
 
-  const byCategory = byOrder('category');
-  const categoryTiles = computed(() => {
-    const counts = new Map<string, number>();
-    for (const { dataset } of found.value) {
-      dataset.categories.forEach((c) =>
-        counts.set(c, (counts.get(c) ?? 0) + 1)
-      );
-    }
-    return [...counts]
-      .sort(([a], [b]) => byCategory(a, b))
-      .map(([value, count]) => ({
-        value,
-        title: label('category', value),
-        count: t('catalog.picker.datasetCount', count),
-        href: router.resolve({
-          name: CatalogPage.PICK,
-          query: encodeChooseData({
-            ...state.value,
-            facets: { ...state.value.facets, category: [value] },
-          }),
-        }).fullPath,
-      }));
-  });
-
-  const staged = ref<string>();
-  const stage = (id: string | undefined) => {
-    staged.value = id;
-  };
-  const stagedPick = computed(() =>
-    staged.value == null ? undefined : byId.value.get(staged.value)
-  );
-
   return {
     options,
     isLoading,
     error,
     state,
-    words,
-    browsing,
-    found,
-    draft,
-    setQuery,
+    datasets,
+    search,
     toggle,
     chips,
     activeCount,
     removeChip,
     clearAll,
-    recents,
-    categoryTiles,
-    staged,
-    stage,
-    stagedPick,
-    open,
   };
 };

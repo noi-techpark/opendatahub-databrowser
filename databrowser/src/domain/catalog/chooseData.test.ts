@@ -3,7 +3,7 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
 import { describe, expect, it } from 'vitest';
-import { chooseDatasets, emptyChooseData, facetValues } from './chooseData';
+import { emptyChooseData, facetValues, narrowDatasets } from './chooseData';
 import { decodeChooseData, encodeChooseData } from './chooseDataUrlState';
 import type { DatasetOption, DistributionOption } from './datasetOptions';
 
@@ -52,7 +52,7 @@ const options = [
   ),
 ];
 
-describe('chooseDatasets and facetValues', () => {
+describe('narrowDatasets and facetValues', () => {
   it('counts the datasets each value lists, under the other choices only', () => {
     const state = emptyChooseData();
     state.facets.provider = ['A22'];
@@ -68,20 +68,31 @@ describe('chooseDatasets and facetValues', () => {
     ]);
   });
 
-  it('lists a dataset only for a distribution it can open', () => {
-    expect(
-      chooseDatasets(options, emptyChooseData()).map((m) => m.dataset.id)
-    ).toEqual(['air', 'parking']);
+  it('counts under the search too, a dataset only where a distribution with the value is found', () => {
+    const state = emptyChooseData();
+    state.q = 'appa';
+    expect(facetValues(options, state, 'provider')).toEqual([
+      { value: 'A22', count: 0 },
+      { value: 'APPA', count: 1 },
+      { value: 'STA', count: 0 },
+    ]);
+    expect(facetValues(options, state, 'category')).toEqual([
+      { value: 'mobility', count: 0 },
+      { value: 'environment', count: 1 },
+    ]);
   });
 
-  it('keeps of a dataset the distributions that pass every choice', () => {
+  it('leaves the lists as they are while nothing is chosen', () => {
+    expect(narrowDatasets(options, emptyChooseData().facets)).toBe(options);
+  });
+
+  it('keeps of a dataset the distributions that pass every choice, and only a dataset it can open', () => {
     const state = emptyChooseData();
     state.facets.nature = ['static'];
-    expect(
-      chooseDatasets(options, state).map((m) =>
-        m.distributions.map((d) => d.id)
-      )
-    ).toEqual([['air.appa']]);
+    const narrowed = narrowDatasets(options, state.facets);
+    expect(narrowed.map((d) => d.id)).toEqual(['air']);
+    expect(narrowed[0].distributions.map((d) => d.id)).toEqual(['air.appa']);
+    expect(narrowed[0].openable.map((d) => d.id)).toEqual(['air.appa']);
   });
 });
 

@@ -8,8 +8,10 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 datasets and their distributions (the APG combobox with a tree popup; the
 focus stays in the search). The current distribution is pinned on top, the
 recent picks follow, and every dataset is a group that folds. A search keeps
-only the datasets and distributions it found, every group open. The parts a
-search found are marked, never filled -->
+only the datasets and distributions it found, every group open. The same
+selector is the popover of the table header and the page that chooses data,
+which hands it the datasets its facets keep and keeps the search in the
+address. Its list takes the height its container leaves it -->
 <template>
   <div class="flex min-h-0 flex-col gap-2" data-test="dataset-picker">
     <p v-if="isLoading" class="text-dialog">
@@ -21,7 +23,7 @@ search found are marked, never filled -->
 
     <template v-else>
       <label
-        class="flex h-11 items-center gap-2 rounded-sm border border-green-500 px-3 focus-within:ring-2 focus-within:ring-green-500/30"
+        class="flex h-11 shrink-0 items-center gap-2 rounded-sm border border-green-500 px-3 focus-within:ring-2 focus-within:ring-green-500/30"
       >
         <IconSearch class="size-4 shrink-0 text-dialog" aria-hidden="true" />
         <span class="sr-only">{{ t('catalog.picker.search') }}</span>
@@ -46,7 +48,7 @@ search found are marked, never filled -->
       </label>
 
       <div
-        class="flex items-center justify-between gap-2 px-3 text-xs text-dialog"
+        class="flex shrink-0 items-center justify-between gap-2 px-3 text-xs text-dialog"
       >
         <span role="status" data-test="picker-count">{{ countText }}</span>
         <span class="flex gap-2">
@@ -71,104 +73,24 @@ search found are marked, never filled -->
 
       <div
         ref="list"
-        class="relative flex max-h-96 flex-col overflow-y-auto"
+        class="scroll-panel flex min-h-0 flex-auto flex-col"
         data-test="dataset-picker-list"
       >
-        <p
-          v-if="current"
-          :id="nowShowingId"
-          class="px-3 pt-1 pb-0.5 text-xs font-semibold tracking-wide text-dialog uppercase"
-          data-test="picker-now-showing"
-        >
-          {{ t('catalog.picker.nowShowing') }}
-        </p>
-        <div
-          :id="treeId"
-          role="tree"
-          :aria-label="t('catalog.picker.datasets')"
-        >
-          <div v-if="current" data-test="picker-current">
-            <DatasetPickerItem
-              :option="current.option"
-              :words="words"
-              :dom-id="domId(treeRowId.item('current', current.option.id))"
-              :active="
-                activeId === treeRowId.item('current', current.option.id)
-              "
-              :context="current.dataset.title"
-              :aria-describedby="nowShowingId"
-              current
-              @open="open(current.option.id)"
-            />
-          </div>
-
-          <DatasetPickerGroup
-            v-if="recents.length > 0"
-            :dom-id="domId(RECENT_GROUP)"
-            :title="t('catalog.picker.recent')"
-            :count="String(recents.length)"
-            :expanded="recentOpen"
-            :active="activeId === RECENT_GROUP"
-            :words="[]"
-            recent
-            data-test="picker-recent"
-            @toggle="recentOpen = !recentOpen"
-          >
-            <DatasetPickerItem
-              v-for="pick in recents"
-              :key="pick.option.id"
-              :option="pick.option"
-              :words="[]"
-              :dom-id="domId(treeRowId.item('recent', pick.option.id))"
-              :active="activeId === treeRowId.item('recent', pick.option.id)"
-              :context="pick.dataset.title"
-              nested
-              @open="open(pick.option.id)"
-            />
-          </DatasetPickerGroup>
-
-          <template v-for="match in visible" :key="match.dataset.id">
-            <DatasetPickerGroup
-              v-if="isGroup(match)"
-              :dom-id="domId(treeRowId.group(match.dataset.id))"
-              :title="match.dataset.title"
-              :subtitle="categoryText(match.dataset)"
-              :count="groupCount(match)"
-              :expanded="expanded.has(match.dataset.id)"
-              :active="activeId === treeRowId.group(match.dataset.id)"
-              :words="words"
-              :data-test="`dataset-option-${match.dataset.id}`"
-              @toggle="toggle(match.dataset.id)"
-            >
-              <DatasetPickerItem
-                v-for="option in match.distributions"
-                :key="option.id"
-                :option="option"
-                :words="words"
-                :dom-id="domId(treeRowId.item('all', option.id))"
-                :active="activeId === treeRowId.item('all', option.id)"
-                :current="option.id === currentDistributionId"
-                nested
-                @open="open(option.id)"
-              />
-            </DatasetPickerGroup>
-            <DatasetPickerItem
-              v-else
-              :option="onlyOf(match)"
-              :words="words"
-              :dom-id="domId(treeRowId.item('all', onlyOf(match).id))"
-              :active="activeId === treeRowId.item('all', onlyOf(match).id)"
-              :current="onlyOf(match).id === currentDistributionId"
-              :context="categoryText(match.dataset)"
-              :data-test="`dataset-option-${match.dataset.id}`"
-              @open="open(onlyOf(match).id)"
-            />
-          </template>
-        </div>
-
-        <p v-if="visible.length === 0" class="px-3 py-2 text-dialog">
-          {{ t('catalog.picker.noResults') }}
-        </p>
+        <DatasetTree
+          :matches="visible"
+          :words="words"
+          :current="current"
+          :recents="recents"
+          :recent-open="recentOpen"
+          :expanded="expanded"
+          :active-id="activeId"
+          :tree-id="treeId"
+          :now-showing-id="nowShowingId"
+          :dom-id="domId"
+          @toggle="toggle"
+          @toggle-recent="recentOpen = !recentOpen"
+          @open="open"
+        />
       </div>
     </template>
   </div>
@@ -179,14 +101,9 @@ import { computed, nextTick, ref, useId, useTemplateRef, watch } from 'vue';
 import { useI18n } from 'vue-i18n';
 import IconSearch from '@/components/svg/IconSearch.vue';
 import { searchWords } from '@/components/utils/searchTerm';
-import {
-  DatasetMatch,
-  DatasetOption,
-  searchDatasetOptions,
-} from '../datasetOptions';
+import { DatasetOption, searchDatasetOptions } from '../datasetOptions';
 import {
   datasetOfGroup,
-  isGroup,
   RECENT_GROUP,
   treeMove,
   treeRowId,
@@ -194,14 +111,17 @@ import {
 } from '../datasetTree';
 import { useDatasetOptions } from '../useDatasetOptions';
 import { useDistributionPicks } from '../useDistributionPicks';
-import DatasetPickerGroup from './DatasetPickerGroup.vue';
-import DatasetPickerItem from './DatasetPickerItem.vue';
+import DatasetTree from './DatasetTree.vue';
 import { revealInList } from './revealInList';
 
 const props = defineProps<{
   currentDatasetId?: string;
   currentDistributionId?: string;
+  // The datasets to list, all of the catalog's when absent
+  datasets?: readonly DatasetOption[];
 }>();
+
+const searchTerm = defineModel<string>('search', { default: '' });
 
 const emit = defineEmits<{ (event: 'opened', distributionId: string): void }>();
 
@@ -210,7 +130,8 @@ const { t } = useI18n();
 const { options, isLoading, error } = useDatasetOptions();
 const picks = useDistributionPicks(options, () => props.currentDistributionId);
 
-const searchTerm = ref('');
+const listed = computed(() => props.datasets ?? options.value);
+
 const words = computed(() => searchWords(searchTerm.value));
 const list = useTemplateRef<HTMLElement>('list');
 const searchInput = useTemplateRef<HTMLInputElement>('search');
@@ -218,7 +139,7 @@ const treeId = useId();
 const nowShowingId = useId();
 
 const visible = computed(() =>
-  searchDatasetOptions(options.value, searchTerm.value)
+  searchDatasetOptions(listed.value, searchTerm.value)
 );
 
 const current = computed(() =>
@@ -227,18 +148,33 @@ const current = computed(() =>
     : picks.byId.value.get(props.currentDistributionId)
 );
 
-// Shown before a search only
+// Shown before a search only, and only those the listed datasets hold
+const listedIds = computed(
+  () =>
+    new Set(
+      listed.value.flatMap(({ distributions }) =>
+        distributions.map(({ id }) => id)
+      )
+    )
+);
 const recents = computed(() =>
-  words.value.length > 0 ? [] : picks.recents.value
+  words.value.length > 0
+    ? []
+    : picks.recents.value.filter(({ option }) => listedIds.value.has(option.id))
 );
 const recentOpen = ref(true);
 
 // Without a search the dataset of the page is open; a search opens every
 // group it kept, and either way every group folds by hand. A refetch of the
-// lists keeps what was folded
+// lists keeps what was folded, and so does a search whose groups stay
+const searchedGroups = computed(() =>
+  words.value.length > 0
+    ? `found:${visible.value.map(({ dataset }) => dataset.id).join(' ')}`
+    : ''
+);
 const expanded = ref(new Set<string>());
 watch(
-  [words, () => props.currentDatasetId],
+  [searchedGroups, () => props.currentDatasetId],
   () => {
     expanded.value =
       words.value.length > 0
@@ -274,30 +210,16 @@ const rows = computed(() =>
 
 const domId = (id: string) => `${treeId}-${id.replace(/[^\w-]/g, '_')}`;
 
-const onlyOf = (match: DatasetMatch) => match.dataset.distributions[0];
-
 const activeId = ref<string>();
-// A new search starts from its first result
-watch(words, () => {
+// A new search, or new datasets to list, start from the first result
+watch([words, listed], () => {
   activeId.value = undefined;
   if (list.value != null) list.value.scrollTop = 0;
 });
 
-const categoryText = (dataset: DatasetOption) =>
-  dataset.categories.map((c) => t(`home.categories.${c}`)).join(' · ');
-
-const groupCount = (match: DatasetMatch) =>
-  words.value.length > 0
-    ? t('catalog.picker.countOf', {
-        count: match.matched.size,
-        total: match.dataset.distributions.length,
-      })
-    : String(match.dataset.distributions.length);
-
 const countText = computed(() =>
   t('catalog.picker.datasetCount', visible.value.length)
 );
-
 const open = (distributionId: string) => {
   void picks.open(distributionId);
   emit('opened', distributionId);

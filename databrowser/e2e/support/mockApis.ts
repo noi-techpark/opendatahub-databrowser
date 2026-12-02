@@ -28,6 +28,7 @@ const catalogResponses: [RegExp, string][] = [
     /^\/v1\/distributions\/parking-stations\.sta\.facilities-timeseries$/,
     'catalog-distribution.json',
   ],
+  [/^\/v1\/datasets$/, 'catalog-datasets.json'],
   [/^\/v1\/datasets\/parking-stations$/, 'catalog-dataset.json'],
   [
     /^\/v1\/data-services\/opendatahub-timeseries-api$/,

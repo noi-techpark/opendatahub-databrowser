@@ -3,13 +3,24 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
 import { QueryClient, VueQueryPlugin } from '@tanstack/vue-query';
-import { mount } from '@vue/test-utils';
+import { flushPromises, mount } from '@vue/test-utils';
 import { createPinia } from 'pinia';
 import { afterEach, expect, it, vi } from 'vitest';
+import { ref } from 'vue';
 import { createI18n } from 'vue-i18n';
 import { createMemoryHistory, createRouter } from 'vue-router';
 import en from '@/locales/en.json';
+import DatasetPicker from '@/domain/catalog/ui/DatasetPicker.vue';
+import DatasetTree from '@/domain/catalog/ui/DatasetTree.vue';
 import DatasetHeaderSelectDataset from './DatasetHeaderSelectDataset.vue';
+
+vi.mock('@/domain/catalog/useDatasetOptions', () => ({
+  useDatasetOptions: () => ({
+    options: ref([]),
+    isLoading: ref(false),
+    error: ref(undefined),
+  }),
+}));
 
 const onScreen = (matches: boolean) =>
   vi.stubGlobal(
@@ -19,7 +30,7 @@ const onScreen = (matches: boolean) =>
     )
   );
 
-const mountTitle = () =>
+const mountTitle = (stubs: Record<string, boolean> = { DatasetPicker: true }) =>
   mount(DatasetHeaderSelectDataset, {
     global: {
       plugins: [
@@ -31,7 +42,7 @@ const mountTitle = () =>
           routes: [{ path: '/', component: {} }],
         }),
       ],
-      stubs: { teleport: true, DatasetPicker: true },
+      stubs: { teleport: true, ...stubs },
     },
   });
 
@@ -47,4 +58,15 @@ it('lets a long title shrink on a phone, so the info button stays on screen', ()
 it('keeps the fixed width of a wider screen as it was', () => {
   onScreen(false);
   expect(mountTitle().get('div').classes()).not.toContain('min-w-0');
+});
+
+it('opens the selector the page that chooses data shows, its tree in a popover', async () => {
+  onScreen(false);
+  const title = mountTitle({});
+  await title.get('[data-test="dataset-selector"]').trigger('click');
+  await flushPromises();
+  const picker = title.findComponent(DatasetPicker);
+  expect(picker.exists()).toBe(true);
+  expect(picker.classes()).toContain('max-h-[29rem]');
+  expect(picker.findComponent(DatasetTree).exists()).toBe(true);
 });

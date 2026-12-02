@@ -26,6 +26,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
       <PopoverCustomPanel :has-close-button="false" v-slot="{ close }">
         <PopoverContent class="w-[min(32rem,90vw)]">
           <DatasetPicker
+            class="max-h-[29rem]"
             :current-dataset-id="distribution?.datasetId"
             :current-distribution-id="distribution?.id"
             @opened="close()"

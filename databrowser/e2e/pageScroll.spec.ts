@@ -4,7 +4,10 @@
 
 import { expect, test } from '@playwright/test';
 import { mockApis, stationCodes } from './support/mockApis';
-import { assertOnlyPanelsScroll } from './support/scrollInventory';
+import {
+  assertNothingOverflowsSideways,
+  assertOnlyPanelsScroll,
+} from './support/scrollInventory';
 
 // A fill page is as tall as the window and only its panels scroll. Content
 // that escapes the panel meant to scroll it, as the visually hidden inputs of
@@ -65,6 +68,46 @@ for (const viewport of viewports) {
       await expect(page.getByText('Parking S001').first()).toBeVisible();
 
       await assertOnlyPanelsScroll(page, ['[data-test="detail-panel"]']);
+    });
+  });
+}
+
+// The page that chooses data: the rail of facets and the selector's list are
+// its panels, and nothing is cut off at the right edge, as the search button
+// and the cards were at 1790 px
+const chooseViewports = [
+  { width: 1280, height: 800 },
+  { width: 1790, height: 900 },
+  { width: 375, height: 700 },
+];
+
+for (const viewport of chooseViewports) {
+  test.describe(`choosing data at ${viewport.width}×${viewport.height}`, () => {
+    test.use({ viewport });
+
+    test.beforeEach(async ({ page }) => {
+      await mockApis(page);
+    });
+
+    test('scrolls only the rail and the list, and nothing overflows sideways', async ({
+      page,
+    }) => {
+      await page.goto('/catalog/distributions');
+      const list = page.locator('[data-test="dataset-picker-list"]');
+      await expect(list.locator('[role=treeitem]')).not.toHaveCount(0);
+      await expect
+        .poll(
+          () =>
+            list.evaluate((panel) => panel.scrollHeight > panel.clientHeight),
+          { message: 'the list holds more datasets than it can show' }
+        )
+        .toBe(true);
+
+      await assertOnlyPanelsScroll(page, [
+        '[data-test="choose-data"] > aside',
+        '[data-test="dataset-picker-list"]',
+      ]);
+      await assertNothingOverflowsSideways(page);
     });
   });
 }
