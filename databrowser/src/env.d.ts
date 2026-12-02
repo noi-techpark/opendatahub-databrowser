@@ -17,14 +17,14 @@ interface ImportMetaEnv extends Readonly<
   readonly VITE_APP_ENV_BADGE: string;
   readonly VITE_APP_MAP_STYLE_URL: string;
   readonly VITE_APP_CANONICAL_ORIGIN?: string;
-  readonly VITE_APP_CATALOG_API_URL?: string;
+  readonly VITE_APP_CATALOG_API_URL: string;
   readonly VITE_APP_CATALOG_TOOL_ID?: string;
-  readonly VITE_APP_DISCOVERY_URL?: string;
+  readonly VITE_APP_DISCOVERY_URL: string;
   readonly VITE_APP_QUERIFY_URL?: string;
   readonly VITE_APP_CONSOLE_URL?: string;
   readonly VITE_APP_DATA_API_AUTH?: string;
-  readonly VITE_APP_MOBILITY_API_URL?: string;
-  readonly VITE_APP_WEBSITE_URL?: string;
+  readonly VITE_APP_MOBILITY_API_URL: string;
+  readonly VITE_APP_WEBSITE_URL: string;
   readonly VITE_APP_HELP_EMAIL?: string;
 }
 

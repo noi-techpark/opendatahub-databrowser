@@ -10,8 +10,16 @@ env:
   DOCKER_IMAGE: ghcr.io/${{ github.repository }}/opendatahub-databrowser
 
 jobs:
+  # `npm test` builds first, and a build needs the origins of its environment.
+  # Only those: any other VITE_APP_* would reach the unit tests too.
   test:
     runs-on: ubuntu-22.04
+    env:
+      VITE_APP_ODH_LOOKUP_BASE_URL: "https://tourism.api.opendatahub.testingmachine.eu"
+      VITE_APP_CATALOG_API_URL: "https://catalog.opendatahub.testingmachine.eu/v1"
+      VITE_APP_DISCOVERY_URL: "https://discovery-v2.opendatahub.testingmachine.eu"
+      VITE_APP_MOBILITY_API_URL: "https://mobility.api.opendatahub.testingmachine.eu"
+      VITE_APP_WEBSITE_URL: "https://opendatahub.testingmachine.eu"
     steps:
       - name: Checkout source code
         uses: actions/checkout@v2
@@ -92,6 +100,9 @@ jobs:
       VITE_APP_FILE_UPLOAD_URL: "https://tourism.api.opendatahub.testingmachine.eu/v1/FileUpload/"
       VITE_APP_ODH_LOOKUP_BASE_URL: "https://tourism.api.opendatahub.testingmachine.eu"
       VITE_APP_MOBILITY_API_URL: "https://mobility.api.opendatahub.testingmachine.eu"
+      VITE_APP_CATALOG_API_URL: "https://catalog.opendatahub.testingmachine.eu/v1"
+      VITE_APP_DISCOVERY_URL: "https://discovery-v2.opendatahub.testingmachine.eu"
+      VITE_APP_WEBSITE_URL: "https://opendatahub.testingmachine.eu"
       VITE_APP_ENV_BADGE: "TESTING"
       VITE_APP_META_ROBOTS: "<meta name=\"robots\" content=\"noindex, nofollow\" />"
     steps:
@@ -228,6 +239,10 @@ jobs:
       VITE_APP_IMAGE_UPLOAD_URL: "https://tourism.api.opendatahub.com/v1/FileUpload/Image"
       VITE_APP_FILE_UPLOAD_URL: "https://tourism.api.opendatahub.com/v1/FileUpload"
       VITE_APP_ODH_LOOKUP_BASE_URL: "https://tourism.api.opendatahub.com"
+      VITE_APP_MOBILITY_API_URL: "https://mobility.api.opendatahub.com"
+      VITE_APP_CATALOG_API_URL: "https://catalog.opendatahub.com/v1"
+      VITE_APP_DISCOVERY_URL: "https://discovery.opendatahub.com"
+      VITE_APP_WEBSITE_URL: "https://opendatahub.com"
       VITE_APP_META_ROBOTS: ""
     steps:
       - name: Checkout source code
@@ -276,6 +291,10 @@ jobs:
       VITE_APP_IMAGE_UPLOAD_URL: "https://tourism.api.opendatahub.com/v1/FileUpload/Image"
       VITE_APP_FILE_UPLOAD_URL: "https://tourism.api.opendatahub.com/v1/FileUpload"
       VITE_APP_ODH_LOOKUP_BASE_URL: "https://tourism.api.opendatahub.com"
+      VITE_APP_MOBILITY_API_URL: "https://mobility.api.opendatahub.com"
+      VITE_APP_CATALOG_API_URL: "https://catalog.opendatahub.com/v1"
+      VITE_APP_DISCOVERY_URL: "https://discovery.opendatahub.com"
+      VITE_APP_WEBSITE_URL: "https://opendatahub.com"
       VITE_APP_META_ROBOTS: ""
     steps:
       - name: Checkout source code

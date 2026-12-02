@@ -32,6 +32,10 @@ export default mergeConfig(
       // Tests must not depend on a local .env file
       env: {
         VITE_APP_ODH_LOOKUP_BASE_URL: 'https://tourism.api.opendatahub.com',
+        VITE_APP_CATALOG_API_URL: 'https://catalog.opendatahub.com/v1',
+        VITE_APP_DISCOVERY_URL: 'https://discovery.opendatahub.com',
+        VITE_APP_MOBILITY_API_URL: 'https://mobility.api.opendatahub.com',
+        VITE_APP_WEBSITE_URL: 'https://opendatahub.com',
       },
       exclude: [...configDefaults.exclude, 'e2e/**'],
       root: fileURLToPath(new URL('./', import.meta.url)),

@@ -7,7 +7,8 @@ import vue from '@vitejs/plugin-vue';
 import dns from 'dns';
 import { defineConfig } from 'vite';
 import path from 'path';
-import { robotsMeta } from './vite.config.robots';
+import { requiredEnvironment } from './vite.config.env.ts';
+import { robotsMeta } from './vite.config.robots.ts';
 
 dns.setDefaultResultOrder('verbatim');
 
@@ -30,6 +31,7 @@ export default defineConfig({
     vue(),
     tailwindcss(),
     robotsMeta(),
+    requiredEnvironment(),
     // TODO: Check if the setting below is necessary, it seems to work also without it,
     // no warnings are shown in developer console
     // See https://v3.vuejs.org/guide/web-components.html#using-custom-elements-in-vue

@@ -42,6 +42,10 @@ cd databrowser
 ```
 
 Copy the file `.env.example` to `.env` and adjust the configuration parameters if required.
+A build fails while one of the origins of its environment is unset: `VITE_APP_ODH_LOOKUP_BASE_URL`,
+`VITE_APP_CATALOG_API_URL`, `VITE_APP_DISCOVERY_URL`, `VITE_APP_MOBILITY_API_URL` and
+`VITE_APP_WEBSITE_URL` (`vite.config.env.ts`). None has a default, so a testing build never reads
+production.
 
 Install the dependencies (if not already installed):
 
@@ -52,8 +56,8 @@ npm install
 ### Catalog API
 
 The databrowser reads which datasets and distributions exist from the public, read-only
-Open Data Hub catalog API. The base URL is set with `VITE_APP_CATALOG_API_URL` and defaults to
-`https://catalog.opendatahub.com/v1`. To use the local catalog stack, which the edge of the local
+Open Data Hub catalog API. The base URL is set with `VITE_APP_CATALOG_API_URL`. To use the local
+catalog stack, which the edge of the local
 Open Data Hub ecosystem serves at `http://catalog.localhost:8800`, set it in your `.env`:
 
 ```bash
@@ -61,8 +65,8 @@ VITE_APP_CATALOG_API_URL=http://catalog.localhost:8800/v1
 ```
 
 Links to a dataset's or distribution's catalog page, and old `/dataset-overview/<id>` links, open the
-discovery app. Its origin is set with `VITE_APP_DISCOVERY_URL` and defaults to
-`https://discovery.opendatahub.com`; locally it is `http://discovery.localhost:8800`.
+discovery app. Its origin is set with `VITE_APP_DISCOVERY_URL`; locally it is
+`http://discovery.localhost:8800`.
 
 A distribution is opened by its id at `/catalog/distributions/<distributionId>`, optionally
 with an area `?bbox=west,south,east,north` (decimal degrees) and for a single record at
@@ -137,7 +141,7 @@ Every page is framed by the design system's `SiteShell`, the full-width header o
 Open Data Hub apps (discovery, console, backoffice): Datasets (in discovery), About and How To, "Send a
 request", Log in and Register or the account avatar, and for a signed-in person a Console button.
 "Send a request" writes to `VITE_APP_HELP_EMAIL` (default `help@opendatahub.com`), the logo leads
-to `VITE_APP_WEBSITE_URL` (default `https://opendatahub.com`), and the Console button to
+to `VITE_APP_WEBSITE_URL`, and the Console button to
 `VITE_APP_CONSOLE_URL`, shown only when it is set.
 
 ### Pin to dashboard
@@ -179,8 +183,8 @@ the reason. See `doc/developers/viewers.md` for the payload and where it is buil
 ### Data API authentication
 
 A signed-in person's token is sent to the data APIs: the tourism API, and the timeseries API of
-the charts and series pages, whose origin alone gets it (`VITE_APP_MOBILITY_API_URL`, default
-`https://mobility.api.opendatahub.com`; it must trust the Keycloak the build signs in at). A token
+the charts and series pages, whose origin alone gets it (`VITE_APP_MOBILITY_API_URL`; it must
+trust the Keycloak the build signs in at). A token
 about to expire is renewed first, and a request answered 401 is asked once more with a renewed one.
 
 The timeseries API limits the days one history request spans by the caller's plan: 5 without a
