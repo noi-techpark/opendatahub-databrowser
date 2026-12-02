@@ -150,7 +150,6 @@ SPDX-License-Identifier: AGPL-3.0-or-later
                 class="flex items-center gap-2 no-underline"
                 href="https://github.com/noi-techpark"
                 tone="text"
-                target="_blank"
               >
                 <img
                   src="/logo-github.svg"
@@ -163,7 +162,6 @@ SPDX-License-Identifier: AGPL-3.0-or-later
                 class="flex items-center gap-2 no-underline"
                 href="https://t.me/OpenDataHub"
                 tone="text"
-                target="_blank"
               >
                 <img
                   src="/logo-telegram.svg"
@@ -176,7 +174,6 @@ SPDX-License-Identifier: AGPL-3.0-or-later
                 class="flex items-center gap-2 no-underline"
                 href="https://app.element.io/#/room/#opendatahub:matrix.org"
                 tone="text"
-                target="_blank"
               >
                 <img
                   src="/logo-element.svg"
@@ -189,7 +186,6 @@ SPDX-License-Identifier: AGPL-3.0-or-later
                 class="flex items-center gap-2 no-underline"
                 href="https://www.facebook.com/opendatahub"
                 tone="text"
-                target="_blank"
               >
                 <img
                   src="/logo-facebook.svg"

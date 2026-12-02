@@ -20,7 +20,6 @@ SPDX-License-Identifier: AGPL-3.0-or-later
         :href="partner.url"
         :variant="Variant.ghost"
         class="flex items-center justify-center hover:bg-transparent focus-visible:bg-transparent"
-        target="_blank"
       >
         <img
           class="h-16 rounded-sm"

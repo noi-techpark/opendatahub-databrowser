@@ -10,6 +10,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
     sources. That’s why some of your changes may be overwritten. Check
     <ExternalLink
       href="https://opendatahub.readthedocs.io/en/latest/index.html"
+      target="_blank"
       tone="white"
       >documentation</ExternalLink
     >

@@ -353,7 +353,7 @@ function navigate(action: DetailAction) {
     },
     true
   );
-  if (proceed) window.open(action.url, '_blank', 'noopener');
+  if (proceed) window.location.assign(action.url);
 }
 
 function datasetActionsOf(

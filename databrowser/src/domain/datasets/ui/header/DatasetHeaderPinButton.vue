@@ -10,6 +10,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
     :label="t('datasets.header.pin')"
     :icon="OdhPin"
     :href="link"
+    target="_blank"
     :unavailable="link == null"
     :aria-label="
       link == null

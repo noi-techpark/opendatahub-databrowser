@@ -38,7 +38,6 @@ SPDX-License-Identifier: AGPL-3.0-or-later
         </ButtonLink>
         <ButtonLink
           :title="t('datasets.listView.viewLinks.raw.title')"
-          target="_blank"
           variant="ghost"
           size="xs"
           class="flex gap-2 px-3 py-1"

@@ -92,8 +92,7 @@ type Box = [[number, number], [number, number]];
 const clickBox = 5;
 const minZoom = 3;
 const maxZoom = 18;
-const attribution =
-  '<a target="_blank" rel="noopener" href="https://www.opendatahub.com">OpenDataHub.com</a>';
+const attribution = '<a href="https://www.opendatahub.com">OpenDataHub.com</a>';
 
 type Properties = Record<string, unknown>;
 

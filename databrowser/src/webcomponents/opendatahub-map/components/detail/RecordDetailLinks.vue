@@ -14,8 +14,6 @@ SPDX-License-Identifier: AGPL-3.0-or-later
           :key="action.source.kind + action.url"
           :href="action.url"
           :title="action.title"
-          target="_blank"
-          rel="noopener"
           button-link
           class="inline-flex items-center gap-2 rounded-sm border border-lightgray px-3 py-1 leading-tight text-green-500 no-underline hover:border-green-400 hover:bg-green-400/10 focus-visible:border-green-400 focus-visible:bg-green-400/10 focus-visible:text-green-500 focus-visible:outline-hidden"
           @click.prevent="emit('action', action.source)"
@@ -37,8 +35,6 @@ SPDX-License-Identifier: AGPL-3.0-or-later
           v-for="action in datasetActions"
           :key="action.kind + action.url"
           :href="action.url"
-          target="_blank"
-          rel="noopener"
           class="rounded-sm text-green-500 underline"
           @click.prevent="emit('action', action)"
         >
