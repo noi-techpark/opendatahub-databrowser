@@ -175,12 +175,17 @@ it('counts each facet value from the catalog lists and narrows the tree by it, i
   await a22.get('input').setValue(true);
   await flushPromises();
   expect(router.currentRoute.value.query.prv).toEqual(['A22']);
-  // The dataset keeps only the distribution of A22, so it is one row
+  // The dataset keeps only the distribution of A22, still a group of it
   expect(listed(page)).toEqual(['dataset-option-air']);
-  const row = page.get('[data-test="dataset-option-air"]');
-  expect(row.attributes('role')).toBe('treeitem');
-  expect(row.text()).toContain('air.a22');
-  expect(row.text()).not.toContain('air.appa');
+  const group = page.get('[data-test="dataset-option-air"]');
+  expect(group.attributes('aria-expanded')).toBe('false');
+  expect(group.get('[data-test="picker-group-count"]').text()).toBe('1');
+  await group.get('[data-test="picker-group-header"]').trigger('click');
+  expect(
+    group
+      .findAll('[data-test^="distribution-option-"]')
+      .map((row) => row.attributes('data-test'))
+  ).toEqual(['distribution-option-air.a22']);
   // The other values of the facet keep the count they would add
   expect(
     page.get('[data-test="facet-provider-Tourism Board"]').text()
@@ -236,6 +241,8 @@ it('opens a found distribution with the keys, from the search', async () => {
   const { page, router } = await mountPage();
   await searchField(page).setValue('museums');
   await flushPromises();
+  // The search opens the group of the one distribution: its header, then it
+  await key(page, 'ArrowDown');
   await key(page, 'ArrowDown');
   await key(page, 'Enter');
   expect(router.currentRoute.value.fullPath).toBe(

@@ -113,6 +113,8 @@ by `vite preview` and every API answers from `e2e/fixtures` or from records made
 no test reaches a live endpoint. A fill page must scroll only its panels (`assertOnlyPanelsScroll`
 in `e2e/support/scrollInventory.ts`); a panel that scrolls its content carries the `scroll-panel`
 utility of `src/index.css`. CI runs them on every push, and `deploy-test-v2` waits for them.
+`e2e/fixtures/catalog-distributions.json` is a recorded catalog list cut down to what the tests need
+by `scripts/e2e-catalog-fixture.mjs`, whose header says how to record and cut it again.
 
 ```bash
 npx playwright install --only-shell chromium

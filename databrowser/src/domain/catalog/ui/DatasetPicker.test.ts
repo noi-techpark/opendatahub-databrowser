@@ -203,6 +203,31 @@ it('pins the current distribution on top, opens its dataset and scrolls to it', 
   expect(picker.find('[data-test=picker-current]').exists()).toBe(true);
 });
 
+it('lists a dataset of one distribution as a group, open on it when current', async () => {
+  const picker = mountPicker({
+    currentDatasetId: 'museums',
+    currentDistributionId: 'museums.pois',
+  });
+  await flushPromises();
+  const group = picker.get('[data-test=dataset-option-museums]');
+  expect(group.attributes('aria-expanded')).toBe('true');
+  expect(group.get('[data-test=picker-group-count]').text()).toBe('1');
+  const child = group.get('[data-test="distribution-option-museums.pois"]');
+  expect(child.attributes('aria-level')).toBe('2');
+  expect(
+    picker
+      .get('[data-test=dataset-picker-search]')
+      .attributes('aria-activedescendant')
+  ).toBe(child.attributes('id'));
+  expect(picker.get('[data-test=picker-current]').text()).toContain(
+    'museums.pois'
+  );
+  await key(picker, 'ArrowLeft');
+  expect(activeText(picker)).toContain('Museums');
+  await key(picker, 'Enter');
+  expect(group.attributes('aria-expanded')).toBe('false');
+});
+
 it('marks the found parts of a title, bold and underlined, never a fill', async () => {
   const picker = mountPicker();
   await search(picker, 'zebra.net');

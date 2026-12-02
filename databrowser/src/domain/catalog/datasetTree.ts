@@ -26,10 +26,8 @@ export type TreeRow =
       id: string;
       section: TreeSection;
       option: DistributionOption;
-      // The group row it belongs to, none at the first level
+      // The group row it belongs to, none for the current distribution
       parent?: string;
-      // An item that is the whole of its dataset stands at the first level
-      dataset: DatasetOption;
     };
 
 export const RECENT_GROUP = 'recent';
@@ -51,10 +49,6 @@ const groupId = (dataset: DatasetOption) => treeRowId.group(dataset.id);
 const itemId = (section: TreeSection, option: DistributionOption) =>
   treeRowId.item(section, option.id);
 
-/** A dataset listed as a group of its distributions, or as one row. */
-export const isGroup = (match: DatasetMatch): boolean =>
-  match.dataset.distributions.length > 1;
-
 interface TreeInput {
   matches: readonly DatasetMatch[];
   expanded: ReadonlySet<string>;
@@ -65,8 +59,8 @@ interface TreeInput {
 
 /**
  * The rows of the selector: the current distribution pinned on top, the
- * recent picks as a group, then every dataset found, a group of its
- * distributions when it has several. Distributions the databrowser cannot
+ * recent picks as a group, then every dataset found as a group of its
+ * distributions, even of one. Distributions the databrowser cannot
  * open are shown but never reached.
  */
 export const treeRows = ({
@@ -83,7 +77,6 @@ export const treeRows = ({
       id: itemId('current', current.option),
       section: 'current',
       option: current.option,
-      dataset: current.dataset,
     });
   }
   if (recents.length > 0) {
@@ -94,13 +87,12 @@ export const treeRows = ({
       expanded: recentOpen,
     });
     if (recentOpen) {
-      for (const { dataset, option } of recents) {
+      for (const { option } of recents) {
         rows.push({
           kind: 'item',
           id: itemId('recent', option),
           section: 'recent',
           option,
-          dataset,
           parent: RECENT_GROUP,
         });
       }
@@ -108,17 +100,6 @@ export const treeRows = ({
   }
   for (const match of matches) {
     const { dataset } = match;
-    if (!isGroup(match)) {
-      const [only] = dataset.distributions;
-      rows.push({
-        kind: 'item',
-        id: itemId('all', only),
-        section: 'all',
-        option: only,
-        dataset,
-      });
-      continue;
-    }
     const open = expanded.has(dataset.id);
     rows.push({
       kind: 'group',
@@ -135,7 +116,6 @@ export const treeRows = ({
         id: itemId('all', option),
         section: 'all',
         option,
-        dataset,
         parent: groupId(dataset),
       });
     }
