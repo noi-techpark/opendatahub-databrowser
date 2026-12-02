@@ -156,6 +156,25 @@ describe('createSignIn', () => {
     kc.onAuthRefreshError?.();
     expect(useAuth().isAuthenticated).toBe(false);
   });
+
+  it('renews the token through Keycloak once it is available', async () => {
+    const kc = fakeKeycloak(() => Promise.resolve(true));
+    const signIn = createSignIn(() => kc);
+    await signIn.renew(30);
+    expect(kc.updateToken).not.toHaveBeenCalled();
+
+    await signIn.init();
+    await signIn.renew(30);
+    expect(kc.updateToken).toHaveBeenCalledWith(30);
+  });
+
+  it('leaves a failed renewal to the store instead of throwing', async () => {
+    const kc = fakeKeycloak(() => Promise.resolve(true));
+    vi.mocked(kc.updateToken).mockRejectedValueOnce(new Error('refused'));
+    const signIn = createSignIn(() => kc);
+    await signIn.init();
+    await expect(signIn.renew(-1)).resolves.toBeUndefined();
+  });
 });
 
 describe('createSignIn with keycloak-js', () => {

@@ -9,7 +9,14 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 const transport = vi.hoisted(() => ({
   urls: [] as string[],
   signals: [] as (AbortSignal | undefined)[],
-  respond: async (): Promise<unknown> => undefined,
+  respond: async (url: string): Promise<unknown> => void url,
+}));
+
+const session = vi.hoisted(() => ({ signedIn: false }));
+
+vi.mock('../auth/dataApiSession', () => ({
+  sendsDataApiBearer: () => session.signedIn,
+  dataApiBearer: { token: async () => null, renewed: async () => null },
 }));
 
 vi.mock('axios', async (importOriginal) => {
@@ -22,8 +29,9 @@ vi.mock('axios', async (importOriginal) => {
         get: (url: string, config?: { signal?: AbortSignal }) => {
           transport.urls.push(url);
           transport.signals.push(config?.signal);
-          return transport.respond();
+          return transport.respond(url);
         },
+        interceptors: { request: { use: () => 0 }, response: { use: () => 0 } },
       }),
     },
   };
@@ -40,6 +48,7 @@ import {
   stationsUrl,
   fetchDataTypes,
   fetchHistory,
+  fetchHistoryBatch,
   fetchHistoryPage,
   fetchLatest,
   fetchSparklines,
@@ -354,6 +363,7 @@ describe('requests', () => {
   beforeEach(() => {
     transport.urls = [];
     transport.signals = [];
+    session.signedIn = false;
   });
 
   it('maps a latest page and says when another may follow', async () => {
@@ -458,7 +468,7 @@ describe('requests', () => {
     ).toEqual([{ t: Date.UTC(2026, 10, 25), value: 363 }]);
   });
 
-  it('refuses a range over 5 days without a request, for any caller', async () => {
+  it('refuses a range over 5 days without a request to a person who is not signed in', async () => {
     for (const span of [5 * DAY + 1, 6 * DAY, 90 * DAY]) {
       const err = await fetchHistory(parking, ref, {
         from: NOW - span,
@@ -468,6 +478,83 @@ describe('requests', () => {
       expect(err).toMatchObject({ reason: 'range-too-long' });
     }
     expect(transport.urls).toEqual([]);
+  });
+
+  it('asks the range of a signed-in person, up to 1000 days, at once', async () => {
+    session.signedIn = true;
+    respondWith({ data: { offset: 0, limit: -1, data: [] } });
+    await fetchHistory(parking, ref, { from: NOW - 1000 * DAY, to: NOW });
+    expect(transport.urls).toEqual([
+      historyUrl(parking, ref, { from: NOW - 1000 * DAY, to: NOW }),
+    ]);
+  });
+
+  // The API's plan of a signed-in person may allow 1000 days a request
+  describe('a longer range of a signed-in person', () => {
+    const from = NOW - 2500 * DAY;
+    const windows = [
+      { from, to: from + 1000 * DAY },
+      { from: from + 1000 * DAY, to: from + 2000 * DAY },
+      { from: from + 2000 * DAY, to: NOW },
+    ];
+    const at = (ms: number) =>
+      new Date(ms).toISOString().replace('T', ' ').replace('Z', '+0000');
+    // Each window answers one value per station at its start
+    const answerByWindow = (stations: string[]) => {
+      transport.respond = async (url: string) => {
+        const start = windows.find((w) =>
+          url.includes(`/${new Date(w.from).toISOString()}/`)
+        )!.from;
+        return {
+          data: {
+            offset: 0,
+            limit: -1,
+            data: stations.map((scode, i) => ({
+              scode,
+              mvalidtime: at(start),
+              mvalue: i,
+            })),
+          },
+        };
+      };
+    };
+
+    beforeEach(() => {
+      session.signedIn = true;
+    });
+
+    it('is asked in consecutive windows, oldest first, and read as one series', async () => {
+      answerByWindow(['113']);
+      const points = await fetchHistory(parking, ref, { from, to: NOW });
+      expect(transport.urls).toEqual(
+        windows.map((w) => historyUrl(parking, ref, w))
+      );
+      expect(points.map((p) => p.t)).toEqual(windows.map((w) => w.from));
+    });
+
+    it('is one page of the rows of every window', async () => {
+      answerByWindow(['113']);
+      const page = await fetchHistoryPage(parking, ref, { from, to: NOW });
+      expect(page.limit).toBe(-1);
+      expect(page.data).toHaveLength(3);
+    });
+
+    it('gives each station of a batch its values of every window', async () => {
+      answerByWindow(['113', '114']);
+      const series = { stype: 'ParkingStation', tname: 'free', mperiod: 300 };
+      const byStation = await fetchHistoryBatch(
+        parking,
+        series,
+        ['113', '114'],
+        { from, to: NOW }
+      );
+      expect(transport.urls).toHaveLength(3);
+      for (const scode of ['113', '114']) {
+        expect(byStation.get(scode)!.map((p) => p.t)).toEqual(
+          windows.map((w) => w.from)
+        );
+      }
+    });
   });
 
   it('refuses an invalid range without a request', async () => {

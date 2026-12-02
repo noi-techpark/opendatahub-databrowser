@@ -2,7 +2,7 @@
 //
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
-import { withOdhBaseUrl } from '../../config/utils';
+import { mobilityApiUrl, withOdhBaseUrl } from '../../config/utils';
 import { DomainWithOpenApiDocument } from './types';
 
 export const domainWithOpenApiDocument = {
@@ -13,8 +13,8 @@ export const domainWithOpenApiDocument = {
   },
   mobility: {
     description: 'Open Data Hub Mobility API',
-    documentUrl: 'https://mobility.api.opendatahub.com/v2/apispec',
-    baseUrl: 'https://mobility.api.opendatahub.com',
+    documentUrl: `${mobilityApiUrl}/v2/apispec`,
+    baseUrl: mobilityApiUrl,
   },
 };
 

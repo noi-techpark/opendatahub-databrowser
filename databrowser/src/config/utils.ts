@@ -34,6 +34,15 @@ export const discoveryUrl = (
 export const catalogToolId =
   import.meta.env.VITE_APP_CATALOG_TOOL_ID || 'databrowser';
 
+// The timeseries API, whose origin alone gets the signed-in person's token
+// among the timeseries requests; another one is selected with
+// VITE_APP_MOBILITY_API_URL, and it must trust the Keycloak the app signs in at
+export const DEFAULT_MOBILITY_API_URL = 'https://mobility.api.opendatahub.com';
+
+export const mobilityApiUrl = (
+  import.meta.env.VITE_APP_MOBILITY_API_URL || DEFAULT_MOBILITY_API_URL
+).replace(/\/+$/, '');
+
 // The data APIs are called with the signed-in person's token unless this is
 // "false". A local build signs in at a local Keycloak that the public data
 // APIs do not know, and would send them a token they answer with 401

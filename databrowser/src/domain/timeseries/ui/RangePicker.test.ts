@@ -3,18 +3,29 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
 import { flushPromises, mount, VueWrapper } from '@vue/test-utils';
+import { createPinia, setActivePinia } from 'pinia';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { createI18n } from 'vue-i18n';
 import en from '@/locales/en.json';
+import { useAuth } from '../../auth/store/auth';
 import { RangeSelection } from '../ranges';
 import RangePicker from './RangePicker.vue';
 
 const HOUR = 3_600_000;
 const now = new Date(2026, 11, 12, 14, 0);
 
+const signIn = vi.hoisted(() => ({ login: vi.fn() }));
+vi.mock('../../auth/keycloak', () => ({ signIn }));
+
+// A token of a person, as jwt-decode reads it
+const token = `x.${btoa(JSON.stringify({ sub: 'person', name: 'A Person' }))}.x`;
+
 let wrapper: VueWrapper | undefined;
 
 beforeEach(() => {
+  setActivePinia(createPinia());
+  useAuth().signIn = 'available';
+  signIn.login.mockReset();
   vi.useFakeTimers({ toFake: ['Date'] });
   vi.setSystemTime(now);
 });
@@ -117,5 +128,45 @@ describe('RangePicker', () => {
       document.querySelector<HTMLButtonElement>('[data-range-apply]')!.disabled
     ).toBe(true);
     expect(w.emitted('update:selection')).toBeUndefined();
+  });
+
+  it('offers a person who is not signed in to sign in for longer ranges', async () => {
+    mountPicker({ kind: 'preset', id: '24h' });
+    const link = document.querySelector<HTMLElement>(
+      '[data-test="range-sign-in"]'
+    )!;
+    expect(link.textContent?.trim()).toBe('Sign in for longer ranges');
+    await click(link);
+    expect(signIn.login).toHaveBeenCalledOnce();
+  });
+
+  it('offers no sign-in where Keycloak cannot be reached', () => {
+    useAuth().signIn = 'unavailable';
+    mountPicker({ kind: 'preset', id: '24h' });
+    expect(document.querySelector('[data-test="range-limit"]')).not.toBeNull();
+    expect(document.querySelector('[data-test="range-sign-in"]')).toBeNull();
+  });
+
+  it('limits nothing and shows no hint to a signed-in person', async () => {
+    useAuth().authenticate(token);
+    const w = mountPicker({ kind: 'preset', id: '24h' });
+    expect(document.querySelector('[data-test="range-limit"]')).toBeNull();
+    await open();
+    expect(document.body.textContent).not.toContain(
+      'One request covers at most 5 days.'
+    );
+    await click(day('2026-12-01'));
+    expect(day('2026-12-07').hasAttribute('data-disabled')).toBe(false);
+    await click(day('2026-12-11'));
+    await click(document.querySelector<HTMLElement>('[data-range-apply]')!);
+    expect(w.emitted('update:selection')).toEqual([
+      [
+        {
+          kind: 'custom',
+          from: new Date(2026, 11, 1, 14, 0).getTime(),
+          to: new Date(2026, 11, 11, 14, 0).getTime(),
+        },
+      ],
+    ]);
   });
 });

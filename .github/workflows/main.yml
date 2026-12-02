@@ -46,6 +46,9 @@ jobs:
       VITE_APP_WEBSITE_URL: "https://opendatahub.testingmachine.eu"
       VITE_APP_HELP_EMAIL: "help@opendatahub.com"
       VITE_APP_CANONICAL_ORIGIN: "https://databrowser-v2.opendatahub.testingmachine.eu"
+      # The testing timeseries API trusts the testing Keycloak above
+      VITE_APP_MOBILITY_API_URL: "https://mobility.api.opendatahub.testingmachine.eu"
+      VITE_APP_DATA_API_AUTH: "true"
     defaults:
       run:
         working-directory: databrowser
@@ -88,6 +91,7 @@ jobs:
       VITE_APP_IMAGE_UPLOAD_URL: "https://tourism.api.opendatahub.testingmachine.eu/v1/FileUpload/Image"
       VITE_APP_FILE_UPLOAD_URL: "https://tourism.api.opendatahub.testingmachine.eu/v1/FileUpload/"
       VITE_APP_ODH_LOOKUP_BASE_URL: "https://tourism.api.opendatahub.testingmachine.eu"
+      VITE_APP_MOBILITY_API_URL: "https://mobility.api.opendatahub.testingmachine.eu"
       VITE_APP_ENV_BADGE: "TESTING"
       VITE_APP_META_ROBOTS: "<meta name=\"robots\" content=\"noindex, nofollow\" />"
     steps:

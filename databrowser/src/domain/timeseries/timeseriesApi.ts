@@ -4,10 +4,18 @@
 
 import axios from 'axios';
 import type { NumberPoint } from 'opendatahub-vue-design';
+import { withBearer } from '../api/bearer';
+import { dataApiBearer, sendsDataApiBearer } from '../auth/dataApiSession';
 import { adapterForFamily } from '../catalog/adapters';
 import { mergeFixedQuery } from '../catalog/fixedQuery';
 import { domainWithOpenApiDocument } from '../openApi/domain';
-import { checkRange, TimeRange } from './ranges';
+import {
+  checkRange,
+  rangeLimit,
+  rangeWindows,
+  SIGNED_IN_WINDOW_DAYS,
+  TimeRange,
+} from './ranges';
 import {
   ApiPage,
   HistoryPoint,
@@ -25,10 +33,13 @@ import {
   toTimeseriesError,
 } from './timeseriesErrors';
 
-// Mobility requests carry no bearer: apiAuth adds one only for tourism
-const client = axios.create();
-
 const flatUrl = `${domainWithOpenApiDocument.mobility.baseUrl}/v2/flat`;
+
+const client = withBearer(
+  axios.create(),
+  [new URL(flatUrl).origin],
+  dataApiBearer
+);
 
 const DEFAULT_PAGE_SIZE = 200;
 
@@ -302,26 +313,52 @@ export const fetchHasStation = async (
   (await get<ApiPage<unknown>>(stationUrl(scope, scode), signal)).data.length >
   0;
 
-const refuseRange = (range: TimeRange) => {
-  const check = checkRange(range);
+// The windows a history request asks, one after the other. A range over the
+// limit of a person who is not signed in is refused here, as the API would
+// answer 429 anyway; the limit also bounds limit=-1 to the rows of 5 days
+const historyWindows = (range: TimeRange): TimeRange[] => {
+  const signedIn = sendsDataApiBearer();
+  const check = checkRange(range, rangeLimit(signedIn));
   if (!check.ok) {
     throw check.reason === 'too-long'
       ? new TimeseriesQuotaError('range-too-long')
       : new TimeseriesRequestError('invalid-range');
   }
+  return signedIn ? rangeWindows(range, SIGNED_IN_WINDOW_DAYS) : [range];
 };
 
-// The response as the API sends it. A range over 5 days is refused here, as
-// the API would answer 429 anyway; the cap also bounds limit=-1 to the rows
-// of 5 days of one series
+// The rows of every window, oldest first. The windows are asked one after the
+// other, so a batch of a long range holds one slot of the limiter, not more
+const windowRows = async <T>(
+  windows: readonly TimeRange[],
+  urlOf: (window: TimeRange) => string,
+  signal?: AbortSignal
+): Promise<T[]> => {
+  const pages: T[][] = [];
+  for (const window of windows) {
+    pages.push((await get<ApiPage<T>>(urlOf(window), signal)).data);
+  }
+  return pages.flat();
+};
+
+// The response as the API sends it; a range of several windows is one page
+// of all their rows
 export const fetchHistoryPage = async (
   scope: SeriesScope,
   ref: SeriesRef,
   range: TimeRange,
   signal?: AbortSignal
 ): Promise<ApiPage<HistoryRow>> => {
-  refuseRange(range);
-  return get<ApiPage<HistoryRow>>(historyUrl(scope, ref, range), signal);
+  const windows = historyWindows(range);
+  if (windows.length === 1) {
+    return get<ApiPage<HistoryRow>>(historyUrl(scope, ref, range), signal);
+  }
+  const data = await windowRows<HistoryRow>(
+    windows,
+    (window) => historyUrl(scope, ref, window),
+    signal
+  );
+  return { offset: 0, limit: -1, data };
 };
 
 export const fetchHistory = async (
@@ -355,15 +392,15 @@ export const fetchHistoryBatch = async (
   range: TimeRange,
   signal?: AbortSignal
 ): Promise<Map<string, HistoryPoint[]>> => {
-  refuseRange(range);
-  const page = await get<ApiPage<HistoryRow & { scode?: string }>>(
-    historyBatchUrl(scope, series, scodes, range),
+  const rows = await windowRows<HistoryRow & { scode?: string }>(
+    historyWindows(range),
+    (window) => historyBatchUrl(scope, series, scodes, window),
     signal
   );
   return new Map(
-    [...byStation(scodes, page.data)].map(([scode, rows]) => [
+    [...byStation(scodes, rows)].map(([scode, stationRows]) => [
       scode,
-      parseHistoryRows(rows, series.leaf),
+      parseHistoryRows(stationRows, series.leaf),
     ])
   );
 };
@@ -417,15 +454,15 @@ export const fetchSparklines = async (
   scodes: readonly string[],
   signal?: AbortSignal
 ): Promise<Map<string, Sparkline | null>> => {
-  refuseRange(range);
-  const page = await get<ApiPage<SparklineRow>>(
-    sparklineUrl(scope, scodes, tname, range),
+  const rows = await windowRows<SparklineRow>(
+    historyWindows(range),
+    (window) => sparklineUrl(scope, scodes, tname, window),
     signal
   );
   const rowsOf = new Map<string, SparklineRow[]>(
     scodes.map((scode) => [scode, []])
   );
-  for (const row of page.data) {
+  for (const row of rows) {
     if (row.scode != null) rowsOf.get(row.scode)?.push(row);
   }
   return new Map(
