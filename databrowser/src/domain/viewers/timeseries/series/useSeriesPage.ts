@@ -14,6 +14,7 @@ import {
   resolveSelection,
   selectionToken,
 } from '../../../timeseries/ranges';
+import { useRangeLimit } from '../../../timeseries/useRangeLimit';
 import { HistoryPoint, parseHistoryRows } from '../../../timeseries/rows';
 import { SeriesInfo, seriesInfo } from '../../../timeseries/seriesInfo';
 import {
@@ -133,8 +134,9 @@ export const useSeriesPage = (
       now.value = currentMinute();
     }
   );
+  const { limit } = useRangeLimit();
   const clamp = computed(() =>
-    clampRange(resolveSelection(selection.value, now.value))
+    clampRange(resolveSelection(selection.value, now.value), limit.value)
   );
   const range = computed(() => (known.value ? clamp.value.range : undefined));
 

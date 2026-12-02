@@ -815,6 +815,7 @@
       "from": "From",
       "to": "To",
       "limit": "One request covers at most 5 days.",
+      "signIn": "Sign in for longer ranges",
       "refused": {
         "too-long": "A range covers at most 5 days.",
         "invalid": "The range must end after it starts."

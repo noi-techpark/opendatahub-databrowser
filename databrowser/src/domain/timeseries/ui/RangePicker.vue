@@ -16,7 +16,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
       :preset="selection.kind === 'preset' ? selection.id : undefined"
       :presets="pickerPresets"
       with-time
-      :max-span-days="MAX_RANGE_DAYS"
+      :max-span-days="limit ?? undefined"
       :locale="intlLocale"
       :label="t('timeseries.range.label')"
       :placeholder="t('timeseries.range.dialog')"
@@ -24,13 +24,28 @@ SPDX-License-Identifier: AGPL-3.0-or-later
       :presets-label="t('timeseries.range.presetsLabel')"
       :start-label="t('timeseries.range.from')"
       :end-label="t('timeseries.range.to')"
-      :hint="t('timeseries.range.limit')"
+      :hint="limit == null ? undefined : t('timeseries.range.limit')"
       :invalid-label="t('timeseries.range.refused.invalid')"
       :too-long-label="t('timeseries.range.refused.too-long')"
       data-test="range-field"
       @apply="apply"
     />
-    <span class="text-xs text-gray-700">{{ t('timeseries.range.limit') }}</span>
+    <span
+      v-if="limit != null"
+      class="text-xs text-gray-700"
+      data-test="range-limit"
+    >
+      {{ t('timeseries.range.limit') }}
+      <button
+        v-if="offersSignIn"
+        type="button"
+        class="underline"
+        data-test="range-sign-in"
+        @click="signIn"
+      >
+        {{ t('timeseries.range.signIn') }}
+      </button>
+    </span>
   </div>
 </template>
 
@@ -42,12 +57,12 @@ import { useI18n } from 'vue-i18n';
 import { useDesignLabels } from '@/designSystem/designLabels';
 import { useIntlLocale } from '@/designSystem/intlLocale';
 import {
-  MAX_RANGE_DAYS,
   RangePresetId,
   RangeSelection,
   TimeRange,
   resolvePreset,
 } from '../ranges';
+import { useRangeLimit } from '../useRangeLimit';
 
 const props = defineProps<{
   selection: RangeSelection;
@@ -61,6 +76,7 @@ const emit = defineEmits<{ 'update:selection': [RangeSelection] }>();
 const { t } = useI18n();
 const intlLocale = useIntlLocale();
 const calendarLabels = useDesignLabels('designSystem.calendar');
+const { limit, offersSignIn, signIn } = useRangeLimit();
 
 const toDates = (range: TimeRange): DateRange => ({
   from: new Date(range.from),

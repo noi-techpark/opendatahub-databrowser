@@ -32,10 +32,25 @@ export type RangeSelection =
 
 const HOUR = 3_600_000;
 
-// Mobility requests carry no token, and the API allows a client without one at
-// most 5 days at once
+const DAY = 24 * HOUR;
+
+// The timeseries API (HistoryLimit of the mobility API) refuses a history
+// request that spans more days than the plan of its caller allows, with 429
+// "You have exceeded the date range limit of 5 days". Its production and
+// testing settings (NINJA_QUOTA_HISTORY_*) give 5 days without token or
+// Referer, 100 with a Referer, 1000 with a token, none to a paid plan's role.
+// A browser may send no Referer, so a person who is not signed in gets 5 days
 export const MAX_RANGE_DAYS = 5;
-const MAX_RANGE_MS = MAX_RANGE_DAYS * 24 * HOUR;
+
+// The span of one request of a signed-in person, whose plan may be the
+// smallest; a longer range is asked in consecutive windows of it
+export const SIGNED_IN_WINDOW_DAYS = 1000;
+
+/** The days a range may span, null for no limit. */
+export type RangeLimit = number | null;
+
+export const rangeLimit = (signedIn: boolean): RangeLimit =>
+  signedIn ? null : MAX_RANGE_DAYS;
 
 const presetResolvers: Record<RangePresetId, (now: number) => TimeRange> = {
   '24h': (now) => ({ from: now - 24 * HOUR, to: now }),
@@ -110,7 +125,7 @@ export type RangeRefusal = 'invalid' | 'too-long';
 
 export type RangeCheck = { ok: true } | { ok: false; reason: RangeRefusal };
 
-export const checkRange = (range: TimeRange): RangeCheck => {
+export const checkRange = (range: TimeRange, limit: RangeLimit): RangeCheck => {
   if (
     !Number.isFinite(range.from) ||
     !Number.isFinite(range.to) ||
@@ -118,7 +133,7 @@ export const checkRange = (range: TimeRange): RangeCheck => {
   ) {
     return { ok: false, reason: 'invalid' };
   }
-  return range.to - range.from > MAX_RANGE_MS
+  return limit != null && range.to - range.from > limit * DAY
     ? { ok: false, reason: 'too-long' }
     : { ok: true };
 };
@@ -126,11 +141,26 @@ export const checkRange = (range: TimeRange): RangeCheck => {
 // A range over the limit keeps its end, the latest values being the ones
 // asked for, and starts as late as the limit needs
 export const clampRange = (
-  range: TimeRange
+  range: TimeRange,
+  limit: RangeLimit
 ): { range: TimeRange; clamped: boolean } =>
-  checkRange(range).ok || range.to <= range.from
+  limit == null || checkRange(range, limit).ok || range.to <= range.from
     ? { range, clamped: false }
-    : { range: { from: range.to - MAX_RANGE_MS, to: range.to }, clamped: true };
+    : { range: { from: range.to - limit * DAY, to: range.to }, clamped: true };
+
+/**
+ * A range cut, oldest first, into consecutive windows of at most `days`. The
+ * API reads a window from its start up to, not including, its end, so no
+ * value falls into two.
+ */
+export const rangeWindows = (range: TimeRange, days: number): TimeRange[] => {
+  const span = days * DAY;
+  const windows: TimeRange[] = [];
+  for (let from = range.from; from < range.to; from += span) {
+    windows.push({ from, to: Math.min(from + span, range.to) });
+  }
+  return windows;
+};
 
 // "Now" on the minute: a range resolved twice within a minute asks for the
 // same rows and keeps its cached response and its address

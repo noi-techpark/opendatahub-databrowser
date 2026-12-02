@@ -4,11 +4,14 @@
 
 import { readFileSync } from 'node:fs';
 import type { Page, Route } from '@playwright/test';
+import { answerKeycloak, type KeycloakSession } from './mockKeycloak';
 
 // The browser tests never reach a live endpoint: the catalog and the content
 // API answer with recorded, trimmed responses (e2e/fixtures), the timeseries
 // API with records made up from the request, and every other request off the
-// app's own origin is aborted, Keycloak included, so the app runs anonymous.
+// app's own origin is aborted. Keycloak answers that nobody is signed in, or
+// that a person is (mockKeycloak.ts): an unreachable one would hold every
+// data request for the seconds the app waits to know who asks.
 
 const fixture = (name: string): unknown =>
   JSON.parse(
@@ -153,11 +156,23 @@ const answerTimeseries = (route: Route) => {
   });
 };
 
-export const mockApis = async (page: Page) => {
+export interface MockOptions {
+  // Whether a person is signed in at Keycloak; not by default
+  keycloak?: KeycloakSession;
+}
+
+export const mockApis = async (
+  page: Page,
+  { keycloak = 'signed-out' }: MockOptions = {}
+) => {
   await page.route(
     (url) => !['localhost', '127.0.0.1'].includes(url.hostname),
     (route) => {
       const { hostname } = new URL(route.request().url());
+      const keycloakAnswer = answerKeycloak(route, page, keycloak);
+      if (keycloakAnswer) {
+        return keycloakAnswer;
+      }
       if (hostname.startsWith('catalog.')) {
         return answerFromFixtures(route, catalogResponses);
       }

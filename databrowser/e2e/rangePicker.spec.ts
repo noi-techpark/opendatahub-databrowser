@@ -5,6 +5,7 @@
 import { expect, test } from '@playwright/test';
 import type { Page } from '@playwright/test';
 import { mockApis, stationCodes } from './support/mockApis';
+import { signedInToken } from './support/mockKeycloak';
 
 // The range field of the charts page: a calendar in a popover, a sheet on a
 // phone, that closes once a range is applied, refetches the chart and writes
@@ -156,5 +157,96 @@ test.describe('at 1280×800', () => {
     await expect(dialog(page)).toBeVisible();
     await page.mouse.click(1200, 700);
     await expect(dialog(page)).toBeHidden();
+  });
+});
+
+// The 5-day limit is the timeseries API's for a request without a token: a
+// signed-in person's requests carry theirs and may span any range
+
+const DAY = 86_400_000;
+// The last days up to the current minute, as the address writes a range
+const lastDays = (days: number) => {
+  const to = Math.floor(Date.now() / 60_000) * 60_000;
+  const iso = (ms: number) => `${new Date(ms).toISOString().slice(0, 16)}Z`;
+  return {
+    from: to - days * DAY,
+    to,
+    token: `${iso(to - days * DAY)}~${iso(to)}`,
+  };
+};
+
+const historyRequestWithin = (page: Page, from: number) =>
+  page.waitForRequest((request) => {
+    const match = /\/v2\/flat\/ParkingFacility\/free\/([^/]+)\/[^/?]+\?/.exec(
+      request.url()
+    );
+    return (
+      match != null && new Date(decodeURIComponent(match[1])).getTime() === from
+    );
+  });
+
+const openChartsAs = async (
+  page: Page,
+  keycloak: 'signed-in' | 'signed-out',
+  range: string
+) => {
+  await mockApis(page, { keycloak });
+  await page.goto(`${chartsUrl}&t=${encodeURIComponent(range)}`);
+  await page.getByRole('button', { name: 'Reject all' }).click();
+};
+
+test.describe('the range limit at 1280×800', () => {
+  test.use({ viewport: { width: 1280, height: 800 } });
+
+  test('a person who is not signed in gets the last 5 days of a longer link, asked without a token, and is offered to sign in', async ({
+    page,
+  }) => {
+    const range = lastDays(30);
+    const clampedHistory = historyRequestWithin(page, range.to - 5 * DAY);
+    await openChartsAs(page, 'signed-out', range.token);
+    expect((await clampedHistory).headers().authorization).toBeUndefined();
+    await expect(page.locator('[data-test="charts-clamped"]')).toBeVisible();
+    await expect(page.locator('[data-test="range-limit"]')).toContainText(
+      'One request covers at most 5 days.'
+    );
+    await expect(page.locator('[data-test="range-sign-in"]')).toHaveText(
+      'Sign in for longer ranges'
+    );
+  });
+
+  test('a signed-in person gets the whole range, asked with their token, and no limit in the picker', async ({
+    page,
+  }) => {
+    const range = lastDays(30);
+    const history = historyRequestWithin(page, range.from);
+    const elsewhere: (string | undefined)[] = [];
+    page.on('request', (request) => {
+      const { hostname } = new URL(request.url());
+      if (!hostname.startsWith('mobility.')) {
+        elsewhere.push(request.headers().authorization);
+      }
+    });
+    await openChartsAs(page, 'signed-in', range.token);
+    expect((await history).headers().authorization).toBe(
+      `Bearer ${signedInToken}`
+    );
+    await expect(page.getByTestId('series-chart-line')).toHaveCount(3);
+    // The catalog, Keycloak and the app's own files get no token
+    expect(elsewhere.length).toBeGreaterThan(0);
+    expect(elsewhere.filter((header) => header != null)).toEqual([]);
+    await expect(page.locator('[data-test="charts-clamped"]')).toHaveCount(0);
+    await expect(page.locator('[data-test="range-limit"]')).toHaveCount(0);
+
+    await field(page).click();
+    const day = (iso: string) =>
+      dialog(page).locator(`[data-value="${iso}"]:not([data-outside-view])`);
+    const start = await dayFromToday(page, -1);
+    await day(start).click();
+    await expect(day(await dayFromToday(page, 5))).not.toHaveAttribute(
+      'data-disabled'
+    );
+    await expect(day(await dayFromToday(page, 12))).not.toHaveAttribute(
+      'data-disabled'
+    );
   });
 });

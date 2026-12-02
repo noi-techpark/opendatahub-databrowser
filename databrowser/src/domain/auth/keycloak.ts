@@ -151,8 +151,17 @@ export const createSignIn = (
     }
   };
 
+  // A failed renewal is not thrown: onAuthRefreshError has signed the person
+  // out of the store, which the caller reads next
+  const renew = async (minValiditySeconds: number) => {
+    const kc = current;
+    if (kc == null || useAuth().signIn !== 'available') return;
+    await kc.updateToken(minValiditySeconds).catch(() => false);
+  };
+
   return {
     init,
+    renew,
     login: () => whenAvailable((kc) => kc.login()),
     register: () => whenAvailable((kc) => kc.register()),
     logout: () => whenAvailable((kc) => kc.logout()),

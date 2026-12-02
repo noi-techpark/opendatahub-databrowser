@@ -7,8 +7,11 @@ import {
   checkRange,
   clampRange,
   currentMinute,
+  MAX_RANGE_DAYS,
   parseSelectionToken,
   presetsFor,
+  rangeLimit,
+  rangeWindows,
   resolvePreset,
   resolveSelection,
   selectionToken,
@@ -129,34 +132,50 @@ describe('resolveSelection', () => {
   });
 });
 
+describe('rangeLimit', () => {
+  it('is 5 days for a person who is not signed in, none for one who is', () => {
+    expect(rangeLimit(false)).toBe(MAX_RANGE_DAYS);
+    expect(MAX_RANGE_DAYS).toBe(5);
+    expect(rangeLimit(true)).toBeNull();
+  });
+});
+
 describe('checkRange', () => {
   const span = (ms: number) => ({ from: NOW - ms, to: NOW });
 
-  it('lets any caller ask for 5 days, not more', () => {
-    expect(checkRange(span(5 * DAY))).toEqual({ ok: true });
-    expect(checkRange(span(5 * DAY + 1))).toEqual({
+  it('lets a person who is not signed in ask for 5 days, not more', () => {
+    expect(checkRange(span(5 * DAY), 5)).toEqual({ ok: true });
+    expect(checkRange(span(5 * DAY + 1), 5)).toEqual({
       ok: false,
       reason: 'too-long',
     });
-    expect(checkRange(span(90 * DAY))).toEqual({
+    expect(checkRange(span(90 * DAY), 5)).toEqual({
       ok: false,
       reason: 'too-long',
     });
+  });
+
+  it('lets any span through without a limit', () => {
+    expect(checkRange(span(3000 * DAY), null)).toEqual({ ok: true });
   });
 
   it('checks the span, not the age: a past window of 3 days is fine', () => {
-    expect(checkRange({ from: NOW - 100 * DAY, to: NOW - 97 * DAY })).toEqual({
-      ok: true,
-    });
+    expect(
+      checkRange({ from: NOW - 100 * DAY, to: NOW - 97 * DAY }, 5)
+    ).toEqual({ ok: true });
   });
 
-  it('refuses an empty, reversed or non-finite range', () => {
+  it('refuses an empty, reversed or non-finite range, with or without a limit', () => {
     for (const range of [
       { from: NOW, to: NOW },
       { from: NOW, to: NOW - 1 },
       { from: Number.NaN, to: NOW },
     ]) {
-      expect(checkRange(range)).toEqual({ ok: false, reason: 'invalid' });
+      expect(checkRange(range, 5)).toEqual({ ok: false, reason: 'invalid' });
+      expect(checkRange(range, null)).toEqual({
+        ok: false,
+        reason: 'invalid',
+      });
     }
   });
 });
@@ -165,20 +184,47 @@ describe('clampRange', () => {
   const to = Date.UTC(2026, 10, 26, 12);
 
   it('keeps a range within the limit', () => {
-    const range = { from: to - 72 * 3_600_000, to };
-    expect(clampRange(range)).toEqual({ range, clamped: false });
+    const range = { from: to - 72 * HOUR, to };
+    expect(clampRange(range, 5)).toEqual({ range, clamped: false });
   });
 
   it('cuts the start of a longer range to 5 days before its end', () => {
-    expect(clampRange({ from: to - 30 * 86_400_000, to })).toEqual({
-      range: { from: to - 5 * 86_400_000, to },
+    expect(clampRange({ from: to - 30 * DAY, to }, 5)).toEqual({
+      range: { from: to - 5 * DAY, to },
       clamped: true,
     });
   });
 
+  it('keeps a long range without a limit', () => {
+    const range = { from: to - 400 * DAY, to };
+    expect(clampRange(range, null)).toEqual({ range, clamped: false });
+  });
+
   it('leaves an invalid range to be refused', () => {
     const range = { from: to, to: to - 1 };
-    expect(clampRange(range)).toEqual({ range, clamped: false });
+    expect(clampRange(range, 5)).toEqual({ range, clamped: false });
+  });
+});
+
+describe('rangeWindows', () => {
+  const from = Date.UTC(2020, 0, 1, 6, 30);
+
+  it('keeps a range within the window whole', () => {
+    const range = { from, to: from + 1000 * DAY };
+    expect(rangeWindows(range, 1000)).toEqual([range]);
+  });
+
+  it('cuts a longer range into consecutive windows, oldest first, the last one short', () => {
+    const to = from + 2500 * DAY;
+    expect(rangeWindows({ from, to }, 1000)).toEqual([
+      { from, to: from + 1000 * DAY },
+      { from: from + 1000 * DAY, to: from + 2000 * DAY },
+      { from: from + 2000 * DAY, to },
+    ]);
+  });
+
+  it('has no window for an empty range', () => {
+    expect(rangeWindows({ from, to: from }, 1000)).toEqual([]);
   });
 });
 

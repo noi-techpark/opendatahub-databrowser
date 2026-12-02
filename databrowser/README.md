@@ -178,12 +178,21 @@ the reason. See `doc/developers/viewers.md` for the payload and where it is buil
 
 ### Data API authentication
 
-A signed-in person's token is sent to the data APIs (the tourism API). A build whose Keycloak is
-not the one the data APIs trust, such as a local stack with its own Keycloak, gets a 401 on every
-table. Set `VITE_APP_DATA_API_AUTH=false` for such a build: sign-in still works, but data requests
-carry no token. The default is `true`. It exists for local development only (the platform's local
-stack and a local dev server); testing and production builds never set it, since their tokens are
-what grants access to protected data.
+A signed-in person's token is sent to the data APIs: the tourism API, and the timeseries API of
+the charts and series pages, whose origin alone gets it (`VITE_APP_MOBILITY_API_URL`, default
+`https://mobility.api.opendatahub.com`; it must trust the Keycloak the build signs in at). A token
+about to expire is renewed first, and a request answered 401 is asked once more with a renewed one.
+
+The timeseries API limits the days one history request spans by the caller's plan: 5 without a
+token or Referer, 100 with a Referer, 1000 with a token, none for a paid plan. So a person who is
+not signed in picks at most 5 days and is offered to sign in for longer ranges; a signed-in person
+picks any range, which is asked in consecutive windows of 1000 days.
+
+A build whose Keycloak is not the one the data APIs trust, such as a local stack with its own
+Keycloak, gets a 401 on every table. Set `VITE_APP_DATA_API_AUTH=false` for such a build: sign-in
+still works, but data requests carry no token and the 5-day limit stays. The default is `true`. It
+exists for local development only (the platform's local stack and a local dev server); testing and
+production builds keep it on, since their tokens are what grants longer ranges and protected data.
 
 ```bash
 VITE_APP_DATA_API_AUTH=false

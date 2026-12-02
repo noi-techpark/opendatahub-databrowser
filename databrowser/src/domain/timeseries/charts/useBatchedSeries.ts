@@ -347,7 +347,9 @@ export const planHistoryBatches = (
 
 /**
  * The history of many series over one range, one request per series of up
- * to 25 stations, run a few at a time. Each series reads its station's part.
+ * to 25 stations, run a few at a time; a range of a signed-in person longer
+ * than one request may span is asked in windows, one after the other. Each
+ * series reads its station's part.
  */
 export const useBatchedHistories = (
   series: MaybeRef<readonly StationSeries[]>,

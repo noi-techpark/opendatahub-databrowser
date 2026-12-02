@@ -10,13 +10,14 @@ import {
   resolveSelection,
   selectionToken,
 } from '../ranges';
+import { useRangeLimit } from '../useRangeLimit';
 
 const DEFAULT_RANGE: RangeSelection = { kind: 'preset', id: '24h' };
 
 /**
  * The time range of the charts: the selection of the address, a preset
  * resolved at the minute it was chosen so it stays put, and clamped to what
- * a request may span.
+ * the person on the page may ask for.
  */
 export const useChartsRange = (chosen: Ref<RangeSelection | undefined>) => {
   const selection = computed(() => chosen.value ?? DEFAULT_RANGE);
@@ -27,8 +28,9 @@ export const useChartsRange = (chosen: Ref<RangeSelection | undefined>) => {
       now.value = currentMinute();
     }
   );
+  const { limit } = useRangeLimit();
   const clamp = computed(() =>
-    clampRange(resolveSelection(selection.value, now.value))
+    clampRange(resolveSelection(selection.value, now.value), limit.value)
   );
   return {
     selection,
