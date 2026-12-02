@@ -116,6 +116,15 @@ GTFS and NeTEx archives are browsed through the public-transport-querify service
 VITE_APP_QUERIFY_URL=http://localhost:8091
 ```
 
+### Site header
+
+Every page is framed by the design system's `SiteShell`, the full-width header of the
+Open Data Hub apps (discovery, console, backoffice): Datasets (in discovery), About and How To, "Send a
+request", Log in and Register or the account avatar, and for a signed-in person a Console button.
+"Send a request" writes to `VITE_APP_HELP_EMAIL` (default `help@opendatahub.com`), the logo leads
+to `VITE_APP_WEBSITE_URL` (default `https://opendatahub.com`), and the Console button to
+`VITE_APP_CONSOLE_URL`, shown only when it is set.
+
 ### Pin to dashboard
 
 In the table view, the "Pin" button offers the current view to the dashboard of the Open Data Hub

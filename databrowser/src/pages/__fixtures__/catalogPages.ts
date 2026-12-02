@@ -8,7 +8,8 @@ import { createPinia } from 'pinia';
 import { vi } from 'vitest';
 import { defineComponent, h } from 'vue';
 import { createI18n } from 'vue-i18n';
-import { RouterView } from 'vue-router';
+import { provideLinkComponent } from 'opendatahub-vue-design';
+import { RouterLink, RouterView } from 'vue-router';
 import en from '@/locales/en.json';
 import registerCellComponents from '@/domain/cellComponents/plugins/registerCellComponents';
 import { useAuth } from '@/domain/auth/store/auth';
@@ -53,7 +54,14 @@ export const openPage = async (
   const queryClient = new QueryClient({
     defaultOptions: { queries: { retry: false } },
   });
-  wrapper = mount(defineComponent({ render: () => h(RouterView) }), {
+  // As App.vue: the design system's internal links route
+  const app = defineComponent({
+    setup() {
+      provideLinkComponent(RouterLink);
+      return () => h(RouterView);
+    },
+  });
+  wrapper = mount(app, {
     attachTo: document.body,
     global: {
       plugins: [
@@ -63,7 +71,7 @@ export const openPage = async (
         [VueQueryPlugin, { queryClient }],
         registerCellComponents,
       ],
-      stubs: { AppHeader: true, teleport: true },
+      stubs: { teleport: true },
     },
   });
   useAuth(pinia).authenticate(token);
@@ -133,14 +141,17 @@ const state = (
       ? 'enabled'
       : 'disabled';
 
+// The header of the viewer, inside the page; the site header above it is not
+// the page's
+const viewerHeader = (w: VueWrapper) => w.find('main header');
+
 export const headerButton = (w: VueWrapper, label: string) =>
-  w
-    .find('header')
+  viewerHeader(w)
     .findAll('button')
     .find((b) => b.text().includes(label));
 
 export const headerControls = (w: VueWrapper): HeaderControls => {
-  const header = w.find('header');
+  const header = viewerHeader(w);
   const search = header.find('input#search-dataset');
   return {
     search: state(search.exists() ? search : undefined),

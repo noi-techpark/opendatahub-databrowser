@@ -45,3 +45,21 @@ export const consoleUrl = (import.meta.env.VITE_APP_CONSOLE_URL || '').replace(
   /\/+$/,
   ''
 );
+
+// The Open Data Hub site, where the logo of the header leads; another one is
+// selected with VITE_APP_WEBSITE_URL
+export const DEFAULT_WEBSITE_URL = 'https://opendatahub.com';
+
+export const websiteUrl = (
+  import.meta.env.VITE_APP_WEBSITE_URL || DEFAULT_WEBSITE_URL
+).replace(/\/+$/, '');
+
+// The address "Send a request" in the header writes to, as in every Open Data
+// Hub app; another one is selected with VITE_APP_HELP_EMAIL
+export const DEFAULT_HELP_EMAIL = 'help@opendatahub.com';
+
+export const helpEmail =
+  import.meta.env.VITE_APP_HELP_EMAIL || DEFAULT_HELP_EMAIL;
+
+export const howToUrl =
+  'https://github.com/noi-techpark/odh-docs/wiki/Data-Browser';
