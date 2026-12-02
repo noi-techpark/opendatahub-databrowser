@@ -184,12 +184,23 @@ SPDX-License-Identifier: AGPL-3.0-or-later
       </div>
     </div>
 
-    <editor-content v-if="!isHtmlMode" :editor="editor" class="p-2" />
+    <editor-content
+      v-if="!isHtmlMode"
+      :editor="editor"
+      class="p-2"
+      @click="openLink"
+    />
     <textarea
       v-else
       :value="modelValue"
       @input="
         emit('update:modelValue', ($event.target as HTMLTextAreaElement).value)
+      "
+      @change="
+        emit(
+          'update:modelValue',
+          withoutLinkTargets(($event.target as HTMLTextAreaElement).value)
+        )
       "
       class="w-full resize border-none"
       rows="15"
@@ -241,6 +252,37 @@ const props = withDefaults(
 
 const isHtmlMode = ref(false);
 
+// The HTML is published data, where a link opens in the same tab like any
+// other: a link never carries a target, and one it was loaded with is dropped
+const PublishedLink = Link.extend({
+  addAttributes() {
+    return {
+      ...this.parent?.(),
+      target: { default: null, parseHTML: () => null, renderHTML: () => ({}) },
+    };
+  },
+});
+
+// HTML typed by hand is cleaned once the textarea is left, not while typing,
+// which would rewrite half-written markup
+const withoutLinkTargets = (html: string) => {
+  const fragment = document.createElement('template');
+  fragment.innerHTML = html;
+  const anchors = fragment.content.querySelectorAll('a[target]');
+  if (anchors.length === 0) return html;
+  anchors.forEach((anchor) => anchor.removeAttribute('target'));
+  return fragment.innerHTML;
+};
+
+// While editing, a click on a link opens it in a new tab: following it here
+// would lose the edit in progress
+const openLink = (event: MouseEvent) => {
+  const link = (event.target as Element | null)?.closest('a[href]');
+  if (!(link instanceof HTMLAnchorElement)) return;
+  event.preventDefault();
+  window.open(link.href, '_blank', 'noopener');
+};
+
 const editor = useEditor({
   content: props.modelValue ?? '',
   extensions: [
@@ -251,13 +293,13 @@ const editor = useEditor({
     Underline,
     Subscript,
     Superscript,
-    Link.configure({
-      linkOnPaste: true, // auto‑link pasted URLs
-      autolink: true, // auto‑link written URLs
-      openOnClick: true, // open links on click
+    PublishedLink.configure({
+      linkOnPaste: true,
+      autolink: true,
+      openOnClick: false,
       defaultProtocol: 'https',
       HTMLAttributes: {
-        target: '_blank',
+        target: null,
         rel: 'noopener noreferrer',
       },
     }),

@@ -16,17 +16,16 @@ function sources(dir: string): string[] {
   });
 }
 
-// Links open in the same tab. These files keep a new tab because leaving the
-// page would lose an edit in progress or the person's place: pinning to the
-// console, links inside the record editor and a download from it.
+// Links open in the same tab. A file here keeps a new tab the user approved.
 const allowed = new Set([
+  // A link clicked while editing rich text would lose the edit; saved HTML has no target
   'components/html/TipTapEditor.vue',
+  // A record's video opens beside the editor, which would lose the edit
   'domain/cellComponents/components/cells/editVideoItemsCell/EditVideoItemsTable.vue',
+  // A file downloaded from the editor opens beside it, which would lose the edit
   'domain/cellComponents/components/utils/editList/download/fileDownload.ts',
+  // The editing docs open beside the record being edited
   'domain/datasets/ui/editView/EditHint.vue',
-  'domain/datasets/ui/header/DatasetHeaderButton.vue',
-  'domain/datasets/ui/header/DatasetHeaderPinButton.vue',
-  'domain/timeseries/charts/ChartsPanel.vue',
 ]);
 
 it('opens a new tab only where the allowlist says', () => {

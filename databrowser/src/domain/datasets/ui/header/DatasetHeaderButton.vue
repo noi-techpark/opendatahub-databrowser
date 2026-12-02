@@ -15,8 +15,6 @@ SPDX-License-Identifier: AGPL-3.0-or-later
       :aria-describedby="description ? descriptionId : undefined"
       :active="active"
       :href="href ?? undefined"
-      :target="href ? target : undefined"
-      :rel="href && target === '_blank' ? 'noopener' : undefined"
       class="flex h-11 items-center justify-center px-2 text-center text-base"
       @click="emit('click')"
     >
@@ -51,7 +49,6 @@ withDefaults(
     hasBullet?: boolean;
     icon?: Component | null;
     href?: string | null;
-    target?: string;
     title?: string | null;
     ariaLabel?: string | null;
     unavailable?: boolean;
