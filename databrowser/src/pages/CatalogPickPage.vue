@@ -30,7 +30,7 @@ the address -->
       <div
         :class="[
           containerPadding,
-          'flex min-h-0 w-full max-w-5xl flex-1 flex-col gap-3 pt-4 sm:pt-6',
+          'flex min-h-0 w-full flex-1 flex-col gap-3 pt-4 sm:pt-6',
         ]"
       >
         <div>
