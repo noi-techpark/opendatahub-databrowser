@@ -27,6 +27,8 @@ export interface PanelView {
   index: number;
   units: string[];
   series: ChartSeries[];
+  // Keys of the series hidden in the legend
+  hidden: string[];
   csv: CsvSeries[];
   loading: boolean;
   // Every series failed: the chart shows this instead
@@ -110,6 +112,7 @@ const panelView = (
     index,
     units: [],
     series: [],
+    hidden: panel.hidden ?? [],
     csv: [],
     loading: false,
     retrying: false,

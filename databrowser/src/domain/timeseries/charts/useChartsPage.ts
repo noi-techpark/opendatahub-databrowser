@@ -14,6 +14,7 @@ import {
   removePanel,
   UnitOf,
   removeSeries,
+  setHidden,
   shiftPanel,
 } from '../placement';
 import { presetsFor, RangeSelection } from '../ranges';
@@ -90,6 +91,17 @@ export const useChartsPage = () => {
     removePanel: (id: string) => setPanels(removePanel(state.value.panels, id)),
     shiftPanel: (id: string, by: -1 | 1) =>
       setPanels(shiftPanel(state.value.panels, id, by)),
+    // A view setting like the line of values: it replaces the address
+    hideSeries: (id: string, keys: string[]) =>
+      write(
+        {
+          state: {
+            ...state.value,
+            panels: setHidden(state.value.panels, id, keys),
+          },
+        },
+        true
+      ),
     setAddSeries: (next: AddSeriesState | null) =>
       write({ addSeries: next }, true),
   };

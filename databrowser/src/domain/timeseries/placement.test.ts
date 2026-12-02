@@ -11,6 +11,7 @@ import {
   PlacedSeries,
   removePanel,
   removeSeries,
+  setHidden,
   shiftPanel,
 } from './placement';
 
@@ -132,6 +133,32 @@ describe('panel operations', () => {
       panels[0],
       { id: 'b', keys: [] },
     ]);
+  });
+
+  it('keeps the other hidden series hidden when one is removed or moved', () => {
+    const hiding: ChartPanel[] = [
+      { id: 'a', keys: ['occ', 'free', 'level'], hidden: ['occ', 'level'] },
+    ];
+    expect(removeSeries(hiding, 'occ')).toEqual([
+      { id: 'a', keys: ['free', 'level'], hidden: ['level'] },
+    ]);
+    expect(removeSeries(removeSeries(hiding, 'occ'), 'level')).toEqual([
+      { id: 'a', keys: ['free'] },
+    ]);
+    expect(moveSeries(hiding, 'level', 'new')).toEqual([
+      { id: 'a', keys: ['occ', 'free'], hidden: ['occ'] },
+      { id: 'b', keys: ['level'] },
+    ]);
+  });
+
+  it('hides in one chart only the series it holds', () => {
+    expect(setHidden(panels, 'a', ['free', 'level'])).toEqual([
+      { id: 'a', keys: ['occ', 'free'], hidden: ['free'] },
+      panels[1],
+    ]);
+    expect(setHidden(setHidden(panels, 'a', ['free']), 'a', [])).toEqual(
+      panels
+    );
   });
 
   it('moves a series to another chart or to a new one', () => {

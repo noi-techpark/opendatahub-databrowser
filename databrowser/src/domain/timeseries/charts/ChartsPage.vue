@@ -145,6 +145,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
             :value-row="valueRow"
             @shift="shiftPanel(panel.id, $event)"
             @remove="removePanel(panel.id)"
+            @hide="hideSeries(panel.id, $event)"
           />
         </div>
       </main>
@@ -210,6 +211,7 @@ const {
   addPanel,
   removePanel,
   shiftPanel,
+  hideSeries,
   setAddSeries,
 } = useChartsPage();
 

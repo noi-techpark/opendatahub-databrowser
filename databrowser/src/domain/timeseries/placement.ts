@@ -78,11 +78,30 @@ export const placeSeries = (
   return next;
 };
 
+// A chart whose hidden series are those of `hidden` it holds
+const withHidden = (
+  { id, keys }: ChartPanel,
+  hidden: readonly string[] = []
+): ChartPanel => {
+  const kept = keys.filter((key) => hidden.includes(key));
+  return kept.length === 0 ? { id, keys } : { id, keys, hidden: kept };
+};
+
+// A removed series is no longer hidden either, so it comes back shown
 export const removeSeries = (
   panels: readonly ChartPanel[],
   key: string
 ): ChartPanel[] =>
-  panels.map((p) => ({ ...p, keys: p.keys.filter((k) => k !== key) }));
+  panels.map((p) =>
+    withHidden({ ...p, keys: p.keys.filter((k) => k !== key) }, p.hidden)
+  );
+
+/** Hides in the chart `id` the series of `hidden` it holds, and shows the others. */
+export const setHidden = (
+  panels: readonly ChartPanel[],
+  id: string,
+  hidden: readonly string[]
+): ChartPanel[] => panels.map((p) => (p.id === id ? withHidden(p, hidden) : p));
 
 // Into another chart, or a new one at the end with 'new'
 export const moveSeries = (
