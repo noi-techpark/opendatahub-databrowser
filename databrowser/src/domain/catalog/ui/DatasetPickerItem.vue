@@ -18,7 +18,7 @@ offers the tools that can, and the catalog -->
     :class="nested ? 'pl-6' : 'pl-3'"
     :data-test="`distribution-disabled-${option.id}`"
   >
-    <HighlightedText :text="option.title" :words="words" />
+    <HighlightedText :text="option.title" :words="words" :skip="descriptors" />
     <span class="text-sm">
       {{ natureLabel }} · {{ t(unavailableMessage(option.unavailable)) }}
     </span>
@@ -61,6 +61,7 @@ offers the tools that can, and the catalog -->
         <HighlightedText
           :text="option.title"
           :words="words"
+          :skip="descriptors"
           :class="{ 'font-semibold': current }"
         />
         <TagCustom
@@ -74,11 +75,7 @@ offers the tools that can, and the catalog -->
         <span class="inline-flex items-center gap-1"
           ><NatureDot :nature="option.nature" />{{ natureLabel }}</span
         >
-        <HighlightedText
-          :text="option.id"
-          :words="words"
-          class="font-mono break-all"
-        />
+        <span class="font-mono break-all">{{ option.id }}</span>
       </span>
     </span>
     <span
@@ -103,6 +100,7 @@ import HighlightedText from '@/components/text/HighlightedText.vue';
 import { useUserSettings } from '../../user/userSettings';
 import { catalogDistributionUrl } from '../catalogApi';
 import { unavailableMessage, type DistributionOption } from '../datasetOptions';
+import { descriptorWords } from '../distributionMatch';
 import { pickLocalized } from '../localized';
 import { fillToolUrl } from '../toolLinks';
 import NatureDot from './NatureDot.vue';
@@ -134,6 +132,8 @@ const { t } = useI18n();
 const language = useUserSettings().getUserSettingRef(
   'preferredDatasetLanguage'
 );
+
+const descriptors = computed(() => descriptorWords(props.option));
 
 const natureLabel = computed(() =>
   t(`catalog.picker.nature.${props.option.nature}`)

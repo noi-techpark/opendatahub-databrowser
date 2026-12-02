@@ -8,10 +8,6 @@ import type {
   DistributionOption,
 } from './datasetOptions';
 
-// Rows a broad search opens: the groups that fit, the rest stay collapsed so
-// their headers can be scanned
-export const OPEN_ROWS_WHILE_SEARCHING = 14;
-
 /** Where a row of the selector stands. */
 export type TreeSection = 'current' | 'recent' | 'all';
 
@@ -58,25 +54,6 @@ const itemId = (section: TreeSection, option: DistributionOption) =>
 /** A dataset listed as a group of its distributions, or as one row. */
 export const isGroup = (match: DatasetMatch): boolean =>
   match.dataset.distributions.length > 1;
-
-/**
- * The groups a search opens: in order, as long as their rows fit in the
- * budget, and the first always.
- */
-export const openWhileSearching = (
-  matches: readonly DatasetMatch[],
-  budget = OPEN_ROWS_WHILE_SEARCHING
-): Set<string> => {
-  const open = new Set<string>();
-  let rows = 0;
-  for (const match of matches) {
-    if (!isGroup(match)) continue;
-    rows += 1 + match.distributions.length;
-    if (open.size > 0 && rows > budget) break;
-    open.add(match.dataset.id);
-  }
-  return open;
-};
 
 interface TreeInput {
   matches: readonly DatasetMatch[];

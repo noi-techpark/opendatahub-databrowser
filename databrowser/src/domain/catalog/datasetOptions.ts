@@ -8,9 +8,9 @@ import { ViewRegistry } from '../datasets/config/registry/types';
 import { resolveViewer } from './viewerLookup';
 import { ViewerResolution } from './viewerContract';
 import { pickLocalized } from './localized';
-import { matchesWords, searchWords } from '@/components/utils/searchTerm';
+import { searchWords } from '@/components/utils/searchTerm';
 import { toolsForDistribution } from './toolLinks';
-import { distributionMatches } from './distributionMatch';
+import { distributionMatches, matchScore } from './distributionMatch';
 import { CatalogTool, DatasetSummary, DistributionSummary } from './types';
 
 export interface DistributionOption {
@@ -140,16 +140,17 @@ export const buildDatasetOptions = (
 
 export interface DatasetMatch {
   dataset: DatasetOption;
-  // The distributions to list: all of them, or only those the search found
-  // when the dataset's own title does not hold it
+  // The distributions to list: all of them without a search, else only
+  // those it found
   distributions: DistributionOption[];
   // The distributions the search found, empty without a search
   matched: ReadonlySet<string>;
 }
 
 /**
- * The datasets whose title, or whose distributions, hold every word of the
- * search; all of them for a blank one.
+ * The datasets with a distribution that matches the search, each with only
+ * those distributions; every dataset whole for a blank search. Closer matches
+ * come first, datasets and distributions alike, else the order stays.
  */
 export const searchDatasetOptions = (
   options: DatasetOption[],
@@ -163,19 +164,23 @@ export const searchDatasetOptions = (
       matched: new Set(),
     }));
   }
-  return options.flatMap((dataset) => {
-    const found = dataset.distributions.filter((option) =>
-      distributionMatches(words, dataset, option)
-    );
-    const titled = matchesWords(words, dataset.title);
-    return found.length > 0
-      ? [
-          {
-            dataset,
-            distributions: titled ? dataset.distributions : found,
-            matched: new Set(found.map(({ id }) => id)),
-          },
-        ]
-      : [];
+  const ranked = options.flatMap((dataset) => {
+    const scored = dataset.distributions
+      .filter((option) => distributionMatches(words, dataset, option))
+      .map((option) => ({ option, score: matchScore(words, dataset, option) }))
+      .sort((a, b) => b.score - a.score);
+    if (scored.length === 0) return [];
+    const found = scored.map(({ option }) => option);
+    return [
+      {
+        score: scored[0].score,
+        match: {
+          dataset,
+          distributions: found,
+          matched: new Set(found.map(({ id }) => id)),
+        },
+      },
+    ];
   });
+  return ranked.sort((a, b) => b.score - a.score).map(({ match }) => match);
 };
