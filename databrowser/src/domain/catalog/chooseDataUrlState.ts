@@ -6,18 +6,12 @@ import type { LocationQuery, LocationQueryRaw } from 'vue-router';
 import {
   emptyChooseData,
   FACETS,
+  facetSpec,
   type ChooseDataState,
-  type Facet,
 } from './chooseData';
 
 // The choose data view in the address, so a link opens it as it was:
 //   /catalog/distributions?q=air&cat=environment&nat=realtime&fmt=…&prv=A22
-const KEYS: Record<Facet, string> = {
-  category: 'cat',
-  nature: 'nat',
-  format: 'fmt',
-  provider: 'prv',
-};
 
 const values = (query: LocationQuery, key: string): string[] => {
   const raw = query[key];
@@ -33,7 +27,8 @@ const values = (query: LocationQuery, key: string): string[] => {
 export const decodeChooseData = (query: LocationQuery): ChooseDataState => {
   const state = emptyChooseData();
   state.q = values(query, 'q')[0] ?? '';
-  for (const facet of FACETS) state.facets[facet] = values(query, KEYS[facet]);
+  for (const facet of FACETS)
+    state.facets[facet] = values(query, facetSpec(facet).urlKey);
   return state;
 };
 
@@ -42,7 +37,7 @@ export const encodeChooseData = (state: ChooseDataState): LocationQueryRaw => {
   if (state.q.trim() !== '') query.q = state.q.trim();
   for (const facet of FACETS) {
     if (state.facets[facet].length > 0)
-      query[KEYS[facet]] = state.facets[facet];
+      query[facetSpec(facet).urlKey] = state.facets[facet];
   }
   return query;
 };

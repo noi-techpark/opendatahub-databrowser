@@ -11,7 +11,7 @@ facet shows its first values and the rest on request -->
   <FilterGroup
     v-for="facet in FACETS"
     :key="facet"
-    :title="t(`catalog.choose.facet.${facet}`)"
+    :title="t(facetSpec(facet).titleKey)"
   >
     <div class="flex flex-col gap-2.5" :data-test="`facet-${facet}`">
       <Checkbox
@@ -44,13 +44,14 @@ import { computed, reactive } from 'vue';
 import { useI18n } from 'vue-i18n';
 import {
   FACETS,
+  facetSpec,
   facetValues,
   type ChooseDataState,
   type Facet,
   type FacetValue,
 } from '../chooseData';
 import type { DatasetOption } from '../datasetOptions';
-import { useFacetLabel } from './useFacetLabel';
+import { useFacetLabel } from '../useFacetLabel';
 
 // Values a facet shows before the rest is asked for
 const FIRST_VALUES = 8;

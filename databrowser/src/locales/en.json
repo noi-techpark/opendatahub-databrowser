@@ -693,7 +693,6 @@
       "noResults": "No dataset matches the search",
       "loading": "Loading datasets",
       "error": "The dataset list could not be loaded from the catalog",
-      "distributionsOf": "Distributions of {dataset}",
       "deprecated": "deprecated",
       "noView": "No databrowser view",
       "notSupportedYet": "Not supported yet",
@@ -1002,7 +1001,9 @@
       },
       "valueRow": "Show values row",
       "failedMore": "no other series failed | 1 other series failed | {count} other series failed",
-      "retry": "Try again"
+      "retry": "Try again",
+      "retrying": "Trying again …",
+      "urlOverflow": "These charts are too many to share as a link: the address passes 8 KB, which some browsers and chat apps cut. Remove some series to get a link that opens them again."
     },
     "period": {
       "d": "{count} d",

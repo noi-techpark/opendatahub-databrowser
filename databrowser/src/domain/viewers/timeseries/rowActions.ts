@@ -43,7 +43,7 @@ export const stationChartSeries = async (station: {
   );
 };
 
-// Every number and text series of the station; the charts take the first ones
+// Every number and text series of the station; JSON ones are left out
 export const showStationInCharts: RowAction = {
   labelKey: 'viewers.timeseries.rowActions.showInCharts',
   async run(row) {

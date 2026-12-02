@@ -81,12 +81,14 @@ const useScopedEntries = (keys: Ref<string[]>) => {
     foundOf.value.get(stationKey(entry.ref))?.data ??
     undefined;
 
+  const scopeOf = computed(
+    () => new Map(distributions.value.map((d) => [d.id, d.scope]))
+  );
   const scoped = computed<ScopedEntry[]>(() =>
     entries.value.flatMap((entry) => {
       const distribution = distributionOf(entry);
-      const scope = distributions.value.find(
-        (d) => d.id === distribution
-      )?.scope;
+      const scope =
+        distribution == null ? undefined : scopeOf.value.get(distribution);
       return distribution == null || scope == null
         ? []
         : [{ ...entry, distribution, scope }];
@@ -155,11 +157,12 @@ export const useChartsSeries = (
     }
     return byStation;
   });
+  const scopedOf = computed(() => new Map(scoped.value.map((e) => [e.key, e])));
   const infos = computed(
     () =>
       new Map(
         entries.value.map((entry) => {
-          const scope = scoped.value.find((e) => e.key === entry.key);
+          const scope = scopedOf.value.get(entry.key);
           const summary =
             scope == null
               ? undefined
@@ -182,11 +185,11 @@ export const useChartsSeries = (
 
   return {
     keys,
+    styleOf: computed(() => new Map(keys.value.map((key, i) => [key, i]))),
     infos,
     homeless,
     historyOf,
-    distributionOf: (key: string) =>
-      scoped.value.find((e) => e.key === key)?.distribution,
+    distributionOf: (key: string) => scopedOf.value.get(key)?.distribution,
   };
 };
 

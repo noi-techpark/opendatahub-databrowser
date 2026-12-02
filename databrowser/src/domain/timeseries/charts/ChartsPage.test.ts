@@ -330,4 +330,21 @@ describe('the charts page', () => {
     await settle((w) => w.find('[data-test="charts-empty"]').exists());
     expect(cards(w)).toEqual([]);
   });
+
+  it('warns when its address grows past 8 KB, too long to share', async () => {
+    const short = await openPage(chartsUrl([{ id: 'a', keys: [occupied] }]));
+    await settle(ready);
+    expect(short.find('[data-test="charts-url-overflow"]').exists()).toBe(
+      false
+    );
+    closePage();
+
+    const long = await openPage(
+      chartsUrl([{ id: 'a', keys: [occupied] }], `&pad=${'x'.repeat(8200)}`)
+    );
+    await settle(ready);
+    expect(long.find('[data-test="charts-url-overflow"]').text()).toContain(
+      'too many to share as a link'
+    );
+  });
 });

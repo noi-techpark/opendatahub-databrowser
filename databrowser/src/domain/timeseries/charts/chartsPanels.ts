@@ -7,6 +7,7 @@ import { ChartsState } from '../chartsUrlState';
 import { pinSeries, type ChartPinned } from './chartPin';
 import { CsvSeries } from '../csv';
 import { HistoryPoint } from '../rows';
+import type { BatchRetry } from './useBatchedSeries';
 import { SeriesInfo } from '../seriesInfo';
 import { TimeseriesRequestError } from '../timeseriesErrors';
 
@@ -36,23 +37,26 @@ export interface PanelView {
   notDrawn: string[];
   // Asks again for what failed, when something did
   retry?: () => void;
+  // What failed is being asked again
+  retrying: boolean;
   pinned: ChartPinned;
 }
 
 /** The history of one series as its query holds it. */
 export interface SeriesHistory {
   isPending: boolean;
+  isFetching?: boolean;
   error: unknown;
   data?: HistoryPoint[];
-  // Asks again for the request that holds it
-  retry?: () => void;
+  // The request that holds it, when it failed
+  retry?: BatchRetry;
 }
 
 /** What the panels and the rail are made of. */
 export interface ChartsModel {
   panels: ChartsState['panels'];
-  // Every chart key in the order of the page, which gives its style
-  keys: string[];
+  // Each chart key's place in the order of the page, which gives its style
+  styleOf: Map<string, number>;
   infos: Map<string, SeriesInfo>;
   // Keys no distribution of the catalog holds
   homeless: Set<string>;
@@ -108,6 +112,7 @@ const panelView = (
     series: [],
     csv: [],
     loading: false,
+    retrying: false,
     failed: [],
     notDrawn: [],
     pinned: { series: [], labels: [] },
@@ -118,7 +123,7 @@ const panelView = (
     );
   let lastError: unknown;
   // Series of one request fail together: each request is asked again once
-  const retries = new Set<() => void>();
+  const retries = new Map<string, BatchRetry>();
   for (const key of panel.keys) {
     const info = model.infos.get(key);
     if (info == null) continue;
@@ -140,15 +145,20 @@ const panelView = (
       else view.loading = true;
       continue;
     }
-    if (history.isPending) view.loading = true;
+    if (history.isPending || history.isFetching) view.loading = true;
     if (history.error != null) {
       lastError = history.error;
       fail(info, history.error);
-      if (history.retry != null) retries.add(history.retry);
+      if (history.retry != null) retries.set(history.retry.id, history.retry);
       continue;
     }
     const points = history.data ?? [];
-    const series = toChartSeries(key, info, points, model.keys.indexOf(key));
+    const series = toChartSeries(
+      key,
+      info,
+      points,
+      model.styleOf.get(key) ?? 0
+    );
     view.series.push(series);
     if (series.kind === 'number' && !view.units.includes(series.unit)) {
       view.units.push(series.unit);
@@ -162,7 +172,8 @@ const panelView = (
     });
   }
   if (retries.size > 0) {
-    view.retry = () => retries.forEach((retry) => retry());
+    view.retry = () => retries.forEach((retry) => retry.run());
+    view.retrying = [...retries.values()].some((r) => r.isFetching);
   }
   if (view.series.length === 0 && lastError != null) {
     view.error = model.errorText(lastError);
@@ -189,7 +200,7 @@ export const railCards = (model: ChartsModel): RailCard[] =>
               info,
               panelId: panel.id,
               panelIndex,
-              styleIndex: model.keys.indexOf(key),
+              styleIndex: model.styleOf.get(key) ?? 0,
             },
           ];
     })

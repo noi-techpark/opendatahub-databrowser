@@ -6,6 +6,7 @@ import { watchDebounced } from '@vueuse/core';
 import { computed, ref, watch } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
 import { provideChartCursor } from 'opendatahub-vue-design';
+import { urlBudget } from 'opendatahub-vue-design/url-state';
 import { ChartsPageName } from '../chartsRoute';
 import {
   ChartsState,
@@ -33,7 +34,8 @@ export interface ChartsWrite {
 
 /**
  * The address of the charts page: its state, the Add series panel, the line of values
- * and the cursor, read from the query and written back. The cursor moves
+ * and the cursor, read from the query and written back, and whether it is
+ * too long to share. The cursor moves
  * without redrawing, and reaches the address debounced.
  */
 export const useChartsUrl = () => {
@@ -90,10 +92,20 @@ export const useChartsUrl = () => {
     { debounce: CURSOR_DEBOUNCE_MS }
   );
 
+  // Past the budget some proxies and chat apps cut the link, so a shared
+  // address may no longer open the same charts
+  const overflow = computed(
+    () =>
+      window.location.origin.length +
+        router.resolve(route.fullPath).href.length >
+      urlBudget
+  );
+
   return {
     state,
     addSeriesState,
     valueRow,
+    overflow,
     write,
   };
 };

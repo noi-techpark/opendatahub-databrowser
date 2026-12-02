@@ -20,7 +20,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
       data-test="charts-page"
     >
       <aside
-        class="shrink-0 border-b border-gray-300 max-md:max-h-[50%] max-md:overflow-y-auto md:w-72 md:overflow-y-auto md:border-r md:border-b-0"
+        class="shrink-0 border-b border-gray-300 max-md:max-h-[33%] max-md:overflow-y-auto md:w-72 md:overflow-y-auto md:border-r md:border-b-0"
         :aria-label="t('timeseries.charts.rail')"
       >
         <button
@@ -112,6 +112,15 @@ SPDX-License-Identifier: AGPL-3.0-or-later
           {{ t('timeseries.range.clamped') }}
         </p>
 
+        <Alert
+          v-if="overflow"
+          tone="warning"
+          class="mx-3 mt-3 md:mx-4"
+          data-test="charts-url-overflow"
+        >
+          {{ t('timeseries.charts.urlOverflow') }}
+        </Alert>
+
         <div
           v-if="panels.length === 0"
           class="m-3 rounded-sm border border-dashed border-gray-400 bg-white p-6 text-center md:m-4"
@@ -157,6 +166,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 </template>
 
 <script setup lang="ts">
+import { Alert } from 'opendatahub-vue-design';
 import { ref, useTemplateRef, type ComponentPublicInstance } from 'vue';
 import { useI18n } from 'vue-i18n';
 import ButtonCustom from '@/components/button/ButtonCustom.vue';
@@ -186,6 +196,7 @@ const {
   selection,
   clamped,
   valueRow,
+  overflow,
   setValueRow,
   presets,
   now,

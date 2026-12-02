@@ -45,13 +45,14 @@ export const highlightParts = (
   // Each character of the text, normalized, with where it starts
   let folded = '';
   const startOf: number[] = [];
-  [...text].forEach((char, i, chars) => {
-    const at = chars.slice(0, i).join('').length;
+  let at = 0;
+  for (const char of text) {
     for (const piece of normalizeChar(char)) {
       folded += piece;
       startOf.push(at);
     }
-  });
+    at += char.length;
+  }
   const marked = new Array<boolean>(text.length).fill(false);
   for (const word of words) {
     let from = folded.indexOf(word);

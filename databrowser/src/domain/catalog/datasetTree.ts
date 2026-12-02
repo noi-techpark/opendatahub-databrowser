@@ -39,13 +39,21 @@ export type TreeRow =
 export const RECENT_GROUP = 'recent';
 
 const GROUP = 'group:';
-const groupId = (dataset: DatasetOption) => `${GROUP}${dataset.id}`;
+
+/** The ids of the rows: one scheme for the tree and the rows drawn. */
+export const treeRowId = {
+  group: (datasetId: string) => `${GROUP}${datasetId}`,
+  item: (section: TreeSection, distributionId: string) =>
+    `${section}:${distributionId}`,
+};
 
 /** The dataset a group row stands for; none for the group of recent picks. */
 export const datasetOfGroup = (id: string): string | undefined =>
   id.startsWith(GROUP) ? id.slice(GROUP.length) : undefined;
+
+const groupId = (dataset: DatasetOption) => treeRowId.group(dataset.id);
 const itemId = (section: TreeSection, option: DistributionOption) =>
-  `${section}:${option.id}`;
+  treeRowId.item(section, option.id);
 
 /** A dataset listed as a group of its distributions, or as one row. */
 export const isGroup = (match: DatasetMatch): boolean =>
@@ -167,9 +175,11 @@ export type TreeMove =
   | { kind: 'none' };
 
 /**
- * What a key does on the active row of the tree: Down and Up move, Right
- * opens a group or enters it, Left closes a group or goes up to it, Enter
- * opens a distribution or folds a group.
+ * What a key does on the active row of the tree, the focus staying in the
+ * search (the combobox with a tree popup): Down and Up move, Right opens a
+ * group or enters it, Left closes a group or goes up to it, Enter opens a
+ * distribution or folds a group. Home and End always move the caret, and so
+ * do Left and Right while no row is active, so the search can be edited.
  */
 export const treeMove = (
   rows: readonly TreeRow[],
@@ -187,11 +197,6 @@ export const treeMove = (
     return previous == null || at < 0
       ? { kind: 'none' }
       : { kind: 'focus', id: previous.id };
-  }
-  if (key === 'Home' && rows.length > 0)
-    return { kind: 'focus', id: rows[0].id };
-  if (key === 'End' && rows.length > 0) {
-    return { kind: 'focus', id: rows[rows.length - 1].id };
   }
   if (row == null) return { kind: 'none' };
   if (key === 'ArrowRight' && row.kind === 'group') {

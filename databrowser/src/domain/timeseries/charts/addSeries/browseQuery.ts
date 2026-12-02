@@ -55,9 +55,6 @@ export const holdsJson = (rows: readonly SeriesSummary[]): boolean =>
 // A shorter text would match most of the 125,000 stations
 export const MIN_SEARCH_LENGTH = 2;
 
-// What every series row of the panel carries; never the station metadata
-export const SERIES_FIELDS = SUMMARY_FIELDS;
-
 /** The chosen distributions that the station type filter leaves. */
 export const chosenSources = (
   filters: BrowseFilters,
@@ -130,7 +127,7 @@ export const stationSearchQuery = (
 export const stationSeriesQuery = (station: StationTarget): LatestQuery => ({
   scope: { stype: station.stype, fixed: {} },
   where: equals('scode', station.scode),
-  select: SERIES_FIELDS,
+  select: SUMMARY_FIELDS,
   limit: -1,
 });
 
@@ -153,8 +150,8 @@ export const dataTypeStationsQuery = (
       scope.where
     ),
     select: json
-      ? SERIES_FIELDS.filter((field) => field !== 'mvalue')
-      : SERIES_FIELDS,
+      ? SUMMARY_FIELDS.filter((field) => field !== 'mvalue')
+      : SUMMARY_FIELDS,
     limit: SERIES_PAGE_SIZE,
   };
 };

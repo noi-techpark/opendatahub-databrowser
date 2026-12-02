@@ -4,7 +4,7 @@
 
 import { describe, expect, it } from 'vitest';
 import type { DatasetMatch, DistributionOption } from './datasetOptions';
-import { openWhileSearching, treeRows } from './datasetTree';
+import { openWhileSearching, treeMove, treeRows } from './datasetTree';
 
 const option = (id: string, unavailable?: 'no-view'): DistributionOption =>
   ({
@@ -61,5 +61,41 @@ describe('treeRows', () => {
       'group:g',
       'all:g.0',
     ]);
+  });
+});
+
+describe('treeMove', () => {
+  const rows = treeRows({
+    matches: [match('g', 2)],
+    expanded: new Set(['g']),
+    recents: [],
+    recentOpen: true,
+  });
+
+  it('leaves Home and End to the search, with a row active or not', () => {
+    for (const key of ['Home', 'End']) {
+      expect(treeMove(rows, undefined, key)).toEqual({ kind: 'none' });
+      expect(treeMove(rows, 'all:g.1', key)).toEqual({ kind: 'none' });
+    }
+  });
+
+  it('leaves Left and Right to the caret while no row is active', () => {
+    expect(treeMove(rows, undefined, 'ArrowLeft')).toEqual({ kind: 'none' });
+    expect(treeMove(rows, undefined, 'ArrowRight')).toEqual({ kind: 'none' });
+  });
+
+  it('folds and enters groups with Left and Right on an active row', () => {
+    expect(treeMove(rows, 'group:g', 'ArrowRight')).toEqual({
+      kind: 'focus',
+      id: 'all:g.0',
+    });
+    expect(treeMove(rows, 'all:g.0', 'ArrowLeft')).toEqual({
+      kind: 'focus',
+      id: 'group:g',
+    });
+    expect(treeMove(rows, 'group:g', 'ArrowLeft')).toEqual({
+      kind: 'collapse',
+      id: 'group:g',
+    });
   });
 });

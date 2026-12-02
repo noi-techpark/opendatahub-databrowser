@@ -24,8 +24,7 @@
     "select": "Select {series}, {station}, for the charts",
     "selected": "{count} selected",
     "clear": "Clear",
-    "addToChart": "Add to chart",
-    "firstOf": "The charts take the first {max} of {count}."
+    "addToChart": "Add to chart"
   },
   "filters": {
     "title": "Filters",

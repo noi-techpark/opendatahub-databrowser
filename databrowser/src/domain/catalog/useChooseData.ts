@@ -2,7 +2,6 @@
 //
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
-import { useQueryClient } from '@tanstack/vue-query';
 import { computed, ref, watch } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { useRoute, useRouter } from 'vue-router';
@@ -17,11 +16,10 @@ import {
   type Facet,
 } from './chooseData';
 import { decodeChooseData, encodeChooseData } from './chooseDataUrlState';
-import { openDistribution } from './openDistribution';
-import { RECENT_COUNT, useRecentDistributions } from './recentDistributions';
 import { CatalogPage } from './routeNames';
-import { useFacetLabel } from './ui/useFacetLabel';
 import { useDatasetOptions } from './useDatasetOptions';
+import { useDistributionPicks } from './useDistributionPicks';
+import { useFacetLabel } from './useFacetLabel';
 
 /**
  * The choose data view: what is searched and chosen, read from and written
@@ -34,18 +32,19 @@ export const useChooseData = () => {
   const label = useFacetLabel();
   const route = useRoute();
   const router = useRouter();
-  const queryClient = useQueryClient();
-  const recent = useRecentDistributions();
 
   const { options, isLoading, error } = useDatasetOptions();
+  const { byId, recents, open } = useDistributionPicks(options);
 
   const state = computed(() => decodeChooseData(route.query));
   const words = computed(() => searchWords(state.value.q));
   const browsing = computed(() => isBrowsing(state.value));
   const found = computed(() => chooseDatasets(options.value, state.value));
 
+  // Every write is a step a person took, a submitted search, a facet or a
+  // chip, never typing: each pushes, so Back undoes it
   const write = (next: ChooseDataState) =>
-    router.replace({ name: CatalogPage.PICK, query: encodeChooseData(next) });
+    router.push({ name: CatalogPage.PICK, query: encodeChooseData(next) });
 
   const draft = ref(state.value.q);
   watch(
@@ -82,32 +81,10 @@ export const useChooseData = () => {
   };
   const clearAll = () => write(emptyChooseData());
 
-  // Every distribution of the lists by its id, with its dataset
-  const byId = computed(
-    () =>
-      new Map(
-        options.value.flatMap((dataset) =>
-          dataset.distributions.map((option) => [
-            option.id,
-            { dataset, option },
-          ])
-        )
-      )
-  );
-
-  const recents = computed(() =>
-    recent.ids.value
-      .flatMap((id) => {
-        const pick = byId.value.get(id);
-        return pick == null || pick.option.unavailable != null ? [] : [pick];
-      })
-      .slice(0, RECENT_COUNT)
-  );
-
   const byCategory = byOrder('category');
   const categoryTiles = computed(() => {
     const counts = new Map<string, number>();
-    for (const { dataset } of chooseDatasets(options.value, state.value)) {
+    for (const { dataset } of found.value) {
       dataset.categories.forEach((c) =>
         counts.set(c, (counts.get(c) ?? 0) + 1)
       );
@@ -135,11 +112,6 @@ export const useChooseData = () => {
   const stagedPick = computed(() =>
     staged.value == null ? undefined : byId.value.get(staged.value)
   );
-
-  const open = (id: string) => {
-    recent.remember(id);
-    openDistribution(queryClient, router, id);
-  };
 
   return {
     options,
