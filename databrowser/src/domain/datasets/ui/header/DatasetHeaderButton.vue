@@ -28,7 +28,11 @@ SPDX-License-Identifier: AGPL-3.0-or-later
         class="absolute top-2 right-3 h-1 w-1 rounded-full bg-green-700"
       ></span>
     </ButtonCustom>
-    <span v-if="description" :id="descriptionId" class="sr-only">
+    <span
+      v-if="description"
+      :id="descriptionId"
+      class="sr-only md:not-sr-only md:pr-2 md:text-caption md:text-ink-muted"
+    >
       {{ description }}
     </span>
   </div>

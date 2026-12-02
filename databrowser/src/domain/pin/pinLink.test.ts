@@ -4,14 +4,20 @@
 
 import { describe, expect, it } from 'vitest';
 import {
+  type ChartPayload,
+  type TableViewPayload,
   MAX_PAYLOAD_CHARS,
   chartPinLink,
   encodePayload,
   tableViewPinLink,
   withoutTrailingSlash,
 } from './pinLink';
+import contract from './pin-links.contract.json';
 
 const consoleUrl = 'https://console.opendatahub.com';
+
+// A pin link's parameters, in its fragment
+const pinParams = (link: string) => new URLSearchParams(new URL(link).hash.slice(1));
 
 // The console's decoder: base64url, UTF-8, JSON
 const decodePayload = (encoded: string): unknown => {
@@ -44,10 +50,12 @@ describe('tableViewPinLink', () => {
     const link = tableViewPinLink(consoleUrl, { label: 'Hotels', url });
     const parsed = new URL(link!);
     expect(parsed.origin + parsed.pathname).toBe(`${consoleUrl}/pin`);
-    expect(parsed.searchParams.get('v')).toBe('1');
-    expect(parsed.searchParams.get('tool')).toBe('databrowser');
-    expect(parsed.searchParams.get('kind')).toBe('table-view');
-    expect(decodePayload(parsed.searchParams.get('payload')!)).toEqual({
+    expect(parsed.search).toBe('');
+    const params = pinParams(link!);
+    expect(params.get('v')).toBe('1');
+    expect(params.get('tool')).toBe('databrowser');
+    expect(params.get('kind')).toBe('table-view');
+    expect(decodePayload(params.get('payload')!)).toEqual({
       label: 'Hotels',
       url,
     });
@@ -55,7 +63,7 @@ describe('tableViewPinLink', () => {
 
   it('accepts a console URL with a trailing slash', () => {
     const link = tableViewPinLink(`${consoleUrl}/`, { label: 'a', url });
-    expect(link!.startsWith(`${consoleUrl}/pin?`)).toBe(true);
+    expect(link!.startsWith(`${consoleUrl}/pin#`)).toBe(true);
   });
 
   it('keeps a payload at the limit and refuses one above it', () => {
@@ -68,7 +76,7 @@ describe('tableViewPinLink', () => {
     });
     expect(fits).toBeDefined();
     expect(
-      new URL(fits!).searchParams.get('payload')!.length
+      pinParams(fits!).get('payload')!.length
     ).toBeLessThanOrEqual(MAX_PAYLOAD_CHARS);
 
     expect(
@@ -113,24 +121,63 @@ describe('chartPinLink', () => {
       },
       series: [series],
     };
-    const parsed = new URL(chartPinLink(consoleUrl, payload)!);
-    expect(parsed.origin + parsed.pathname).toBe(`${consoleUrl}/pin`);
-    expect(parsed.searchParams.get('v')).toBe('1');
-    expect(parsed.searchParams.get('tool')).toBe('databrowser');
-    expect(parsed.searchParams.get('kind')).toBe('chart');
-    expect(decodePayload(parsed.searchParams.get('payload')!)).toEqual(payload);
+    const link = chartPinLink(consoleUrl, payload)!;
+    expect(new URL(link).origin + new URL(link).pathname).toBe(
+      `${consoleUrl}/pin`
+    );
+    const params = pinParams(link);
+    expect(params.get('v')).toBe('1');
+    expect(params.get('tool')).toBe('databrowser');
+    expect(params.get('kind')).toBe('chart');
+    expect(decodePayload(params.get('payload')!)).toEqual(payload);
+  });
+
+  // Bicibox stations of one distribution, as the charts page pins them
+  const bicibox = (count: number) =>
+    Array.from({ length: count }, (_, i) => ({
+      distribution: 'bike-parking.sta.timeseries',
+      stationType: 'BikeParking',
+      station: String(1900 + i),
+      dataType: 'free',
+      period: 600,
+    }));
+
+  it.each([30, 100, 300])('pins a chart of %i series', (count) => {
+    expect(
+      chartPinLink(consoleUrl, {
+        range: { preset: '3d' },
+        series: bicibox(count),
+      })
+    ).toBeDefined();
   });
 
   it('refuses a payload above the limit', () => {
-    const many = Array.from({ length: 16 }, (_, i) => ({
-      ...series,
-      station: `station-${i}`.padEnd(40, 'x'),
-    }));
     expect(
-      chartPinLink(consoleUrl, { range: { preset: '3d' }, series: many })
+      chartPinLink(consoleUrl, {
+        range: { preset: '3d' },
+        series: bicibox(500),
+      })
     ).toBeUndefined();
-    expect(
-      chartPinLink(consoleUrl, { range: { preset: '3d' }, series: [series] })
-    ).toBeDefined();
   });
+});
+
+describe('the contract of @opendatahub/pin', () => {
+  it('has the version and the limit of the package', () => {
+    expect(contract.version).toBe('1');
+    expect(MAX_PAYLOAD_CHARS).toBe(contract.maxPayloadChars);
+  });
+
+  it.each(contract.links.map((entry) => [entry.kind, entry] as const))(
+    'builds the %s link the package builds',
+    (_kind, entry) => {
+      const link =
+        entry.kind === 'chart'
+          ? chartPinLink(contract.consoleUrl, entry.payload as ChartPayload)
+          : tableViewPinLink(
+              contract.consoleUrl,
+              entry.payload as TableViewPayload
+            );
+      expect(link).toBe(entry.link);
+    }
+  );
 });

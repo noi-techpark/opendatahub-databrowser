@@ -199,7 +199,7 @@
       "pin": "Pin",
       "pinToDashboard": "Pin to dashboard",
       "pinToDashboardNewTab": "Pin to dashboard (opens in a new tab)",
-      "pinTooLong": "This view is too long to pin; remove some filters",
+      "pinTooLong": "Too large to pin: remove some filters",
       "filters": "Filters",
       "actions": {
         "title": "Actions",
@@ -859,8 +859,8 @@
       "exportCsv": "Export CSV",
       "pin": "Pin to console",
       "pinNewTab": "Pin to console (opens in a new tab)",
-      "pinNothing": "This chart has no series the console can show; JSON leaves cannot be pinned",
-      "pinTooLong": "This chart is too long to pin; remove some series",
+      "pinNothing": "Nothing the console can show: JSON leaves cannot be pinned",
+      "pinTooLong": "Too large to pin: remove some series",
       "csvName": "chart-{n}.csv",
       "empty": {
         "title": "No series yet",

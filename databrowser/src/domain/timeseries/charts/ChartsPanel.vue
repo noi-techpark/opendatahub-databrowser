@@ -108,6 +108,14 @@ SPDX-License-Identifier: AGPL-3.0-or-later
       class="flex flex-wrap justify-end gap-2 border-t border-gray-300 px-3 py-2 md:px-4"
     >
       <template v-if="consoleUrl">
+        <p
+          v-if="pin.reason"
+          :id="pinReasonId"
+          class="mr-auto self-center text-caption text-ink-muted"
+          data-test="charts-panel-pin-reason"
+        >
+          {{ pin.reason }}
+        </p>
         <ButtonCustom
           :variant="Variant.ghost"
           :size="Size.xs"
@@ -116,7 +124,6 @@ SPDX-License-Identifier: AGPL-3.0-or-later
           :target="pin.link ? '_blank' : undefined"
           :rel="pin.link ? 'noopener' : undefined"
           :unavailable="pin.link == null"
-          :title="pin.reason"
           :aria-label="pin.link ? t('timeseries.charts.pinNewTab') : undefined"
           :aria-describedby="pin.reason ? pinReasonId : undefined"
           data-test="charts-panel-pin"
@@ -124,9 +131,6 @@ SPDX-License-Identifier: AGPL-3.0-or-later
           <OdhPin class="mr-1.5 size-4 text-green-400" />
           {{ t('timeseries.charts.pin') }}
         </ButtonCustom>
-        <span v-if="pin.reason" :id="pinReasonId" class="sr-only">
-          {{ pin.reason }}
-        </span>
       </template>
       <ButtonCustom
         :variant="Variant.ghost"

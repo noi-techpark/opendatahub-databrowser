@@ -2,13 +2,18 @@
 //
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
-// The pin link contract of the Open Data Hub console (`@opendatahub/pin`, a
-// private package of the platform monorepo, re-implemented here):
-// `<console>/pin?v=1&tool=databrowser&kind=<table-view|chart>&payload=<base64url>`,
-// the payload being UTF-8 JSON in base64url without padding.
+// The pin link contract is owned by `@opendatahub/pin`, a private package of the
+// Open Data Hub platform monorepo that this app cannot import, so it is
+// re-implemented here:
+// `<console>/pin#v=1&tool=databrowser&kind=<table-view|chart>&payload=<base64url>`,
+// the payload being UTF-8 JSON in base64url without padding. The parameters
+// are in the fragment, which no server or proxy sees. `pin-links.contract.json`
+// is a copy of that package's `contract/pin-links.json`; the test of this file
+// checks every link of it, so a drift of either side fails there.
 const PIN_VERSION = '1';
 
-export const MAX_PAYLOAD_CHARS = 2048;
+// Only keeps a huge blob out of a dashboard; the fragment meets no URL limit
+export const MAX_PAYLOAD_CHARS = 65536;
 
 export interface TableViewPayload {
   label: string;
@@ -74,7 +79,7 @@ const pinLink = (
     kind,
     payload: encoded,
   });
-  return `${consoleUrl.replace(/\/$/, '')}/pin?${params}`;
+  return `${consoleUrl.replace(/\/$/, '')}/pin#${params}`;
 };
 
 /**
