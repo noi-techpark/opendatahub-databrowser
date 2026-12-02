@@ -66,3 +66,47 @@ export const assertOnlyPanelsScroll = async (
     'elements that scroll but are not panels'
   ).toEqual([]);
 };
+
+// Every visible element, the document included, whose content is wider than
+// it while it clips or scrolls sideways: content cut off at the right edge or
+// a sideways scroll. A line that ends in an ellipsis is cut off on purpose,
+// and a visually hidden element is a pixel wide by design
+export const sidewaysOverflow = (page: Page): Promise<string[]> =>
+  page.evaluate(() => {
+    const root = document.scrollingElement;
+    const describe = (element: Element) =>
+      element === root
+        ? 'document'
+        : [
+            element.tagName.toLowerCase(),
+            ...[...element.classList].map((name) => `.${name}`),
+            ...[...element.attributes]
+              .filter(({ name }) => name.startsWith('data-test'))
+              .map(({ name, value }) => `[${name}="${value}"]`),
+          ].join('');
+    const clipsSideways = (element: Element) => {
+      if (element === root) return true;
+      const style = getComputedStyle(element);
+      return style.overflowX !== 'visible' && style.textOverflow !== 'ellipsis';
+    };
+    return [...document.querySelectorAll('*')]
+      .filter(
+        (element) =>
+          clipsSideways(element) &&
+          element.clientWidth > 1 &&
+          element.scrollWidth > element.clientWidth + 1 &&
+          (element === root ||
+            element.checkVisibility({
+              visibilityProperty: true,
+              opacityProperty: true,
+            }))
+      )
+      .map(describe);
+  });
+
+export const assertNothingOverflowsSideways = async (page: Page) => {
+  expect(
+    await sidewaysOverflow(page),
+    'elements whose content is wider than they are'
+  ).toEqual([]);
+};

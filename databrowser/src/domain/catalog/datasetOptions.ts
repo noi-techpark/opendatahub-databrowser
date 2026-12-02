@@ -153,7 +153,7 @@ export interface DatasetMatch {
  * come first, datasets and distributions alike, else the order stays.
  */
 export const searchDatasetOptions = (
-  options: DatasetOption[],
+  options: readonly DatasetOption[],
   rawTerm: string
 ): DatasetMatch[] => {
   const words = searchWords(rawTerm);

@@ -1,0 +1,848 @@
+{
+  "items": [
+    {
+      "id": "accommodation",
+      "detail": {
+        "en": {
+          "title": "Accommodation"
+        }
+      },
+      "hasLanguage": ["en", "it", "de"],
+      "tags": [],
+      "standards": ["opendatahub-content"],
+      "categories": ["tourism"]
+    },
+    {
+      "id": "activities",
+      "detail": {
+        "en": {
+          "title": "Activities"
+        }
+      },
+      "hasLanguage": ["en", "it", "de"],
+      "tags": [],
+      "standards": ["opendatahub-content"],
+      "categories": ["tourism"]
+    },
+    {
+      "id": "activities-and-pois",
+      "detail": {
+        "en": {
+          "title": "Activities and points of interest"
+        }
+      },
+      "hasLanguage": ["en", "it", "de"],
+      "tags": [],
+      "standards": ["opendatahub-content"],
+      "categories": ["tourism"]
+    },
+    {
+      "id": "air-quality",
+      "detail": {
+        "en": {
+          "title": "Air quality"
+        }
+      },
+      "hasLanguage": ["en", "it", "de"],
+      "tags": [],
+      "standards": ["opendatahub-timeseries"],
+      "categories": ["environment"]
+    },
+    {
+      "id": "articles",
+      "detail": {
+        "en": {
+          "title": "Articles"
+        }
+      },
+      "hasLanguage": ["en", "it", "de"],
+      "tags": [],
+      "standards": ["opendatahub-content"],
+      "categories": ["tourism"]
+    },
+    {
+      "id": "associations",
+      "detail": {
+        "en": {
+          "title": "Associations"
+        }
+      },
+      "hasLanguage": ["en", "it", "de"],
+      "tags": [],
+      "standards": ["opendatahub-content"],
+      "categories": ["tourism"]
+    },
+    {
+      "id": "bike-chargers",
+      "detail": {
+        "en": {
+          "title": "Bike chargers"
+        }
+      },
+      "hasLanguage": ["en", "it", "de"],
+      "tags": [],
+      "standards": ["opendatahub-timeseries"],
+      "categories": ["mobility"]
+    },
+    {
+      "id": "bike-counters",
+      "detail": {
+        "en": {
+          "title": "Bike counters"
+        }
+      },
+      "hasLanguage": ["en", "it", "de"],
+      "tags": [],
+      "standards": ["opendatahub-timeseries"],
+      "categories": ["mobility"]
+    },
+    {
+      "id": "bike-parking",
+      "detail": {
+        "en": {
+          "title": "Bike parking"
+        }
+      },
+      "hasLanguage": ["en", "it", "de"],
+      "tags": [],
+      "standards": ["opendatahub-timeseries"],
+      "categories": ["mobility"]
+    },
+    {
+      "id": "bike-sharing",
+      "detail": {
+        "en": {
+          "title": "Bike sharing"
+        }
+      },
+      "hasLanguage": ["en", "it", "de"],
+      "tags": [],
+      "standards": ["gbfs", "opendatahub-timeseries"],
+      "categories": ["mobility"]
+    },
+    {
+      "id": "car-sharing",
+      "detail": {
+        "en": {
+          "title": "Car sharing"
+        }
+      },
+      "hasLanguage": ["en", "it", "de"],
+      "tags": [],
+      "standards": ["opendatahub-timeseries"],
+      "categories": ["mobility"]
+    },
+    {
+      "id": "carpooling",
+      "detail": {
+        "en": {
+          "title": "Carpooling"
+        }
+      },
+      "hasLanguage": ["en"],
+      "tags": [],
+      "standards": ["gtfs", "opendatahub-timeseries"],
+      "categories": ["mobility"]
+    },
+    {
+      "id": "craft",
+      "detail": {
+        "en": {
+          "title": "Craft"
+        }
+      },
+      "hasLanguage": ["en", "it", "de"],
+      "tags": [],
+      "standards": ["opendatahub-content"],
+      "categories": ["tourism"]
+    },
+    {
+      "id": "creative-industries",
+      "detail": {
+        "en": {
+          "title": "Creative industries"
+        }
+      },
+      "hasLanguage": ["en", "it", "de"],
+      "tags": [],
+      "standards": ["opendatahub-timeseries"],
+      "categories": ["municipality", "tourism"]
+    },
+    {
+      "id": "cross-country-ski-tracks",
+      "detail": {
+        "en": {
+          "title": "Cross-country ski tracks"
+        }
+      },
+      "hasLanguage": ["en", "it", "de"],
+      "tags": [],
+      "standards": ["opendatahub-content"],
+      "categories": ["tourism"]
+    },
+    {
+      "id": "culture-and-sights",
+      "detail": {
+        "en": {
+          "title": "Culture and sights"
+        }
+      },
+      "hasLanguage": ["en", "it", "de"],
+      "tags": [],
+      "standards": ["opendatahub-content"],
+      "categories": ["tourism"]
+    },
+    {
+      "id": "cycling-routes",
+      "detail": {
+        "en": {
+          "title": "Cycling routes"
+        }
+      },
+      "hasLanguage": ["en", "it", "de"],
+      "tags": [],
+      "standards": ["opendatahub-content"],
+      "categories": ["tourism"]
+    },
+    {
+      "id": "doctors-and-pharmacies",
+      "detail": {
+        "en": {
+          "title": "Doctors and pharmacies"
+        }
+      },
+      "hasLanguage": ["en", "it", "de"],
+      "tags": [],
+      "standards": ["opendatahub-content"],
+      "categories": ["tourism"]
+    },
+    {
+      "id": "e-charging-stations",
+      "detail": {
+        "en": {
+          "title": "E-charging stations"
+        }
+      },
+      "hasLanguage": ["en", "it", "de"],
+      "tags": [],
+      "standards": ["opendatahub-content", "opendatahub-timeseries"],
+      "categories": ["mobility"]
+    },
+    {
+      "id": "eating-and-drinking",
+      "detail": {
+        "en": {
+          "title": "Eating and drinking"
+        }
+      },
+      "hasLanguage": ["en", "it", "de"],
+      "tags": [],
+      "standards": ["opendatahub-content"],
+      "categories": ["tourism"]
+    },
+    {
+      "id": "events",
+      "detail": {
+        "en": {
+          "title": "Events"
+        }
+      },
+      "hasLanguage": ["en", "it", "de"],
+      "tags": [],
+      "standards": ["opendatahub-content"],
+      "categories": ["tourism"]
+    },
+    {
+      "id": "gastronomy",
+      "detail": {
+        "en": {
+          "title": "Gastronomy"
+        }
+      },
+      "hasLanguage": ["en", "it", "de"],
+      "tags": [],
+      "standards": ["opendatahub-content"],
+      "categories": ["tourism"]
+    },
+    {
+      "id": "hiking-trails",
+      "detail": {
+        "en": {
+          "title": "Hiking trails"
+        }
+      },
+      "hasLanguage": ["en", "it", "de"],
+      "tags": [],
+      "standards": ["opendatahub-content"],
+      "categories": ["tourism"]
+    },
+    {
+      "id": "horses",
+      "detail": {
+        "en": {
+          "title": "Horses"
+        }
+      },
+      "hasLanguage": ["en", "it", "de"],
+      "tags": [],
+      "standards": ["opendatahub-content"],
+      "categories": ["tourism"]
+    },
+    {
+      "id": "lifts",
+      "detail": {
+        "en": {
+          "title": "Lifts"
+        }
+      },
+      "hasLanguage": ["en", "it", "de"],
+      "tags": [],
+      "standards": ["opendatahub-content"],
+      "categories": ["tourism"]
+    },
+    {
+      "id": "mountain-bike-routes",
+      "detail": {
+        "en": {
+          "title": "Mountain bike routes"
+        }
+      },
+      "hasLanguage": ["en", "it", "de"],
+      "tags": [],
+      "standards": ["opendatahub-content"],
+      "categories": ["tourism"]
+    },
+    {
+      "id": "mountains",
+      "detail": {
+        "en": {
+          "title": "Mountains"
+        }
+      },
+      "hasLanguage": ["en", "it", "de"],
+      "tags": [],
+      "standards": ["opendatahub-content"],
+      "categories": ["tourism"]
+    },
+    {
+      "id": "municipalities",
+      "detail": {
+        "en": {
+          "title": "Municipalities"
+        }
+      },
+      "hasLanguage": ["en", "it", "de"],
+      "tags": [],
+      "standards": ["opendatahub-content"],
+      "categories": ["municipality", "tourism"]
+    },
+    {
+      "id": "museums",
+      "detail": {
+        "en": {
+          "title": "Museums"
+        }
+      },
+      "hasLanguage": ["en", "it", "de"],
+      "tags": [],
+      "standards": ["opendatahub-content"],
+      "categories": ["tourism"]
+    },
+    {
+      "id": "nightlife-and-entertainment",
+      "detail": {
+        "en": {
+          "title": "Nightlife and entertainment"
+        }
+      },
+      "hasLanguage": ["en", "it", "de"],
+      "tags": [],
+      "standards": ["opendatahub-content"],
+      "categories": ["tourism"]
+    },
+    {
+      "id": "noi-places",
+      "detail": {
+        "en": {
+          "title": "NOI Techpark places"
+        }
+      },
+      "hasLanguage": ["en", "it", "de"],
+      "tags": [],
+      "standards": ["opendatahub-timeseries"],
+      "categories": ["municipality", "environment"]
+    },
+    {
+      "id": "on-demand-transport",
+      "detail": {
+        "en": {
+          "title": "On-demand transport"
+        }
+      },
+      "hasLanguage": ["en", "it", "de"],
+      "tags": [],
+      "standards": ["opendatahub-timeseries"],
+      "categories": ["mobility"]
+    },
+    {
+      "id": "parking-sensors",
+      "detail": {
+        "en": {
+          "title": "Parking sensors"
+        }
+      },
+      "hasLanguage": ["en", "it", "de"],
+      "tags": [],
+      "standards": ["opendatahub-timeseries"],
+      "categories": ["mobility"]
+    },
+    {
+      "id": "parking-stations",
+      "detail": {
+        "en": {
+          "title": "Parking stations"
+        }
+      },
+      "hasLanguage": ["en", "it", "de"],
+      "tags": [],
+      "standards": ["opendatahub-timeseries"],
+      "categories": ["mobility"]
+    },
+    {
+      "id": "people-counters",
+      "detail": {
+        "en": {
+          "title": "People counters"
+        }
+      },
+      "hasLanguage": ["en", "it", "de"],
+      "tags": [],
+      "standards": ["opendatahub-timeseries"],
+      "categories": ["municipality", "tourism"]
+    },
+    {
+      "id": "points-of-interest",
+      "detail": {
+        "en": {
+          "title": "Points of interest"
+        }
+      },
+      "hasLanguage": ["en", "it"],
+      "tags": [],
+      "standards": ["opendatahub-content"],
+      "categories": ["tourism"]
+    },
+    {
+      "id": "public-holidays",
+      "detail": {
+        "en": {
+          "title": "Public holidays"
+        }
+      },
+      "hasLanguage": ["en", "it", "de"],
+      "tags": [],
+      "standards": ["opendatahub-content"],
+      "categories": ["municipality", "tourism"]
+    },
+    {
+      "id": "public-institutions",
+      "detail": {
+        "en": {
+          "title": "Public institutions"
+        }
+      },
+      "hasLanguage": ["en", "it", "de"],
+      "tags": [],
+      "standards": ["opendatahub-content"],
+      "categories": ["tourism"]
+    },
+    {
+      "id": "recipes",
+      "detail": {
+        "en": {
+          "title": "Recipes"
+        }
+      },
+      "hasLanguage": ["en", "it", "de"],
+      "tags": [],
+      "standards": ["opendatahub-content"],
+      "categories": ["tourism"]
+    },
+    {
+      "id": "road-weather",
+      "detail": {
+        "en": {
+          "title": "Road weather"
+        }
+      },
+      "hasLanguage": ["en", "it", "de"],
+      "tags": [],
+      "standards": ["opendatahub-timeseries"],
+      "categories": ["mobility", "environment"]
+    },
+    {
+      "id": "running-and-fitness",
+      "detail": {
+        "en": {
+          "title": "Running and fitness"
+        }
+      },
+      "hasLanguage": ["en", "it", "de"],
+      "tags": [],
+      "standards": ["opendatahub-content"],
+      "categories": ["tourism"]
+    },
+    {
+      "id": "school-holidays",
+      "detail": {
+        "en": {
+          "title": "School holidays"
+        }
+      },
+      "hasLanguage": ["en", "it", "de"],
+      "tags": [],
+      "standards": ["opendatahub-content"],
+      "categories": ["municipality", "tourism"]
+    },
+    {
+      "id": "scooter-sharing",
+      "detail": {
+        "en": {
+          "title": "Scooter sharing"
+        }
+      },
+      "hasLanguage": ["en", "it", "de"],
+      "tags": [],
+      "standards": ["opendatahub-timeseries"],
+      "categories": ["mobility"]
+    },
+    {
+      "id": "service-providers",
+      "detail": {
+        "en": {
+          "title": "Service providers"
+        }
+      },
+      "hasLanguage": ["en", "it", "de"],
+      "tags": [],
+      "standards": ["opendatahub-content"],
+      "categories": ["tourism"]
+    },
+    {
+      "id": "shared-mobility",
+      "detail": {
+        "en": {
+          "title": "Shared mobility"
+        }
+      },
+      "hasLanguage": ["en", "it", "de"],
+      "tags": [],
+      "standards": ["opendatahub-timeseries"],
+      "categories": ["mobility"]
+    },
+    {
+      "id": "shops",
+      "detail": {
+        "en": {
+          "title": "Shops"
+        }
+      },
+      "hasLanguage": ["en", "it", "de"],
+      "tags": [],
+      "standards": ["opendatahub-content"],
+      "categories": ["tourism"]
+    },
+    {
+      "id": "ski-areas",
+      "detail": {
+        "en": {
+          "title": "Ski areas"
+        }
+      },
+      "hasLanguage": ["en", "it", "de"],
+      "tags": [],
+      "standards": ["opendatahub-content"],
+      "categories": ["tourism"]
+    },
+    {
+      "id": "skyalps-flights",
+      "detail": {
+        "en": {
+          "title": "SkyAlps flights"
+        }
+      },
+      "hasLanguage": ["en", "it", "de"],
+      "tags": [],
+      "standards": ["gtfs", "opendatahub-content", "opendatahub-timeseries"],
+      "categories": ["mobility"]
+    },
+    {
+      "id": "slopes",
+      "detail": {
+        "en": {
+          "title": "Slopes"
+        }
+      },
+      "hasLanguage": ["en", "it", "de"],
+      "tags": [],
+      "standards": ["opendatahub-content"],
+      "categories": ["tourism"]
+    },
+    {
+      "id": "snow-measuring-points",
+      "detail": {
+        "en": {
+          "title": "Snow measuring points"
+        }
+      },
+      "hasLanguage": ["en", "it", "de"],
+      "tags": [],
+      "standards": ["opendatahub-content"],
+      "categories": ["tourism", "environment"]
+    },
+    {
+      "id": "snowparks",
+      "detail": {
+        "en": {
+          "title": "Snowparks"
+        }
+      },
+      "hasLanguage": ["en"],
+      "tags": [],
+      "standards": ["opendatahub-content"],
+      "categories": ["tourism"]
+    },
+    {
+      "id": "sports-and-leisure",
+      "detail": {
+        "en": {
+          "title": "Sports and leisure"
+        }
+      },
+      "hasLanguage": ["en", "it", "de"],
+      "tags": [],
+      "standards": ["opendatahub-content"],
+      "categories": ["tourism"]
+    },
+    {
+      "id": "sta-public-transport",
+      "detail": {
+        "en": {
+          "title": "STA public transport"
+        }
+      },
+      "hasLanguage": ["en", "it", "de"],
+      "tags": [],
+      "standards": ["gtfs", "gtfs-rt", "netex", "siri"],
+      "categories": ["mobility"]
+    },
+    {
+      "id": "suedtirol-radelt",
+      "detail": {
+        "en": {
+          "title": "Südtirol radelt"
+        }
+      },
+      "hasLanguage": ["en", "it", "de"],
+      "tags": [],
+      "standards": ["opendatahub-timeseries"],
+      "categories": ["mobility"]
+    },
+    {
+      "id": "ticket-vending-machines",
+      "detail": {
+        "en": {
+          "title": "Public transport ticket vending machines"
+        }
+      },
+      "hasLanguage": ["en"],
+      "tags": [],
+      "standards": ["opendatahub-content"],
+      "categories": ["tourism"]
+    },
+    {
+      "id": "toboggan-runs",
+      "detail": {
+        "en": {
+          "title": "Toboggan runs"
+        }
+      },
+      "hasLanguage": ["en", "it", "de"],
+      "tags": [],
+      "standards": ["opendatahub-content"],
+      "categories": ["tourism"]
+    },
+    {
+      "id": "tourism-areas",
+      "detail": {
+        "en": {
+          "title": "Tourism areas"
+        }
+      },
+      "hasLanguage": ["en", "it", "de"],
+      "tags": [],
+      "standards": ["opendatahub-content"],
+      "categories": ["tourism"]
+    },
+    {
+      "id": "traffic",
+      "detail": {
+        "en": {
+          "title": "Traffic"
+        }
+      },
+      "hasLanguage": ["en", "it", "de"],
+      "tags": [],
+      "standards": ["opendatahub-timeseries"],
+      "categories": ["mobility"]
+    },
+    {
+      "id": "traffic-events",
+      "detail": {
+        "en": {
+          "title": "Traffic events"
+        }
+      },
+      "hasLanguage": ["en", "it", "de"],
+      "tags": [],
+      "standards": ["opendatahub-content"],
+      "categories": ["mobility"]
+    },
+    {
+      "id": "traffic-forecast",
+      "detail": {
+        "en": {
+          "title": "Traffic forecast"
+        }
+      },
+      "hasLanguage": ["en", "it", "de"],
+      "tags": [],
+      "standards": ["opendatahub-timeseries"],
+      "categories": ["mobility"]
+    },
+    {
+      "id": "trail-closures",
+      "detail": {
+        "en": {
+          "title": "Trail closures"
+        }
+      },
+      "hasLanguage": ["en", "it", "de"],
+      "tags": [],
+      "standards": ["opendatahub-content"],
+      "categories": ["tourism"]
+    },
+    {
+      "id": "transport-info-and-providers",
+      "detail": {
+        "en": {
+          "title": "Transport information and providers"
+        }
+      },
+      "hasLanguage": ["en"],
+      "tags": [],
+      "standards": ["opendatahub-content"],
+      "categories": ["tourism"]
+    },
+    {
+      "id": "travel-times",
+      "detail": {
+        "en": {
+          "title": "Travel times"
+        }
+      },
+      "hasLanguage": ["en", "it", "de"],
+      "tags": [],
+      "standards": ["opendatahub-timeseries"],
+      "categories": ["mobility"]
+    },
+    {
+      "id": "variable-message-signs",
+      "detail": {
+        "en": {
+          "title": "Variable message signs"
+        }
+      },
+      "hasLanguage": ["en", "it", "de"],
+      "tags": [],
+      "standards": ["opendatahub-timeseries"],
+      "categories": ["mobility"]
+    },
+    {
+      "id": "venues",
+      "detail": {
+        "en": {
+          "title": "Venues"
+        }
+      },
+      "hasLanguage": ["en", "it", "de"],
+      "tags": [],
+      "standards": ["opendatahub-content"],
+      "categories": ["tourism"]
+    },
+    {
+      "id": "weather-forecasts",
+      "detail": {
+        "en": {
+          "title": "Weather forecasts"
+        }
+      },
+      "hasLanguage": ["en", "it", "de"],
+      "tags": [],
+      "standards": ["opendatahub-content", "opendatahub-timeseries"],
+      "categories": ["environment"]
+    },
+    {
+      "id": "weather-stations",
+      "detail": {
+        "en": {
+          "title": "Weather stations"
+        }
+      },
+      "hasLanguage": ["en", "it", "de"],
+      "tags": [],
+      "standards": ["opendatahub-timeseries"],
+      "categories": ["environment"]
+    },
+    {
+      "id": "web-statistics",
+      "detail": {
+        "en": {
+          "title": "Web statistics"
+        }
+      },
+      "hasLanguage": ["en", "it", "de"],
+      "tags": [],
+      "standards": ["opendatahub-timeseries"],
+      "categories": ["municipality"]
+    },
+    {
+      "id": "webcams",
+      "detail": {
+        "en": {
+          "title": "Webcams"
+        }
+      },
+      "hasLanguage": ["en", "it", "de"],
+      "tags": [],
+      "standards": ["opendatahub-content"],
+      "categories": ["tourism"]
+    },
+    {
+      "id": "wine-awards",
+      "detail": {
+        "en": {
+          "title": "Wine awards"
+        }
+      },
+      "hasLanguage": ["en", "it", "de"],
+      "tags": [],
+      "standards": ["opendatahub-content"],
+      "categories": ["agriculture", "tourism"]
+    }
+  ],
+  "pagenumber": 1,
+  "pagesize": 200,
+  "total": 70,
+  "totalPages": 1
+}
