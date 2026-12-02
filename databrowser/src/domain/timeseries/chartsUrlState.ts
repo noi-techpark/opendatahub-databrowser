@@ -12,8 +12,9 @@ import { baseRef, parseSeriesKey, sameSeries, seriesKey } from './seriesKey';
 // p: one per chart, `<id>:` then its series in order as runs of chart keys
 //    that differ only in their station (chartKeyRuns), so a chart of a
 //    hundred stations of one data type costs a few characters each (an
-//    empty chart is `<id>:`), and `;` with the indexes of the series hidden
-//    in its legend when some are (`a:<run>;0.4`); t: range token; x: cursor
+//    empty chart is `<id>:`), then options each after a `;`: the indexes of
+//    the series hidden in its legend when some are (`a:<run>;0.4`) and `g`
+//    when the chart shows the gaps in its data (`a:<run>;0.4;g`); t: range token; x: cursor
 //    in ms. Version 1, which listed every chart key
 //    `<distribution>@<series key>` or, in older links, the series key alone,
 //    still opens. Runs and keys never contain ',', ':' or ';' because every
@@ -26,6 +27,9 @@ export interface ChartPanel {
   keys: string[];
   // Keys of the series hidden in the chart's legend; none when unset
   hidden?: string[];
+  // The chart leaves its lines open where data is missing, instead of
+  // holding each value until the next one
+  showGaps?: true;
 }
 
 export interface ChartsState {
@@ -42,8 +46,9 @@ export type UrlParams = Record<
 >;
 
 const PANEL_ID = /^[A-Za-z0-9_-]{1,16}$/;
-const HIDDEN = ';';
+const OPTION = ';';
 const HIDDEN_INDEXES = /^\d+(\.\d+)*$/;
+const SHOW_GAPS = 'g';
 const LETTERS = 'abcdefghijklmnopqrstuvwxyz';
 
 // Largest time a Date can hold
@@ -69,15 +74,31 @@ const valuesOf = (params: UrlParams, name: string): string[] => {
 };
 
 // Only keys the chart holds count, so a removed series leaves no index
-const encodeHidden = ({ keys, hidden = [] }: ChartPanel): string => {
+const encodeOptions = ({ keys, hidden = [], showGaps }: ChartPanel): string => {
   const indexes = keys.flatMap((key, i) => (hidden.includes(key) ? [i] : []));
-  return indexes.length === 0 ? '' : `${HIDDEN}${indexes.join('.')}`;
+  const options = [
+    ...(indexes.length > 0 ? [indexes.join('.')] : []),
+    ...(showGaps ? [SHOW_GAPS] : []),
+  ];
+  return options.map((option) => `${OPTION}${option}`).join('');
 };
 
 const decodeHidden = (text: string, keys: readonly string[]): string[] => {
-  if (!HIDDEN_INDEXES.test(text)) return [];
   const indexes = new Set(text.split('.').map(Number));
   return keys.filter((_, i) => indexes.has(i));
+};
+
+// An option this code does not know is dropped
+const decodeOptions = (
+  options: readonly string[],
+  keys: readonly string[]
+): Pick<ChartPanel, 'hidden' | 'showGaps'> => {
+  const indexes = options.find((option) => HIDDEN_INDEXES.test(option));
+  const hidden = indexes == null ? [] : decodeHidden(indexes, keys);
+  return {
+    ...(hidden.length > 0 ? { hidden } : {}),
+    ...(options.includes(SHOW_GAPS) ? { showGaps: true as const } : {}),
+  };
 };
 
 export const encodeChartsState = (
@@ -86,7 +107,7 @@ export const encodeChartsState = (
   const out: Record<string, string | string[]> = {
     v: String(CHARTS_STATE_VERSION),
     p: state.panels.map(
-      (p) => `${p.id}:${encodeKeyRuns(p.keys).join(',')}${encodeHidden(p)}`
+      (p) => `${p.id}:${encodeKeyRuns(p.keys).join(',')}${encodeOptions(p)}`
     ),
   };
   const token = state.range == null ? null : selectionToken(state.range);
@@ -113,8 +134,7 @@ const parsePanels = (
     const colon = line.indexOf(':');
     const rawId = colon > 0 ? line.slice(0, colon) : '';
     const body = colon >= 0 ? line.slice(colon + 1) : line;
-    const semicolon = body.indexOf(HIDDEN);
-    const list = semicolon < 0 ? body : body.slice(0, semicolon);
+    const [list = '', ...options] = body.split(OPTION);
     if (colon === 0 || (colon > 0 && !PANEL_ID.test(rawId))) continue;
     const keys: string[] = [];
     for (const key of list.split(',').flatMap(keysOf)) {
@@ -127,9 +147,7 @@ const parsePanels = (
       rawId !== '' && !panels.some((p) => p.id === rawId)
         ? rawId
         : nextPanelId(panels);
-    const hidden =
-      semicolon < 0 ? [] : decodeHidden(body.slice(semicolon + 1), keys);
-    panels.push(hidden.length === 0 ? { id, keys } : { id, keys, hidden });
+    panels.push({ id, keys, ...decodeOptions(options, keys) });
   }
   return panels;
 };

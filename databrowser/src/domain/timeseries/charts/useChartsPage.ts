@@ -15,6 +15,7 @@ import {
   UnitOf,
   removeSeries,
   setHidden,
+  setShowGaps,
   shiftPanel,
 } from '../placement';
 import { presetsFor, RangeSelection } from '../ranges';
@@ -98,6 +99,16 @@ export const useChartsPage = () => {
           state: {
             ...state.value,
             panels: setHidden(state.value.panels, id, keys),
+          },
+        },
+        true
+      ),
+    showGaps: (id: string, show: boolean) =>
+      write(
+        {
+          state: {
+            ...state.value,
+            panels: setShowGaps(state.value.panels, id, show),
           },
         },
         true

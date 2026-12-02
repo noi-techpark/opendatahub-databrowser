@@ -20,6 +20,18 @@ SPDX-License-Identifier: AGPL-3.0-or-later
         >
       </h2>
       <div class="ml-auto flex items-center gap-1">
+        <label
+          class="mr-2 flex items-center gap-2 text-sm"
+          data-test="charts-panel-gaps"
+        >
+          <ToggleCustom
+            :model-value="panel.showGaps"
+            inactive-border-class="border-gray-400"
+            inactive-bg-class="bg-gray-400"
+            @update:model-value="emit('showGaps', $event)"
+          />
+          {{ t('timeseries.charts.showGaps') }}
+        </label>
         <button
           type="button"
           class="rounded-sm p-1.5 text-green-500 hover:bg-gray-100 disabled:text-gray-400"
@@ -58,6 +70,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
         :series="panel.series"
         :hidden="panel.hidden"
         @update:hidden="emit('hide', $event)"
+        :gaps="panel.gaps"
         :range="range"
         :now="now"
         :loading="panel.loading"
@@ -156,6 +169,7 @@ import { useSeriesChartText } from '@/components/chart/useSeriesChartText';
 import OdhPin from '@/components/svg/odh/OdhPin.vue';
 import IconStrokedArrowDown from '@/components/svg/IconStrokedArrowDown.vue';
 import IconTrash from '@/components/svg/IconTrash.vue';
+import ToggleCustom from '@/components/toggle/ToggleCustom.vue';
 import { consoleUrl } from '@/config/utils';
 import { chartPinLink } from '@/domain/pin/pinLink';
 import { toCsv } from '../csv';
@@ -177,6 +191,7 @@ const emit = defineEmits<{
   shift: [by: -1 | 1];
   remove: [];
   hide: [keys: string[]];
+  showGaps: [show: boolean];
 }>();
 
 const { t } = useI18n();

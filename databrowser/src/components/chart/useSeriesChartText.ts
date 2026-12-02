@@ -46,6 +46,7 @@ export const useSeriesChartText = () => {
     tooltipWithDetail: message('tooltip.withDetail', 'detail', 'value'),
     tooltipValue: message('tooltip.value', 'value'),
     tooltipMore: message('tooltip.more', 'count'),
+    heldValue: message('heldValue', 'value', 'time'),
     legendLabel: message('legend.label'),
     legendFilter: message('legend.filter'),
     legendNone: message('legend.none'),

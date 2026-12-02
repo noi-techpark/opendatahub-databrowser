@@ -2,7 +2,8 @@
 //
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
-import type { ChartSeries } from 'opendatahub-vue-design';
+import type { ChartGaps, ChartSeries } from 'opendatahub-vue-design';
+import { chartGaps } from '../chartGaps';
 import { ChartsState } from '../chartsUrlState';
 import { pinSeries, type ChartPinned } from './chartPin';
 import { CsvSeries } from '../csv';
@@ -29,6 +30,8 @@ export interface PanelView {
   series: ChartSeries[];
   // Keys of the series hidden in the legend
   hidden: string[];
+  showGaps: boolean;
+  gaps: ChartGaps;
   csv: CsvSeries[];
   loading: boolean;
   // Every series failed: the chart shows this instead
@@ -113,6 +116,8 @@ const panelView = (
     units: [],
     series: [],
     hidden: panel.hidden ?? [],
+    showGaps: panel.showGaps === true,
+    gaps: chartGaps(panel.showGaps === true),
     csv: [],
     loading: false,
     retrying: false,

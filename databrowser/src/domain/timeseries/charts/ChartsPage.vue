@@ -146,6 +146,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
             @shift="shiftPanel(panel.id, $event)"
             @remove="removePanel(panel.id)"
             @hide="hideSeries(panel.id, $event)"
+            @show-gaps="showGaps(panel.id, $event)"
           />
         </div>
       </div>
@@ -211,6 +212,7 @@ const {
   removePanel,
   shiftPanel,
   hideSeries,
+  showGaps,
   setAddSeries,
 } = useChartsPage();
 
