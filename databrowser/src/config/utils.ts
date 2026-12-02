@@ -2,19 +2,27 @@
 //
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
+// Every origin of another service is the build's own environment's, so a
+// testing build never falls back to production. vite.config.env.ts refuses a
+// build without them; this guards the dev server and anything else that
+// skips the build
+const environmentUrl = (name: string, value: string | undefined): string => {
+  const given = value?.trim().replace(/\/+$/, '');
+  if (!given) throw new Error(`${name} is not set`);
+  return given;
+};
+
 export const withOdhBaseUrl = (path: string) =>
   `${import.meta.env.VITE_APP_ODH_LOOKUP_BASE_URL}${path}`;
 
 export const DEFAULT_DATE_FORMAT = 'dd.MM.yyyy';
 export const DEFAULT_DATE_TIME_FORMAT = 'dd.MM.yyyy HH:mm';
 
-// The catalog API is public and read-only. The default is the production
-// catalog, a local catalog is selected with VITE_APP_CATALOG_API_URL
-export const DEFAULT_CATALOG_API_URL = 'https://catalog.opendatahub.com/v1';
-
-export const catalogApiUrl = (
-  import.meta.env.VITE_APP_CATALOG_API_URL || DEFAULT_CATALOG_API_URL
-).replace(/\/+$/, '');
+// The catalog API, public and read-only
+export const catalogApiUrl = environmentUrl(
+  'VITE_APP_CATALOG_API_URL',
+  import.meta.env.VITE_APP_CATALOG_API_URL
+);
 
 // public-transport-querify is served at /public-transport-querify/ on the catalog's origin; a
 // local service is selected with VITE_APP_QUERIFY_URL
@@ -23,25 +31,21 @@ export const querifyUrl = (
   `${catalogApiUrl.replace(/\/v\d+$/, '')}/public-transport-querify`
 ).replace(/\/+$/, '');
 
-// The dataset and distribution pages are the discovery app's, on its own
-// origin; a local one is selected with VITE_APP_DISCOVERY_URL
-export const DEFAULT_DISCOVERY_URL = 'https://discovery.opendatahub.com';
-
-export const discoveryUrl = (
-  import.meta.env.VITE_APP_DISCOVERY_URL || DEFAULT_DISCOVERY_URL
-).replace(/\/+$/, '');
+// The dataset and distribution pages are the discovery app's, on its own origin
+export const discoveryUrl = environmentUrl(
+  'VITE_APP_DISCOVERY_URL',
+  import.meta.env.VITE_APP_DISCOVERY_URL
+);
 
 export const catalogToolId =
   import.meta.env.VITE_APP_CATALOG_TOOL_ID || 'databrowser';
 
 // The timeseries API, whose origin alone gets the signed-in person's token
-// among the timeseries requests; another one is selected with
-// VITE_APP_MOBILITY_API_URL, and it must trust the Keycloak the app signs in at
-export const DEFAULT_MOBILITY_API_URL = 'https://mobility.api.opendatahub.com';
-
-export const mobilityApiUrl = (
-  import.meta.env.VITE_APP_MOBILITY_API_URL || DEFAULT_MOBILITY_API_URL
-).replace(/\/+$/, '');
+// among the timeseries requests; it must trust the Keycloak the app signs in at
+export const mobilityApiUrl = environmentUrl(
+  'VITE_APP_MOBILITY_API_URL',
+  import.meta.env.VITE_APP_MOBILITY_API_URL
+);
 
 // The data APIs are called with the signed-in person's token unless this is
 // "false". A local build signs in at a local Keycloak that the public data
@@ -55,13 +59,11 @@ export const consoleUrl = (import.meta.env.VITE_APP_CONSOLE_URL || '').replace(
   ''
 );
 
-// The Open Data Hub site, where the logo of the header leads; another one is
-// selected with VITE_APP_WEBSITE_URL
-export const DEFAULT_WEBSITE_URL = 'https://opendatahub.com';
-
-export const websiteUrl = (
-  import.meta.env.VITE_APP_WEBSITE_URL || DEFAULT_WEBSITE_URL
-).replace(/\/+$/, '');
+// The Open Data Hub site, where the logo of the header leads
+export const websiteUrl = environmentUrl(
+  'VITE_APP_WEBSITE_URL',
+  import.meta.env.VITE_APP_WEBSITE_URL
+);
 
 // The address "Send a request" in the header writes to, as in every Open Data
 // Hub app; another one is selected with VITE_APP_HELP_EMAIL
