@@ -107,15 +107,14 @@ describe('DatasetHeaderPinButton', () => {
     expect(wrapper.find('[data-test="pin-to-dashboard"]').exists()).toBe(false);
   });
 
-  it('links to the console in a new tab with the current location', async () => {
+  it('links to the console in the same tab with the current location', async () => {
     const path =
       '/catalog/distributions/a.b?rawfilter=eq(Active,true)&rawsort=Shortname&searchfilter=hotel&language=de&pagenumber=2&pagesize=50#top';
     const { wrapper } = await mountAt(path);
     const anchor = wrapper.find('a');
-    expect(anchor.attributes('target')).toBe('_blank');
-    expect(anchor.attributes('rel')).toBe('noopener');
+    expect(anchor.attributes('target')).toBeUndefined();
     expect(anchor.attributes('aria-label')).toBe(
-      en.datasets.header.pinToDashboardNewTab
+      en.datasets.header.pinToDashboard
     );
     expect(anchor.attributes('href')!.startsWith(`${consoleOrigin}/pin#`)).toBe(
       true

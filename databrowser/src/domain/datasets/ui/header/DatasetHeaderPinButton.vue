@@ -10,13 +10,8 @@ SPDX-License-Identifier: AGPL-3.0-or-later
     :label="t('datasets.header.pin')"
     :icon="OdhPin"
     :href="link"
-    target="_blank"
     :unavailable="link == null"
-    :aria-label="
-      link == null
-        ? t('datasets.header.pinToDashboard')
-        : t('datasets.header.pinToDashboardNewTab')
-    "
+    :aria-label="t('datasets.header.pinToDashboard')"
     :description="link == null ? t('datasets.header.pinTooLong') : null"
     :title="link == null ? t('datasets.header.pinTooLong') : null"
     data-test="pin-to-dashboard"

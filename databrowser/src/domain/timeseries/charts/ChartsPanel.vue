@@ -134,10 +134,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
           :size="Size.xs"
           class="inline-flex items-center px-3 py-1.5"
           :href="pin.link"
-          :target="pin.link ? '_blank' : undefined"
-          :rel="pin.link ? 'noopener' : undefined"
           :unavailable="pin.link == null"
-          :aria-label="pin.link ? t('timeseries.charts.pinNewTab') : undefined"
           :aria-describedby="pin.reason ? pinReasonId : undefined"
           data-test="charts-panel-pin"
         >

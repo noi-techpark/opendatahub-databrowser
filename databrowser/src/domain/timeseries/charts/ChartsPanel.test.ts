@@ -91,7 +91,7 @@ describe('the pin action of a chart', () => {
       range: { preset: '24h' },
       series: [pinnedSeries('105')],
     });
-    expect(pin.attributes('target')).toBe('_blank');
+    expect(pin.attributes('target')).toBeUndefined();
     expect(pin.attributes('aria-disabled')).toBeUndefined();
     expect(pin.text()).toBe('Pin to console');
   });

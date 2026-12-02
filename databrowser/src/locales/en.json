@@ -198,7 +198,6 @@
       "attributes": "Columns",
       "pin": "Pin",
       "pinToDashboard": "Pin to dashboard",
-      "pinToDashboardNewTab": "Pin to dashboard (opens in a new tab)",
       "pinTooLong": "Too large to pin: remove some filters",
       "filters": "Filters",
       "actions": {
@@ -851,7 +850,6 @@
       "showGaps": "Show gaps",
       "exportCsv": "Export CSV",
       "pin": "Pin to console",
-      "pinNewTab": "Pin to console (opens in a new tab)",
       "pinNothing": "Nothing the console can show: JSON leaves cannot be pinned",
       "pinTooLong": "Too large to pin: remove some series",
       "csvName": "chart-{n}.csv",
