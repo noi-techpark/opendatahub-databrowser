@@ -47,7 +47,7 @@
     "maplibre-gl-draw": "^1.6.9",
     "monaco-editor": "^0.57.0",
     "monaco-editor-vue3": "^1.0.4",
-    "opendatahub-vue-design": "github:noi-techpark/opendatahub-vue-design#v0.1.16",
+    "opendatahub-vue-design": "github:noi-techpark/opendatahub-vue-design#v0.1.17",
     "pinia": "^4.0.3",
     "protobufjs": "^8.8.1",
     "ramda": "^0.32.0",

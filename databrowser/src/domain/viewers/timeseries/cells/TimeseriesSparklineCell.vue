@@ -13,6 +13,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
       :range="range"
       :period="data?.period ?? 1"
       :label="label"
+      :gaps="defaultGaps"
     />
   </div>
 </template>
@@ -22,6 +23,7 @@ import { useIntersectionObserver } from '@vueuse/core';
 import { SeriesSparkline } from 'opendatahub-vue-design';
 import { computed, ref, useAttrs, useTemplateRef } from 'vue';
 import { useSparklineText } from '@/components/chart/useSparklineText';
+import { defaultGaps } from '../../../timeseries/chartGaps';
 import { TimeRange } from '../../../timeseries/ranges';
 import { useSparkline } from '../../../timeseries/useTimeseries';
 import { useSeriesSource } from '../useSeriesSource';

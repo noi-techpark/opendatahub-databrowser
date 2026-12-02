@@ -113,6 +113,23 @@ describe('TimeseriesSparklineCell', () => {
     expect(w.find('path').attributes('d')).toMatch(/^M/);
   });
 
+  it('holds a value over a pause as a step line, as the charts do', async () => {
+    api.loadSparkline.mockResolvedValue({
+      period: 600,
+      points: [
+        { t: NOW - 20 * 3_600_000, value: 30 },
+        { t: NOW - 19 * 3_600_000, value: 40 },
+        { t: NOW - 3_600_000, value: 35 },
+      ],
+    });
+    const w = render({});
+    observer.show!();
+    await flushPromises();
+    const d = w.find('path').attributes('d') ?? '';
+    expect(d.split('M')).toHaveLength(2);
+    expect(d).toMatch(/H[\d.]+V/);
+  });
+
   it.each([
     ['without a data type for its station type', { stationType: 'Bicycle' }],
     ['without numbers', {}],
