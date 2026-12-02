@@ -5,8 +5,8 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 -->
 
 <!-- The tree of the selector: the current distribution pinned on top, the
-recent picks, then every dataset found, a group of its distributions when it
-has several. It draws the rows its selector holds; which are open and which
+recent picks, then every dataset found as a group of its distributions, even
+of one. It draws the rows its selector holds; which are open and which
 is active, and the keys, belong to the selector, whose search owns the focus -->
 <template>
   <p
@@ -56,43 +56,31 @@ is active, and the keys, belong to the selector, whose search owns the focus -->
       />
     </DatasetPickerGroup>
 
-    <template v-for="match in matches" :key="match.dataset.id">
-      <DatasetPickerGroup
-        v-if="isGroup(match)"
-        :dom-id="domId(treeRowId.group(match.dataset.id))"
-        :title="match.dataset.title"
-        :subtitle="categoryText(match.dataset)"
-        :count="groupCount(match)"
-        :expanded="expanded.has(match.dataset.id)"
-        :active="activeId === treeRowId.group(match.dataset.id)"
-        :words="words"
-        :data-test="`dataset-option-${match.dataset.id}`"
-        @toggle="emit('toggle', match.dataset.id)"
-      >
-        <DatasetPickerItem
-          v-for="option in match.distributions"
-          :key="option.id"
-          :option="option"
-          :words="words"
-          :dom-id="domId(treeRowId.item('all', option.id))"
-          :active="activeId === treeRowId.item('all', option.id)"
-          :current="option.id === current?.option.id"
-          nested
-          @open="emit('open', option.id)"
-        />
-      </DatasetPickerGroup>
+    <DatasetPickerGroup
+      v-for="match in matches"
+      :key="match.dataset.id"
+      :dom-id="domId(treeRowId.group(match.dataset.id))"
+      :title="match.dataset.title"
+      :subtitle="categoryText(match.dataset)"
+      :count="groupCount(match)"
+      :expanded="expanded.has(match.dataset.id)"
+      :active="activeId === treeRowId.group(match.dataset.id)"
+      :words="words"
+      :data-test="`dataset-option-${match.dataset.id}`"
+      @toggle="emit('toggle', match.dataset.id)"
+    >
       <DatasetPickerItem
-        v-else
-        :option="onlyOf(match)"
+        v-for="option in match.distributions"
+        :key="option.id"
+        :option="option"
         :words="words"
-        :dom-id="domId(treeRowId.item('all', onlyOf(match).id))"
-        :active="activeId === treeRowId.item('all', onlyOf(match).id)"
-        :current="onlyOf(match).id === current?.option.id"
-        :context="categoryText(match.dataset)"
-        :data-test="`dataset-option-${match.dataset.id}`"
-        @open="emit('open', onlyOf(match).id)"
+        :dom-id="domId(treeRowId.item('all', option.id))"
+        :active="activeId === treeRowId.item('all', option.id)"
+        :current="option.id === current?.option.id"
+        nested
+        @open="emit('open', option.id)"
       />
-    </template>
+    </DatasetPickerGroup>
   </div>
 
   <p v-if="matches.length === 0" class="px-3 py-2 text-dialog">
@@ -103,7 +91,7 @@ is active, and the keys, belong to the selector, whose search owns the focus -->
 <script setup lang="ts">
 import { useI18n } from 'vue-i18n';
 import type { DatasetMatch, DatasetOption } from '../datasetOptions';
-import { isGroup, RECENT_GROUP, treeRowId } from '../datasetTree';
+import { RECENT_GROUP, treeRowId } from '../datasetTree';
 import type { DistributionPick } from '../useDistributionPicks';
 import DatasetPickerGroup from './DatasetPickerGroup.vue';
 import DatasetPickerItem from './DatasetPickerItem.vue';
@@ -128,8 +116,6 @@ const emit = defineEmits<{
 }>();
 
 const { t } = useI18n();
-
-const onlyOf = (match: DatasetMatch) => match.dataset.distributions[0];
 
 const categoryText = (dataset: DatasetOption) =>
   dataset.categories.map((c) => t(`home.categories.${c}`)).join(' · ');
