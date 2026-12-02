@@ -4,7 +4,7 @@
 
 import { describe, expect, it } from 'vitest';
 import type { DatasetMatch, DistributionOption } from './datasetOptions';
-import { openWhileSearching, treeMove, treeRows } from './datasetTree';
+import { treeMove, treeRows } from './datasetTree';
 
 const option = (id: string, unavailable?: 'no-view'): DistributionOption =>
   ({
@@ -32,19 +32,6 @@ const match = (id: string, count: number): DatasetMatch => {
     matched: new Set(distributions.map((d) => d.id)),
   };
 };
-
-describe('openWhileSearching', () => {
-  it('opens the first groups that fit about fourteen rows, the rest stay folded', () => {
-    const matches = ['a', 'b', 'c', 'd'].map((id) => match(id, 4));
-    expect([...openWhileSearching(matches)]).toEqual(['a', 'b']);
-  });
-
-  it('opens the first group even when it alone is longer', () => {
-    expect([...openWhileSearching([match('big', 40), match('b', 2)])]).toEqual([
-      'big',
-    ]);
-  });
-});
 
 describe('treeRows', () => {
   it('lists a dataset of one distribution as one row, and reaches no distribution it cannot open', () => {

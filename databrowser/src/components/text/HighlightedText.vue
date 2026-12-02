@@ -23,7 +23,14 @@ fill, so a found row reads like any other -->
 import { computed } from 'vue';
 import { highlightParts } from '@/components/utils/searchTerm';
 
-const props = defineProps<{ text: string; words: readonly string[] }>();
+const props = defineProps<{
+  text: string;
+  words: readonly string[];
+  // Words of the text a search does not find, as its nature in a title
+  skip?: ReadonlySet<string>;
+}>();
 
-const parts = computed(() => highlightParts(props.text, props.words));
+const parts = computed(() =>
+  highlightParts(props.text, props.words, props.skip)
+);
 </script>

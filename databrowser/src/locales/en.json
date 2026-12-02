@@ -714,7 +714,7 @@
       "notSupportedYet": "Not supported yet",
       "openIn": "Open in {tool}",
       "openInCatalog": "Open in the catalog",
-      "placeholder": "Search datasets, providers or ids",
+      "placeholder": "Search datasets or providers",
       "nowShowing": "Now showing",
       "recent": "Recent",
       "expandAll": "Expand all",
@@ -776,7 +776,7 @@
     "choose": {
       "title": "Choose data",
       "hint": "No data chosen yet. Pick a distribution of a dataset to show it as a table.",
-      "placeholder": "Search by name, provider or id",
+      "placeholder": "Search by name or provider",
       "submit": "Search",
       "activeFilters": "Active filters",
       "clearAll": "Clear all",

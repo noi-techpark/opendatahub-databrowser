@@ -176,6 +176,15 @@ it('pins the current distribution on top, opens its dataset and scrolls to it', 
     currentDistributionId: 'accommodation.rooms',
   });
   await flushPromises();
+  // The row of its dataset is the active one, the focus in the search
+  const input = picker.get('[data-test=dataset-picker-search]');
+  expect(document.activeElement).toBe(input.element);
+  expect(
+    document
+      .getElementById(input.attributes('aria-activedescendant')!)
+      ?.closest('[data-test=dataset-option-accommodation]')
+  ).not.toBeNull();
+  expect(activeText(picker)).toContain('accommodation.rooms');
   const pinned = picker.get('[data-test=picker-current]');
   expect(picker.get('[data-test=picker-now-showing]').text()).toBe(
     'Now showing'
@@ -194,7 +203,7 @@ it('pins the current distribution on top, opens its dataset and scrolls to it', 
   expect(picker.find('[data-test=picker-current]').exists()).toBe(true);
 });
 
-it('marks the found parts of a title and an id, bold and underlined, never a fill', async () => {
+it('marks the found parts of a title, bold and underlined, never a fill', async () => {
   const picker = mountPicker();
   await search(picker, 'zebra.net');
   expect(
@@ -203,9 +212,7 @@ it('marks the found parts of a title and an id, bold and underlined, never a fil
       .map((i) => i.attributes('data-test'))
   ).toEqual(['dataset-option-zebra']);
   const netex = picker.get('[data-test="distribution-option-zebra.netex"]');
-  // Its title and its id
   expect(netex.findAll('[data-test=highlight]').map((m) => m.text())).toEqual([
-    'zebra.net',
     'zebra.net',
   ]);
   expect(netex.get('[data-test=highlight]').classes()).toEqual(
@@ -229,6 +236,26 @@ it('finds a distribution by every word of a search', async () => {
   expect(
     picker.find('[data-test="distribution-option-accommodation.all"]').exists()
   ).toBe(false);
+});
+
+it('keeps only the datasets and distributions a search found, each group open', async () => {
+  const picker = mountPicker();
+  await search(picker, 'rooms');
+  expect(
+    picker
+      .findAll('[data-test^="dataset-option-"]')
+      .map((group) => group.attributes('data-test'))
+  ).toEqual(['dataset-option-accommodation']);
+  expect(
+    picker
+      .get('[data-test=dataset-option-accommodation]')
+      .attributes('aria-expanded')
+  ).toBe('true');
+  expect(
+    picker
+      .findAll('[data-test^="distribution-option-"]')
+      .map((row) => row.attributes('data-test'))
+  ).toEqual(['distribution-option-accommodation.rooms']);
 });
 
 it('folds and unfolds a group while searching', async () => {

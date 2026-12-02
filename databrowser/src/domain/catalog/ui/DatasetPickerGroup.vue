@@ -6,15 +6,15 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 
 <!-- A group of the selector, a dataset or the recent picks: a tree item
 that owns its distributions. Its header folds it and counts them, "2 of 6"
-while searching -->
+while searching, and stays at the top of the list while its rows scroll -->
 <template>
   <div :id="domId" role="treeitem" aria-level="1" :aria-expanded="expanded">
     <div
-      class="flex cursor-pointer items-center gap-2 border-l-4 py-2 pr-3 pl-2"
+      class="sticky top-0 z-10 flex cursor-pointer items-center gap-2 border-l-4 py-2 pr-3 pl-2"
       :class="
         active
           ? 'border-green-500 bg-gray-50'
-          : 'border-transparent hover:bg-gray-50'
+          : 'border-transparent bg-white hover:bg-gray-50'
       "
       data-test="picker-group-header"
       @click="emit('toggle')"

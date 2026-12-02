@@ -7,9 +7,9 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 <!-- The dataset and distribution selector: a search box that drives a tree of
 datasets and their distributions (the APG combobox with a tree popup; the
 focus stays in the search). The current distribution is pinned on top, the
-recent picks follow, and every dataset is a group that folds, also while
-searching; a broad search opens only the first groups. The parts a search
-found are marked, never filled -->
+recent picks follow, and every dataset is a group that folds. A search keeps
+only the datasets and distributions it found, every group open. The parts a
+search found are marked, never filled -->
 <template>
   <div class="flex min-h-0 flex-col gap-2" data-test="dataset-picker">
     <p v-if="isLoading" class="text-dialog">
@@ -26,6 +26,7 @@ found are marked, never filled -->
         <IconSearch class="size-4 shrink-0 text-dialog" aria-hidden="true" />
         <span class="sr-only">{{ t('catalog.picker.search') }}</span>
         <input
+          ref="search"
           v-model="searchTerm"
           type="search"
           role="combobox"
@@ -186,7 +187,6 @@ import {
 import {
   datasetOfGroup,
   isGroup,
-  openWhileSearching,
   RECENT_GROUP,
   treeMove,
   treeRowId,
@@ -213,6 +213,7 @@ const picks = useDistributionPicks(options, () => props.currentDistributionId);
 const searchTerm = ref('');
 const words = computed(() => searchWords(searchTerm.value));
 const list = useTemplateRef<HTMLElement>('list');
+const searchInput = useTemplateRef<HTMLInputElement>('search');
 const treeId = useId();
 const nowShowingId = useId();
 
@@ -232,16 +233,16 @@ const recents = computed(() =>
 );
 const recentOpen = ref(true);
 
-// Without a search the dataset of the page is open; a search opens the
-// groups that fit, and either way every group folds by hand. A refetch of
-// the lists keeps what was folded
+// Without a search the dataset of the page is open; a search opens every
+// group it kept, and either way every group folds by hand. A refetch of the
+// lists keeps what was folded
 const expanded = ref(new Set<string>());
 watch(
   [words, () => props.currentDatasetId],
   () => {
     expanded.value =
       words.value.length > 0
-        ? openWhileSearching(visible.value)
+        ? new Set(visible.value.map(({ dataset }) => dataset.id))
         : new Set(props.currentDatasetId ? [props.currentDatasetId] : []);
   },
   { immediate: true }
@@ -337,15 +338,24 @@ const onKey = (event: KeyboardEvent) => {
   void reveal();
 };
 
-// The current distribution is in view when the selector opens
-watch(
-  list,
-  (element) => {
-    const pinned = element?.querySelector<HTMLElement>('[aria-current="true"]');
-    if (element != null && pinned != null) {
-      revealInList(element, pinned, 'nearest');
-    }
-  },
-  { flush: 'post' }
-);
+// The selector opens on the current distribution where its dataset lists
+// it: the group open at the top of the list, the row active and in view, and
+// the focus in the search, which owns the active row
+const showCurrent = (element: HTMLElement) => {
+  searchInput.value?.focus({ preventScroll: true });
+  const id = props.currentDistributionId;
+  if (id == null || current.value == null) return;
+  const rowId = treeRowId.item('all', id);
+  const row = document.getElementById(domId(rowId));
+  if (row == null) return;
+  activeId.value = rowId;
+  const group = document.getElementById(
+    domId(treeRowId.group(current.value.dataset.id))
+  );
+  revealInList(element, group ?? row, 'start');
+  revealInList(element, row, 'nearest');
+};
+watch(list, (element) => element != null && showCurrent(element), {
+  flush: 'post',
+});
 </script>
