@@ -2,7 +2,7 @@
 //
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
-import { VueWrapper } from '@vue/test-utils';
+import { flushPromises, VueWrapper } from '@vue/test-utils';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import en from '@/locales/en.json';
 import {
@@ -36,7 +36,7 @@ vi.mock('axios', async (importOriginal) => {
 });
 
 vi.mock('@/domain/auth/keycloak', () => ({
-  keycloak: { createAccountUrl: () => '' },
+  signIn: { accountUrl: () => '' },
 }));
 
 vi.mock('swagger-client', () => ({
@@ -76,8 +76,9 @@ const normalizedDom = (html: string): string =>
     2
   ) + '\n';
 
+// The page inside the site frame, whose header has tests of its own
 const expectDom = (w: VueWrapper, name: string) =>
-  expect(normalizedDom(w.html())).toMatchFileSnapshot(
+  expect(normalizedDom(w.get('main#main').html())).toMatchFileSnapshot(
     `__fixtures__/configuredBodies/dom/${name}.json`
   );
 
@@ -288,5 +289,46 @@ describe('the station detail', () => {
       'sname P05 - Laurinscode 105stype ParkingStation'
     );
     await expectDom(w, 'timeseries-detail');
+  });
+});
+
+describe('the site header', () => {
+  const siteHeader = (w: VueWrapper) => w.findAll('header[data-odh-header]');
+
+  it.each([
+    ['a text page', '/about'],
+    ['the table', '/catalog/distributions/accommodation.accommodations'],
+    [
+      'the detail',
+      '/catalog/distributions/accommodation.accommodations/records/0D502BB9-5856-4D77-8C13-D2533602B2E7',
+    ],
+  ])(
+    'frames %s full width, as the home page and discovery',
+    async (_, path) => {
+      const w = await open(path);
+      await flushPromises();
+
+      expect(siteHeader(w)).toHaveLength(1);
+      const bar = siteHeader(w)[0].get('div');
+      expect(bar.classes()).toEqual(expect.arrayContaining(['w-full', 'px-4']));
+      expect(bar.classes().some((name) => /w-default|max-w-/.test(name))).toBe(
+        false
+      );
+    }
+  );
+
+  it('is the same on the table and the detail', async () => {
+    const headers: string[] = [];
+    for (const path of [
+      '/catalog/distributions/accommodation.accommodations',
+      '/catalog/distributions/accommodation.accommodations/records/0D502BB9-5856-4D77-8C13-D2533602B2E7',
+    ]) {
+      const w = await open(path);
+      await flushPromises();
+      headers.push(siteHeader(w)[0].html());
+      closePage();
+    }
+    expect(headers[1]).toBe(headers[0]);
+    expect(headers[0]).toContain(en.header.sendRequest);
   });
 });

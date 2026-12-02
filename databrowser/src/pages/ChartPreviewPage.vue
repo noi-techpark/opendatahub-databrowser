@@ -5,8 +5,8 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 -->
 
 <template>
-  <AppLayout :show-app-footer="false">
-    <main
+  <AppLayout fill>
+    <div
       class="mx-auto flex w-full max-w-default flex-col gap-4 p-4"
       data-test="chart-preview"
     >
@@ -96,7 +96,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
           </tbody>
         </table>
       </CardContainer>
-    </main>
+    </div>
   </AppLayout>
 </template>
 

@@ -5,12 +5,10 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 -->
 
 <template>
-  <AppLayout :show-app-footer="false">
+  <AppLayout fill>
     <div v-if="isError && noViewKey == null">
       <AlertError :title="'Error!'">{{ error?.message }}</AlertError>
     </div>
-
-    <ContentDivider />
 
     <div class="relative flex h-full overflow-y-auto">
       <div class="flex flex-1 flex-col overflow-x-auto">
@@ -33,7 +31,6 @@ import { useCatalogContextStore } from '../../domain/catalog/catalogContextStore
 import { hostBodyHeader } from '../../domain/datasets/ui/header/bodyHeader';
 import AlertError from '../../components/alert/AlertError.vue';
 import ContentAlignmentX from '../../components/content/ContentAlignmentX.vue';
-import ContentDivider from '../../components/content/ContentDivider.vue';
 import { useDatasetBaseInfoStore } from '../../domain/datasets/config/store/datasetBaseInfoStore';
 import { NoViewConfiguredError } from '../../domain/datasets/config/load/datasetConfigResolver';
 import NoViewConfigured from '../../domain/datasets/ui/common/NoViewConfigured.vue';

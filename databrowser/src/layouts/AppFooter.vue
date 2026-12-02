@@ -69,17 +69,17 @@ SPDX-License-Identifier: AGPL-3.0-or-later
             </li>
             <li>
               <router-link to="/" class="hover-underline">
-                {{ t('header.menu.datasets') }}
+                {{ t('header.nav.datasets') }}
               </router-link>
             </li>
             <li>
               <ExternalLink
                 class="flex items-center gap-2"
-                href="https://github.com/noi-techpark/odh-docs/wiki/Data-Browser"
+                :href="howToUrl"
                 variant="hover-underline"
                 tone="text"
               >
-                {{ t('header.menu.howTo') }}
+                {{ t('header.nav.howTo') }}
               </ExternalLink>
             </li>
             <li>
@@ -89,7 +89,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
                 variant="hover-underline"
                 tone="text"
               >
-                {{ t('header.menu.contact') }}
+                {{ t('header.nav.contact') }}
               </ExternalLink>
             </li>
           </ul>
@@ -221,6 +221,7 @@ import CardContainer from '../components/card/CardContainer.vue';
 import ContentAlignmentX from '../components/content/ContentAlignmentX.vue';
 import ExternalLink from '../components/link/ExternalLink.vue';
 import { useI18n } from 'vue-i18n';
+import { howToUrl } from '../config/utils';
 
 const { t } = useI18n();
 </script>

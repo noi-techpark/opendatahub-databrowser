@@ -75,7 +75,7 @@ async function openHome(query = '') {
     attachTo: document.body,
     global: {
       plugins: homePlugins(router),
-      stubs: { AppHeader: true, teleport: true },
+      stubs: { teleport: true },
     },
   });
   await flushPromises();
@@ -89,6 +89,16 @@ async function openHome(query = '') {
 
   return { page, router, search, settled };
 }
+
+it('is framed by the full-width site header of the other pages, below which the map fills the window', async () => {
+  const { page } = await openHome();
+  const header = page.get('header[data-odh-header]');
+  expect(header.get('div').classes()).toEqual(
+    expect.arrayContaining(['w-full', 'px-4'])
+  );
+  expect(header.text()).toContain('Send a request');
+  expect(page.classes()).toContain('h-dvh');
+});
 
 it('puts the Map | Charts switch on the map side', async () => {
   const { page } = await openHome();

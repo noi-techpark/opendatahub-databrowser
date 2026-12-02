@@ -17,6 +17,8 @@
   Channels, as tokens.css holds them. `ink` and the kind colours stay the
   core's: the kind colours are tuned to 5:1 against the pin letter, the
   databrowser has no categorical palette, and its green fails that rule.
+  `primary` stays the core's too, so the site header and the buttons read as
+  in discovery and the console; green is the accent.
 */
 :root {
   --color-ink-muted: 73 77 80; /* gray-700 */
@@ -28,7 +30,6 @@
   --color-line: 227 228 231; /* gray-250 */
   --color-line-strong: 60 64 67; /* gray-900 */
 
-  --color-primary: 80 116 47; /* green-400, the databrowser's primary button */
   --color-accent: 80 116 47; /* green-400 */
   --color-accent-strong: 71 105 41; /* green-500 */
   --color-focus: 71 105 41; /* green-500, as the databrowser's focus outline */

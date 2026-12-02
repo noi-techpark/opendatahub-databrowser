@@ -5,8 +5,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 -->
 
 <template>
-  <!-- The dynamic height keeps the sheet's handle above a phone browser's bar -->
-  <AppLayout :show-app-footer="false" class="h-dvh!">
+  <AppLayout fill>
     <h1 class="sr-only">{{ t('home.title') }}</h1>
     <HomeLayout v-model:rail-open="railOpen" :summary="summary">
       <template #switch>

@@ -11,13 +11,12 @@ and the categories while nothing is searched, and the datasets with their
 distributions; a pick is staged and the bar below opens its table. What is
 searched and chosen lives in the address -->
 <template>
-  <AppLayout :show-app-footer="false">
-    <ContentDivider />
+  <AppLayout fill>
     <div class="flex border-b border-gray-300 px-3 py-2 md:px-4">
       <ViewSwitch current="table" />
     </div>
     <div class="flex min-h-0 flex-1 flex-col bg-surface">
-      <main class="min-h-0 flex-1 overflow-y-auto" data-test="choose-data">
+      <div class="min-h-0 flex-1 overflow-y-auto" data-test="choose-data">
         <section class="border-b border-line">
           <div :class="[containerPadding, 'flex flex-col gap-4 py-5 sm:py-7']">
             <div>
@@ -164,7 +163,7 @@ searched and chosen lives in the address -->
             </ul>
           </div>
         </FilterLayout>
-      </main>
+      </div>
 
       <ActionBar
         :sticky="false"
@@ -206,22 +205,16 @@ import {
   containerPadding,
   EmptyState,
   FilterLayout,
-  provideLinkComponent,
   SearchBar,
   SectionHeading,
 } from 'opendatahub-vue-design';
 import { onMounted, useTemplateRef } from 'vue';
 import { useI18n } from 'vue-i18n';
-import { RouterLink } from 'vue-router';
-import ContentDivider from '@/components/content/ContentDivider.vue';
 import ChooseDataFilters from '@/domain/catalog/ui/ChooseDataFilters.vue';
 import DatasetChoiceCard from '@/domain/catalog/ui/DatasetChoiceCard.vue';
 import { useChooseData } from '@/domain/catalog/useChooseData';
 import ViewSwitch from '@/domain/home/ui/ViewSwitch.vue';
 import AppLayout from '@/layouts/AppLayout.vue';
-
-// The design system's links, as category tiles, stay in the app
-provideLinkComponent(RouterLink);
 
 const { t } = useI18n();
 

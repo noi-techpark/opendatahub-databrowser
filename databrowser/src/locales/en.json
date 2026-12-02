@@ -1,8 +1,8 @@
 {
   "auth": {
-    "login": "Login",
+    "logIn": "Log in",
     "register": "Register",
-    "logout": "Logout",
+    "signOut": "Sign out",
     "profile": "Profile",
     "signInUnavailable": "Sign-in unavailable",
     "signInRetry": "Sign-in unavailable, try again"
@@ -13,10 +13,20 @@
     "emailSupport": "support{'@'}opendatahub.com"
   },
   "header": {
+    "brand": "Open Data Hub",
+    "productName": "Open Data Hub / Data Browser",
     "logo": "Open Data Hub - Logo",
     "toolBadge": "DATA<br />BROWSER",
-    "presentedBy": "presented by",
-    "menu": {
+    "navigation": "Main navigation",
+    "menu": "Menu",
+    "close": "Close",
+    "skipToContent": "Skip to content",
+    "environment": "Environment",
+    "account": "Account",
+    "console": "Console",
+    "sendRequest": "Send a request",
+    "requestSubject": "Open Data Hub request",
+    "nav": {
       "datasets": "Datasets",
       "about": "About",
       "howTo": "How To",

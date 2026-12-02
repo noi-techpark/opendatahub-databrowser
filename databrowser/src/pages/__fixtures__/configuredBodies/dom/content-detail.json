@@ -1,7 +1,5 @@
 [
-  "<div class=\"relative flex h-dvh flex-col overflow-y-auto\">",
-  "  <app-header-stub ismenuopen=\"false\" class=\"relative z-20\"></app-header-stub>",
-  "  <hr class=\"h-px border-t border-gray-250\">",
+  "<main id=\"main\" tabindex=\"-1\" class=\"flex-1 outline-none flex min-h-0 flex-col\">",
   "  <div class=\"relative flex h-full overflow-y-auto\">",
   "    <div class=\"flex flex-1 flex-col overflow-x-auto\">",
   "      <div class=\"mx-auto w-full px-4\">",
@@ -309,7 +307,6 @@
   "      </div>",
   "    </section>",
   "  </div>",
-  "</div>",
-  "<div class=\"fixed inset-x-0 top-0 z-10 bg-black/60 h-0\"></div>",
-  "</div>"
+  "  </div>",
+  "</main>"
 ]

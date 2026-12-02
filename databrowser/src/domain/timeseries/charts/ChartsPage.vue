@@ -5,8 +5,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 -->
 
 <template>
-  <AppLayout :show-app-footer="false">
-    <ContentDivider />
+  <AppLayout fill>
     <div
       v-if="$slots.switch"
       class="flex border-b border-gray-300 px-3 py-2 md:px-4"
@@ -66,7 +65,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
         </div>
       </aside>
 
-      <main
+      <div
         class="flex min-h-0 min-w-0 flex-1 flex-col overflow-y-auto bg-gray-50"
         data-test="charts-main"
       >
@@ -148,7 +147,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
             @hide="hideSeries(panel.id, $event)"
           />
         </div>
-      </main>
+      </div>
 
       <AddSeriesPanel
         v-if="addSeriesState != null"
@@ -172,7 +171,6 @@ import { ref, useTemplateRef, type ComponentPublicInstance } from 'vue';
 import { useI18n } from 'vue-i18n';
 import ButtonCustom from '@/components/button/ButtonCustom.vue';
 import { Size, Variant } from '@/components/button/types';
-import ContentDivider from '@/components/content/ContentDivider.vue';
 import IconAdd from '@/components/svg/IconAdd.vue';
 import ToggleCustom from '@/components/toggle/ToggleCustom.vue';
 import IconStrokedArrowDown from '@/components/svg/IconStrokedArrowDown.vue';
