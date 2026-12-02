@@ -56,6 +56,8 @@ SPDX-License-Identifier: AGPL-3.0-or-later
       <SeriesChart
         v-bind="chartText"
         :series="panel.series"
+        :hidden="panel.hidden"
+        @update:hidden="emit('hide', $event)"
         :range="range"
         :now="now"
         :loading="panel.loading"
@@ -167,7 +169,11 @@ const props = defineProps<{
   valueRow: boolean;
 }>();
 
-const emit = defineEmits<{ shift: [by: -1 | 1]; remove: [] }>();
+const emit = defineEmits<{
+  shift: [by: -1 | 1];
+  remove: [];
+  hide: [keys: string[]];
+}>();
 
 const { t } = useI18n();
 const chartText = useSeriesChartText();

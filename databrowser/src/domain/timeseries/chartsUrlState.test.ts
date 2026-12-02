@@ -257,6 +257,56 @@ describe('charts state', () => {
   });
 });
 
+describe('series hidden in a legend', () => {
+  const keys = [key('free'), key('occupied'), key('free', '104')];
+
+  it('writes their indexes after the runs, and nothing when none is hidden', () => {
+    expect(
+      encodeChartsState({
+        panels: [
+          { id: 'a', keys, hidden: [keys[2]!, keys[0]!, 'gone'] },
+          { id: 'b', keys: [key('level')], hidden: [] },
+        ],
+      }).p
+    ).toEqual([
+      'a:ParkingStation~103~free~300,ParkingStation~103~occupied~300,ParkingStation~104~free~300;0.2',
+      'b:ParkingStation~103~level~300',
+    ]);
+  });
+
+  it('round-trips through an address, compact runs included', () => {
+    const many = Array.from({ length: 12 }, (_, i) => key('free', `S${i}`));
+    const state: ChartsState = {
+      panels: [
+        { id: 'a', keys, hidden: [keys[1]!] },
+        { id: 'b', keys: many, hidden: [many[3]!, many[11]!] },
+        { id: 'c', keys: [] },
+      ],
+    };
+    expect(roundTrip(state)).toEqual(state);
+    expect(encodeChartsState(state).p[1]).toMatch(/;3\.11$/);
+  });
+
+  it('opens a version 2 link without them with every series shown', () => {
+    expect(
+      decodeChartsState(fromUrl('v=2&p=a:ParkingStation~103!104~free~300'))
+        .panels
+    ).toEqual([{ id: 'a', keys: [key('free'), key('free', '104')] }]);
+  });
+
+  it('drops unreadable or out-of-range indexes', () => {
+    const decode = (suffix: string) =>
+      decodeChartsState({
+        v: '2',
+        p: `a:ParkingStation~103!104~free~300;${suffix}`,
+      }).panels[0];
+    expect(decode('1.7')?.hidden).toEqual([key('free', '104')]);
+    expect(decode('x')?.hidden).toBeUndefined();
+    expect(decode('')?.hidden).toBeUndefined();
+    expect(decode('9')?.hidden).toBeUndefined();
+  });
+});
+
 describe('nextPanelId', () => {
   it('goes on to numbered ids and skips the taken ones', () => {
     const letters = [...'abcdefghijklmnopqrstuvwxyz'].map((id) => ({

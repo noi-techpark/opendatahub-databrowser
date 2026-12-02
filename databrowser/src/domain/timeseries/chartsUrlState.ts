@@ -12,16 +12,20 @@ import { baseRef, parseSeriesKey, sameSeries, seriesKey } from './seriesKey';
 // p: one per chart, `<id>:` then its series in order as runs of chart keys
 //    that differ only in their station (chartKeyRuns), so a chart of a
 //    hundred stations of one data type costs a few characters each (an
-//    empty chart is `<id>:`); t: range token; x: cursor in ms. Version 1,
-//    which listed every chart key `<distribution>@<series key>` or, in older
-//    links, the series key alone, still opens. Runs and keys never contain
-//    ',' or ':' because every name inside them is percent-encoded
+//    empty chart is `<id>:`), and `;` with the indexes of the series hidden
+//    in its legend when some are (`a:<run>;0.4`); t: range token; x: cursor
+//    in ms. Version 1, which listed every chart key
+//    `<distribution>@<series key>` or, in older links, the series key alone,
+//    still opens. Runs and keys never contain ',', ':' or ';' because every
+//    name inside them is percent-encoded
 const CHARTS_STATE_VERSION = 2;
 const LIST_VERSION = 1;
 
 export interface ChartPanel {
   id: string;
   keys: string[];
+  // Keys of the series hidden in the chart's legend; none when unset
+  hidden?: string[];
 }
 
 export interface ChartsState {
@@ -38,6 +42,8 @@ export type UrlParams = Record<
 >;
 
 const PANEL_ID = /^[A-Za-z0-9_-]{1,16}$/;
+const HIDDEN = ';';
+const HIDDEN_INDEXES = /^\d+(\.\d+)*$/;
 const LETTERS = 'abcdefghijklmnopqrstuvwxyz';
 
 // Largest time a Date can hold
@@ -62,12 +68,26 @@ const valuesOf = (params: UrlParams, name: string): string[] => {
   );
 };
 
+// Only keys the chart holds count, so a removed series leaves no index
+const encodeHidden = ({ keys, hidden = [] }: ChartPanel): string => {
+  const indexes = keys.flatMap((key, i) => (hidden.includes(key) ? [i] : []));
+  return indexes.length === 0 ? '' : `${HIDDEN}${indexes.join('.')}`;
+};
+
+const decodeHidden = (text: string, keys: readonly string[]): string[] => {
+  if (!HIDDEN_INDEXES.test(text)) return [];
+  const indexes = new Set(text.split('.').map(Number));
+  return keys.filter((_, i) => indexes.has(i));
+};
+
 export const encodeChartsState = (
   state: ChartsState
 ): Record<string, string | string[]> => {
   const out: Record<string, string | string[]> = {
     v: String(CHARTS_STATE_VERSION),
-    p: state.panels.map((p) => `${p.id}:${encodeKeyRuns(p.keys).join(',')}`),
+    p: state.panels.map(
+      (p) => `${p.id}:${encodeKeyRuns(p.keys).join(',')}${encodeHidden(p)}`
+    ),
   };
   const token = state.range == null ? null : selectionToken(state.range);
   if (token != null) out.t = token;
@@ -92,7 +112,9 @@ const parsePanels = (
   for (const line of lines) {
     const colon = line.indexOf(':');
     const rawId = colon > 0 ? line.slice(0, colon) : '';
-    const list = colon >= 0 ? line.slice(colon + 1) : line;
+    const body = colon >= 0 ? line.slice(colon + 1) : line;
+    const semicolon = body.indexOf(HIDDEN);
+    const list = semicolon < 0 ? body : body.slice(0, semicolon);
     if (colon === 0 || (colon > 0 && !PANEL_ID.test(rawId))) continue;
     const keys: string[] = [];
     for (const key of list.split(',').flatMap(keysOf)) {
@@ -105,7 +127,9 @@ const parsePanels = (
       rawId !== '' && !panels.some((p) => p.id === rawId)
         ? rawId
         : nextPanelId(panels);
-    panels.push({ id, keys });
+    const hidden =
+      semicolon < 0 ? [] : decodeHidden(body.slice(semicolon + 1), keys);
+    panels.push(hidden.length === 0 ? { id, keys } : { id, keys, hidden });
   }
   return panels;
 };

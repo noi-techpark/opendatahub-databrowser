@@ -34,6 +34,7 @@ const panel = (series = [pinnedSeries('105')]): PanelView => ({
   index: 0,
   units: [],
   series: [],
+  hidden: [],
   csv: [],
   loading: false,
   retrying: false,
@@ -150,17 +151,35 @@ describe('the legend of a chart of many series', () => {
     expect(entries(wrapper)[0]!.text()).toContain('Station 42');
   });
 
-  it('counts the series a reader hid and shows them all again', async () => {
-    const wrapper = many();
-    await entries(wrapper)[0]!
-      .get('[data-testid="chart-legend-toggle"]')
-      .trigger('click');
+  it('hides the series of the panel and reports what the legend hides', async () => {
+    const series = temperatures(99);
+    const wrapper = mountPanel({
+      ...panel(),
+      units: ['°C'],
+      series,
+      hidden: [series[1]!.key],
+    });
+    const toggle = (i: number) =>
+      entries(wrapper)[i]!.get('[data-testid="chart-legend-toggle"]');
+    expect(toggle(1).attributes('aria-pressed')).toBe('false');
+    await toggle(4).trigger('click');
+    expect(wrapper.emitted('hide')).toEqual([
+      [[series[1]!.key, series[4]!.key]],
+    ]);
+  });
+
+  it('counts the hidden series and asks to show them all', async () => {
+    const series = temperatures(99);
+    const wrapper = mountPanel({
+      ...panel(),
+      units: ['°C'],
+      series,
+      hidden: [series[0]!.key],
+    });
     expect(wrapper.get('[data-testid="chart-legend-shown"]').text()).toContain(
       '98 of 99 series shown'
     );
     await wrapper.get('[data-testid="chart-legend-show-all"]').trigger('click');
-    expect(wrapper.find('[data-testid="chart-legend-shown"]').exists()).toBe(
-      false
-    );
+    expect(wrapper.emitted('hide')).toEqual([[[]]]);
   });
 });

@@ -225,6 +225,42 @@ describe('the charts page', () => {
     ]);
   });
 
+  it('keeps the series hidden in a legend in the address, through a reload and a removal', async () => {
+    const toggles = (w: VueWrapper) =>
+      w.findAll('[data-testid="chart-legend-toggle"]');
+    const panels = () =>
+      decodeChartsState(router.currentRoute.value.query).panels;
+    const w = await openPage(
+      chartsUrl([{ id: 'a', keys: [occupied, free, rmse] }])
+    );
+    await settle(ready);
+
+    await toggles(w)[0].trigger('click');
+    await settle(() => panels()[0]?.hidden != null);
+    await toggles(w)[2].trigger('click');
+    await settle(() => panels()[0]?.hidden?.length === 2);
+    expect(panels()).toEqual([
+      { id: 'a', keys: [occupied, free, rmse], hidden: [occupied, rmse] },
+    ]);
+
+    const url = router.currentRoute.value.fullPath;
+    closePage();
+    vi.setSystemTime(NOW);
+    const again = await openPage(url);
+    await settle(ready);
+    expect(toggles(again).map((t) => t.attributes('aria-pressed'))).toEqual([
+      'false',
+      'true',
+      'false',
+    ]);
+
+    await again.findAll('[data-test="charts-series-menu"]')[0].trigger('click');
+    await settle((w) => w.find('[data-test="charts-series-remove"]').exists());
+    await again.find('[data-test="charts-series-remove"]').trigger('click');
+    await settle(() => cards(again).length === 2);
+    expect(panels()).toEqual([{ id: 'a', keys: [free, rmse], hidden: [rmse] }]);
+  });
+
   it('writes the range to the address', async () => {
     const w = await openPage(chartsUrl([{ id: 'a', keys: [occupied] }]));
     await settle(ready);
