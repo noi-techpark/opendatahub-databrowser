@@ -1,0 +1,62 @@
+{
+  "version": "1",
+  "maxPayloadChars": 65536,
+  "consoleUrl": "https://console.example.org",
+  "links": [
+    {
+      "tool": "databrowser",
+      "kind": "chart",
+      "payload": {
+        "title": "free, Freie Plätze: più",
+        "range": {
+          "preset": "3d"
+        },
+        "series": [
+          {
+            "distribution": "bike-parking.sta.timeseries",
+            "stationType": "BikeParking",
+            "station": "1930",
+            "dataType": "free",
+            "period": 600
+          },
+          {
+            "distribution": "parking-stations.bolzano.inventory",
+            "stationType": "ParkingStation",
+            "station": "105",
+            "dataType": "occupied"
+          }
+        ]
+      },
+      "link": "https://console.example.org/pin#v=1&tool=databrowser&kind=chart&payload=eyJ0aXRsZSI6ImZyZWUsIEZyZWllIFBsw6R0emU6IHBpw7kiLCJyYW5nZSI6eyJwcmVzZXQiOiIzZCJ9LCJzZXJpZXMiOlt7ImRpc3RyaWJ1dGlvbiI6ImJpa2UtcGFya2luZy5zdGEudGltZXNlcmllcyIsInN0YXRpb25UeXBlIjoiQmlrZVBhcmtpbmciLCJzdGF0aW9uIjoiMTkzMCIsImRhdGFUeXBlIjoiZnJlZSIsInBlcmlvZCI6NjAwfSx7ImRpc3RyaWJ1dGlvbiI6InBhcmtpbmctc3RhdGlvbnMuYm9semFuby5pbnZlbnRvcnkiLCJzdGF0aW9uVHlwZSI6IlBhcmtpbmdTdGF0aW9uIiwic3RhdGlvbiI6IjEwNSIsImRhdGFUeXBlIjoib2NjdXBpZWQifV19"
+    },
+    {
+      "tool": "databrowser",
+      "kind": "chart",
+      "payload": {
+        "range": {
+          "from": "2026-11-24T10:00:00.000Z",
+          "to": "2026-11-26T10:00:00.000Z"
+        },
+        "series": [
+          {
+            "distribution": "bike-parking.sta.timeseries",
+            "stationType": "BikeParking",
+            "station": "1930",
+            "dataType": "free",
+            "period": 600
+          }
+        ]
+      },
+      "link": "https://console.example.org/pin#v=1&tool=databrowser&kind=chart&payload=eyJyYW5nZSI6eyJmcm9tIjoiMjAyNi0xMS0yNFQxMDowMDowMC4wMDBaIiwidG8iOiIyMDI2LTExLTI2VDEwOjAwOjAwLjAwMFoifSwic2VyaWVzIjpbeyJkaXN0cmlidXRpb24iOiJiaWtlLXBhcmtpbmcuc3RhLnRpbWVzZXJpZXMiLCJzdGF0aW9uVHlwZSI6IkJpa2VQYXJraW5nIiwic3RhdGlvbiI6IjE5MzAiLCJkYXRhVHlwZSI6ImZyZWUiLCJwZXJpb2QiOjYwMH1dfQ"
+    },
+    {
+      "tool": "databrowser",
+      "kind": "table-view",
+      "payload": {
+        "label": "Hotels in Brixen / Bressanone – Südtirol",
+        "url": "https://databrowser.example.org/dataset/table/tourism/Accommodation?rawfilter=eq(Active,true)&language=de"
+      },
+      "link": "https://console.example.org/pin#v=1&tool=databrowser&kind=table-view&payload=eyJsYWJlbCI6IkhvdGVscyBpbiBCcml4ZW4gLyBCcmVzc2Fub25lIOKAkyBTw7xkdGlyb2wiLCJ1cmwiOiJodHRwczovL2RhdGFicm93c2VyLmV4YW1wbGUub3JnL2RhdGFzZXQvdGFibGUvdG91cmlzbS9BY2NvbW1vZGF0aW9uP3Jhd2ZpbHRlcj1lcShBY3RpdmUsdHJ1ZSkmbGFuZ3VhZ2U9ZGUifQ"
+    }
+  ]
+}

@@ -58,8 +58,11 @@ const mountPanel = (view: PanelView) =>
     },
   });
 
+const pinParams = (href: string) =>
+  new URLSearchParams(new URL(href).hash.slice(1));
+
 const decode = (href: string) => {
-  const params = new URL(href).searchParams;
+  const params = pinParams(href);
   const binary = atob(
     params.get('payload')!.replace(/-/g, '+').replace(/_/g, '/')
   );
@@ -80,7 +83,7 @@ describe('the pin action of a chart', () => {
     expect(url.origin + url.pathname).toBe(
       'https://console.opendatahub.com/pin'
     );
-    expect(url.searchParams.get('kind')).toBe('chart');
+    expect(pinParams(href).get('kind')).toBe('chart');
     expect(decode(href)).toEqual({
       title: 'occupied',
       range: { preset: '24h' },
@@ -91,24 +94,47 @@ describe('the pin action of a chart', () => {
     expect(pin.text()).toBe('Pin to console');
   });
 
-  it('is disabled with its reason when the payload is too long', () => {
-    const long = Array.from({ length: 16 }, (_, i) =>
-      pinnedSeries(`station-${i}`.padEnd(40, 'x'))
-    );
-    const pin = mountPanel(panel(long)).get('[data-test="charts-panel-pin"]');
+  // The visible line beside the button, which describes it
+  const reasonOf = (wrapper: ReturnType<typeof mountPanel>) => {
+    const pin = wrapper.get('[data-test="charts-panel-pin"]');
+    const reason = wrapper.get('[data-test="charts-panel-pin-reason"]');
+    expect(pin.attributes('aria-describedby')).toBe(reason.attributes('id'));
+    expect(reason.classes()).not.toContain('sr-only');
+    return reason.text();
+  };
 
-    expect(pin.attributes('href')).toBeUndefined();
-    expect(pin.attributes('aria-disabled')).toBe('true');
-    expect(pin.attributes('title')).toBe(
-      'This chart is too long to pin; remove some series'
+  it('pins a chart of 300 series', () => {
+    const many = Array.from({ length: 300 }, (_, i) =>
+      pinnedSeries(String(1900 + i))
+    );
+    const wrapper = mountPanel(panel(many));
+    expect(
+      wrapper.get('[data-test="charts-panel-pin"]').attributes('href')
+    ).toBeDefined();
+    expect(wrapper.find('[data-test="charts-panel-pin-reason"]').exists()).toBe(
+      false
     );
   });
 
-  it('is disabled with its reason when no series can be pinned', () => {
-    const pin = mountPanel(panel([])).get('[data-test="charts-panel-pin"]');
+  it('is disabled with a visible reason when the payload is too long', () => {
+    const long = Array.from({ length: 400 }, (_, i) =>
+      pinnedSeries(`station-${i}`.padEnd(40, 'x'))
+    );
+    const wrapper = mountPanel(panel(long));
+    const pin = wrapper.get('[data-test="charts-panel-pin"]');
 
+    expect(pin.attributes('href')).toBeUndefined();
     expect(pin.attributes('aria-disabled')).toBe('true');
-    expect(pin.attributes('title')).toContain('no series the console can show');
+    expect(reasonOf(wrapper)).toBe(en.timeseries.charts.pinTooLong);
+  });
+
+  it('is disabled with a visible reason when no series can be pinned', () => {
+    const wrapper = mountPanel(panel([]));
+
+    expect(
+      wrapper.get('[data-test="charts-panel-pin"]').attributes('aria-disabled')
+    ).toBe('true');
+    expect(reasonOf(wrapper)).toBe(en.timeseries.charts.pinNothing);
   });
 
   it('is left out without a console', () => {

@@ -54,7 +54,7 @@ vi.mock('@/domain/user/userSettings', () => ({
 const consoleOrigin = 'https://console.opendatahub.com';
 
 const decode = (href: string) => {
-  const params = new URL(href).searchParams;
+  const params = new URLSearchParams(new URL(href).hash.slice(1));
   const binary = atob(
     params.get('payload')!.replace(/-/g, '+').replace(/_/g, '/')
   );
@@ -117,7 +117,7 @@ describe('DatasetHeaderPinButton', () => {
     expect(anchor.attributes('aria-label')).toBe(
       en.datasets.header.pinToDashboardNewTab
     );
-    expect(anchor.attributes('href')!.startsWith(`${consoleOrigin}/pin?`)).toBe(
+    expect(anchor.attributes('href')!.startsWith(`${consoleOrigin}/pin#`)).toBe(
       true
     );
     expect(decode(anchor.attributes('href')!)).toEqual({
@@ -181,7 +181,7 @@ describe('DatasetHeaderPinButton', () => {
 
   it('is unavailable, focusable and explained when the view is too long to pin', async () => {
     const { wrapper } = await mountAt(
-      `/catalog/distributions/a.b?rawfilter=${'x'.repeat(3000)}`
+      `/catalog/distributions/a.b?rawfilter=${'x'.repeat(50000)}`
     );
     expect(wrapper.find('a').exists()).toBe(false);
     const button = wrapper.find('button');
@@ -194,6 +194,6 @@ describe('DatasetHeaderPinButton', () => {
       `#${CSS.escape(button.attributes('aria-describedby')!)}`
     );
     expect(description.text()).toBe(en.datasets.header.pinTooLong);
-    expect(description.classes()).toContain('sr-only');
+    expect(description.classes()).toContain('md:not-sr-only');
   });
 });
