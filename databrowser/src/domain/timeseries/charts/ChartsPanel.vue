@@ -81,11 +81,17 @@ SPDX-License-Identifier: AGPL-3.0-or-later
       <button
         v-if="panel.retry"
         type="button"
-        class="mt-1 text-sm font-semibold text-green-500 underline"
+        class="mt-1 text-sm font-semibold text-green-500 underline disabled:text-gray-500 disabled:no-underline"
+        :disabled="panel.retrying"
+        :aria-busy="panel.retrying"
         data-test="charts-panel-retry"
         @click="panel.retry"
       >
-        {{ t('timeseries.charts.retry') }}
+        {{
+          panel.retrying
+            ? t('timeseries.charts.retrying')
+            : t('timeseries.charts.retry')
+        }}
       </button>
       <p v-if="panel.notDrawn.length > 0" class="mt-1 text-xs text-gray-700">
         {{

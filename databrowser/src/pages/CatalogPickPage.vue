@@ -27,6 +27,7 @@ searched and chosen lives in the address -->
               </p>
             </div>
             <SearchBar
+              ref="searchBar"
               v-model:query="draft"
               :placeholder="t('catalog.choose.placeholder')"
               :input-label="t('catalog.choose.placeholder')"
@@ -78,12 +79,12 @@ searched and chosen lives in the address -->
             ]"
           >
             <template v-if="browsing">
-              <section v-if="recents.length > 0" data-test="choose-recent">
-                <h2
-                  class="mb-2 text-caption font-semibold tracking-wide text-ink-muted uppercase"
-                >
-                  {{ t('catalog.choose.recent') }}
-                </h2>
+              <section
+                v-if="recents.length > 0"
+                class="flex flex-col gap-3"
+                data-test="choose-recent"
+              >
+                <SectionHeading :title="t('catalog.choose.recent')" />
                 <ul class="flex flex-wrap gap-1.5">
                   <li v-for="pick in recents" :key="pick.option.id">
                     <ChoiceChip
@@ -95,18 +96,18 @@ searched and chosen lives in the address -->
                         )
                       "
                       @dblclick="open(pick.option.id)"
+                      @keydown.enter.prevent="open(pick.option.id)"
                     >
                       {{ pick.dataset.title }} · {{ pick.option.title }}
                     </ChoiceChip>
                   </li>
                 </ul>
               </section>
-              <section data-test="choose-categories">
-                <h2
-                  class="mb-2 text-caption font-semibold tracking-wide text-ink-muted uppercase"
-                >
-                  {{ t('catalog.choose.byCategory') }}
-                </h2>
+              <section
+                class="flex flex-col gap-3"
+                data-test="choose-categories"
+              >
+                <SectionHeading :title="t('catalog.choose.byCategory')" />
                 <ul
                   class="grid grid-cols-[repeat(auto-fill,minmax(180px,1fr))] gap-4"
                 >
@@ -141,7 +142,7 @@ searched and chosen lives in the address -->
             </EmptyState>
             <ul
               v-else
-              class="grid grid-cols-[repeat(auto-fill,minmax(300px,1fr))] gap-4"
+              class="grid grid-cols-[repeat(auto-fill,minmax(260px,1fr))] gap-4"
             >
               <li v-for="match in found" :key="match.dataset.id">
                 <DatasetChoiceCard
@@ -157,11 +158,12 @@ searched and chosen lives in the address -->
         </FilterLayout>
       </main>
 
-      <div
-        class="flex shrink-0 flex-wrap items-center gap-3 border-t border-line bg-surface-muted px-4 py-3 md:px-6"
+      <ActionBar
+        :sticky="false"
+        :class="[containerPadding, 'shrink-0']"
         data-test="choose-bar"
       >
-        <p class="min-w-0 flex-1 text-ui" aria-live="polite">
+        <p class="text-ui" aria-live="polite">
           <template v-if="stagedPick">
             <strong>{{ stagedPick.option.title }}</strong>
             <span class="text-ink-muted">
@@ -172,20 +174,23 @@ searched and chosen lives in the address -->
             t('catalog.choose.pickHint')
           }}</span>
         </p>
-        <Button
-          :disabled="stagedPick == null"
-          data-test="choose-show"
-          @click="stagedPick && open(stagedPick.option.id)"
-        >
-          {{ t('catalog.choose.showInTable') }}
-        </Button>
-      </div>
+        <template #actions>
+          <Button
+            :disabled="stagedPick == null"
+            data-test="choose-show"
+            @click="stagedPick && open(stagedPick.option.id)"
+          >
+            {{ t('catalog.choose.showInTable') }}
+          </Button>
+        </template>
+      </ActionBar>
     </div>
   </AppLayout>
 </template>
 
 <script setup lang="ts">
 import {
+  ActionBar,
   ActiveFilters,
   Button,
   CategoryTile,
@@ -195,7 +200,9 @@ import {
   FilterLayout,
   provideLinkComponent,
   SearchBar,
+  SectionHeading,
 } from 'opendatahub-vue-design';
+import { onMounted, useTemplateRef } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { RouterLink } from 'vue-router';
 import ContentDivider from '@/components/content/ContentDivider.vue';
@@ -232,4 +239,13 @@ const {
   stagedPick,
   open,
 } = useChooseData();
+
+// The view opens to search, as Table on the home promises; the library's
+// search bar offers no focus of its own, so its field is reached through it
+const searchBar = useTemplateRef<{ $el: HTMLElement }>('searchBar');
+onMounted(() =>
+  searchBar.value?.$el
+    .querySelector<HTMLInputElement>('input[type="search"], input')
+    ?.focus()
+);
 </script>

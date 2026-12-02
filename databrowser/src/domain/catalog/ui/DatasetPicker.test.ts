@@ -177,7 +177,9 @@ it('pins the current distribution on top, opens its dataset and scrolls to it', 
   });
   await flushPromises();
   const pinned = picker.get('[data-test=picker-current]');
-  expect(pinned.text()).toContain('Now showing');
+  expect(picker.get('[data-test=picker-now-showing]').text()).toBe(
+    'Now showing'
+  );
   expect(pinned.text()).toContain('accommodation.rooms');
   expect(
     picker
@@ -197,9 +199,9 @@ it('marks the found parts of a title and an id, bold and underlined, never a fil
   await search(picker, 'zebra.net');
   expect(
     picker
-      .findAll('[data-test^="dataset-item-"]')
+      .findAll('[data-test^="dataset-option-"]')
       .map((i) => i.attributes('data-test'))
-  ).toEqual(['dataset-item-zebra']);
+  ).toEqual(['dataset-option-zebra']);
   const netex = picker.get('[data-test="distribution-option-zebra.netex"]');
   // Its title and its id
   expect(netex.findAll('[data-test=highlight]').map((m) => m.text())).toEqual([
@@ -234,7 +236,7 @@ it('folds and unfolds a group while searching', async () => {
   await search(picker, 'a');
   const group = () => picker.get('[data-test=dataset-option-accommodation]');
   expect(group().attributes('aria-expanded')).toBe('true');
-  await group().trigger('click');
+  await group().get('[data-test=picker-group-header]').trigger('click');
   expect(group().attributes('aria-expanded')).toBe('false');
   expect(
     picker
@@ -274,7 +276,9 @@ it('lists the recent picks before a search, the current one apart', async () => 
 
 it('remembers a distribution opened as a recent pick', async () => {
   const picker = mountPicker();
-  await picker.get('[data-test=dataset-option-zebra]').trigger('click');
+  await picker
+    .get('[data-test=dataset-option-zebra] [data-test=picker-group-header]')
+    .trigger('click');
   await picker
     .get('[data-test="distribution-option-zebra.netex"]')
     .trigger('click');
@@ -328,4 +332,63 @@ it('empties a search on Escape, and lets Escape close the selector from an empty
     ).value
   ).toBe('');
   expect(reachedOutside).toBe(false);
+});
+
+it('keeps the tree to its items: groups own their distributions, only the current one is selected', async () => {
+  const picker = mountPicker({
+    currentDatasetId: 'accommodation',
+    currentDistributionId: 'accommodation.rooms',
+  });
+  await flushPromises();
+  const tree = picker.get('[role=tree]');
+  for (const outside of [
+    'picker-count',
+    'picker-expand-all',
+    'picker-now-showing',
+  ]) {
+    expect(tree.find(`[data-test=${outside}]`).exists()).toBe(false);
+  }
+  // Every child of the tree and of a group is a tree item
+  for (const parent of [tree, ...picker.findAll('[role=group]')]) {
+    const children = [...parent.element.children].flatMap((child) =>
+      child.getAttribute('role') == null ? [...child.children] : [child]
+    );
+    expect(children.map((c) => c.getAttribute('role'))).toEqual(
+      children.map(() => 'treeitem')
+    );
+  }
+  const group = picker.get('[data-test=dataset-option-accommodation]');
+  expect(group.find('[role=group]').exists()).toBe(true);
+  expect(
+    picker
+      .findAll('[aria-selected="true"]')
+      .map((row) => row.attributes('data-test'))
+  ).toEqual([
+    'distribution-option-accommodation.rooms',
+    'distribution-option-accommodation.rooms',
+  ]);
+  expect(
+    picker.get('[data-test=dataset-picker-search]').attributes('aria-expanded')
+  ).toBe('true');
+});
+
+it('leaves Home and End to the search, and Left and Right too until a row is active', async () => {
+  const picker = mountPicker();
+  await search(picker, 'zebra');
+  const input = picker.get('[data-test=dataset-picker-search]');
+  for (const name of ['Home', 'End', 'ArrowLeft', 'ArrowRight']) {
+    const event = new KeyboardEvent('keydown', { key: name, cancelable: true });
+    input.element.dispatchEvent(event);
+    expect(event.defaultPrevented).toBe(false);
+  }
+  await key(picker, 'ArrowDown');
+  const right = new KeyboardEvent('keydown', {
+    key: 'ArrowRight',
+    cancelable: true,
+  });
+  input.element.dispatchEvent(right);
+  expect(right.defaultPrevented).toBe(true);
+  // Typing hands the arrows back to the caret
+  await input.trigger('input');
+  expect(input.attributes('aria-activedescendant')).toBeUndefined();
 });

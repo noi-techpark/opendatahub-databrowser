@@ -2,17 +2,72 @@
 //
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
-import { matchesWords, searchWords } from '@/components/utils/searchTerm';
+import { searchWords } from '@/components/utils/searchTerm';
 import type {
   DatasetMatch,
   DatasetOption,
   DistributionOption,
 } from './datasetOptions';
+import { distributionMatches } from './distributionMatch';
 import { listedStandards } from './viewerLookup';
 
-/** The facets of the choose data view, each a property of the catalog lists. */
-export const FACETS = ['category', 'nature', 'format', 'provider'] as const;
-export type Facet = (typeof FACETS)[number];
+/** A facet of the choose data view, each a property of the catalog lists. */
+interface FacetSpec {
+  // Its parameter in the address
+  urlKey: string;
+  // The message key of its title
+  titleKey: string;
+  // The message key of a value's name; without one a value names itself
+  labelKey?: (value: string) => string;
+  // The values one distribution has
+  valuesOf: (dataset: DatasetOption, option: DistributionOption) => string[];
+  // The catalog's own order of its values; the rest follow by name
+  order?: () => readonly string[];
+}
+
+// The facets in the order they are shown. The orders are the catalog's
+// fixed lists as discovery shows them, the formats in the order of the
+// viewers; providers, which the catalog does not fix, go by name
+const facetTable = {
+  category: {
+    urlKey: 'cat',
+    titleKey: 'catalog.choose.facet.category',
+    labelKey: (value) => `home.categories.${value}`,
+    valuesOf: (dataset) => dataset.categories,
+    order: () => [
+      'mobility',
+      'tourism',
+      'environment',
+      'agriculture',
+      'municipality',
+    ],
+  },
+  nature: {
+    urlKey: 'nat',
+    titleKey: 'catalog.choose.facet.nature',
+    labelKey: (value) => `catalog.picker.nature.${value}`,
+    valuesOf: (_, option) => [option.nature],
+    order: () => ['static', 'realtime', 'archive'],
+  },
+  format: {
+    urlKey: 'fmt',
+    titleKey: 'catalog.choose.facet.format',
+    labelKey: (value) => `catalog.choose.format.${value}`,
+    valuesOf: (_, option) => [option.summary.standard.name],
+    order: listedStandards,
+  },
+  provider: {
+    urlKey: 'prv',
+    titleKey: 'catalog.choose.facet.provider',
+    valuesOf: (_, option) => option.summary.providers.map(({ name }) => name),
+  },
+} satisfies Record<string, FacetSpec>;
+
+export type Facet = keyof typeof facetTable;
+
+export const FACETS = Object.keys(facetTable) as Facet[];
+
+export const facetSpec = (facet: Facet): FacetSpec => facetTable[facet];
 
 export interface ChooseDataState {
   q: string;
@@ -21,26 +76,16 @@ export interface ChooseDataState {
 
 export const emptyChooseData = (): ChooseDataState => ({
   q: '',
-  facets: { category: [], nature: [], format: [], provider: [] },
+  facets: Object.fromEntries(
+    FACETS.map((facet): [Facet, string[]] => [facet, []])
+  ) as Record<Facet, string[]>,
 });
 
-// The values of a facet one distribution has; the category is its dataset's
 const distributionValues = (
   dataset: DatasetOption,
   option: DistributionOption,
   facet: Facet
-): string[] => {
-  switch (facet) {
-    case 'category':
-      return dataset.categories;
-    case 'nature':
-      return [option.nature];
-    case 'format':
-      return [option.summary.standard.name];
-    case 'provider':
-      return option.summary.providers.map(({ name }) => name);
-  }
-};
+): string[] => facetSpec(facet).valuesOf(dataset, option);
 
 const passes = (
   dataset: DatasetOption,
@@ -71,13 +116,7 @@ export const chooseDatasets = (
     const found = dataset.distributions.filter(
       (option) =>
         passes(dataset, option, state, except) &&
-        matchesWords(
-          words,
-          dataset.title,
-          option.title,
-          option.id,
-          ...option.summary.providers.map(({ name }) => name)
-        )
+        distributionMatches(words, dataset, option)
     );
     // A dataset is listed for what the databrowser can open
     return found.some(({ unavailable }) => unavailable == null)
@@ -92,24 +131,9 @@ export const chooseDatasets = (
   });
 };
 
-// The catalog's own order of its fixed lists, as discovery lists them; the
-// formats in the order of the viewers, and providers, which the catalog does
-// not fix, by name
-const ORDER: Partial<Record<Facet, () => readonly string[]>> = {
-  category: () => [
-    'mobility',
-    'tourism',
-    'environment',
-    'agriculture',
-    'municipality',
-  ],
-  nature: () => ['static', 'realtime', 'archive'],
-  format: listedStandards,
-};
-
 /** Compares the values of a facet in the order the catalog lists them. */
 export const byOrder = (facet: Facet) => (a: string, b: string) => {
-  const order = ORDER[facet]?.() ?? [];
+  const order = facetSpec(facet).order?.() ?? [];
   const at = (v: string) =>
     order.includes(v) ? order.indexOf(v) : order.length;
   return at(a) - at(b) || a.localeCompare(b);

@@ -9,7 +9,8 @@ SPDX-License-Identifier: AGPL-3.0-or-later
     :href="href"
     :class="classes"
     class="flex items-center gap-2 no-underline"
-    target="_blank"
+    :target="newTab ? '_blank' : undefined"
+    :rel="newTab ? 'noopener' : undefined"
   >
     <slot></slot>
   </a>
@@ -18,5 +19,12 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 <script setup lang="ts">
 import { classes } from './styles';
 
-defineProps<{ href: string }>();
+withDefaults(
+  defineProps<{
+    href: string;
+    // Another Open Data Hub app opens in place, as its own header does
+    newTab?: boolean;
+  }>(),
+  { newTab: true }
+);
 </script>

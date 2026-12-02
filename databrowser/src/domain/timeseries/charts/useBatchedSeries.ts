@@ -2,8 +2,13 @@
 //
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
-import { useQueries } from '@tanstack/vue-query';
-import { computed, toValue, type MaybeRef } from 'vue';
+import {
+  skipToken,
+  useQueries,
+  useQueryClient,
+  type QueryKey,
+} from '@tanstack/vue-query';
+import { computed, toValue, watch, type MaybeRef } from 'vue';
 import { TimeRange } from '../ranges';
 import { HistoryPoint, SeriesSummary } from '../rows';
 import { SeriesRef } from '../seriesKey';
@@ -28,12 +33,23 @@ import {
 // page responsive. The address stays below 6 KB, under what proxies cut
 export const SERIES_BATCH: BatchLimits = { maxItems: 25, maxUrlLength: 6000 };
 
-/** What one request of the charts holds, and how to ask it again. */
+/** The request that holds a member, asked again as a whole. */
+export interface BatchRetry {
+  id: string;
+  isFetching: boolean;
+  run: () => void;
+}
+
+/** A member's share of the requests of the charts. */
 export interface BatchState<T> {
+  // Nothing to show yet, and nothing failed
   isPending: boolean;
+  // Its request is being asked, while what it had stays shown
+  isFetching: boolean;
   error: unknown;
   data?: T;
-  retry: () => void;
+  // Set while its request failed
+  retry?: BatchRetry;
 }
 
 /** One series of one station within the scope of its distribution. */
@@ -50,80 +66,283 @@ export interface ScopedStation {
   scode: string;
 }
 
-interface Batch<T> {
+/** One request: stations of one group, which shares the rest of the request. */
+export interface Batch<G> {
   id: string;
-  scope: SeriesScope;
-  members: T[];
+  groupId: string;
+  group: G;
+  codes: string[];
 }
 
-// Items grouped by what their requests share, each group split into
+// A station of a group, however many items of the page show it
+interface Member<G> {
+  id: string;
+  groupId: string;
+  group: G;
+  code: string;
+}
+
+type UrlOf<G, C> = (group: G, codes: readonly string[], context: C) => string;
+
+const memberId = (groupId: string, code: string) =>
+  JSON.stringify([groupId, code]);
+
+// Members grouped by what their requests share, each group split into
 // requests within the limits
-const planBatches = <T>(
-  items: readonly T[],
-  groupOf: (item: T) => { id: string; scope: SeriesScope },
-  urlOf: (scope: SeriesScope, part: readonly T[]) => string
-): Batch<T>[] => {
-  const groups = new Map<string, { scope: SeriesScope; items: T[] }>();
-  for (const item of items) {
-    const { id, scope } = groupOf(item);
-    const group = groups.get(id) ?? { scope, items: [] };
-    group.items.push(item);
-    groups.set(id, group);
+const planBatches = <G>(
+  members: readonly Member<G>[],
+  urlOf: (group: G, codes: readonly string[]) => string
+): Batch<G>[] => {
+  const groups = new Map<string, { group: G; codes: string[] }>();
+  for (const { groupId, group, code } of members) {
+    const entry = groups.get(groupId) ?? { group, codes: [] };
+    entry.codes.push(code);
+    groups.set(groupId, entry);
   }
-  return [...groups].flatMap(([id, { scope, items: members }]) =>
-    chunkRequests(members, (part) => urlOf(scope, part), SERIES_BATCH).map(
-      (part) => ({ id, scope, members: part })
+  return [...groups].flatMap(([groupId, { group, codes }]) =>
+    chunkRequests(codes, (part) => urlOf(group, part), SERIES_BATCH).map(
+      (part) => ({
+        id: JSON.stringify([groupId, part]),
+        groupId,
+        group,
+        codes: part,
+      })
     )
   );
+};
+
+// A request keeps its stations while one of them still waits for it, so
+// adding, removing or moving a series never changes another request; only
+// stations no request holds are planned anew
+const keepBatches = <G>(
+  previous: readonly Batch<G>[],
+  needed: readonly Member<G>[],
+  urlOf: (group: G, codes: readonly string[]) => string
+): Batch<G>[] => {
+  const waiting = new Set(needed.map((m) => m.id));
+  const kept = previous.filter((batch) =>
+    batch.codes.some((code) => waiting.has(memberId(batch.groupId, code)))
+  );
+  const held = new Set(
+    kept.flatMap((batch) =>
+      batch.codes.map((code) => memberId(batch.groupId, code))
+    )
+  );
+  return [
+    ...kept,
+    ...planBatches(
+      needed.filter((m) => !held.has(m.id)),
+      urlOf
+    ),
+  ];
+};
+
+interface BatchedSpec<G, C, I extends { key: string }, E> {
+  // Names the query keys of the stations and of the requests
+  name: string;
+  items: MaybeRef<readonly I[]>;
+  // What else every answer depends on, such as the range
+  context: MaybeRef<C>;
+  groupOf: (item: I) => G;
+  codeOf: (item: I) => string;
+  urlOf: UrlOf<G, C>;
+  fetch: (
+    group: G,
+    codes: readonly string[],
+    context: C,
+    signal: AbortSignal
+  ) => Promise<Map<string, E[]>>;
+  staleTime: number;
+  limit: Limiter;
+}
+
+/**
+ * Items asked in requests of many stations at once, each station's answer
+ * then cached on its own. A request asks only for stations whose answer is
+ * missing or stale, so a change of the items asks nothing again of what is
+ * there, and each item reads its station's answer by key.
+ */
+const useBatched = <G, C, I extends { key: string }, E>(
+  spec: BatchedSpec<G, C, I, E>
+) => {
+  const client = useQueryClient();
+  const cache = client.getQueryCache();
+  const queryOf = (queryKey: QueryKey) => cache.find({ queryKey, exact: true });
+
+  const members = computed(() =>
+    toValue(spec.items).map((item) => {
+      const group = spec.groupOf(item);
+      const groupId = JSON.stringify(group);
+      const code = spec.codeOf(item);
+      return {
+        key: item.key,
+        id: memberId(groupId, code),
+        groupId,
+        group,
+        code,
+      };
+    })
+  );
+  const unique = computed(() => [
+    ...new Map(members.value.map((m) => [m.id, m])).values(),
+  ]);
+
+  const memberKey = (m: { groupId: string; code: string }): QueryKey => [
+    'timeseries',
+    `${spec.name}-station`,
+    m.groupId,
+    m.code,
+    toValue(spec.context),
+  ];
+  const batchKey = (batch: Batch<G>): QueryKey => [
+    'timeseries',
+    `${spec.name}-batch`,
+    batch.groupId,
+    batch.codes,
+    toValue(spec.context),
+  ];
+
+  // Observed to keep each station's answer cached and to notice it go
+  // stale; a station is never asked on its own
+  const memberResults = useQueries({
+    queries: computed(() =>
+      unique.value.map((m) => ({
+        queryKey: memberKey(m),
+        queryFn: skipToken,
+        staleTime: spec.staleTime,
+      }))
+    ),
+    shallow: true,
+  });
+
+  const needed = computed(() => {
+    void memberResults.value;
+    return unique.value.filter(
+      (m) => queryOf(memberKey(m))?.isStaleByTime(spec.staleTime) ?? true
+    );
+  });
+
+  const batches = computed<Batch<G>[]>((previous) =>
+    keepBatches(previous ?? [], needed.value, (group, codes) =>
+      spec.urlOf(group, codes, toValue(spec.context))
+    )
+  );
+
+  const batchResults = useQueries({
+    queries: computed(() => {
+      const context = toValue(spec.context);
+      return batches.value.map((batch) => ({
+        queryKey: batchKey(batch),
+        queryFn: ({ signal }: { signal: AbortSignal }) =>
+          spec.limit(() =>
+            spec.fetch(batch.group, batch.codes, context, signal)
+          ),
+        staleTime: spec.staleTime,
+        retry: retryTimeseries,
+      }));
+    }),
+    shallow: true,
+  });
+
+  // Each answer of a request becomes its stations' own
+  watch(
+    () => batchResults.value.map((r) => r.dataUpdatedAt),
+    () => {
+      for (const batch of batches.value) {
+        const state = queryOf(batchKey(batch))?.state;
+        const data = state?.data as Map<string, E[]> | undefined;
+        if (state == null || data == null) continue;
+        for (const code of batch.codes) {
+          const key = memberKey({ groupId: batch.groupId, code });
+          const held = queryOf(key)?.state.dataUpdatedAt ?? -1;
+          if (held >= state.dataUpdatedAt) continue;
+          client.setQueryData(key, data.get(code) ?? [], {
+            updatedAt: state.dataUpdatedAt,
+          });
+        }
+      }
+    },
+    { immediate: true }
+  );
+
+  return computed<Map<string, BatchState<E[]>>>((previous) => {
+    void memberResults.value;
+    void batchResults.value;
+    const requestOf = new Map<string, { error: unknown; retry: BatchRetry }>();
+    for (const batch of batches.value) {
+      const state = queryOf(batchKey(batch))?.state;
+      const request = {
+        error: state?.status === 'error' ? state.error : null,
+        retry: {
+          id: batch.id,
+          isFetching: state == null || state.fetchStatus !== 'idle',
+          run: () =>
+            void client.refetchQueries({
+              queryKey: batchKey(batch),
+              exact: true,
+            }),
+        },
+      };
+      for (const code of batch.codes) {
+        requestOf.set(memberId(batch.groupId, code), request);
+      }
+    }
+    return new Map(
+      members.value.map((m): [string, BatchState<E[]>] => {
+        const request = requestOf.get(m.id);
+        // What it showed stays until its new answer comes, as when the
+        // range moves
+        const data =
+          (queryOf(memberKey(m))?.state.data as E[] | undefined) ??
+          previous?.get(m.key)?.data;
+        const error = request?.error ?? null;
+        return [
+          m.key,
+          {
+            isPending: data === undefined && error == null,
+            isFetching: request?.retry.isFetching ?? false,
+            error,
+            data,
+            retry: error == null ? undefined : request?.retry,
+          },
+        ];
+      })
+    );
+  });
 };
 
 const seriesOf = ({ stype, tname, mperiod, leaf }: SeriesRef) =>
   leaf == null ? { stype, tname, mperiod } : { stype, tname, mperiod, leaf };
 
-/** The history batches of these series over a range; exported to be tested. */
+interface HistoryGroup {
+  scope: SeriesScope;
+  series: SeriesOfStations;
+}
+
+const historyMember = (s: StationSeries): Member<HistoryGroup> => {
+  const group = { scope: s.scope, series: seriesOf(s.ref) };
+  const groupId = JSON.stringify(group);
+  return {
+    id: memberId(groupId, s.ref.scode),
+    groupId,
+    group,
+    code: s.ref.scode,
+  };
+};
+
+const historyUrlOf: UrlOf<HistoryGroup, TimeRange> = (
+  { scope, series },
+  codes,
+  range
+) => historyBatchUrl(scope, series, codes, range);
+
+/** The history requests of these series over a range; exported to be tested. */
 export const planHistoryBatches = (
   series: readonly StationSeries[],
   range: TimeRange
-): Batch<StationSeries>[] =>
-  planBatches(
-    series,
-    (s) => ({
-      id: JSON.stringify([s.scope, seriesOf(s.ref)]),
-      scope: s.scope,
-    }),
-    (scope, part) =>
-      historyBatchUrl(
-        scope,
-        seriesOf(part[0]!.ref),
-        part.map((s) => s.ref.scode),
-        range
-      )
-  );
-
-// Each member's share of the answer of the batch that asked for it
-const statesOf = <T, M extends { key: string }, R>(
-  batches: readonly Batch<M>[],
-  results: readonly {
-    isPending: boolean;
-    error: unknown;
-    data?: R;
-    refetch: () => unknown;
-  }[],
-  pick: (data: R, member: M) => T | undefined
-) =>
-  new Map(
-    batches.flatMap((batch, i) => {
-      const result = results[i];
-      return batch.members.map((member): [string, BatchState<T>] => [
-        member.key,
-        {
-          isPending: result?.isPending ?? true,
-          error: result?.error ?? null,
-          data: result?.data == null ? undefined : pick(result.data, member),
-          retry: () => void result?.refetch(),
-        },
-      ]);
-    })
+): Batch<HistoryGroup>[] =>
+  planBatches(series.map(historyMember), (group, codes) =>
+    historyUrlOf(group, codes, range)
   );
 
 /**
@@ -134,41 +353,19 @@ export const useBatchedHistories = (
   series: MaybeRef<readonly StationSeries[]>,
   range: MaybeRef<TimeRange>,
   limit: Limiter
-) => {
-  const batches = computed(() =>
-    planHistoryBatches(toValue(series), toValue(range))
-  );
-  const results = useQueries({
-    queries: computed(() => {
-      const t = toValue(range);
-      return batches.value.map((batch) => {
-        const scodes = batch.members.map((s) => s.ref.scode);
-        const of: SeriesOfStations = seriesOf(batch.members[0]!.ref);
-        return {
-          queryKey: [
-            'timeseries',
-            'history-batch',
-            batch.id,
-            scodes,
-            t.from,
-            t.to,
-          ],
-          queryFn: ({ signal }: { signal: AbortSignal }) =>
-            limit(() => fetchHistoryBatch(batch.scope, of, scodes, t, signal)),
-          staleTime: historyStaleTime,
-          retry: retryTimeseries,
-        };
-      });
-    }),
+) =>
+  useBatched<HistoryGroup, TimeRange, StationSeries, HistoryPoint>({
+    name: 'history',
+    items: series,
+    context: range,
+    groupOf: (s) => historyMember(s).group,
+    codeOf: (s) => s.ref.scode,
+    urlOf: historyUrlOf,
+    fetch: ({ scope, series: of }, codes, t, signal) =>
+      fetchHistoryBatch(scope, of, codes, t, signal),
+    staleTime: historyStaleTime,
+    limit,
   });
-  return computed(() =>
-    statesOf<HistoryPoint[], StationSeries, Map<string, HistoryPoint[]>>(
-      batches.value,
-      results.value,
-      (data, s) => data.get(s.ref.scode) ?? []
-    )
-  );
-};
 
 /**
  * The latest values of the series of many stations, one request per scope
@@ -177,37 +374,16 @@ export const useBatchedHistories = (
 export const useBatchedLatest = (
   stations: MaybeRef<readonly ScopedStation[]>,
   limit: Limiter
-) => {
-  const batches = computed(() =>
-    planBatches(
-      toValue(stations),
-      (s) => ({ id: JSON.stringify(s.scope), scope: s.scope }),
-      (scope, part) =>
-        stationsLatestUrl(
-          scope,
-          part.map((s) => s.scode)
-        )
-    )
-  );
-  const results = useQueries({
-    queries: computed(() =>
-      batches.value.map((batch) => {
-        const scodes = batch.members.map((s) => s.scode);
-        return {
-          queryKey: ['timeseries', 'stations-latest', batch.id, scodes],
-          queryFn: ({ signal }: { signal: AbortSignal }) =>
-            limit(() => fetchStationsLatest(batch.scope, scodes, signal)),
-          staleTime: latestStaleTime,
-          retry: retryTimeseries,
-        };
-      })
-    ),
+) =>
+  useBatched<SeriesScope, null, ScopedStation, SeriesSummary>({
+    name: 'latest',
+    items: stations,
+    context: null,
+    groupOf: (s) => s.scope,
+    codeOf: (s) => s.scode,
+    urlOf: (scope, codes) => stationsLatestUrl(scope, codes),
+    fetch: (scope, codes, _, signal) =>
+      fetchStationsLatest(scope, codes, signal),
+    staleTime: latestStaleTime,
+    limit,
   });
-  return computed(() =>
-    statesOf<SeriesSummary[], ScopedStation, Map<string, SeriesSummary[]>>(
-      batches.value,
-      results.value,
-      (data, s) => data.get(s.scode) ?? []
-    )
-  );
-};

@@ -175,7 +175,7 @@ it('searches every word and marks it in the cards', async () => {
   ).toEqual(['choose-distribution-air.a22']);
   expect(
     cards[0].findAll('[data-test="highlight"]').map((m) => m.text())
-  ).toContain('Air');
+  ).toContain('A22');
   page.unmount();
 });
 
@@ -193,5 +193,42 @@ it('stages a distribution and opens its table from the bar', async () => {
   expect(router.currentRoute.value.fullPath).toBe(
     '/catalog/distributions/air.appa'
   );
+  page.unmount();
+});
+
+it('puts the focus in its search', async () => {
+  const { page } = await mountPage();
+  expect(document.activeElement).toBe(
+    page.get('[data-test="choose-search"] input').element
+  );
+  page.unmount();
+});
+
+it('pushes each chosen facet, so Back undoes it', async () => {
+  const { page, router } = await mountPage();
+  await page.get('[data-test="facet-provider-A22"] input').setValue(true);
+  await flushPromises();
+  expect(router.currentRoute.value.query.prv).toEqual(['A22']);
+  router.back();
+  await vi.waitFor(() =>
+    expect(router.currentRoute.value.query.prv).toBeUndefined()
+  );
+  page.unmount();
+});
+
+it('opens a recent pick on Enter', async () => {
+  localStorage.setItem(
+    'databrowser.recentDistributions',
+    JSON.stringify(['air.a22'])
+  );
+  const { page, router } = await mountPage();
+  await page
+    .get('[data-test="choose-recent"] button')
+    .trigger('keydown', { key: 'Enter' });
+  await flushPromises();
+  expect(router.currentRoute.value.fullPath).toBe(
+    '/catalog/distributions/air.a22'
+  );
+  localStorage.clear();
   page.unmount();
 });

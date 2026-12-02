@@ -10,6 +10,7 @@ import { ViewerResolution } from './viewerContract';
 import { pickLocalized } from './localized';
 import { matchesWords, searchWords } from '@/components/utils/searchTerm';
 import { toolsForDistribution } from './toolLinks';
+import { distributionMatches } from './distributionMatch';
 import { CatalogTool, DatasetSummary, DistributionSummary } from './types';
 
 export interface DistributionOption {
@@ -24,6 +25,14 @@ export interface DistributionOption {
   tools: CatalogTool[];
   summary: DistributionSummary;
 }
+
+/** Why the databrowser cannot open a distribution, as a message key. */
+export const unavailableMessage = (
+  unavailable: NonNullable<DistributionOption['unavailable']>
+): string =>
+  unavailable === 'unsupported-nature' || unavailable === 'unsupported-format'
+    ? 'catalog.picker.notSupportedYet'
+    : 'catalog.picker.noView';
 
 export interface DatasetOption {
   id: string;
@@ -138,14 +147,9 @@ export interface DatasetMatch {
   matched: ReadonlySet<string>;
 }
 
-const providersOf = (option: DistributionOption) =>
-  option.summary.providers.map(({ name }) => name);
-
 /**
  * The datasets whose title, or whose distributions, hold every word of the
- * search; all of them for a blank one. A distribution holds a word in its
- * title, its id, a provider's name or its dataset's title, so "air a22"
- * finds the air quality distribution of A22.
+ * search; all of them for a blank one.
  */
 export const searchDatasetOptions = (
   options: DatasetOption[],
@@ -161,13 +165,7 @@ export const searchDatasetOptions = (
   }
   return options.flatMap((dataset) => {
     const found = dataset.distributions.filter((option) =>
-      matchesWords(
-        words,
-        dataset.title,
-        option.title,
-        option.id,
-        ...providersOf(option)
-      )
+      distributionMatches(words, dataset, option)
     );
     const titled = matchesWords(words, dataset.title);
     return found.length > 0

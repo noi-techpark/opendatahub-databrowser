@@ -10,19 +10,17 @@ offers the tools that can, and the catalog -->
 <template>
   <div
     v-if="option.unavailable != null"
+    :id="domId"
+    role="treeitem"
+    :aria-level="nested ? 2 : 1"
+    aria-disabled="true"
     class="flex flex-col gap-0.5 py-2 pr-3 text-dialog"
     :class="nested ? 'pl-6' : 'pl-3'"
     :data-test="`distribution-disabled-${option.id}`"
   >
     <HighlightedText :text="option.title" :words="words" />
     <span class="text-sm">
-      {{ natureLabel }} ·
-      {{
-        option.unavailable === 'unsupported-nature' ||
-        option.unavailable === 'unsupported-format'
-          ? t('catalog.picker.notSupportedYet')
-          : t('catalog.picker.noView')
-      }}
+      {{ natureLabel }} · {{ t(unavailableMessage(option.unavailable)) }}
     </span>
     <span class="flex flex-wrap gap-x-3 text-sm">
       <a
@@ -47,7 +45,7 @@ offers the tools that can, and the catalog -->
     :id="domId"
     role="treeitem"
     :aria-level="nested ? 2 : 1"
-    :aria-selected="active"
+    :aria-selected="current"
     :aria-current="current ? 'true' : undefined"
     class="flex cursor-pointer items-center gap-2 border-l-4 py-2 pr-3"
     :class="[
@@ -74,16 +72,7 @@ offers the tools that can, and the catalog -->
       </span>
       <span class="flex flex-wrap items-center gap-x-2 text-xs text-dialog">
         <span class="inline-flex items-center gap-1"
-          ><span
-            class="inline-block size-2"
-            :class="
-              option.nature === 'realtime'
-                ? 'rounded-full bg-green-500'
-                : 'bg-gray-400'
-            "
-            aria-hidden="true"
-          ></span
-          >{{ natureLabel }}</span
+          ><NatureDot :nature="option.nature" />{{ natureLabel }}</span
         >
         <HighlightedText
           :text="option.id"
@@ -113,9 +102,10 @@ import TagCustom from '@/components/tag/TagCustom.vue';
 import HighlightedText from '@/components/text/HighlightedText.vue';
 import { useUserSettings } from '../../user/userSettings';
 import { catalogDistributionUrl } from '../catalogApi';
-import type { DistributionOption } from '../datasetOptions';
+import { unavailableMessage, type DistributionOption } from '../datasetOptions';
 import { pickLocalized } from '../localized';
 import { fillToolUrl } from '../toolLinks';
+import NatureDot from './NatureDot.vue';
 
 const props = withDefaults(
   defineProps<{

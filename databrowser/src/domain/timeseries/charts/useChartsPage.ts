@@ -30,13 +30,13 @@ import { useChartsUrl } from './useChartsUrl';
  */
 export const useChartsPage = () => {
   const { t } = useI18n();
-  const { state, addSeriesState, valueRow, write } = useChartsUrl();
+  const { state, addSeriesState, valueRow, overflow, write } = useChartsUrl();
   const range = useChartsRange(computed(() => state.value.range));
   const series = useChartsSeries(state, range.range);
 
   const model = computed<ChartsModel>(() => ({
     panels: state.value.panels,
-    keys: series.keys.value,
+    styleOf: series.styleOf.value,
     infos: series.infos.value,
     homeless: series.homeless.value,
     historyOf: series.historyOf.value,
@@ -61,6 +61,7 @@ export const useChartsPage = () => {
     clamped: range.clamped,
     now: range.now,
     valueRow,
+    overflow,
     setValueRow: (on: boolean) => write({ valueRow: on }, true),
     presets: computed(() =>
       presetsFor({

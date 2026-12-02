@@ -35,6 +35,7 @@ const panel = (series = [pinnedSeries('105')]): PanelView => ({
   series: [],
   csv: [],
   loading: false,
+  retrying: false,
   failed: [],
   notDrawn: [],
   pinned: { series, labels: ['occupied'] },

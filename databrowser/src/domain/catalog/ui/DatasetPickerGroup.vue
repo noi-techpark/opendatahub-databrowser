@@ -4,36 +4,40 @@ SPDX-FileCopyrightText: NOI Techpark <digital@noi.bz.it>
 SPDX-License-Identifier: AGPL-3.0-or-later
 -->
 
-<!-- The header of a group of the selector, a dataset or the recent picks: it
-folds the group, and counts its distributions, "2 of 6" while searching -->
+<!-- A group of the selector, a dataset or the recent picks: a tree item
+that owns its distributions. Its header folds it and counts them, "2 of 6"
+while searching -->
 <template>
-  <div
-    :id="domId"
-    role="treeitem"
-    aria-level="1"
-    :aria-expanded="expanded"
-    :aria-selected="active"
-    class="flex cursor-pointer items-center gap-2 border-l-4 py-2 pr-3 pl-2"
-    :class="
-      active
-        ? 'border-green-500 bg-gray-50'
-        : 'border-transparent hover:bg-gray-50'
-    "
-    @click="emit('toggle')"
-  >
-    <IconArrowDown
-      class="size-4 shrink-0 transition-transform"
-      :class="{ '-rotate-90': !expanded }"
-      aria-hidden="true"
-    />
-    <IconClock v-if="recent" class="size-4 shrink-0" aria-hidden="true" />
-    <span class="flex min-w-0 flex-1 flex-col">
-      <HighlightedText :text="title" :words="words" class="font-semibold" />
-      <span v-if="subtitle" class="text-xs text-dialog">{{ subtitle }}</span>
-    </span>
-    <span class="shrink-0 text-xs text-dialog" data-test="picker-group-count">{{
-      count
-    }}</span>
+  <div :id="domId" role="treeitem" aria-level="1" :aria-expanded="expanded">
+    <div
+      class="flex cursor-pointer items-center gap-2 border-l-4 py-2 pr-3 pl-2"
+      :class="
+        active
+          ? 'border-green-500 bg-gray-50'
+          : 'border-transparent hover:bg-gray-50'
+      "
+      data-test="picker-group-header"
+      @click="emit('toggle')"
+    >
+      <IconArrowDown
+        class="size-4 shrink-0 transition-transform"
+        :class="{ '-rotate-90': !expanded }"
+        aria-hidden="true"
+      />
+      <IconClock v-if="recent" class="size-4 shrink-0" aria-hidden="true" />
+      <span class="flex min-w-0 flex-1 flex-col">
+        <HighlightedText :text="title" :words="words" class="font-semibold" />
+        <span v-if="subtitle" class="text-xs text-dialog">{{ subtitle }}</span>
+      </span>
+      <span
+        class="shrink-0 text-xs text-dialog"
+        data-test="picker-group-count"
+        >{{ count }}</span
+      >
+    </div>
+    <div v-if="expanded" role="group">
+      <slot />
+    </div>
   </div>
 </template>
 

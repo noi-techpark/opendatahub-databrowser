@@ -5,10 +5,11 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 -->
 
 <!-- The dataset and distribution selector: a search box that drives a tree of
-datasets and their distributions (the APG combobox with a tree popup). The
-current distribution is pinned on top, the recent picks follow, and every
-dataset is a group that folds, also while searching; a broad search opens
-only the first groups. The parts a search found are marked, never filled -->
+datasets and their distributions (the APG combobox with a tree popup; the
+focus stays in the search). The current distribution is pinned on top, the
+recent picks follow, and every dataset is a group that folds, also while
+searching; a broad search opens only the first groups. The parts a search
+found are marked, never filled -->
 <template>
   <div class="flex min-h-0 flex-col gap-2" data-test="dataset-picker">
     <p v-if="isLoading" class="text-dialog">
@@ -25,12 +26,11 @@ only the first groups. The parts a search found are marked, never filled -->
         <IconSearch class="size-4 shrink-0 text-dialog" aria-hidden="true" />
         <span class="sr-only">{{ t('catalog.picker.search') }}</span>
         <input
-          ref="search"
           v-model="searchTerm"
           type="search"
           role="combobox"
           aria-haspopup="tree"
-          aria-expanded="true"
+          :aria-expanded="rows.length > 0"
           aria-autocomplete="list"
           :aria-controls="treeId"
           :aria-activedescendant="activeId ? domId(activeId) : undefined"
@@ -39,36 +39,70 @@ only the first groups. The parts a search found are marked, never filled -->
           autocomplete="off"
           data-test="dataset-picker-search"
           @keydown="onKey"
+          @input="activeId = undefined"
+          @click="activeId = undefined"
         />
       </label>
 
       <div
-        :id="treeId"
+        class="flex items-center justify-between gap-2 px-3 text-xs text-dialog"
+      >
+        <span role="status" data-test="picker-count">{{ countText }}</span>
+        <span class="flex gap-2">
+          <button
+            type="button"
+            class="underline"
+            data-test="picker-expand-all"
+            @click="expandAll"
+          >
+            {{ t('catalog.picker.expandAll') }}
+          </button>
+          <button
+            type="button"
+            class="underline"
+            data-test="picker-collapse-all"
+            @click="collapseAll"
+          >
+            {{ t('catalog.picker.collapseAll') }}
+          </button>
+        </span>
+      </div>
+
+      <div
         ref="list"
-        role="tree"
-        :aria-label="t('catalog.picker.datasets')"
         class="relative flex max-h-96 flex-col overflow-y-auto"
         data-test="dataset-picker-list"
       >
-        <section v-if="current" data-test="picker-current">
-          <p
-            class="px-3 pt-1 pb-0.5 text-xs font-semibold tracking-wide text-dialog uppercase"
-          >
-            {{ t('catalog.picker.nowShowing') }}
-          </p>
-          <DatasetPickerItem
-            :option="current.option"
-            :words="words"
-            :dom-id="domId(rowId('current', current.option.id))"
-            :active="activeId === rowId('current', current.option.id)"
-            :context="current.dataset.title"
-            current
-            @open="open(current.option.id)"
-          />
-        </section>
+        <p
+          v-if="current"
+          :id="nowShowingId"
+          class="px-3 pt-1 pb-0.5 text-xs font-semibold tracking-wide text-dialog uppercase"
+          data-test="picker-now-showing"
+        >
+          {{ t('catalog.picker.nowShowing') }}
+        </p>
+        <div
+          :id="treeId"
+          role="tree"
+          :aria-label="t('catalog.picker.datasets')"
+        >
+          <div v-if="current" data-test="picker-current">
+            <DatasetPickerItem
+              :option="current.option"
+              :words="words"
+              :dom-id="domId(treeRowId.item('current', current.option.id))"
+              :active="
+                activeId === treeRowId.item('current', current.option.id)
+              "
+              :context="current.dataset.title"
+              :aria-describedby="nowShowingId"
+              current
+              @open="open(current.option.id)"
+            />
+          </div>
 
-        <section v-if="recents.length > 0" data-test="picker-recent">
           <DatasetPickerGroup
+            v-if="recents.length > 0"
             :dom-id="domId(RECENT_GROUP)"
             :title="t('catalog.picker.recent')"
             :count="String(recents.length)"
@@ -76,98 +110,60 @@ only the first groups. The parts a search found are marked, never filled -->
             :active="activeId === RECENT_GROUP"
             :words="[]"
             recent
+            data-test="picker-recent"
             @toggle="recentOpen = !recentOpen"
-          />
-          <div v-if="recentOpen" role="group">
+          >
             <DatasetPickerItem
               v-for="pick in recents"
               :key="pick.option.id"
               :option="pick.option"
               :words="[]"
-              :dom-id="domId(rowId('recent', pick.option.id))"
-              :active="activeId === rowId('recent', pick.option.id)"
+              :dom-id="domId(treeRowId.item('recent', pick.option.id))"
+              :active="activeId === treeRowId.item('recent', pick.option.id)"
               :context="pick.dataset.title"
               nested
               @open="open(pick.option.id)"
             />
-          </div>
-        </section>
+          </DatasetPickerGroup>
 
-        <div
-          class="flex items-center justify-between gap-2 px-3 pt-2 pb-1 text-xs text-dialog"
-        >
-          <span data-test="picker-count">{{ countText }}</span>
-          <span class="flex gap-2">
-            <button
-              type="button"
-              class="underline"
-              data-test="picker-expand-all"
-              @click="expandAll"
-            >
-              {{ t('catalog.picker.expandAll') }}
-            </button>
-            <button
-              type="button"
-              class="underline"
-              data-test="picker-collapse-all"
-              @click="collapseAll"
-            >
-              {{ t('catalog.picker.collapseAll') }}
-            </button>
-          </span>
-        </div>
-
-        <section
-          v-for="match in visible"
-          :key="match.dataset.id"
-          :data-test="`dataset-item-${match.dataset.id}`"
-        >
-          <template v-if="isGroup(match)">
+          <template v-for="match in visible" :key="match.dataset.id">
             <DatasetPickerGroup
-              :dom-id="domId(rowId('group', match.dataset.id))"
+              v-if="isGroup(match)"
+              :dom-id="domId(treeRowId.group(match.dataset.id))"
               :title="match.dataset.title"
               :subtitle="categoryText(match.dataset)"
               :count="groupCount(match)"
               :expanded="expanded.has(match.dataset.id)"
-              :active="activeId === rowId('group', match.dataset.id)"
+              :active="activeId === treeRowId.group(match.dataset.id)"
               :words="words"
               :data-test="`dataset-option-${match.dataset.id}`"
               @toggle="toggle(match.dataset.id)"
-            />
-            <div
-              v-if="expanded.has(match.dataset.id)"
-              role="group"
-              :aria-label="
-                t('catalog.picker.distributionsOf', {
-                  dataset: match.dataset.title,
-                })
-              "
             >
               <DatasetPickerItem
                 v-for="option in match.distributions"
                 :key="option.id"
                 :option="option"
                 :words="words"
-                :dom-id="domId(rowId('all', option.id))"
-                :active="activeId === rowId('all', option.id)"
+                :dom-id="domId(treeRowId.item('all', option.id))"
+                :active="activeId === treeRowId.item('all', option.id)"
                 :current="option.id === currentDistributionId"
                 nested
                 @open="open(option.id)"
               />
-            </div>
+            </DatasetPickerGroup>
+            <DatasetPickerItem
+              v-else
+              :option="onlyOf(match)"
+              :words="words"
+              :dom-id="domId(treeRowId.item('all', onlyOf(match).id))"
+              :active="activeId === treeRowId.item('all', onlyOf(match).id)"
+              :current="onlyOf(match).id === currentDistributionId"
+              :context="categoryText(match.dataset)"
+              :data-test="`dataset-option-${match.dataset.id}`"
+              @open="open(onlyOf(match).id)"
+            />
           </template>
-          <DatasetPickerItem
-            v-else
-            :option="onlyOf(match)"
-            :words="words"
-            :dom-id="domId(rowId('all', onlyOf(match).id))"
-            :active="activeId === rowId('all', onlyOf(match).id)"
-            :current="onlyOf(match).id === currentDistributionId"
-            :context="categoryText(match.dataset)"
-            :data-test="`dataset-option-${match.dataset.id}`"
-            @open="open(onlyOf(match).id)"
-          />
-        </section>
+        </div>
 
         <p v-if="visible.length === 0" class="px-3 py-2 text-dialog">
           {{ t('catalog.picker.noResults') }}
@@ -178,10 +174,8 @@ only the first groups. The parts a search found are marked, never filled -->
 </template>
 
 <script setup lang="ts">
-import { useQueryClient } from '@tanstack/vue-query';
 import { computed, nextTick, ref, useId, useTemplateRef, watch } from 'vue';
 import { useI18n } from 'vue-i18n';
-import { useRouter } from 'vue-router';
 import IconSearch from '@/components/svg/IconSearch.vue';
 import { searchWords } from '@/components/utils/searchTerm';
 import {
@@ -195,11 +189,11 @@ import {
   openWhileSearching,
   RECENT_GROUP,
   treeMove,
+  treeRowId,
   treeRows,
 } from '../datasetTree';
-import { openDistribution } from '../openDistribution';
-import { RECENT_COUNT, useRecentDistributions } from '../recentDistributions';
 import { useDatasetOptions } from '../useDatasetOptions';
+import { useDistributionPicks } from '../useDistributionPicks';
 import DatasetPickerGroup from './DatasetPickerGroup.vue';
 import DatasetPickerItem from './DatasetPickerItem.vue';
 import { revealInList } from './revealInList';
@@ -207,74 +201,43 @@ import { revealInList } from './revealInList';
 const props = defineProps<{
   currentDatasetId?: string;
   currentDistributionId?: string;
-  // Puts the focus in the search once the datasets are listed
-  autofocus?: boolean;
 }>();
 
 const emit = defineEmits<{ (event: 'opened', distributionId: string): void }>();
 
 const { t } = useI18n();
-const router = useRouter();
-const queryClient = useQueryClient();
-const recent = useRecentDistributions();
 
 const { options, isLoading, error } = useDatasetOptions();
+const picks = useDistributionPicks(options, () => props.currentDistributionId);
 
 const searchTerm = ref('');
 const words = computed(() => searchWords(searchTerm.value));
 const list = useTemplateRef<HTMLElement>('list');
-const search = useTemplateRef<HTMLInputElement>('search');
 const treeId = useId();
-
-watch(
-  search,
-  (input) => {
-    if (props.autofocus) input?.focus();
-  },
-  { immediate: true }
-);
+const nowShowingId = useId();
 
 const visible = computed(() =>
   searchDatasetOptions(options.value, searchTerm.value)
 );
 
-// Every distribution of the list by its id, with its dataset
-const byId = computed(
-  () =>
-    new Map(
-      options.value.flatMap((dataset) =>
-        dataset.distributions.map((option) => [option.id, { dataset, option }])
-      )
-    )
-);
-
 const current = computed(() =>
   props.currentDistributionId == null
     ? undefined
-    : byId.value.get(props.currentDistributionId)
+    : picks.byId.value.get(props.currentDistributionId)
 );
 
-// Shown before a search, never the current one again
+// Shown before a search only
 const recents = computed(() =>
-  words.value.length > 0
-    ? []
-    : recent.ids.value
-        .filter((id) => id !== props.currentDistributionId)
-        .flatMap((id) => {
-          const found = byId.value.get(id);
-          return found == null || found.option.unavailable != null
-            ? []
-            : [found];
-        })
-        .slice(0, RECENT_COUNT)
+  words.value.length > 0 ? [] : picks.recents.value
 );
 const recentOpen = ref(true);
 
 // Without a search the dataset of the page is open; a search opens the
-// groups that fit, and either way every group folds by hand
+// groups that fit, and either way every group folds by hand. A refetch of
+// the lists keeps what was folded
 const expanded = ref(new Set<string>());
 watch(
-  [words, () => props.currentDatasetId, options],
+  [words, () => props.currentDatasetId],
   () => {
     expanded.value =
       words.value.length > 0
@@ -308,9 +271,6 @@ const rows = computed(() =>
   })
 );
 
-// The ids of the rows, as treeRows writes them
-const rowId = (kind: 'current' | 'recent' | 'all' | 'group', id: string) =>
-  `${kind}:${id}`;
 const domId = (id: string) => `${treeId}-${id.replace(/[^\w-]/g, '_')}`;
 
 const onlyOf = (match: DatasetMatch) => match.dataset.distributions[0];
@@ -338,8 +298,7 @@ const countText = computed(() =>
 );
 
 const open = (distributionId: string) => {
-  recent.remember(distributionId);
-  openDistribution(queryClient, router, distributionId);
+  void picks.open(distributionId);
   emit('opened', distributionId);
 };
 
