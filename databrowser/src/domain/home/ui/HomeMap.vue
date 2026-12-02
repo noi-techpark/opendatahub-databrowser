@@ -14,6 +14,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
     :feature-style="live.liveStyle.value"
     :show-list="false"
     :labels="labels"
+    :locale="locale"
     data-test="home-map"
     @update:selected="onSelected"
     @select="(event) => selection.pickFeature(event.feature)"
@@ -89,7 +90,7 @@ const southTyrol: Position = [11.35, 46.6];
 
 const southTyrolZoom = 8;
 
-const { t } = useI18n();
+const { t, locale } = useI18n();
 
 const labels = useDesignLabels('designSystem.map');
 

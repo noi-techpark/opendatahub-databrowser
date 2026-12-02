@@ -45,6 +45,12 @@ export const useSeriesChartText = () => {
     tableLatestAt: message('table.latestAt', 'value', 'time'),
     tooltipWithDetail: message('tooltip.withDetail', 'detail', 'value'),
     tooltipValue: message('tooltip.value', 'value'),
+    tooltipMore: message('tooltip.more', 'count'),
+    legendLabel: message('legend.label'),
+    legendFilter: message('legend.filter'),
+    legendNone: message('legend.none'),
+    legendShown: message('legend.shown', 'shown', 'count'),
+    legendShowAll: message('legend.showAll'),
   }));
 
   return computed(() => ({

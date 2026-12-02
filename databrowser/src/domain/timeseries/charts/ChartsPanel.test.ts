@@ -12,7 +12,8 @@ import type { PanelView } from './chartsPanels';
 
 const state = vi.hoisted(() => ({ consoleUrl: '' }));
 
-vi.mock('@/config/utils', () => ({
+vi.mock('@/config/utils', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('@/config/utils')>()),
   get consoleUrl() {
     return state.consoleUrl;
   },
@@ -114,5 +115,52 @@ describe('the pin action of a chart', () => {
     expect(
       mountPanel(panel()).find('[data-test="charts-panel-pin"]').exists()
     ).toBe(false);
+  });
+});
+
+describe('the legend of a chart of many series', () => {
+  const temperatures = (count: number): PanelView['series'] =>
+    Array.from({ length: count }, (_, i) => ({
+      key: `air-temperature-${i}`,
+      kind: 'number',
+      label: 'air-temperature',
+      detail: `Station ${i + 1}`,
+      unit: '°C',
+      period: 600,
+      points: [{ t: NOW - 3_600_000, value: 10 + (i % 7) }],
+    }));
+
+  const many = () =>
+    mountPanel({ ...panel(), units: ['°C'], series: temperatures(99) });
+  const entries = (wrapper: ReturnType<typeof mountPanel>) =>
+    wrapper.findAll('[data-testid="chart-legend-item"]');
+
+  it('scrolls and finds a series with the databrowser messages', async () => {
+    const wrapper = many();
+    const legend = wrapper.get('[data-testid="chart-legend"]');
+    expect(legend.classes()).toContain('overflow-y-auto');
+    expect(legend.attributes('aria-label')).toBe(
+      en.components.chart.legend.label
+    );
+
+    const search = wrapper.get('[data-testid="chart-legend-filter"]');
+    expect(search.attributes('aria-label')).toBe('Find a series');
+    await search.setValue('station 42');
+    expect(entries(wrapper)).toHaveLength(1);
+    expect(entries(wrapper)[0]!.text()).toContain('Station 42');
+  });
+
+  it('counts the series a reader hid and shows them all again', async () => {
+    const wrapper = many();
+    await entries(wrapper)[0]!
+      .get('[data-testid="chart-legend-toggle"]')
+      .trigger('click');
+    expect(wrapper.get('[data-testid="chart-legend-shown"]').text()).toContain(
+      '98 of 99 series shown'
+    );
+    await wrapper.get('[data-testid="chart-legend-show-all"]').trigger('click');
+    expect(wrapper.find('[data-testid="chart-legend-shown"]').exists()).toBe(
+      false
+    );
   });
 });

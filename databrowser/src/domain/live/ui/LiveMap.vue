@@ -21,6 +21,7 @@ map with the same feature chosen -->
     :feature-style="featureStyle"
     :show-list="false"
     :labels="labels"
+    :locale="locale"
     center-on-select
     @state="onState"
     @ready="onReady"
@@ -39,6 +40,7 @@ import type {
 import type { MapUrlSource } from 'opendatahub-vue-design/url-state/vue';
 import { mapUrlState } from 'opendatahub-vue-design/url-state/vue';
 import { ref, watch } from 'vue';
+import { useI18n } from 'vue-i18n';
 import { mapDefaultCoordinates, mapDefaultZoom } from '@/components/map/consts';
 import { MapView } from '@/designSystem/map';
 import { useDesignLabels } from '@/designSystem/designLabels';
@@ -62,6 +64,7 @@ const defaultView = {
 };
 
 const labels = useDesignLabels('designSystem.map');
+const { locale } = useI18n();
 
 const { initial, selected, visible, onState, onReady, onError, follow } =
   mapUrlState(props.url, {
