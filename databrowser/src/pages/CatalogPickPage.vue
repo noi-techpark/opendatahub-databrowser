@@ -149,7 +149,7 @@ searched and chosen lives in the address -->
             </EmptyState>
             <ul
               v-else
-              class="grid grid-cols-[repeat(auto-fill,minmax(260px,1fr))] gap-4"
+              class="grid grid-cols-[repeat(auto-fill,minmax(280px,1fr))] items-start gap-4"
             >
               <li v-for="match in found" :key="match.dataset.id">
                 <DatasetChoiceCard
@@ -165,12 +165,16 @@ searched and chosen lives in the address -->
         </FilterLayout>
       </div>
 
-      <ActionBar
-        :sticky="false"
-        :class="[containerPadding, 'shrink-0']"
+      <!-- One row below the results, never over them: what is staged and
+      the button that opens it -->
+      <div
+        :class="[
+          containerPadding,
+          'flex shrink-0 items-center gap-3 border-t border-line bg-surface py-2.5',
+        ]"
         data-test="choose-bar"
       >
-        <p class="text-ui" aria-live="polite">
+        <p class="min-w-0 flex-1 truncate text-ui" aria-live="polite">
           <template v-if="stagedPick">
             <strong>{{ stagedPick.option.title }}</strong>
             <span class="text-ink-muted">
@@ -181,23 +185,21 @@ searched and chosen lives in the address -->
             t('catalog.choose.pickHint')
           }}</span>
         </p>
-        <template #actions>
-          <Button
-            :disabled="stagedPick == null"
-            data-test="choose-show"
-            @click="stagedPick && open(stagedPick.option.id)"
-          >
-            {{ t('catalog.choose.showInTable') }}
-          </Button>
-        </template>
-      </ActionBar>
+        <Button
+          class="shrink-0"
+          :disabled="stagedPick == null"
+          data-test="choose-show"
+          @click="stagedPick && open(stagedPick.option.id)"
+        >
+          {{ t('catalog.choose.showInTable') }}
+        </Button>
+      </div>
     </div>
   </AppLayout>
 </template>
 
 <script setup lang="ts">
 import {
-  ActionBar,
   ActiveFilters,
   Button,
   CategoryTile,

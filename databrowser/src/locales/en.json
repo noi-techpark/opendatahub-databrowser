@@ -790,6 +790,8 @@
       "showInTable": "Show in table",
       "showAll": "Show all {count}",
       "distributionsOf": "Distributions of {dataset}",
+      "showMore": "+{count} more",
+      "showFewer": "Show fewer",
       "distributions": "no distribution | 1 distribution | {count} distributions",
       "facet": {
         "category": "Category",
