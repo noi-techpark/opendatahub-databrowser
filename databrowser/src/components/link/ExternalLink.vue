@@ -23,7 +23,6 @@ const props = withDefaults(
   {
     tone: 'primary',
     variant: 'underline',
-    target: '_blank',
   }
 );
 

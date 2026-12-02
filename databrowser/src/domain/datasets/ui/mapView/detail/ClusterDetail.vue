@@ -16,11 +16,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
               :key="item.index"
               class="truncate py-px"
             >
-              <InternalLink
-                :to="item.data.route"
-                target="_blank"
-                :title="item.data.name"
-              >
+              <InternalLink :to="item.data.route" :title="item.data.name">
                 {{ item.data.name }}
               </InternalLink>
             </div>

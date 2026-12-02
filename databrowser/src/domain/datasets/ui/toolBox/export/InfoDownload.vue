@@ -14,7 +14,6 @@ SPDX-License-Identifier: AGPL-3.0-or-later
         {{ t('datasets.toolBox.exportDatasets.download.infoPopup.body') }}
         <ButtonExternalLink
           class="flex items-center justify-center p-2"
-          target="_blank"
           :href="
             t('datasets.toolBox.exportDatasets.download.infoPopup.linkHref')
           "

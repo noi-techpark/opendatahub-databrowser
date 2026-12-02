@@ -108,7 +108,6 @@ SPDX-License-Identifier: AGPL-3.0-or-later
           href="https://opendatahub.readthedocs.io/en/latest/index.html"
           class="mt-4 flex items-center gap-3 px-2 py-1.5 text-sm"
           :size="Size.xs"
-          target="_blank"
         >
           <IconInfo class="size-4" />
           <span>{{

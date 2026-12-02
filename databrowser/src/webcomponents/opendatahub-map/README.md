@@ -113,7 +113,7 @@ DOM events with `bubbles` and `composed`; the composite's map events pass throug
 | `opendatahub-map:state`    | `{center, zoom, selected, record}` after a move or a selection change    | no                                                                                     |
 | `opendatahub-map:feature`  | `{datasetId, distributionId, recordId, title, href}`                     | no                                                                                     |
 | `opendatahub-map:cluster`  | `{distributionId, count, members}`                                       | no                                                                                     |
-| `opendatahub-map:navigate` | `{kind: 'tool'\|'api'\|'catalog'\|'area'\|'table', toolId?, url, bbox?}` | yes: call `preventDefault()` to route internally; otherwise the URL opens in a new tab |
+| `opendatahub-map:navigate` | `{kind: 'tool'\|'api'\|'catalog'\|'area'\|'table', toolId?, url, bbox?}` | yes: call `preventDefault()` to route internally; otherwise the page goes to the URL |
 | `opendatahub-map:error`    | `{distributionId?, message}`                                             | no                                                                                     |
 | `opendatahub-map:close`    | `{}` (composite only)                                                    | no                                                                                     |
 

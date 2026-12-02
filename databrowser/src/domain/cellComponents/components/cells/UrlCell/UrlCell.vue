@@ -14,7 +14,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
     />
     <span v-else class="break-all">
       <!-- Render URL as link for FQDN URLs -->
-      <a v-if="isValidFqdn" :href="text" target="_blank">
+      <a v-if="isValidFqdn" :href="text">
         {{ text }}
       </a>
       <!-- Render URL as text for non-FQDN URLs -->

@@ -13,14 +13,9 @@ desktop and one on a phone; a fact the feed does not give reads "–" -->
     <template v-for="fact in facts" :key="fact.label">
       <dt class="text-gray-700">{{ fact.label }}</dt>
       <dd class="min-w-0" :class="mono ? 'font-mono break-all' : 'break-words'">
-        <a
-          v-if="fact.href"
-          :href="fact.href"
-          class="underline"
-          target="_blank"
-          rel="noopener"
-          >{{ fact.value }}</a
-        >
+        <a v-if="fact.href" :href="fact.href" class="underline">{{
+          fact.value
+        }}</a>
         <template v-else>{{ fact.value ?? '–' }}</template>
       </dd>
     </template>

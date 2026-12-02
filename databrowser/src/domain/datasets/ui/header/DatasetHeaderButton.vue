@@ -62,7 +62,6 @@ withDefaults(
     disabled: false,
     icon: null,
     href: null,
-    target: '_blank',
     title: null,
     ariaLabel: null,
     unavailable: false,

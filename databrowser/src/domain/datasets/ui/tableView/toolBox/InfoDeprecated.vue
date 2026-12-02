@@ -22,7 +22,6 @@ SPDX-License-Identifier: AGPL-3.0-or-later
         }}
         <ButtonExternalLink
           class="flex items-center justify-center p-2"
-          target="_blank"
           :href="
             t(
               'datasets.listView.toolBox.searchAndFilter.deprecated.infoPopup.linkHref'

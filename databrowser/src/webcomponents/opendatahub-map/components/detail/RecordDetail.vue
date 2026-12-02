@@ -46,8 +46,6 @@ SPDX-License-Identifier: AGPL-3.0-or-later
               v-for="action in view.areaActions"
               :key="action.url"
               :href="action.url"
-              target="_blank"
-              rel="noopener"
               class="rounded-sm text-green-500 underline"
               @click.prevent="emit('action', action)"
             >

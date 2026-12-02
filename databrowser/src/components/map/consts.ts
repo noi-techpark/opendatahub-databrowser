@@ -33,4 +33,4 @@ export const mapStyleUrl =
  * and OpenStreetMap).
  */
 export const mapDefaultAttribution =
-  '<a target="_blank" href="https://www.opendatahub.com">OpenDataHub.com</a>';
+  '<a href="https://www.opendatahub.com">OpenDataHub.com</a>';
