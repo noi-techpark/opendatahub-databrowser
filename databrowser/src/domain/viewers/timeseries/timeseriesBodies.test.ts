@@ -3,6 +3,7 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
 import { flushPromises, VueWrapper } from '@vue/test-utils';
+import { DateRangePicker } from 'opendatahub-vue-design';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { router } from '@/routes';
 import {
@@ -339,13 +340,8 @@ describe('the series page', () => {
     await settle((w) => w.find('[data-test="series-clamped"]').exists());
     expect(w.find('[data-test="series-clamped"]').text()).toContain('5 days');
 
-    await w.find('[data-test="range-from"] input').setValue('2026-11-01T00:00');
-    await w.find('[data-test="range-to"] input').setValue('2026-11-20T00:00');
-    await w.find('[data-test="range-custom-form"]').trigger('submit');
-    await flushPromises();
-    expect(w.find('[data-test="range-refusal"]').text()).toBe(
-      'A range covers at most 5 days.'
-    );
+    // RangePicker.test.ts shows the picker refusing the days and times past it
+    expect(w.findComponent(DateRangePicker).props('maxSpanDays')).toBe(5);
   });
 
   it('draws the ticked leaves of a JSON series and lists its leaves', async () => {

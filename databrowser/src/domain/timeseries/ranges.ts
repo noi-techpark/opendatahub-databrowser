@@ -34,7 +34,8 @@ const HOUR = 3_600_000;
 
 // Mobility requests carry no token, and the API allows a client without one at
 // most 5 days at once
-const MAX_RANGE_MS = 120 * HOUR;
+export const MAX_RANGE_DAYS = 5;
+const MAX_RANGE_MS = MAX_RANGE_DAYS * 24 * HOUR;
 
 const presetResolvers: Record<RangePresetId, (now: number) => TimeRange> = {
   '24h': (now) => ({ from: now - 24 * HOUR, to: now }),
