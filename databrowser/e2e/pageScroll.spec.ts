@@ -74,10 +74,11 @@ for (const viewport of viewports) {
 
 // The page that chooses data: the rail of facets and the selector's list are
 // its panels, and nothing is cut off at the right edge, as the search button
-// and the cards were at 1790 px
+// and the cards were at 1790 px; the list spans the width beside the rail
 const chooseViewports = [
   { width: 1280, height: 800 },
   { width: 1790, height: 900 },
+  { width: 1910, height: 1000 },
   { width: 375, height: 700 },
 ];
 
