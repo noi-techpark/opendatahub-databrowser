@@ -14,6 +14,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
         <h2 class="mb-2 font-semibold">Chart 1 · %</h2>
         <SeriesChart
           v-bind="chartText"
+          :gaps="defaultGaps"
           :series="[occupancyIndustriale, occupancyCassa, occupancyLevel]"
           :range="last24h"
         />
@@ -23,6 +24,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
         <h2 class="mb-2 font-semibold">Chart 2 · forecast and a JSON leaf</h2>
         <SeriesChart
           v-bind="chartText"
+          :gaps="defaultGaps"
           :series="[forecastOccupancy, forecastLeaf]"
           :range="around24h"
           :now="NOW"
@@ -31,7 +33,12 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 
       <CardContainer tag-name="section">
         <h2 class="mb-2 font-semibold">Chart 3 · 16 series, 5 days</h2>
-        <SeriesChart v-bind="chartText" :series="airQuality" :range="last5d" />
+        <SeriesChart
+          v-bind="chartText"
+          :gaps="defaultGaps"
+          :series="airQuality"
+          :range="last5d"
+        />
       </CardContainer>
 
       <div class="grid gap-4 md:grid-cols-3">
@@ -39,6 +46,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
           <h2 class="mb-2 font-semibold">Loading</h2>
           <SeriesChart
             v-bind="chartText"
+            :gaps="defaultGaps"
             :series="[{ ...occupancyIndustriale, points: [] }]"
             :range="last24h"
             loading
@@ -48,6 +56,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
           <h2 class="mb-2 font-semibold">Error</h2>
           <SeriesChart
             v-bind="chartText"
+            :gaps="defaultGaps"
             :series="[occupancyIndustriale]"
             :range="last24h"
             error="The API refused the request: more than 5 days at once."
@@ -57,6 +66,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
           <h2 class="mb-2 font-semibold">No values</h2>
           <SeriesChart
             v-bind="chartText"
+            :gaps="defaultGaps"
             :series="[{ ...occupancyIndustriale, points: [] }]"
             :range="last24h"
           />
