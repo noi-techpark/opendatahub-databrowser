@@ -37,6 +37,8 @@ describe('useSeriesChartText', () => {
     );
     expect(labels.cursorValue).toContain('{time}');
     expect(labels.legendUnit).toContain('{unit}');
+    expect(labels.legendShown).toBe('{shown} of {count} series shown');
+    expect(labels.tooltipMore).toBe('and {count} more');
   });
 });
 

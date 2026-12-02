@@ -8,7 +8,7 @@ import { useI18n } from 'vue-i18n';
 // The design system fills these in itself, so vue-i18n hands them over as
 // they are written
 const placeholders = Object.fromEntries(
-  ['count', 'shown', 'total', 'label', 'layer', 'layers', 'name'].map(
+  ['count', 'shown', 'total', 'label', 'layers', 'name'].map(
     (name) => [name, `{${name}}`]
   )
 );

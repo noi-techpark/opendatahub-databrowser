@@ -657,7 +657,12 @@
       "legend": {
         "forecast": "{label} (forecast)",
         "detail": "{label} · {detail}",
-        "unit": "{name}, in {unit}"
+        "unit": "{name}, in {unit}",
+        "label": "Series; press one to hide or show it",
+        "filter": "Find a series",
+        "none": "No series matches.",
+        "shown": "{shown} of {count} series shown",
+        "showAll": "Show all"
       },
       "now": "Now",
       "valueOne": "{count} value",
@@ -680,7 +685,8 @@
       "sparklineFailed": "The values could not be loaded",
       "tooltip": {
         "withDetail": " · {detail}: {value}",
-        "value": ": {value}"
+        "value": ": {value}",
+        "more": "and {count} more"
       }
     }
   },
@@ -1227,7 +1233,8 @@
       "noLongerReported": "No longer reported",
       "groupHere": "{count} places here",
       "zoomed": "Zoomed to {count} places",
-      "zoomTo": "Zoom in to see {layer}",
+      "zoomToLayers": "Zoom in to see {layers}",
+      "moreLayers": "{count} more",
       "perLayer": "Places per layer",
       "showPlaces": "Show {count} places"
     }
