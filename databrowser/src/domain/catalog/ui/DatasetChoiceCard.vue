@@ -29,8 +29,9 @@ is named with the reason and a link to the catalog -->
           t('catalog.choose.distributionsOf', { dataset: match.dataset.title })
         "
       >
-        <li v-for="option in openable" :key="option.id">
+        <li v-for="option in openable" :key="option.id" class="max-w-full">
           <ChoiceChip
+            class="max-w-full"
             :selected="option.id === staged"
             :title="option.title"
             :data-test="`choose-distribution-${option.id}`"
@@ -39,7 +40,11 @@ is named with the reason and a link to the catalog -->
             @keydown.enter.prevent="pick(option.id, true)"
           >
             <NatureDot :nature="option.nature" class="mr-1.5" />
-            <HighlightedText :text="chipText(option)" :words="words" />
+            <HighlightedText
+              :text="chipText(option)"
+              :words="words"
+              class="min-w-0 truncate"
+            />
             <span v-if="option.deprecated" class="ml-1.5 text-caption"
               >({{ t('catalog.picker.deprecated') }})</span
             >
