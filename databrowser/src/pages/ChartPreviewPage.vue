@@ -90,6 +90,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
                   :period="300"
                   :label="`Occupancy, ${row.name}`"
                   unit="%"
+                  :gaps="defaultGaps"
                 />
               </td>
             </tr>
@@ -110,6 +111,7 @@ import { ref } from 'vue';
 import CardContainer from '@/components/card/CardContainer.vue';
 import { useSeriesChartText } from '@/components/chart/useSeriesChartText';
 import { useSparklineText } from '@/components/chart/useSparklineText';
+import { defaultGaps } from '@/domain/timeseries/chartGaps';
 import AppLayout from '@/layouts/AppLayout.vue';
 import {
   airQuality,
