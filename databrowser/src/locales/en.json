@@ -810,10 +810,10 @@
         "next24h": "Next 24 h",
         "around24h": "±24 h"
       },
-      "custom": "Custom",
+      "dialog": "Choose a range",
+      "presetsLabel": "Quick ranges",
       "from": "From",
       "to": "To",
-      "apply": "Apply",
       "limit": "One request covers at most 5 days.",
       "refused": {
         "too-long": "A range covers at most 5 days.",
@@ -1239,6 +1239,15 @@
       "moreLayers": "{count} more",
       "perLayer": "Places per layer",
       "showPlaces": "Show {count} places"
+    },
+    "calendar": {
+      "previousLabel": "Previous month",
+      "nextLabel": "Next month",
+      "closeLabel": "Close",
+      "applyLabel": "Apply",
+      "cancelLabel": "Cancel",
+      "hourLabel": "Hour",
+      "minuteLabel": "Minute"
     }
   }
 }

@@ -3,6 +3,7 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
 import { VueWrapper } from '@vue/test-utils';
+import { DateRangePicker } from 'opendatahub-vue-design';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { router } from '@/routes';
 import {
@@ -106,6 +107,16 @@ afterEach(() => {
   vi.useRealTimers();
   closePage();
 });
+
+// The page harness stubs teleports, so the picker's popover never shows here;
+// RangePicker.test.ts drives it, this applies what it would
+const pickPreset = (w: VueWrapper, id: string) =>
+  w
+    .findComponent(DateRangePicker)
+    .vm.$emit('apply', {
+      range: { from: new Date(), to: new Date() },
+      preset: id,
+    });
 
 describe('the /charts route', () => {
   it('resolves an address with charts to the charts page', () => {
@@ -264,7 +275,7 @@ describe('the charts page', () => {
   it('writes the range to the address', async () => {
     const w = await openPage(chartsUrl([{ id: 'a', keys: [occupied] }]));
     await settle(ready);
-    await w.find('[data-test="range-preset-3d"]').trigger('click');
+    await pickPreset(w, '3d');
     await settle(() => router.currentRoute.value.query.t === '3d');
     expect(router.currentRoute.value.query.t).toBe('3d');
   });
@@ -356,7 +367,7 @@ describe('the charts page', () => {
     expect(router.currentRoute.value.query.vr).toBeUndefined();
     await w.find('[data-test="charts-value-row"] button').trigger('click');
     await settle(() => router.currentRoute.value.query.vr === '1');
-    await w.find('[data-test="range-preset-3d"]').trigger('click');
+    await pickPreset(w, '3d');
     await settle(() => router.currentRoute.value.query.t === '3d');
     expect(router.currentRoute.value.query.vr).toBe('1');
   });

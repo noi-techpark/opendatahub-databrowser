@@ -9,16 +9,19 @@ not count and why, so a missing departure can be explained -->
 <template>
   <section class="flex flex-col gap-3" data-test="transit-departures">
     <div class="flex flex-wrap items-end gap-3">
-      <ToolBoxField v-slot="{ id }" :label="text('day')">
-        <InputCustom
-          :id="id"
-          :model-value="date"
-          type="date"
-          input-classes="text-sm"
+      <div class="flex flex-col gap-1">
+        <span class="font-semibold" aria-hidden="true">{{ text('day') }}</span>
+        <DatePicker
+          v-bind="calendarLabels"
+          :model-value="localDay"
+          :locale="intlLocale"
+          :label="text('day')"
+          :placeholder="text('chooseDay')"
+          :dialog-label="text('chooseDay')"
           data-test="transit-departures-date"
-          @update:model-value="setDate(String($event))"
+          @apply="setDate(serviceDayOf($event))"
         />
-      </ToolBoxField>
+      </div>
       <p v-if="lens.data.value" class="pb-2 text-sm text-gray-700">
         {{
           text('summary', {
@@ -67,8 +70,9 @@ not count and why, so a missing departure can be explained -->
 import { useQueries, useQuery } from '@tanstack/vue-query';
 import { computed, watch } from 'vue';
 import { useI18n } from 'vue-i18n';
-import InputCustom from '@/components/input/InputCustom.vue';
-import ToolBoxField from '../../../datasets/ui/toolBox/ToolBoxField.vue';
+import { DatePicker } from 'opendatahub-vue-design';
+import { useDesignLabels } from '@/designSystem/designLabels';
+import { useIntlLocale } from '@/designSystem/intlLocale';
 import TableContent from '../../../datasets/ui/tableView/TableContent.vue';
 import { computeRecordRows } from '../../../datasets/ui/tableView/load/tableRows';
 import { failureOfError, querifyApi } from '../api/querifyApi';
@@ -83,6 +87,8 @@ import { dayIn, useAgencyTimezone } from './serviceDay';
 const props = defineProps<{ distribution: string; type: string; id: string }>();
 
 const { t } = useI18n();
+const intlLocale = useIntlLocale();
+const calendarLabels = useDesignLabels('designSystem.calendar');
 const text = (key: string, named?: Record<string, string | number>) =>
   t(`viewers.transit.lenses.departures.${key}`, named ?? {});
 
@@ -90,6 +96,21 @@ const url = useTransitRecordUrl();
 const date = computed(() => url.state.value.date);
 
 const setDate = (value: string) => url.set({ date: value });
+
+// The picker works in the browser's days; the service day is the same date
+// in the agency's timezone, so only the calendar date crosses over
+const localDay = computed(() => {
+  const match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(date.value);
+  return match
+    ? new Date(Number(match[1]), Number(match[2]) - 1, Number(match[3]))
+    : undefined;
+});
+const serviceDayOf = (day: Date) =>
+  [
+    day.getFullYear(),
+    String(day.getMonth() + 1).padStart(2, '0'),
+    String(day.getDate()).padStart(2, '0'),
+  ].join('-');
 
 // Today in the agency's timezone until a day is chosen, written into the
 // address so a shared link shows the same day

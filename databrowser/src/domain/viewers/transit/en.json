@@ -102,6 +102,7 @@
   "lenses": {
     "departures": {
       "day": "Service day",
+      "chooseDay": "Choose a service day",
       "summary": "{count} departure · {timezone} | {count} departures · {timezone}",
       "station": "the station and its platform | the station and its {count} platforms",
       "loading": "Loading departures…",
