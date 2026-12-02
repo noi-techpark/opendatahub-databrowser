@@ -14,11 +14,9 @@ the address -->
     <div class="flex border-b border-gray-300 px-3 py-2 md:px-4">
       <ViewSwitch current="table" />
     </div>
-    <!-- FilterLayout has no fill mode: its sidebar becomes the rail's
-    scroll-panel and its column a flex column the selector fills. A fill mode
-    of FilterLayout in opendatahub-vue-design removes these selectors -->
     <FilterLayout
-      class="min-h-0 flex-1 bg-surface [&>aside]:scroll-panel [&>div]:flex [&>div]:min-h-0 [&>div]:flex-col"
+      fill
+      class="bg-surface"
       :filter-count="activeCount"
       :filters-label="t('catalog.choose.filters')"
       :apply-label="t('catalog.choose.showResults')"
