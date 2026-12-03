@@ -44,7 +44,7 @@ const distribution = (
   mediaType: 'application/json',
   nature,
   lifecycle: 'supported' as const,
-  providers: [{ name: provider, closed: false }],
+  providers: [{ provider: { name: provider }, closed: false }],
   closed: false,
   accessURL: `https://example.org/${id}`,
   health: 'reachable' as const,

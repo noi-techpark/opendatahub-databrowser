@@ -26,9 +26,16 @@ export interface CatalogStandard {
   entity?: string;
 }
 
-export interface CatalogProvider {
+export interface CatalogProviderRef {
+  // Absent for a free-text organisation
+  id?: string;
   name: string;
-  technicalProvider?: string;
+}
+
+export interface CatalogProvider {
+  // Absent when the data names no organisation
+  provider?: CatalogProviderRef;
+  technicalProvider?: CatalogProviderRef;
   license?: string;
   closed: boolean;
   accessRequest?: string;

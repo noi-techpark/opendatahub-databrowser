@@ -26,23 +26,45 @@
       "modified": "2026-11-27T06:40:34Z",
       "natures": ["realtime", "static"],
       "owners": [
-        "A22",
-        "Affluences",
-        "DOLOMITES Val Gardena",
-        "Municipality of Bolzano",
-        "Municipality of Merano",
-        "Municipality of Rovereto",
-        "Municipality of Trento",
-        "NOI Techpark",
-        "STA",
-        "SWARCO",
-        "Swiss Federal Railways (SBB)"
+        {
+          "name": "A22"
+        },
+        {
+          "name": "Affluences"
+        },
+        {
+          "name": "DOLOMITES Val Gardena"
+        },
+        {
+          "name": "Municipality of Bolzano"
+        },
+        {
+          "name": "Municipality of Merano"
+        },
+        {
+          "name": "Municipality of Rovereto"
+        },
+        {
+          "name": "Municipality of Trento"
+        },
+        {
+          "name": "NOI Techpark"
+        },
+        {
+          "name": "STA"
+        },
+        {
+          "name": "SWARCO"
+        },
+        {
+          "name": "Swiss Federal Railways (SBB)"
+        }
       ],
       "preview": {
         "layers": ["stations"],
         "maxzoom": 16,
         "minzoom": 3,
-        "tiles": "http://catalog.localhost:8800/tiles/layers/{z}/{x}/{y}.pbf?keys=parking-stations.facilities-inventory,parking-stations.inventory\u0026operationmode=pointsandtracks\u0026displaytracksonzoomlevel=0\u0026enableclustering=true\u0026jsonselector=active,href,id,kind,origin,parent,title"
+        "tiles": "http://catalog.localhost:8800/tiles/layers/{z}/{x}/{y}.pbf?keys=parking-stations.facilities-inventory,parking-stations.inventory&operationmode=pointsandtracks&displaytracksonzoomlevel=0&enableclustering=true&jsonselector=active,href,id,kind,origin,parent,title"
       },
       "standards": ["opendatahub-timeseries"],
       "tags": ["transport", "mobility", "parking"]
@@ -75,19 +97,27 @@
       "modified": "2026-11-25T23:10:59Z",
       "natures": ["realtime", "static"],
       "owners": [
-        "Municipality of Bolzano",
-        "Municipality of Bressanone",
-        "Municipality of Merano"
+        {
+          "name": "Municipality of Bolzano"
+        },
+        {
+          "name": "Municipality of Bressanone"
+        },
+        {
+          "name": "Municipality of Merano"
+        }
       ],
       "preview": {
         "layers": ["stations"],
         "maxzoom": 16,
         "minzoom": 8,
-        "tiles": "http://catalog.localhost:8800/tiles/layers/{z}/{x}/{y}.pbf?keys=parking-sensors.inventory\u0026operationmode=pointsandtracks\u0026displaytracksonzoomlevel=0\u0026enableclustering=true\u0026jsonselector=active,href,id,kind,origin,title"
+        "tiles": "http://catalog.localhost:8800/tiles/layers/{z}/{x}/{y}.pbf?keys=parking-sensors.inventory&operationmode=pointsandtracks&displaytracksonzoomlevel=0&enableclustering=true&jsonselector=active,href,id,kind,origin,title"
       },
       "standards": ["opendatahub-timeseries"],
       "tags": ["transport", "mobility", "parking"],
-      "temporal": { "start": "2020-04-06T10:17:50Z" }
+      "temporal": {
+        "start": "2020-04-06T10:17:50Z"
+      }
     }
   ],
   "pagenumber": 1,

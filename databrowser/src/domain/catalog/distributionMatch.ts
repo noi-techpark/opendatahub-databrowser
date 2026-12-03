@@ -7,6 +7,7 @@ import {
   holdsWord,
   wordsOf,
 } from '@/components/utils/searchTerm';
+import { providerNamesOf } from './providers';
 import type { DatasetOption, DistributionOption } from './datasetOptions';
 
 /**
@@ -31,7 +32,7 @@ const holdsIn = (
 ) =>
   holds(dataset.title, word) ||
   holds(option.title, word, descriptorWords(option)) ||
-  option.summary.providers.some(({ name }) => holds(name, word));
+  providerNamesOf(option.summary.providers).some((name) => holds(name, word));
 
 export const distributionMatches = (
   words: readonly string[],

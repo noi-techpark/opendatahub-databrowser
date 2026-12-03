@@ -22,7 +22,7 @@ const option = (
   summary: {
     id,
     standard: { name: standard },
-    providers: providers.map((name) => ({ name, closed: false })),
+    providers: providers.map((name) => ({ provider: { name }, closed: false })),
   } as DistributionSummary,
 });
 
