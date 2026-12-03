@@ -26,7 +26,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
           >
             <div class="flex items-stretch">
               <div
-                class="h-full rounded-sm border border-black px-2 py-0 text-lg leading-5 font-bold text-black"
+                class="h-full rounded-sm border border-black px-2 py-[3px] text-lg leading-none font-bold text-black"
                 v-html="t('header.toolBadge')"
               ></div>
               <TagCustom

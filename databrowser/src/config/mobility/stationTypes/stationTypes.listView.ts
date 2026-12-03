@@ -21,14 +21,17 @@ export const stationTypesListView: ListViewConfig = {
     },
     {
       title: 'Station coordinate',
-      component: CellComponent.TypeBasedCell,
-      class: 'w-60',
-      objectMapping: { data: 'scoordinate' },
+      component: CellComponent.GeoDataCell,
+      class: 'w-42.5',
+      objectMapping: {
+        latitude: 'scoordinate.y',
+        longitude: 'scoordinate.x',
+      },
     },
     {
       title: 'Station metadata',
-      component: CellComponent.TypeBasedCell,
-      class: 'w-80',
+      component: CellComponent.JsonPreviewCell,
+      class: 'w-52',
       objectMapping: { data: 'smetadata' },
     },
     {
@@ -42,12 +45,6 @@ export const stationTypesListView: ListViewConfig = {
       component: CellComponent.TypeBasedCell,
       class: 'w-40',
       objectMapping: { data: 'sorigin' },
-    },
-    {
-      title: 'Station available',
-      component: CellComponent.TypeBasedCell,
-      class: 'w-40',
-      objectMapping: { data: 'savailable' },
     },
     {
       title: 'Station active',

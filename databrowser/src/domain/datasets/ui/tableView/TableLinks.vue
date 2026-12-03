@@ -21,7 +21,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
       :showDelete="showDelete"
       :showEdit="showEdit"
       :showForceSync="showForceSync"
-      :showPush="showPush"
+      :showPush="showPush && publishersWithUrl.length > 0"
       :showDuplicate="addRecordSupported"
       :title="t('datasets.listView.viewLinks.edit.title')"
       data-test="dataset-edit-link"

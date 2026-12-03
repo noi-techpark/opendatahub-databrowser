@@ -228,12 +228,14 @@ const getDeprecationAndRequired = (
     objectMapping?: ObjectMapping;
     arrayMapping?: ArrayMapping;
     required?: boolean;
+    deprecationInfo?: DeprecationInfo[];
   }
 ) => {
   const {
     objectMapping,
     arrayMapping,
     required: isRequiredFromConfig,
+    deprecationInfo: deprecationInfoFromConfig,
   } = mapping;
 
   // Check which kind of mapping is used
@@ -320,6 +322,6 @@ const getDeprecationAndRequired = (
 
       return { deprecationInfo, required };
     },
-    { deprecationInfo: [], required: false }
+    { deprecationInfo: deprecationInfoFromConfig ?? [], required: false }
   );
 };

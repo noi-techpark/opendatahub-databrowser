@@ -5,7 +5,7 @@
 import { CellComponent } from '../../../domain/cellComponents/types';
 import { ListViewConfig } from '../../../domain/datasets/config/types';
 import {
-  gpsDataShortTableCell,
+  gpsMapTableCell,
   imageTableCell,
   languageTableCell,
   lastChangesTableCell,
@@ -52,18 +52,18 @@ export const odhActivityPoiListView: ListViewConfig = {
       showDistrict: true,
     }),
     lastSyncTableCell(true, 'Detail.{language}.Title'),
-    gpsDataShortTableCell(),
-    {
-      title: 'ODH Tags',
-      component: CellComponent.ArrayCell,
-      class: 'w-48',
-      objectMapping: {
-        items: 'SmgTags',
-      },
-      params: {
-        separator: ', ',
-      },
-    },
+    gpsMapTableCell(),
+    // {
+    //   title: 'ODH Tags',
+    //   component: CellComponent.ArrayCell,
+    //   class: 'w-48',
+    //   objectMapping: {
+    //     items: 'SmgTags',
+    //   },
+    //   params: {
+    //     separator: ', ',
+    //   },
+    // },
     languageTableCell(),
     lastChangesTableCell(),
     sourceTableCell(),

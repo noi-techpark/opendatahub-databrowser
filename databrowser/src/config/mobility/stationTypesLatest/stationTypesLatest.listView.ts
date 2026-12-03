@@ -51,14 +51,17 @@ export const stationTypesLatestListView: ListViewConfig = {
     },
     {
       title: 'Station Coordinate',
-      component: CellComponent.TypeBasedCell,
-      class: 'w-80',
-      objectMapping: { data: 'scoordinate' },
+      component: CellComponent.GeoDataCell,
+      class: 'w-42.5',
+      objectMapping: {
+        latitude: 'scoordinate.y',
+        longitude: 'scoordinate.x',
+      },
     },
     {
       title: 'Station Metadata',
-      component: CellComponent.TypeBasedCell,
-      class: 'w-80',
+      component: CellComponent.JsonPreviewCell,
+      class: 'w-52',
       objectMapping: { data: 'smetadata' },
     },
     {
@@ -84,12 +87,6 @@ export const stationTypesLatestListView: ListViewConfig = {
       component: CellComponent.TypeBasedCell,
       class: 'w-40',
       objectMapping: { data: 'mperiod' },
-    },
-    {
-      title: 'Station Available',
-      component: CellComponent.TypeBasedCell,
-      class: 'w-40',
-      objectMapping: { data: 'savailable' },
     },
     {
       title: 'Station Active',
@@ -123,8 +120,8 @@ export const stationTypesLatestListView: ListViewConfig = {
     },
     {
       title: 'Measurement Metadata',
-      component: CellComponent.TypeBasedCell,
-      class: 'w-80',
+      component: CellComponent.JsonPreviewCell,
+      class: 'w-52',
       objectMapping: { data: 'tmetadata' },
     },
     {
@@ -153,14 +150,17 @@ export const stationTypesLatestListView: ListViewConfig = {
     },
     {
       title: 'Parent Coordinate',
-      component: CellComponent.TypeBasedCell,
-      class: 'w-80',
-      objectMapping: { data: 'pcoordinate' },
+      component: CellComponent.GeoDataCell,
+      class: 'w-42.5',
+      objectMapping: {
+        latitude: 'pcoordinate.y',
+        longitude: 'pcoordinate.x',
+      },
     },
     {
       title: 'Parent Metadata',
-      component: CellComponent.TypeBasedCell,
-      class: 'w-80',
+      component: CellComponent.JsonPreviewCell,
+      class: 'w-52',
       objectMapping: { data: 'pmetadata' },
     },
     {

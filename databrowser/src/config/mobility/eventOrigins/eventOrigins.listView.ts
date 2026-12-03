@@ -36,8 +36,8 @@ export const eventOriginsListView: ListViewConfig = {
     },
     {
       title: 'Coordinate',
-      component: CellComponent.GpsPointsCell,
-      class: 'w-60',
+      component: CellComponent.GeoDataCell,
+      class: 'w-42.5',
       objectMapping: {
         longitude: 'evlgeometry.coordinates.0',
         latitude: 'evlgeometry.coordinates.1',
@@ -45,8 +45,8 @@ export const eventOriginsListView: ListViewConfig = {
     },
     {
       title: 'Event metadata',
-      component: CellComponent.TypeBasedCell,
-      class: 'w-80',
+      component: CellComponent.JsonPreviewCell,
+      class: 'w-52',
       objectMapping: { data: 'evmetadata' },
     },
     {

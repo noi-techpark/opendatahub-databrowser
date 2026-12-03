@@ -182,7 +182,7 @@
     },
     "header": {
       "addRecord": "Add a record",
-      "attributes": "Attributes",
+      "attributes": "Columns",
       "filters": "Filters",
       "actions": {
         "title": "Actions",
@@ -220,6 +220,9 @@
     },
     "listView": {
       "colDetail": "Detail",
+      "showOnMap": "Show on map",
+      "map": "Map",
+      "closeMap": "Close map",
       "go": "GO",
       "perPage": "per page",
       "pp": "p.p.",
@@ -437,7 +440,7 @@
     },
     "toolBox": {
       "attributes": {
-        "panelName": "Attributes"
+        "panelName": "Columns"
       },
       "exportDatasets": {
         "apiDatasets": {
@@ -626,6 +629,14 @@
         "title": "Update property.",
         "description": "When changing the type of this property, all data linked to it be lost. Do you want to continue?"
       }
+    },
+    "jsonViewer": {
+      "expandAll": "Expand all",
+      "collapseAll": "Collapse all",
+      "copyJson": "Copy JSON",
+      "copied": "Copied!",
+      "openFullscreen": "Show JSON in fullscreen",
+      "close": "Close"
     }
   },
   "overview": {

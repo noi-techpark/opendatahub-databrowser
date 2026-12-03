@@ -37,6 +37,7 @@ import EditVideoItemsCell from '../components/cells/editVideoItemsCell/EditVideo
 import EventDocumentCell from '../components/cells/eventDocumentCell/EventDocumentCell.vue';
 import GeoDataMap from '../components/cells/editGeoDataCell/GeoDataMap.vue';
 import GpsPointsCell from '../components/cells/gpsPointsCell/GpsPointsCell.vue';
+import GpsPointWithMapCell from '../components/cells/gpsPointsCell/GpsPointWithMapCell.vue';
 import GeoDataCell from '../components/cells/geoDataCell/GeoDataCell.vue';
 import HtmlCell from '../components/cells/htmlCell/HtmlCell.vue';
 import ImageCell from '../components/cells/imageCell/ImageCell.vue';
@@ -44,6 +45,8 @@ import ImageEditCell from '../components/cells/imageCell/ImageEditCell.vue';
 import ImageGalleryCell from '../components/cells/imageGalleryCell/ImageGalleryCell.vue';
 import InputReferenceCell from '../components/cells/inputReferenceCell/InputReferenceCell.vue';
 import JsonCell from '../components/cells/jsonCell/JsonCell.vue';
+import JsonPreviewCell from '../components/cells/jsonPreviewCell/JsonPreviewCell.vue';
+import JsonViewerCell from '../components/cells/jsonViewerCell/JsonViewerCell.vue';
 import LoadingCell from '../components/cells/loadingCell/LoadingCell.vue';
 import MappingCell from '../components/cells/mappingCell/MappingCell.vue';
 import MeasurementsCell from '../components/cells/measurementsCell/MeasurementsCell.vue';
@@ -188,6 +191,11 @@ export const registeredComponents: readonly RegisteredComponent[] = [
   ],
   [CellComponent.GpsPointMap, GpsPointMap, { supportsTableView: true }],
   [CellComponent.GpsPointsCell, GpsPointsCell, { supportsTableView: true }],
+  [
+    CellComponent.GpsPointWithMapCell,
+    GpsPointWithMapCell,
+    { supportsTableView: false },
+  ],
   [CellComponent.HtmlCell, HtmlCell, { supportsTableView: true }],
   [
     CellComponent.InputReferenceCell,
@@ -202,6 +210,8 @@ export const registeredComponents: readonly RegisteredComponent[] = [
     { supportsTableView: false },
   ],
   [CellComponent.JsonCell, JsonCell, { supportsTableView: true }],
+  [CellComponent.JsonPreviewCell, JsonPreviewCell, { supportsTableView: true }],
+  [CellComponent.JsonViewerCell, JsonViewerCell, { supportsTableView: false }],
   [CellComponent.LoadingCell, LoadingCell, { supportsTableView: false }],
   [CellComponent.MappingCell, MappingCell, { supportsTableView: true }],
   [
