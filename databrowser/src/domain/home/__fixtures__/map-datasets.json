@@ -6,15 +6,15 @@
       "closed": false,
       "detail": {
         "de": {
-          "description": "Parkh\u00e4user und Parkpl\u00e4tze in S\u00fcdtirol, im Trentino und in der Schweiz mit Kapazit\u00e4t und aktueller Belegung sowie die Parkanlagen, die mehrere Parkpl\u00e4tze zusammenfassen.",
-          "title": "Parkpl\u00e4tze"
+          "description": "Parkhäuser und Parkplätze in Südtirol, im Trentino und in der Schweiz mit Kapazität und aktueller Belegung sowie die Parkanlagen, die mehrere Parkplätze zusammenfassen.",
+          "title": "Parkplätze"
         },
         "en": {
           "description": "Car parks and parking areas in South Tyrol, Trentino and Switzerland with their capacity and current occupancy, and the parking facilities that group several car parks.",
           "title": "Parking stations"
         },
         "it": {
-          "description": "Parcheggi in Alto Adige, Trentino e Svizzera con capacit\u00e0 e occupazione attuale, e le strutture di parcheggio che raggruppano pi\u00f9 parcheggi.",
+          "description": "Parcheggi in Alto Adige, Trentino e Svizzera con capacità e occupazione attuale, e le strutture di parcheggio che raggruppano più parcheggi.",
           "title": "Parcheggi"
         }
       },
@@ -26,17 +26,39 @@
       "modified": "2026-11-26T23:36:36Z",
       "natures": ["realtime", "static"],
       "owners": [
-        "A22",
-        "Affluences",
-        "DOLOMITES Val Gardena",
-        "Municipality of Bolzano",
-        "Municipality of Merano",
-        "Municipality of Rovereto",
-        "Municipality of Trento",
-        "NOI Techpark",
-        "STA",
-        "SWARCO",
-        "Swiss Federal Railways (SBB)"
+        {
+          "name": "A22"
+        },
+        {
+          "name": "Affluences"
+        },
+        {
+          "name": "DOLOMITES Val Gardena"
+        },
+        {
+          "name": "Municipality of Bolzano"
+        },
+        {
+          "name": "Municipality of Merano"
+        },
+        {
+          "name": "Municipality of Rovereto"
+        },
+        {
+          "name": "Municipality of Trento"
+        },
+        {
+          "name": "NOI Techpark"
+        },
+        {
+          "name": "STA"
+        },
+        {
+          "name": "SWARCO"
+        },
+        {
+          "name": "Swiss Federal Railways (SBB)"
+        }
       ],
       "preview": {
         "layers": ["stations"],
@@ -53,8 +75,8 @@
       "closed": false,
       "detail": {
         "de": {
-          "description": "Fahrpl\u00e4ne und Echtzeitdaten des \u00f6ffentlichen Verkehrs in S\u00fcdtirol (Bus, Zug, Seilbahn) von STA, als GTFS, GTFS-RT, NeTEx italienisches Profil und SIRI.",
-          "title": "\u00d6ffentlicher Verkehr STA"
+          "description": "Fahrpläne und Echtzeitdaten des öffentlichen Verkehrs in Südtirol (Bus, Zug, Seilbahn) von STA, als GTFS, GTFS-RT, NeTEx italienisches Profil und SIRI.",
+          "title": "Öffentlicher Verkehr STA"
         },
         "en": {
           "description": "Timetables and realtime data of public transport in South Tyrol (bus, train, cable car) from STA, as GTFS, GTFS-RT, NeTEx Italian profile and SIRI.",
@@ -72,7 +94,11 @@
       "lifecycle": "supported",
       "modified": "2026-11-26T23:54:52Z",
       "natures": ["realtime", "static"],
-      "owners": ["STA"],
+      "owners": [
+        {
+          "name": "STA"
+        }
+      ],
       "preview": {
         "layers": ["service_links", "shapes", "stop_places", "stops"],
         "maxzoom": 16,

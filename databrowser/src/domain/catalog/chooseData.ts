@@ -7,6 +7,7 @@ import {
   type DatasetOption,
   type DistributionOption,
 } from './datasetOptions';
+import { providerNamesOf } from './providers';
 import { listedStandards } from './viewerLookup';
 
 /** A facet of the choose data view, each a property of the catalog lists. */
@@ -57,7 +58,7 @@ const facetTable = {
   provider: {
     urlKey: 'prv',
     titleKey: 'catalog.choose.facet.provider',
-    valuesOf: (_, option) => option.summary.providers.map(({ name }) => name),
+    valuesOf: (_, option) => providerNamesOf(option.summary.providers),
   },
 } satisfies Record<string, FacetSpec>;
 

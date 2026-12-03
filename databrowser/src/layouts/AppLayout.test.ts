@@ -113,7 +113,6 @@ describe('the site header', () => {
     const header = (await render()).get('header');
     const wordmark = header.get('a[href="/"]');
     expect(wordmark.findAll('span').map((s) => s.text())).toEqual([
-      'Open Data Hub',
       'Data Browser',
     ]);
     expect(header.get(`a[href="${websiteUrl}"] img`).attributes('alt')).toBe(

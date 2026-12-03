@@ -32,7 +32,7 @@ export const summary = (
     nature,
     lifecycle: options.lifecycle ?? 'supported',
     providers: (options.providers ?? []).map((name) => ({
-      name,
+      provider: { name },
       closed: false,
     })),
     closed: false,

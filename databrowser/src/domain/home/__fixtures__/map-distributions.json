@@ -14,8 +14,12 @@
         {
           "closed": false,
           "license": "CC0-1.0",
-          "name": "STA",
-          "technicalProvider": "NOI Techpark"
+          "provider": {
+            "name": "STA"
+          },
+          "technicalProvider": {
+            "name": "NOI Techpark"
+          }
         }
       ],
       "standard": {
@@ -41,8 +45,12 @@
         {
           "closed": false,
           "license": "CC0-1.0",
-          "name": "STA",
-          "technicalProvider": "NOI Techpark"
+          "provider": {
+            "name": "STA"
+          },
+          "technicalProvider": {
+            "name": "NOI Techpark"
+          }
         }
       ],
       "standard": {
@@ -68,66 +76,108 @@
         {
           "closed": false,
           "license": "CC0-1.0",
-          "name": "Municipality of Bolzano",
-          "technicalProvider": "FAMAS"
+          "provider": {
+            "name": "Municipality of Bolzano"
+          },
+          "technicalProvider": {
+            "name": "FAMAS"
+          }
         },
         {
           "closed": false,
           "license": "CC0-1.0",
-          "name": "Municipality of Merano",
-          "technicalProvider": "NOI Techpark"
+          "provider": {
+            "name": "Municipality of Merano"
+          },
+          "technicalProvider": {
+            "name": "NOI Techpark"
+          }
         },
         {
           "closed": false,
           "license": "CC0-1.0",
-          "name": "Municipality of Trento",
-          "technicalProvider": "Fondazione Bruno Kessler"
+          "provider": {
+            "name": "Municipality of Trento"
+          },
+          "technicalProvider": {
+            "name": "Fondazione Bruno Kessler"
+          }
         },
         {
           "closed": false,
           "license": "CC0-1.0",
-          "name": "Municipality of Rovereto",
-          "technicalProvider": "Fondazione Bruno Kessler"
+          "provider": {
+            "name": "Municipality of Rovereto"
+          },
+          "technicalProvider": {
+            "name": "Fondazione Bruno Kessler"
+          }
         },
         {
           "closed": false,
           "license": "CC0-1.0",
-          "name": "A22",
-          "technicalProvider": "NOI Techpark"
+          "provider": {
+            "name": "A22"
+          },
+          "technicalProvider": {
+            "name": "NOI Techpark"
+          }
         },
         {
           "closed": false,
           "license": "CC0-1.0",
-          "name": "STA",
-          "technicalProvider": "NOI Techpark"
+          "provider": {
+            "name": "STA"
+          },
+          "technicalProvider": {
+            "name": "NOI Techpark"
+          }
         },
         {
           "closed": false,
           "license": "CC0-1.0",
-          "name": "DOLOMITES Val Gardena",
-          "technicalProvider": "NOI Techpark"
+          "provider": {
+            "name": "DOLOMITES Val Gardena"
+          },
+          "technicalProvider": {
+            "name": "NOI Techpark"
+          }
         },
         {
           "closed": false,
           "license": "CC-BY-4.0",
-          "name": "Swiss Federal Railways (SBB)",
-          "technicalProvider": "NOI Techpark"
+          "provider": {
+            "name": "Swiss Federal Railways (SBB)"
+          },
+          "technicalProvider": {
+            "name": "NOI Techpark"
+          }
         },
         {
           "closed": false,
           "license": "CC0-1.0",
-          "name": "SWARCO",
-          "technicalProvider": "NOI Techpark"
+          "provider": {
+            "name": "SWARCO"
+          },
+          "technicalProvider": {
+            "name": "NOI Techpark"
+          }
         },
         {
           "closed": false,
-          "name": "Affluences",
-          "technicalProvider": "NOI Techpark"
+          "provider": {
+            "name": "Affluences"
+          },
+          "technicalProvider": {
+            "name": "NOI Techpark"
+          }
         },
         {
           "closed": false,
           "license": "CC0-1.0",
-          "name": "NOI Techpark"
+          "provider": {
+            "name": "NOI Techpark"
+          }
         }
       ],
       "standard": {
@@ -153,55 +203,91 @@
         {
           "closed": false,
           "license": "CC0-1.0",
-          "name": "Municipality of Bolzano",
-          "technicalProvider": "FAMAS"
+          "provider": {
+            "name": "Municipality of Bolzano"
+          },
+          "technicalProvider": {
+            "name": "FAMAS"
+          }
         },
         {
           "closed": false,
           "license": "CC0-1.0",
-          "name": "Municipality of Merano",
-          "technicalProvider": "NOI Techpark"
+          "provider": {
+            "name": "Municipality of Merano"
+          },
+          "technicalProvider": {
+            "name": "NOI Techpark"
+          }
         },
         {
           "closed": false,
           "license": "CC0-1.0",
-          "name": "Municipality of Trento",
-          "technicalProvider": "Fondazione Bruno Kessler"
+          "provider": {
+            "name": "Municipality of Trento"
+          },
+          "technicalProvider": {
+            "name": "Fondazione Bruno Kessler"
+          }
         },
         {
           "closed": false,
           "license": "CC0-1.0",
-          "name": "Municipality of Rovereto",
-          "technicalProvider": "Fondazione Bruno Kessler"
+          "provider": {
+            "name": "Municipality of Rovereto"
+          },
+          "technicalProvider": {
+            "name": "Fondazione Bruno Kessler"
+          }
         },
         {
           "closed": false,
           "license": "CC0-1.0",
-          "name": "STA",
-          "technicalProvider": "NOI Techpark"
+          "provider": {
+            "name": "STA"
+          },
+          "technicalProvider": {
+            "name": "NOI Techpark"
+          }
         },
         {
           "closed": false,
           "license": "CC0-1.0",
-          "name": "DOLOMITES Val Gardena",
-          "technicalProvider": "NOI Techpark"
+          "provider": {
+            "name": "DOLOMITES Val Gardena"
+          },
+          "technicalProvider": {
+            "name": "NOI Techpark"
+          }
         },
         {
           "closed": false,
           "license": "CC-BY-4.0",
-          "name": "Swiss Federal Railways (SBB)",
-          "technicalProvider": "NOI Techpark"
+          "provider": {
+            "name": "Swiss Federal Railways (SBB)"
+          },
+          "technicalProvider": {
+            "name": "NOI Techpark"
+          }
         },
         {
           "closed": false,
           "license": "CC0-1.0",
-          "name": "SWARCO",
-          "technicalProvider": "NOI Techpark"
+          "provider": {
+            "name": "SWARCO"
+          },
+          "technicalProvider": {
+            "name": "NOI Techpark"
+          }
         },
         {
           "closed": false,
-          "name": "Affluences",
-          "technicalProvider": "NOI Techpark"
+          "provider": {
+            "name": "Affluences"
+          },
+          "technicalProvider": {
+            "name": "NOI Techpark"
+          }
         }
       ],
       "standard": {
@@ -227,8 +313,12 @@
         {
           "closed": false,
           "license": "CC0-1.0",
-          "name": "STA",
-          "technicalProvider": "NOI Techpark"
+          "provider": {
+            "name": "STA"
+          },
+          "technicalProvider": {
+            "name": "NOI Techpark"
+          }
         }
       ],
       "standard": {
@@ -254,8 +344,12 @@
         {
           "closed": false,
           "license": "CC0-1.0",
-          "name": "STA",
-          "technicalProvider": "NOI Techpark"
+          "provider": {
+            "name": "STA"
+          },
+          "technicalProvider": {
+            "name": "NOI Techpark"
+          }
         }
       ],
       "standard": {
@@ -281,8 +375,12 @@
         {
           "closed": false,
           "license": "CC0-1.0",
-          "name": "STA",
-          "technicalProvider": "NOI Techpark"
+          "provider": {
+            "name": "STA"
+          },
+          "technicalProvider": {
+            "name": "NOI Techpark"
+          }
         }
       ],
       "standard": {
@@ -308,8 +406,12 @@
         {
           "closed": false,
           "license": "CC0-1.0",
-          "name": "STA",
-          "technicalProvider": "NOI Techpark"
+          "provider": {
+            "name": "STA"
+          },
+          "technicalProvider": {
+            "name": "NOI Techpark"
+          }
         }
       ],
       "standard": {
@@ -335,8 +437,12 @@
         {
           "closed": false,
           "license": "CC0-1.0",
-          "name": "STA",
-          "technicalProvider": "NOI Techpark"
+          "provider": {
+            "name": "STA"
+          },
+          "technicalProvider": {
+            "name": "NOI Techpark"
+          }
         }
       ],
       "standard": {
@@ -362,8 +468,12 @@
         {
           "closed": false,
           "license": "CC0-1.0",
-          "name": "STA",
-          "technicalProvider": "NOI Techpark"
+          "provider": {
+            "name": "STA"
+          },
+          "technicalProvider": {
+            "name": "NOI Techpark"
+          }
         }
       ],
       "standard": {
@@ -389,8 +499,12 @@
         {
           "closed": false,
           "license": "CC0-1.0",
-          "name": "STA",
-          "technicalProvider": "NOI Techpark"
+          "provider": {
+            "name": "STA"
+          },
+          "technicalProvider": {
+            "name": "NOI Techpark"
+          }
         }
       ],
       "standard": {
@@ -414,8 +528,12 @@
         {
           "closed": false,
           "license": "CC0-1.0",
-          "name": "STA",
-          "technicalProvider": "NOI Techpark"
+          "provider": {
+            "name": "STA"
+          },
+          "technicalProvider": {
+            "name": "NOI Techpark"
+          }
         }
       ],
       "standard": {
@@ -440,8 +558,12 @@
         {
           "closed": false,
           "license": "CC0-1.0",
-          "name": "STA",
-          "technicalProvider": "NOI Techpark"
+          "provider": {
+            "name": "STA"
+          },
+          "technicalProvider": {
+            "name": "NOI Techpark"
+          }
         }
       ],
       "standard": {
@@ -467,8 +589,12 @@
         {
           "closed": false,
           "license": "CC0-1.0",
-          "name": "STA",
-          "technicalProvider": "NOI Techpark"
+          "provider": {
+            "name": "STA"
+          },
+          "technicalProvider": {
+            "name": "NOI Techpark"
+          }
         }
       ],
       "standard": {
@@ -494,8 +620,12 @@
         {
           "closed": false,
           "license": "CC0-1.0",
-          "name": "STA",
-          "technicalProvider": "NOI Techpark"
+          "provider": {
+            "name": "STA"
+          },
+          "technicalProvider": {
+            "name": "NOI Techpark"
+          }
         }
       ],
       "standard": {

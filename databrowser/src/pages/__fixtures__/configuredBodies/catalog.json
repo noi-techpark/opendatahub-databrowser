@@ -24,8 +24,12 @@
         {
           "closed": false,
           "license": "CC0-1.0",
-          "name": "LTS",
-          "technicalProvider": "NOI Techpark"
+          "provider": {
+            "name": "LTS"
+          },
+          "technicalProvider": {
+            "name": "NOI Techpark"
+          }
         }
       ],
       "enhancement": {
@@ -56,8 +60,12 @@
         {
           "closed": false,
           "license": "CC0-1.0",
-          "name": "Municipality of Bolzano",
-          "technicalProvider": "FAMAS"
+          "provider": {
+            "name": "Municipality of Bolzano"
+          },
+          "technicalProvider": {
+            "name": "FAMAS"
+          }
         }
       ],
       "enhancement": {
@@ -88,8 +96,12 @@
         {
           "closed": false,
           "license": "CC0-1.0",
-          "name": "Municipality of Bolzano",
-          "technicalProvider": "FAMAS"
+          "provider": {
+            "name": "Municipality of Bolzano"
+          },
+          "technicalProvider": {
+            "name": "FAMAS"
+          }
         }
       ],
       "enhancement": {

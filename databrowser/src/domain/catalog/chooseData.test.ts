@@ -22,7 +22,7 @@ const option = (
     unavailable,
     summary: {
       standard: { name: 'opendatahub-timeseries' },
-      providers: [{ name: provider }],
+      providers: [{ provider: { name: provider }, closed: false }],
     },
   }) as unknown as DistributionOption;
 

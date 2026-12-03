@@ -42,16 +42,16 @@ SPDX-License-Identifier: AGPL-3.0-or-later
                 <dd>
                   <ul>
                     <li
-                      v-for="provider in distribution.providers"
-                      :key="provider.name"
+                      v-for="entry in namedProviders"
+                      :key="entry.provider.name"
                     >
-                      {{ provider.name }}
-                      <template v-if="provider.closed">
+                      {{ entry.provider.name }}
+                      <template v-if="entry.closed">
                         ({{ t('catalog.header.closed')
                         }}<a
-                          v-if="provider.accessRequest"
+                          v-if="entry.accessRequest"
                           class="underline"
-                          :href="provider.accessRequest"
+                          :href="entry.accessRequest"
                           >, {{ t('catalog.header.requestAccess') }}</a
                         >)
                       </template>
@@ -112,6 +112,11 @@ const detail = computed(() =>
 );
 const title = computed(() => detail.value?.title);
 const description = computed(() => detail.value?.description);
+const namedProviders = computed(() =>
+  (distribution.value?.providers ?? []).flatMap((entry) =>
+    entry.provider ? [{ ...entry, provider: entry.provider }] : []
+  )
+);
 const recordCount = computed(
   () => distribution.value?.enhancement?.recordCount
 );

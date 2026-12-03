@@ -16,8 +16,10 @@
       "lifecycle": "supported",
       "providers": [
         {
-          "name": "Discover.swiss",
-          "closed": false
+          "closed": false,
+          "provider": {
+            "name": "Discover.swiss"
+          }
         }
       ],
       "closed": false,
@@ -40,8 +42,10 @@
       "lifecycle": "supported",
       "providers": [
         {
-          "name": "Alperia",
-          "closed": false
+          "closed": false,
+          "provider": {
+            "name": "Alperia"
+          }
         }
       ],
       "closed": false,
@@ -64,8 +68,10 @@
       "lifecycle": "supported",
       "providers": [
         {
-          "name": "Dolomiti Superski",
-          "closed": false
+          "closed": false,
+          "provider": {
+            "name": "Dolomiti Superski"
+          }
         }
       ],
       "closed": false,
@@ -88,8 +94,10 @@
       "lifecycle": "supported",
       "providers": [
         {
-          "name": "A22",
-          "closed": false
+          "closed": false,
+          "provider": {
+            "name": "A22"
+          }
         }
       ],
       "closed": false,
@@ -112,8 +120,10 @@
       "lifecycle": "supported",
       "providers": [
         {
-          "name": "IDM",
-          "closed": true
+          "closed": true,
+          "provider": {
+            "name": "IDM"
+          }
         }
       ],
       "closed": true,
@@ -136,8 +146,10 @@
       "lifecycle": "supported",
       "providers": [
         {
-          "name": "LTS",
-          "closed": false
+          "closed": false,
+          "provider": {
+            "name": "LTS"
+          }
         }
       ],
       "closed": false,
@@ -160,8 +172,10 @@
       "lifecycle": "supported",
       "providers": [
         {
-          "name": "Ecospazio",
-          "closed": false
+          "closed": false,
+          "provider": {
+            "name": "Ecospazio"
+          }
         }
       ],
       "closed": false,
@@ -184,8 +198,10 @@
       "lifecycle": "supported",
       "providers": [
         {
-          "name": "Ecocounter",
-          "closed": false
+          "closed": false,
+          "provider": {
+            "name": "Ecocounter"
+          }
         }
       ],
       "closed": false,
@@ -208,8 +224,10 @@
       "lifecycle": "supported",
       "providers": [
         {
-          "name": "Swiss Federal Railways (SBB)",
-          "closed": false
+          "closed": false,
+          "provider": {
+            "name": "Swiss Federal Railways (SBB)"
+          }
         }
       ],
       "closed": false,
@@ -232,8 +250,10 @@
       "lifecycle": "supported",
       "providers": [
         {
-          "name": "Swiss Federal Office of Energy",
-          "closed": false
+          "closed": false,
+          "provider": {
+            "name": "Swiss Federal Office of Energy"
+          }
         }
       ],
       "closed": false,
@@ -256,8 +276,10 @@
       "lifecycle": "supported",
       "providers": [
         {
-          "name": "AlpsGo",
-          "closed": false
+          "closed": false,
+          "provider": {
+            "name": "AlpsGo"
+          }
         }
       ],
       "closed": false,
@@ -278,8 +300,10 @@
       "lifecycle": "supported",
       "providers": [
         {
-          "name": "Ummadum",
-          "closed": false
+          "closed": false,
+          "provider": {
+            "name": "Ummadum"
+          }
         }
       ],
       "closed": false,
@@ -302,8 +326,10 @@
       "lifecycle": "supported",
       "providers": [
         {
-          "name": "LTS",
-          "closed": false
+          "closed": false,
+          "provider": {
+            "name": "LTS"
+          }
         }
       ],
       "closed": false,
@@ -326,8 +352,10 @@
       "lifecycle": "supported",
       "providers": [
         {
-          "name": "NOI Techpark",
-          "closed": false
+          "closed": false,
+          "provider": {
+            "name": "NOI Techpark"
+          }
         }
       ],
       "closed": false,
@@ -350,8 +378,10 @@
       "lifecycle": "supported",
       "providers": [
         {
-          "name": "LTS",
-          "closed": false
+          "closed": false,
+          "provider": {
+            "name": "LTS"
+          }
         }
       ],
       "closed": false,
@@ -374,8 +404,10 @@
       "lifecycle": "supported",
       "providers": [
         {
-          "name": "LTS",
-          "closed": false
+          "closed": false,
+          "provider": {
+            "name": "LTS"
+          }
         }
       ],
       "closed": false,
@@ -398,8 +430,10 @@
       "lifecycle": "supported",
       "providers": [
         {
-          "name": "Land Tirol",
-          "closed": false
+          "closed": false,
+          "provider": {
+            "name": "Land Tirol"
+          }
         }
       ],
       "closed": false,
@@ -422,8 +456,10 @@
       "lifecycle": "supported",
       "providers": [
         {
-          "name": "LTS",
-          "closed": false
+          "closed": false,
+          "provider": {
+            "name": "LTS"
+          }
         }
       ],
       "closed": false,
@@ -446,8 +482,10 @@
       "lifecycle": "supported",
       "providers": [
         {
-          "name": "Alperia",
-          "closed": false
+          "closed": false,
+          "provider": {
+            "name": "Alperia"
+          }
         }
       ],
       "closed": false,
@@ -470,8 +508,10 @@
       "lifecycle": "supported",
       "providers": [
         {
-          "name": "IDM",
-          "closed": true
+          "closed": true,
+          "provider": {
+            "name": "IDM"
+          }
         }
       ],
       "closed": true,
@@ -494,8 +534,10 @@
       "lifecycle": "supported",
       "providers": [
         {
-          "name": "DRIN",
-          "closed": false
+          "closed": false,
+          "provider": {
+            "name": "DRIN"
+          }
         }
       ],
       "closed": false,
@@ -518,8 +560,10 @@
       "lifecycle": "supported",
       "providers": [
         {
-          "name": "Municipality of Bolzano",
-          "closed": false
+          "closed": false,
+          "provider": {
+            "name": "Municipality of Bolzano"
+          }
         }
       ],
       "closed": false,
@@ -540,8 +584,12 @@
         {
           "closed": false,
           "license": "CC0-1.0",
-          "name": "STA",
-          "technicalProvider": "NOI Techpark"
+          "provider": {
+            "name": "STA"
+          },
+          "technicalProvider": {
+            "name": "NOI Techpark"
+          }
         }
       ],
       "standard": {
@@ -567,8 +615,12 @@
         {
           "closed": false,
           "license": "CC0-1.0",
-          "name": "STA",
-          "technicalProvider": "NOI Techpark"
+          "provider": {
+            "name": "STA"
+          },
+          "technicalProvider": {
+            "name": "NOI Techpark"
+          }
         }
       ],
       "standard": {
@@ -596,8 +648,10 @@
       "lifecycle": "supported",
       "providers": [
         {
-          "name": "STA",
-          "closed": false
+          "closed": false,
+          "provider": {
+            "name": "STA"
+          }
         }
       ],
       "closed": false,
@@ -619,8 +673,10 @@
       "lifecycle": "beta",
       "providers": [
         {
-          "name": "STA",
-          "closed": false
+          "closed": false,
+          "provider": {
+            "name": "STA"
+          }
         }
       ],
       "closed": false,
@@ -643,8 +699,10 @@
       "lifecycle": "supported",
       "providers": [
         {
-          "name": "STA",
-          "closed": false
+          "closed": false,
+          "provider": {
+            "name": "STA"
+          }
         }
       ],
       "closed": false,
@@ -667,8 +725,10 @@
       "lifecycle": "supported",
       "providers": [
         {
-          "name": "Municipality of Bolzano",
-          "closed": true
+          "closed": true,
+          "provider": {
+            "name": "Municipality of Bolzano"
+          }
         }
       ],
       "closed": true,

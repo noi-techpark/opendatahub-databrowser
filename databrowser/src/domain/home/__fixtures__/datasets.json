@@ -6,8 +6,8 @@
       "closed": false,
       "detail": {
         "de": {
-          "description": "Hotels, Pensionen, Bed and Breakfasts, Bauernh\u00f6fe, Campingpl\u00e4tze, Ferienwohnungen, Jugendherbergen und H\u00fctten in S\u00fcdtirol und der Schweiz, mit Zimmern, Ausstattung und Kategorien.",
-          "title": "Unterk\u00fcnfte"
+          "description": "Hotels, Pensionen, Bed and Breakfasts, Bauernhöfe, Campingplätze, Ferienwohnungen, Jugendherbergen und Hütten in Südtirol und der Schweiz, mit Zimmern, Ausstattung und Kategorien.",
+          "title": "Unterkünfte"
         },
         "en": {
           "description": "Hotels, pensions, bed and breakfasts, farmhouses, campsites, apartments, youth hostels and mountain huts in South Tyrol and Switzerland, with their rooms, features and categories.",
@@ -25,7 +25,17 @@
       "lifecycle": "supported",
       "modified": "2026-11-26T23:51:01Z",
       "natures": ["static"],
-      "owners": ["Discover.swiss", "HGV", "LTS"],
+      "owners": [
+        {
+          "name": "Discover.swiss"
+        },
+        {
+          "name": "HGV"
+        },
+        {
+          "name": "LTS"
+        }
+      ],
       "preview": {
         "layers": ["points"],
         "maxzoom": 16,
@@ -41,14 +51,14 @@
       "closed": false,
       "detail": {
         "de": {
-          "title": "Aktivit\u00e4ten"
+          "title": "Aktivitäten"
         },
         "en": {
           "description": "Outdoor and leisure activities such as tours, routes and courses. A curated subset of the activities and points of interest.",
           "title": "Activities"
         },
         "it": {
-          "title": "Attivit\u00e0"
+          "title": "Attività"
         }
       },
       "distributionCount": 1,
@@ -58,7 +68,17 @@
       "lifecycle": "supported",
       "modified": "2026-11-26T22:34:20Z",
       "natures": ["static"],
-      "owners": ["Dolomiti Superski", "IDM", "LTS"],
+      "owners": [
+        {
+          "name": "Dolomiti Superski"
+        },
+        {
+          "name": "IDM"
+        },
+        {
+          "name": "LTS"
+        }
+      ],
       "preview": {
         "layers": ["points"],
         "maxzoom": 16,
@@ -74,16 +94,16 @@
       "closed": true,
       "detail": {
         "de": {
-          "description": "Touristische Aktivit\u00e4ten, Routen und Sehensw\u00fcrdigkeiten in S\u00fcdtirol, im Trentino und in Tirol, etwa Wander- und Radwege, Lifte und Pisten, Museen, Weinkellereien, Gesch\u00e4fte, Haltestellen und Ladepunkte.",
-          "title": "Aktivit\u00e4ten und Sehensw\u00fcrdigkeiten"
+          "description": "Touristische Aktivitäten, Routen und Sehenswürdigkeiten in Südtirol, im Trentino und in Tirol, etwa Wander- und Radwege, Lifte und Pisten, Museen, Weinkellereien, Geschäfte, Haltestellen und Ladepunkte.",
+          "title": "Aktivitäten und Sehenswürdigkeiten"
         },
         "en": {
           "description": "Tourist activities, routes and points of interest in South Tyrol, Trentino and Tyrol, such as hiking and cycling routes, lifts and slopes, museums, wineries, shops, public transport stops and charging points.",
           "title": "Activities and points of interest"
         },
         "it": {
-          "description": "Attivit\u00e0 turistiche, percorsi e punti di interesse in Alto Adige, Trentino e Tirolo, come sentieri, percorsi ciclabili, impianti e piste, musei, cantine, negozi, fermate del trasporto pubblico e punti di ricarica.",
-          "title": "Attivit\u00e0 e punti di interesse"
+          "description": "Attività turistiche, percorsi e punti di interesse in Alto Adige, Trentino e Tirolo, come sentieri, percorsi ciclabili, impianti e piste, musei, cantine, negozi, fermate del trasporto pubblico e punti di ricarica.",
+          "title": "Attività e punti di interesse"
         }
       },
       "distributionCount": 1,
@@ -94,23 +114,57 @@
       "modified": "2026-11-26T01:44:03Z",
       "natures": ["static"],
       "owners": [
-        "Alperia (Neogy)",
-        "Dolomiti Superski",
-        "Driwe",
-        "H2 Suedtirol Alto Adige",
-        "IDM",
-        "LTS",
-        "Land Tirol",
-        "NOI S.P.A.",
-        "Province of Bolzano",
-        "Province of Trento",
-        "Route220",
-        "SIAG",
-        "STA",
-        "Stiftung Architektur S\u00fcdtirol",
-        "Suedtirol Wein",
-        "Swiss Federal Office of Energy",
-        "Various charging operators"
+        {
+          "name": "Alperia (Neogy)"
+        },
+        {
+          "name": "Dolomiti Superski"
+        },
+        {
+          "name": "Driwe"
+        },
+        {
+          "name": "H2 Suedtirol Alto Adige"
+        },
+        {
+          "name": "IDM"
+        },
+        {
+          "name": "LTS"
+        },
+        {
+          "name": "Land Tirol"
+        },
+        {
+          "name": "NOI S.P.A."
+        },
+        {
+          "name": "Province of Bolzano"
+        },
+        {
+          "name": "Province of Trento"
+        },
+        {
+          "name": "Route220"
+        },
+        {
+          "name": "SIAG"
+        },
+        {
+          "name": "STA"
+        },
+        {
+          "name": "Stiftung Architektur Südtirol"
+        },
+        {
+          "name": "Suedtirol Wein"
+        },
+        {
+          "name": "Swiss Federal Office of Energy"
+        },
+        {
+          "name": "Various charging operators"
+        }
       ],
       "preview": {
         "layers": ["points"],
@@ -127,16 +181,16 @@
       "closed": false,
       "detail": {
         "de": {
-          "description": "Luftg\u00fctemessstationen der Umweltagenturen Bozen und Trient und entlang der A22 mit Schadstoffkonzentrationen wie NO2, O3 und PM10.",
-          "title": "Luftqualit\u00e4t"
+          "description": "Luftgütemessstationen der Umweltagenturen Bozen und Trient und entlang der A22 mit Schadstoffkonzentrationen wie NO2, O3 und PM10.",
+          "title": "Luftqualität"
         },
         "en": {
           "description": "Air quality measuring stations of the environmental agencies of Bolzano and Trento and along the A22 motorway, with pollutant concentrations such as NO2, O3 and PM10.",
           "title": "Air quality"
         },
         "it": {
-          "description": "Stazioni di misura della qualit\u00e0 dell'aria delle agenzie per l'ambiente di Bolzano e Trento e lungo l'autostrada A22, con concentrazioni di inquinanti come NO2, O3 e PM10.",
-          "title": "Qualit\u00e0 dell'aria"
+          "description": "Stazioni di misura della qualità dell'aria delle agenzie per l'ambiente di Bolzano e Trento e lungo l'autostrada A22, con concentrazioni di inquinanti come NO2, O3 e PM10.",
+          "title": "Qualità dell'aria"
         }
       },
       "distributionCount": 2,
@@ -147,10 +201,18 @@
       "modified": "2026-11-26T23:36:35Z",
       "natures": ["realtime", "static"],
       "owners": [
-        "A22",
-        "Municipality of Bolzano",
-        "Province of Bolzano",
-        "Province of Trento"
+        {
+          "name": "A22"
+        },
+        {
+          "name": "Municipality of Bolzano"
+        },
+        {
+          "name": "Province of Bolzano"
+        },
+        {
+          "name": "Province of Trento"
+        }
       ],
       "preview": {
         "layers": ["stations"],
@@ -187,7 +249,11 @@
       "lifecycle": "supported",
       "modified": "2026-11-25T23:11:31Z",
       "natures": ["static"],
-      "owners": ["LTS"],
+      "owners": [
+        {
+          "name": "LTS"
+        }
+      ],
       "preview": {
         "layers": ["points"],
         "maxzoom": 16,

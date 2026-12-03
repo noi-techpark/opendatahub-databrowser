@@ -216,11 +216,11 @@ describe('searchDatasetOptions', () => {
       [
         {
           ...distribution('air.a22', 'air', content('Accommodation')),
-          providers: [{ name: 'A22', closed: false }],
+          providers: [{ provider: { name: 'A22' }, closed: false }],
         },
         {
           ...distribution('air.appa', 'air', content('Accommodation')),
-          providers: [{ name: 'APPA Bolzano', closed: false }],
+          providers: [{ provider: { name: 'APPA Bolzano' }, closed: false }],
         },
       ],
       [],

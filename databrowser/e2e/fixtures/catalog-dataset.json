@@ -55,8 +55,12 @@
         {
           "closed": false,
           "license": "CC0-1.0",
-          "name": "A22",
-          "technicalProvider": "NOI Techpark"
+          "provider": {
+            "name": "A22"
+          },
+          "technicalProvider": {
+            "name": "NOI Techpark"
+          }
         }
       ],
       "standard": {
@@ -83,8 +87,12 @@
         {
           "accessRequest": "https://opendatahub.com/contact/",
           "closed": true,
-          "name": "A22",
-          "technicalProvider": "NOI Techpark"
+          "provider": {
+            "name": "A22"
+          },
+          "technicalProvider": {
+            "name": "NOI Techpark"
+          }
         }
       ],
       "standard": {
@@ -109,8 +117,12 @@
       "providers": [
         {
           "closed": false,
-          "name": "Affluences",
-          "technicalProvider": "NOI Techpark"
+          "provider": {
+            "name": "Affluences"
+          },
+          "technicalProvider": {
+            "name": "NOI Techpark"
+          }
         }
       ],
       "standard": {
@@ -135,8 +147,12 @@
       "providers": [
         {
           "closed": false,
-          "name": "Affluences",
-          "technicalProvider": "NOI Techpark"
+          "provider": {
+            "name": "Affluences"
+          },
+          "technicalProvider": {
+            "name": "NOI Techpark"
+          }
         }
       ],
       "standard": {
@@ -162,8 +178,12 @@
         {
           "closed": false,
           "license": "CC0-1.0",
-          "name": "Municipality of Bolzano",
-          "technicalProvider": "FAMAS"
+          "provider": {
+            "name": "Municipality of Bolzano"
+          },
+          "technicalProvider": {
+            "name": "FAMAS"
+          }
         }
       ],
       "standard": {
@@ -189,8 +209,12 @@
         {
           "closed": false,
           "license": "CC0-1.0",
-          "name": "Municipality of Bolzano",
-          "technicalProvider": "FAMAS"
+          "provider": {
+            "name": "Municipality of Bolzano"
+          },
+          "technicalProvider": {
+            "name": "FAMAS"
+          }
         }
       ],
       "standard": {
@@ -216,8 +240,12 @@
         {
           "closed": false,
           "license": "CC0-1.0",
-          "name": "DOLOMITES Val Gardena",
-          "technicalProvider": "NOI Techpark"
+          "provider": {
+            "name": "DOLOMITES Val Gardena"
+          },
+          "technicalProvider": {
+            "name": "NOI Techpark"
+          }
         }
       ],
       "standard": {
@@ -243,8 +271,12 @@
         {
           "closed": false,
           "license": "CC0-1.0",
-          "name": "DOLOMITES Val Gardena",
-          "technicalProvider": "NOI Techpark"
+          "provider": {
+            "name": "DOLOMITES Val Gardena"
+          },
+          "technicalProvider": {
+            "name": "NOI Techpark"
+          }
         }
       ],
       "standard": {
@@ -270,8 +302,12 @@
         {
           "closed": false,
           "license": "CC0-1.0",
-          "name": "Municipality of Merano",
-          "technicalProvider": "NOI Techpark"
+          "provider": {
+            "name": "Municipality of Merano"
+          },
+          "technicalProvider": {
+            "name": "NOI Techpark"
+          }
         }
       ],
       "standard": {
@@ -297,8 +333,12 @@
         {
           "closed": false,
           "license": "CC0-1.0",
-          "name": "Municipality of Merano",
-          "technicalProvider": "NOI Techpark"
+          "provider": {
+            "name": "Municipality of Merano"
+          },
+          "technicalProvider": {
+            "name": "NOI Techpark"
+          }
         }
       ],
       "standard": {
@@ -324,8 +364,12 @@
         {
           "closed": false,
           "license": "CC-BY-4.0",
-          "name": "Swiss Federal Railways (SBB)",
-          "technicalProvider": "NOI Techpark"
+          "provider": {
+            "name": "Swiss Federal Railways (SBB)"
+          },
+          "technicalProvider": {
+            "name": "NOI Techpark"
+          }
         }
       ],
       "standard": {
@@ -351,8 +395,12 @@
         {
           "closed": false,
           "license": "CC-BY-4.0",
-          "name": "Swiss Federal Railways (SBB)",
-          "technicalProvider": "NOI Techpark"
+          "provider": {
+            "name": "Swiss Federal Railways (SBB)"
+          },
+          "technicalProvider": {
+            "name": "NOI Techpark"
+          }
         }
       ],
       "standard": {
@@ -378,8 +426,12 @@
         {
           "closed": false,
           "license": "CC0-1.0",
-          "name": "STA",
-          "technicalProvider": "NOI Techpark"
+          "provider": {
+            "name": "STA"
+          },
+          "technicalProvider": {
+            "name": "NOI Techpark"
+          }
         }
       ],
       "standard": {
@@ -405,8 +457,12 @@
         {
           "closed": false,
           "license": "CC0-1.0",
-          "name": "STA",
-          "technicalProvider": "NOI Techpark"
+          "provider": {
+            "name": "STA"
+          },
+          "technicalProvider": {
+            "name": "NOI Techpark"
+          }
         }
       ],
       "standard": {
@@ -432,8 +488,12 @@
         {
           "closed": false,
           "license": "CC0-1.0",
-          "name": "STA",
-          "technicalProvider": "NOI Techpark"
+          "provider": {
+            "name": "STA"
+          },
+          "technicalProvider": {
+            "name": "NOI Techpark"
+          }
         }
       ],
       "standard": {
@@ -459,8 +519,12 @@
         {
           "closed": false,
           "license": "CC0-1.0",
-          "name": "STA",
-          "technicalProvider": "NOI Techpark"
+          "provider": {
+            "name": "STA"
+          },
+          "technicalProvider": {
+            "name": "NOI Techpark"
+          }
         }
       ],
       "standard": {
@@ -486,8 +550,12 @@
         {
           "closed": false,
           "license": "CC0-1.0",
-          "name": "SWARCO",
-          "technicalProvider": "NOI Techpark"
+          "provider": {
+            "name": "SWARCO"
+          },
+          "technicalProvider": {
+            "name": "NOI Techpark"
+          }
         }
       ],
       "standard": {
@@ -513,8 +581,12 @@
         {
           "closed": false,
           "license": "CC0-1.0",
-          "name": "SWARCO",
-          "technicalProvider": "NOI Techpark"
+          "provider": {
+            "name": "SWARCO"
+          },
+          "technicalProvider": {
+            "name": "NOI Techpark"
+          }
         }
       ],
       "standard": {
@@ -540,14 +612,22 @@
         {
           "closed": false,
           "license": "CC0-1.0",
-          "name": "Municipality of Trento",
-          "technicalProvider": "Fondazione Bruno Kessler"
+          "provider": {
+            "name": "Municipality of Trento"
+          },
+          "technicalProvider": {
+            "name": "Fondazione Bruno Kessler"
+          }
         },
         {
           "closed": false,
           "license": "CC0-1.0",
-          "name": "Municipality of Rovereto",
-          "technicalProvider": "Fondazione Bruno Kessler"
+          "provider": {
+            "name": "Municipality of Rovereto"
+          },
+          "technicalProvider": {
+            "name": "Fondazione Bruno Kessler"
+          }
         }
       ],
       "standard": {
@@ -573,14 +653,22 @@
         {
           "closed": false,
           "license": "CC0-1.0",
-          "name": "Municipality of Trento",
-          "technicalProvider": "Fondazione Bruno Kessler"
+          "provider": {
+            "name": "Municipality of Trento"
+          },
+          "technicalProvider": {
+            "name": "Fondazione Bruno Kessler"
+          }
         },
         {
           "closed": false,
           "license": "CC0-1.0",
-          "name": "Municipality of Rovereto",
-          "technicalProvider": "Fondazione Bruno Kessler"
+          "provider": {
+            "name": "Municipality of Rovereto"
+          },
+          "technicalProvider": {
+            "name": "Fondazione Bruno Kessler"
+          }
         }
       ],
       "standard": {
@@ -601,16 +689,36 @@
   "modified": "2026-12-02T10:42:33Z",
   "natures": ["realtime", "static"],
   "owners": [
-    "A22",
-    "Affluences",
-    "DOLOMITES Val Gardena",
-    "Municipality of Bolzano",
-    "Municipality of Merano",
-    "Municipality of Rovereto",
-    "Municipality of Trento",
-    "STA",
-    "SWARCO",
-    "Swiss Federal Railways (SBB)"
+    {
+      "name": "A22"
+    },
+    {
+      "name": "Affluences"
+    },
+    {
+      "name": "DOLOMITES Val Gardena"
+    },
+    {
+      "name": "Municipality of Bolzano"
+    },
+    {
+      "name": "Municipality of Merano"
+    },
+    {
+      "name": "Municipality of Rovereto"
+    },
+    {
+      "name": "Municipality of Trento"
+    },
+    {
+      "name": "STA"
+    },
+    {
+      "name": "SWARCO"
+    },
+    {
+      "name": "Swiss Federal Railways (SBB)"
+    }
   ],
   "preview": {
     "layers": ["stations"],

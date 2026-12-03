@@ -3,6 +3,7 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
 import { pickLocalized } from '../../../catalog/localized';
+import { providerNamesOf } from '../../../catalog/providers';
 import type {
   CatalogLifecycle,
   DistributionSummary,
@@ -46,7 +47,7 @@ export const seriesSourcesOf = (
       if (summary == null) return [];
       const where = fixedWhereOf(scope.fixed);
       const title = pickLocalized(summary.title, locale) ?? id;
-      const providers = summary.providers.map((p) => p.name).join(', ');
+      const providers = providerNamesOf(summary.providers).join(', ');
       return [
         {
           id,
