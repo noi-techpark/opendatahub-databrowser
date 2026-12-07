@@ -6,7 +6,6 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 
 <template>
   <div
-    ref="root"
     class="flex flex-wrap items-center gap-x-3 gap-y-1"
     data-test="range-picker"
   >
@@ -30,7 +29,6 @@ SPDX-License-Identifier: AGPL-3.0-or-later
       :too-long-label="t('timeseries.range.refused.too-long')"
       data-test="range-field"
       @apply="apply"
-      @cancel="focusFieldOnceClosed"
     />
     <span
       v-if="limit != null"
@@ -54,7 +52,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 <script setup lang="ts">
 import { DateRangePicker } from 'opendatahub-vue-design';
 import type { DateRange, DateRangePreset } from 'opendatahub-vue-design';
-import { computed, onBeforeUnmount, ref } from 'vue';
+import { computed } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { useDesignLabels } from '@/designSystem/designLabels';
 import { useIntlLocale } from '@/designSystem/intlLocale';
@@ -98,35 +96,7 @@ const pickerPresets = computed<DateRangePreset[]>(() =>
 const isPresetId = (id: string): id is RangePresetId =>
   props.presets.some((preset) => preset === id);
 
-const root = ref<HTMLElement>();
-let stopWaiting: (() => void) | undefined;
-
-// The phone sheet's focus scope hands focus back to the calendar day that had
-// it before the scope mounted, and that day goes with the sheet. Remove once
-// the design library's sheet returns focus to its trigger itself.
-const focusFieldOnceClosed = () => {
-  stopWaiting?.();
-  const focusField = () =>
-    root.value
-      ?.querySelector<HTMLElement>('[data-test="range-field"]')
-      ?.focus();
-  const sheet = document.querySelector('[role="dialog"][data-state="open"]');
-  const observer = new MutationObserver(() => {
-    if (sheet?.isConnected) return;
-    stopWaiting?.();
-    focusField();
-  });
-  stopWaiting = () => {
-    observer.disconnect();
-    stopWaiting = undefined;
-  };
-  observer.observe(document.body, { childList: true, subtree: true });
-};
-
-onBeforeUnmount(() => stopWaiting?.());
-
 const apply = ({ range, preset }: { range: DateRange; preset?: string }) => {
-  focusFieldOnceClosed();
   if (preset != null && isPresetId(preset)) {
     emit('update:selection', { kind: 'preset', id: preset });
     return;

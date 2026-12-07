@@ -668,6 +668,7 @@
         "forecast": "{label} (forecast)",
         "detail": "{label} · {detail}",
         "unit": "{name}, in {unit}",
+        "range": "{min} – {max}",
         "label": "Series; press one to hide or show it",
         "filter": "Find a series",
         "none": "No series matches.",

@@ -108,17 +108,19 @@ for (const viewport of [
       await expect(field(page)).toContainText('3 d');
     });
 
-    test('Esc and Cancel close the picker and keep the range', async ({
+    test('Esc and Cancel close the picker, keep the range and leave the focus on the field', async ({
       page,
     }) => {
       await field(page).click();
       await expect(dialog(page)).toBeVisible();
       await page.keyboard.press('Escape');
       await expect(dialog(page)).toBeHidden();
+      await expect(field(page)).toBeFocused();
 
       await field(page).click();
       await dialog(page).getByRole('button', { name: 'Cancel' }).click();
       await expect(dialog(page)).toBeHidden();
+      await expect(field(page)).toBeFocused();
       expect(new URL(page.url()).searchParams.get('t')).toBeNull();
       await expect(field(page)).toContainText('24 h');
     });

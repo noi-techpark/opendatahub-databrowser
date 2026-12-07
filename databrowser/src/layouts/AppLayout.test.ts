@@ -112,7 +112,7 @@ describe('the site header', () => {
   it('names the product as discovery does and leads home and to the Open Data Hub site', async () => {
     const header = (await render()).get('header');
     const wordmark = header.get('a[href="/"]');
-    expect(wordmark.findAll('span').map((s) => s.text())).toEqual([
+    expect(wordmark.findAll('span > span').map((s) => s.text())).toEqual([
       'Data Browser',
     ]);
     expect(header.get(`a[href="${websiteUrl}"] img`).attributes('alt')).toBe(
