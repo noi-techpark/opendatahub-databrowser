@@ -27,7 +27,7 @@
     "sendRequest": "Send a request",
     "requestSubject": "Open Data Hub request",
     "nav": {
-      "collections": "Collections",
+      "datasets": "Datasets",
       "about": "About",
       "howTo": "How To",
       "contact": "Contact"
@@ -704,8 +704,8 @@
   "catalog": {
     "picker": {
       "title": "Choose a collection",
-      "button": "Collections",
-      "search": "Search collections",
+      "button": "Datasets",
+      "search": "Search datasets",
       "collections": "Collections",
       "noResults": "No collection matches the search",
       "loading": "Loading collections",
@@ -715,7 +715,7 @@
       "notSupportedYet": "Not supported yet",
       "openIn": "Open in {tool}",
       "openInCatalog": "Open in the catalog",
-      "placeholder": "Search collections or providers",
+      "placeholder": "Search datasets or providers",
       "nowShowing": "Now showing",
       "recent": "Recent",
       "expandAll": "Expand all",

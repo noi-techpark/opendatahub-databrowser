@@ -103,7 +103,7 @@ describe('the site header', () => {
   it('leads to the collections in discovery and to the databrowser pages', async () => {
     const nav = (await render()).get('header nav');
     expect(linkTexts(nav.element)).toEqual([
-      ['Collections', discoveryUrl],
+      ['Datasets', discoveryUrl],
       ['About', '/about'],
       ['How To', howToUrl],
     ]);
@@ -157,7 +157,7 @@ describe('the site header', () => {
     const menu = await openMenu(await render({ signedIn: true }));
     expect(linkTexts(menu)).toEqual(
       expect.arrayContaining([
-        ['Collections', discoveryUrl],
+        ['Datasets', discoveryUrl],
         ['Console', 'https://console.example.org'],
         ['Send a request', expect.stringMatching(/^mailto:/)],
       ])

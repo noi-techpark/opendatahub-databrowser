@@ -16,7 +16,7 @@ export function useSiteNav() {
   const { t } = useI18n();
   const route = useRoute();
   return computed<NavItem[]>(() => [
-    { label: t('header.nav.collections'), href: discoveryUrl },
+    { label: t('header.nav.datasets'), href: discoveryUrl },
     {
       label: t('header.nav.about'),
       to: '/about',
