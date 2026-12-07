@@ -32,8 +32,8 @@ const asText = (value: string | string[]): string =>
   Array.isArray(value) ? value.join(',') : value;
 
 /**
- * Apply the fixed query of a distribution to the query the user added. The
- * fixed query is what selects the distribution's records, so it always holds.
+ * Apply the fixed query of a dataset to the query the user added. The
+ * fixed query is what selects the dataset's records, so it always holds.
  *
  * A parameter in `combinable` holds a filter expression of the API's own
  * language: a user filter narrows the fixed one with `and(fixed,user)`

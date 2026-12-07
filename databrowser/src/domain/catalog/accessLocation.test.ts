@@ -6,7 +6,7 @@ import { describe, expect, it } from 'vitest';
 import { computeAccessLocation } from './accessLocation';
 
 describe('computeAccessLocation', () => {
-  it('splits path and fixed query of a content distribution', () => {
+  it('splits path and fixed query of a content dataset', () => {
     expect(
       computeAccessLocation(
         'https://tourism.api.opendatahub.com/v1/ODHActivityPoi?tagfilter=museums',
@@ -29,7 +29,7 @@ describe('computeAccessLocation', () => {
     });
   });
 
-  it('keeps the wildcard segment of a timeseries distribution', () => {
+  it('keeps the wildcard segment of a timeseries dataset', () => {
     expect(
       computeAccessLocation(
         'https://mobility.api.opendatahub.com/v2/flat/ParkingStation/*/latest',

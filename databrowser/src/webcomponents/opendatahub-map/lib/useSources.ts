@@ -4,13 +4,13 @@
 
 import { computed, reactive, ref, watch, type Ref } from 'vue';
 import { sharedClient } from './catalog';
-import { datasetColor, datasetLetter } from './color';
+import { collectionColor, collectionLetter } from './color';
 import { localized, localizedTitle } from './i18n';
 import { firstKey } from './properties';
 import type {
+  CollectionDetail,
   DatasetDetail,
-  DistributionDetail,
-  DistributionMeta,
+  DatasetMeta,
   Language,
   Preview,
   Tool,
@@ -25,15 +25,15 @@ export interface RawTiles {
 
 export interface SourceSpec {
   id: string;
-  distributionId?: string;
   datasetId?: string;
+  collectionId?: string;
   preview: Preview;
 }
 
 export interface SourceInputs {
   catalogUrl: Ref<string>;
+  collections: Ref<string[]>;
   datasets: Ref<string[]>;
-  distributions: Ref<string[]>;
   raw: Ref<RawTiles | undefined>;
   language: Ref<Language>;
   report: (id: string | undefined, message: string) => void;
@@ -63,9 +63,9 @@ export function useSources(inputs: SourceInputs) {
   const client = computed(() =>
     inputs.catalogUrl.value ? sharedClient(inputs.catalogUrl.value) : undefined
   );
+  const collections = reactive(new Map<string, CollectionDetail>());
   const datasets = reactive(new Map<string, DatasetDetail>());
-  const distributions = reactive(new Map<string, DistributionDetail>());
-  const meta = reactive(new Map<string, DistributionMeta>());
+  const meta = reactive(new Map<string, DatasetMeta>());
   const errors = reactive(new Map<string, string>());
   const tiling = reactive(new Set<string>());
   const tools = ref<Tool[]>([]);
@@ -76,17 +76,17 @@ export function useSources(inputs: SourceInputs) {
     inputs.report(id, message);
   }
 
-  async function loadDataset(id: string) {
+  async function loadCollection(id: string) {
     const api = client.value;
-    if (!api || datasets.has(id)) return datasets.get(id);
+    if (!api || collections.has(id)) return collections.get(id);
     try {
-      const detail = await api.dataset(id);
-      datasets.set(id, detail);
-      for (const item of detail.distributions)
+      const detail = await api.collection(id);
+      collections.set(id, detail);
+      for (const item of detail.datasets)
         if (!meta.has(item.id))
           meta.set(item.id, {
             id: item.id,
-            datasetId: id,
+            collectionId: id,
             title: item.title,
             standard: item.standard,
             nature: item.nature,
@@ -97,20 +97,20 @@ export function useSources(inputs: SourceInputs) {
     }
   }
 
-  async function loadDistribution(id: string) {
+  async function loadDataset(id: string) {
     const api = client.value;
-    if (!api || distributions.has(id)) return distributions.get(id);
+    if (!api || datasets.has(id)) return datasets.get(id);
     try {
-      const detail = await api.distribution(id);
+      const detail = await api.dataset(id);
       meta.set(id, {
         id,
-        datasetId: detail.datasetId,
+        collectionId: detail.collectionId,
         title: { en: localizedTitle(detail.detail, 'en') ?? id },
         standard: detail.standard,
         nature: detail.nature,
       });
-      await loadDataset(detail.datasetId);
-      distributions.set(id, detail);
+      await loadCollection(detail.collectionId);
+      datasets.set(id, detail);
       return detail;
     } catch (error) {
       fail(id, error);
@@ -120,8 +120,8 @@ export function useSources(inputs: SourceInputs) {
   watch(
     client,
     (api) => {
+      collections.clear();
       datasets.clear();
-      distributions.clear();
       meta.clear();
       errors.clear();
       tools.value = [];
@@ -134,10 +134,10 @@ export function useSources(inputs: SourceInputs) {
   );
 
   watch(
-    [client, inputs.datasets, inputs.distributions],
+    [client, inputs.collections, inputs.datasets],
     () => {
+      inputs.collections.value.forEach((id) => void loadCollection(id));
       inputs.datasets.value.forEach((id) => void loadDataset(id));
-      inputs.distributions.value.forEach((id) => void loadDistribution(id));
     },
     { immediate: true }
   );
@@ -146,59 +146,62 @@ export function useSources(inputs: SourceInputs) {
     const raw = inputs.raw.value;
     if (
       raw &&
-      !inputs.datasets.value.length &&
-      !inputs.distributions.value.length
+      !inputs.collections.value.length &&
+      !inputs.datasets.value.length
     )
       return [{ id: 'tiles', preview: raw }];
-    const wholeDatasets = new Set(inputs.datasets.value);
+    const wholeCollections = new Set(inputs.collections.value);
     const list: SourceSpec[] = [];
-    for (const id of wholeDatasets) {
-      const preview = datasets.get(id)?.preview;
-      if (preview) list.push({ id: `dataset:${id}`, datasetId: id, preview });
+    for (const id of wholeCollections) {
+      const preview = collections.get(id)?.preview;
+      if (preview)
+        list.push({ id: `collection:${id}`, collectionId: id, preview });
     }
-    for (const id of new Set(inputs.distributions.value)) {
-      const detail = distributions.get(id);
+    for (const id of new Set(inputs.datasets.value)) {
+      const detail = datasets.get(id);
       const preview = detail?.enhancement?.preview;
-      if (detail && preview && !wholeDatasets.has(detail.datasetId))
+      if (detail && preview && !wholeCollections.has(detail.collectionId))
         list.push({
           id,
-          distributionId: id,
-          datasetId: detail.datasetId,
+          datasetId: id,
+          collectionId: detail.collectionId,
           preview,
         });
     }
     return list;
   });
 
-  function datasetTitle(datasetId: string | undefined) {
-    if (!datasetId) return undefined;
+  function collectionTitle(collectionId: string | undefined) {
+    if (!collectionId) return undefined;
     return localizedTitle(
-      datasets.get(datasetId)?.detail,
+      collections.get(collectionId)?.detail,
       inputs.language.value
     );
   }
 
-  function distributionTitle(id: string | undefined) {
+  function datasetTitle(id: string | undefined) {
     if (!id) return undefined;
     return localized(meta.get(id)?.title, inputs.language.value) ?? id;
   }
 
   function look(source: SourceSpec) {
-    const owner = source.datasetId ?? source.id;
+    const owner = source.collectionId ?? source.id;
     return {
-      datasetId: owner,
-      color: datasetColor(owner),
-      letter: source.datasetId
-        ? datasetLetter(
-            localizedTitle(datasets.get(source.datasetId)?.detail, 'en') ??
-              source.datasetId
+      collectionId: owner,
+      color: collectionColor(owner),
+      letter: source.collectionId
+        ? collectionLetter(
+            localizedTitle(
+              collections.get(source.collectionId)?.detail,
+              'en'
+            ) ?? source.collectionId
           )
         : '•',
     };
   }
 
-  function distributionFor(source: SourceSpec, key: string | undefined) {
-    const id = firstKey(key) ?? source.distributionId;
+  function datasetFor(source: SourceSpec, key: string | undefined) {
+    const id = firstKey(key) ?? source.datasetId;
     return id ? meta.get(id) : undefined;
   }
 
@@ -208,12 +211,12 @@ export function useSources(inputs: SourceInputs) {
     tiling,
     errors,
     meta,
-    datasets,
+    collections,
     look,
+    collectionTitle,
     datasetTitle,
-    distributionTitle,
-    distributionFor,
+    datasetFor,
+    loadCollection,
     loadDataset,
-    loadDistribution,
   };
 }

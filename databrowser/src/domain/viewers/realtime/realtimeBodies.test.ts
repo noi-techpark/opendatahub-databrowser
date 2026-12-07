@@ -23,7 +23,7 @@ import {
 } from '../../../pages/__fixtures__/catalogPages';
 import {
   http,
-  type RecordedDistribution,
+  type RecordedCatalogDataset,
 } from '../../../pages/__fixtures__/recordedHttp';
 
 // The realtime bodies mounted through the real routes, the catalog recorded
@@ -50,16 +50,16 @@ vi.setConfig({ testTimeout: 20000 });
 const gtfsRt = 'https://gtfs.api.opendatahub.com/v1/realtime/sta-time-tables';
 const siri = 'https://siri.api.opendatahub.com/v1/rest';
 
-const distribution = (
+const catalogDataset = (
   id: string,
   name: string,
   entity: string,
   mediaType: string,
   accessURL: string
-): RecordedDistribution =>
+): RecordedCatalogDataset =>
   ({
     id: `sta-public-transport.${id}`,
-    datasetId: 'sta-public-transport',
+    collectionId: 'sta-public-transport',
     detail: { en: { title: id } },
     hasLanguage: ['en'],
     standard: { name, entity, version: '2.0' },
@@ -68,40 +68,46 @@ const distribution = (
     lifecycle: 'supported',
     accessURL,
     providers: [],
-  }) as RecordedDistribution;
+  }) as RecordedCatalogDataset;
 
-const distributions = [
-  distribution(
+const catalogDatasets = [
+  catalogDataset(
     'vehicles',
     'gtfs-rt',
     'VehiclePosition',
     'application/json',
     `${gtfsRt}/vehicle-positions`
   ),
-  distribution(
+  catalogDataset(
     'trips',
     'gtfs-rt',
     'TripUpdate',
     'application/json',
     `${gtfsRt}/trip-updates`
   ),
-  distribution(
+  catalogDataset(
     'trips-pb',
     'gtfs-rt',
     'TripUpdate',
     'application/x-protobuf',
     `${gtfsRt}/trip-updates`
   ),
-  distribution(
+  catalogDataset(
     'alerts',
     'gtfs-rt',
     'Alert',
     'application/json',
     `${gtfsRt}/service-alerts`
   ),
-  distribution('siri-vm', 'siri', 'VM', 'application/xml', `${siri}/vm`),
-  distribution('siri-et', 'siri', 'ET', 'application/xml', `${siri}/et`),
-  distribution('siri-sx-json', 'siri', 'SX', 'application/json', `${siri}/sx`),
+  catalogDataset('siri-vm', 'siri', 'VM', 'application/xml', `${siri}/vm`),
+  catalogDataset('siri-et', 'siri', 'ET', 'application/xml', `${siri}/et`),
+  catalogDataset(
+    'siri-sx-json',
+    'siri',
+    'SX',
+    'application/json',
+    `${siri}/sx`
+  ),
 ];
 
 const recorded = (name: string) =>
@@ -130,7 +136,7 @@ const feed = vi.fn(async (url: string, init: RequestInit) => {
 });
 
 const open = (id: string, path = '') =>
-  openPage(`/catalog/distributions/sta-public-transport.${id}${path}`);
+  openPage(`/catalog/datasets/sta-public-transport.${id}${path}`);
 
 const rows = (w: Awaited<ReturnType<typeof openPage>>) => w.findAll('tbody tr');
 
@@ -140,8 +146,8 @@ beforeEach(() => {
   vi.useFakeTimers({ toFake: ['Date'] });
   vi.setSystemTime(Date.UTC(2026, 10, 27, 9, 35));
   http.reset();
-  http.distributions = [...http.distributions, ...distributions];
-  http.answers['/v1/datasets/sta-public-transport'] = {
+  http.catalogDatasets = [...http.catalogDatasets, ...catalogDatasets];
+  http.answers['/v1/collections/sta-public-transport'] = {
     id: 'sta-public-transport',
     detail: { en: { title: 'STA public transport' } },
     hasLanguage: ['en'],
@@ -203,7 +209,7 @@ describe('the GTFS-RT body', () => {
     await settle(() => rows(w).length > 0);
     const links = w.findAll('tbody tr [data-test="dataset-detail-link"]');
     expect(links[0].attributes('href')).toBe(
-      '/catalog/distributions/sta-public-transport.vehicles/records/2110'
+      '/catalog/datasets/sta-public-transport.vehicles/records/2110'
     );
   });
 
@@ -362,7 +368,7 @@ describe('the GTFS-RT body', () => {
     const w = await open('trips', `/records/${encodeURIComponent(tripId)}`);
     await settle(() => w.find('[data-test="table-view-link"]').exists());
     expect(w.find('[data-test="table-view-link"]').attributes('href')).toBe(
-      '/catalog/distributions/sta-public-transport.trips'
+      '/catalog/datasets/sta-public-transport.trips'
     );
   });
 

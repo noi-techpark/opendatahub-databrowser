@@ -57,12 +57,12 @@ export const seriesInfo = (
 // Only numbers and text are drawn; a JSON series is drawn by its leaves
 export const toPlaced = (
   info: SeriesInfo,
-  distribution: string
+  catalogDataset: string
 ): PlacedSeries | undefined =>
   info.kind === 'number' || info.kind === 'string'
     ? {
-        key: chartKey(distribution, info.ref),
-        distribution,
+        key: chartKey(catalogDataset, info.ref),
+        catalogDataset,
         kind: info.kind,
         unit: info.unit,
       }
@@ -89,7 +89,7 @@ export const periodParts = (
 export type ReadStation = (scode: string) => Promise<SeriesSummary[]>;
 
 // The drawable series among keys, in their order, each as a series of the
-// distribution that holds its station; a station no distribution holds is
+// dataset that holds its station; a station no dataset holds is
 // left out. A key whose series is not in `known` is looked up in the latest
 // values of its station, read once per station
 export const placedSeriesOf = async (
@@ -109,13 +109,13 @@ export const placedSeriesOf = async (
   const read = await Promise.all([...missing].map(readStation));
   for (const summary of read.flat()) summaries.set(summary.key, summary);
   return refs.flatMap((ref) => {
-    const distribution = holderOf(ref.scode);
+    const catalogDataset = holderOf(ref.scode);
     const placed =
-      distribution == null
+      catalogDataset == null
         ? undefined
         : toPlaced(
             seriesInfo(ref, summaries.get(seriesKey(baseRef(ref)))),
-            distribution
+            catalogDataset
           );
     return placed == null ? [] : [placed];
   });

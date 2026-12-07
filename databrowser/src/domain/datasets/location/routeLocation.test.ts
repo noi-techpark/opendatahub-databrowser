@@ -4,15 +4,15 @@
 
 import { describe, expect, it } from 'vitest';
 import { RouteLocationNormalizedLoaded } from 'vue-router';
-import { DistributionTarget } from '../../catalog/distributionRoute';
+import { CatalogDatasetTarget } from '../../catalog/catalogDatasetRoute';
 import { computeRouteLocation } from './routeLocation';
 
 const route = (
   value: Partial<RouteLocationNormalizedLoaded>
 ): RouteLocationNormalizedLoaded => value as RouteLocationNormalizedLoaded;
 
-const museums: DistributionTarget = {
-  distributionId: 'museums.pois',
+const museums: CatalogDatasetTarget = {
+  catalogDatasetId: 'museums.pois',
   domain: 'tourism',
   pathSegments: ['v1', 'ODHActivityPoi'],
   query: { tagfilter: 'museums' },
@@ -23,8 +23,8 @@ describe('computeRouteLocation', () => {
     expect(
       computeRouteLocation(
         route({
-          name: 'CatalogDistributionPage',
-          params: { distributionId: 'museums.pois' },
+          name: 'CatalogDatasetPage',
+          params: { catalogDatasetId: 'museums.pois' },
           query: { pagenumber: '2', language: 'de' },
         }),
         museums
@@ -36,7 +36,7 @@ describe('computeRouteLocation', () => {
       routeQuery: {
         pagenumber: '2',
         language: 'de',
-        distributionId: 'museums.pois',
+        catalogDatasetId: 'museums.pois',
       },
       routeId: undefined,
       routeFixedQuery: { tagfilter: 'museums' },
@@ -48,7 +48,7 @@ describe('computeRouteLocation', () => {
       computeRouteLocation(
         route({
           name: 'CatalogRecordPage',
-          params: { distributionId: 'museums.pois', recordId: 'abc' },
+          params: { catalogDatasetId: 'museums.pois', recordId: 'abc' },
           query: {},
         }),
         museums
@@ -65,11 +65,11 @@ describe('computeRouteLocation', () => {
       computeRouteLocation(
         route({
           name: 'CatalogRecordPage',
-          params: { distributionId: 'p.latest', recordId: '102' },
+          params: { catalogDatasetId: 'p.latest', recordId: '102' },
           query: {},
         }),
         {
-          distributionId: 'p.latest',
+          catalogDatasetId: 'p.latest',
           domain: 'mobility',
           pathSegments: ['v2', 'flat', 'ParkingStation', '*', 'latest'],
           query: {},
@@ -82,8 +82,8 @@ describe('computeRouteLocation', () => {
     expect(
       computeRouteLocation(
         route({
-          name: 'CatalogDistributionPage',
-          params: { distributionId: 'museums.pois' },
+          name: 'CatalogDatasetPage',
+          params: { catalogDatasetId: 'museums.pois' },
           query: {},
         })
       )

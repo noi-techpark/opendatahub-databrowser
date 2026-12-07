@@ -115,7 +115,7 @@ const { datasetDomain } = storeToRefs(useDatasetBaseInfoStore());
 const csvExport = computed(
   () => adapterForDomain(datasetDomain.value)?.csvExport === true
 );
-const { distribution } = storeToRefs(useCatalogContextStore());
+const { catalogDataset } = storeToRefs(useCatalogContextStore());
 
 const { startDownload } = useDownloadStore();
 
@@ -123,7 +123,7 @@ const download = () => {
   const downloadUrl = new URL(props.exportUrl);
 
   const filename =
-    pickLocalized(distribution.value?.detail, 'en')?.title || 'download';
+    pickLocalized(catalogDataset.value?.detail, 'en')?.title || 'download';
 
   // Start download based on selected formats
   // It is possible to download both formats at the same time

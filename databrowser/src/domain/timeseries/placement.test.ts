@@ -18,13 +18,13 @@ import {
 
 const num = (key: string, unit: string): PlacedSeries => ({
   key,
-  distribution: 'parking-stations.sbb.timeseries',
+  catalogDataset: 'parking-stations.sbb.timeseries',
   kind: 'number',
   unit,
 });
 const text = (key: string): PlacedSeries => ({
   key,
-  distribution: 'parking-stations.sbb.timeseries',
+  catalogDataset: 'parking-stations.sbb.timeseries',
   kind: 'string',
   unit: '',
 });

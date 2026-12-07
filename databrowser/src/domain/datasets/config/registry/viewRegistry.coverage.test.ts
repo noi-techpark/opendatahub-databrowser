@@ -8,7 +8,7 @@ import { describe, expect, it } from 'vitest';
 import { DatasetConfig } from '../types';
 import { ViewRegistry } from './types';
 import {
-  CoverageDistribution,
+  CoverageCatalogDataset,
   checkRegistryCoverage,
 } from './viewRegistryCoverage';
 import { acknowledgedGaps, viewRegistry } from './viewRegistry';
@@ -19,11 +19,11 @@ import { configuredStandards } from '../../../viewers/registry';
 // catalog (npm run catalog:check)
 const snapshotPath =
   process.env.CATALOG_SNAPSHOT ??
-  resolve(__dirname, '__fixtures__/catalog-distributions.json');
+  resolve(__dirname, '__fixtures__/catalog-datasets.json');
 
 const catalog = (
   JSON.parse(readFileSync(snapshotPath, 'utf8')) as {
-    items: CoverageDistribution[];
+    items: CoverageCatalogDataset[];
   }
 ).items;
 
@@ -36,14 +36,14 @@ describe('view registry against the catalog', () => {
     catalog
   );
 
-  it('reads a catalog snapshot with distributions of the claimed standards', () => {
+  it('reads a catalog snapshot with datasets of the claimed standards', () => {
     const claimed = catalog.filter(({ standard }) =>
       configuredStandards.includes(standard.name)
     );
     expect(claimed.length).toBeGreaterThan(0);
   });
 
-  it('has a view for every distribution, or an acknowledged gap', () => {
+  it('has a view for every dataset, or an acknowledged gap', () => {
     expect(problems.uncovered).toEqual([]);
   });
 
@@ -51,7 +51,7 @@ describe('view registry against the catalog', () => {
     expect(problems.staleGaps).toEqual([]);
   });
 
-  it('overrides only distributions that exist in the catalog', () => {
+  it('overrides only datasets that exist in the catalog', () => {
     expect(problems.deadOverrides).toEqual([]);
   });
 
@@ -72,10 +72,10 @@ describe('view registry against the catalog', () => {
     expect(mismatches).toEqual([]);
   });
 
-  it('reports entries that match no catalog distribution', () => {
+  it('reports entries that match no catalog dataset', () => {
     if (problems.deadKeys.length > 0) {
       console.warn(
-        `${problems.deadKeys.length} registry entries match no catalog distribution (still served by legacy path routes):\n${problems.deadKeys.join('\n')}`
+        `${problems.deadKeys.length} registry entries match no catalog dataset (still served by legacy path routes):\n${problems.deadKeys.join('\n')}`
       );
     }
     expect(Array.isArray(problems.deadKeys)).toBe(true);
@@ -86,38 +86,38 @@ describe('checkRegistryCoverage', () => {
   const config = {} as DatasetConfig;
   const claimed = ['opendatahub-content'];
   const registry: ViewRegistry = {
-    distributions: {},
+    catalogDatasets: {},
     keys: { 'opendatahub-content/v1/Known': config },
     wildcards: {},
   };
 
-  const distribution = (
+  const catalogDataset = (
     id: string,
     entity: string,
     lifecycle = 'supported'
-  ): CoverageDistribution => ({
+  ): CoverageCatalogDataset => ({
     id,
     lifecycle,
     nature: 'static',
     standard: { name: 'opendatahub-content', version: 'v1', entity },
   });
 
-  it('fails for a distribution without a view', () => {
+  it('fails for a dataset without a view', () => {
     const problems = checkRegistryCoverage(registry, claimed, {}, [
-      distribution('a.known', 'Known'),
-      distribution('a.missing', 'Missing'),
+      catalogDataset('a.known', 'Known'),
+      catalogDataset('a.missing', 'Missing'),
     ]);
     expect(problems.uncovered).toEqual([
       'a.missing: opendatahub-content/v1/Missing/static',
     ]);
   });
 
-  it('accepts a distribution listed as an acknowledged gap', () => {
+  it('accepts a dataset listed as an acknowledged gap', () => {
     const problems = checkRegistryCoverage(
       registry,
       claimed,
       { 'opendatahub-content/v1/Missing/static': 'no view yet' },
-      [distribution('a.missing', 'Missing')]
+      [catalogDataset('a.missing', 'Missing')]
     );
     expect(problems.uncovered).toEqual([]);
     expect(problems.staleGaps).toEqual([]);
@@ -128,14 +128,14 @@ describe('checkRegistryCoverage', () => {
       registry,
       claimed,
       { 'opendatahub-content/v1/Known/static': 'covered meanwhile' },
-      [distribution('a.known', 'Known')]
+      [catalogDataset('a.known', 'Known')]
     );
     expect(problems.staleGaps).toEqual(['opendatahub-content/v1/Known/static']);
   });
 
-  it('ignores retired distributions and other standards', () => {
+  it('ignores retired datasets and other standards', () => {
     const problems = checkRegistryCoverage(registry, claimed, {}, [
-      distribution('a.old', 'Missing', 'retired'),
+      catalogDataset('a.old', 'Missing', 'retired'),
       {
         id: 'b.gtfs',
         lifecycle: 'supported',
@@ -146,12 +146,12 @@ describe('checkRegistryCoverage', () => {
     expect(problems.uncovered).toEqual([]);
   });
 
-  it('fails for an override that names an unknown distribution', () => {
+  it('fails for an override that names an unknown dataset', () => {
     const problems = checkRegistryCoverage(
-      { ...registry, distributions: { 'gone.pois': config } },
+      { ...registry, catalogDatasets: { 'gone.pois': config } },
       claimed,
       {},
-      [distribution('a.known', 'Known')]
+      [catalogDataset('a.known', 'Known')]
     );
     expect(problems.deadOverrides).toEqual(['gone.pois']);
   });
@@ -195,9 +195,9 @@ describe('checkRegistryCoverage', () => {
     ]);
   });
 
-  it('reports entries no distribution uses as dead keys', () => {
+  it('reports entries no dataset uses as dead keys', () => {
     const problems = checkRegistryCoverage(registry, claimed, {}, [
-      distribution('a.other', 'Other'),
+      catalogDataset('a.other', 'Other'),
     ]);
     expect(problems.deadKeys).toEqual(['opendatahub-content/v1/Known']);
   });

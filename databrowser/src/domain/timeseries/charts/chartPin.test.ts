@@ -19,9 +19,9 @@ const info = (leaf?: string) =>
   });
 
 describe('pinSeries', () => {
-  it('addresses a series by distribution, station type, station, data type and period', () => {
+  it('addresses a series by dataset, station type, station, data type and period', () => {
     expect(pinSeries(info(), 'parking-stations.sbb.timeseries')).toEqual({
-      distribution: 'parking-stations.sbb.timeseries',
+      dataset: 'parking-stations.sbb.timeseries',
       stationType: 'ParkingStation',
       station: '105',
       dataType: 'occupied',
@@ -29,7 +29,7 @@ describe('pinSeries', () => {
     });
   });
 
-  it('leaves out a series without a distribution and a leaf of a JSON series', () => {
+  it('leaves out a series without a dataset and a leaf of a JSON series', () => {
     expect(pinSeries(info(), undefined)).toBeUndefined();
     expect(pinSeries(info('plugs.1'), 'a.b')).toBeUndefined();
   });

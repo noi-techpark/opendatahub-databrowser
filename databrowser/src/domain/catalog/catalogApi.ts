@@ -10,10 +10,10 @@ import {
   CatalogPage,
   CatalogTool,
   DataService,
-  Dataset,
-  DatasetSummary,
-  Distribution,
-  DistributionSummary,
+  Collection,
+  CollectionSummary,
+  CatalogDataset,
+  CatalogDatasetSummary,
 } from './types';
 
 // The catalog is public, reads are anonymous and carry no credentials
@@ -77,8 +77,8 @@ const getAllPages = async <T>(
   return items;
 };
 
-export const fetchDistribution = (id: string) =>
-  catalogGet<Distribution>(`/distributions/${encodeURIComponent(id)}`);
+export const fetchCatalogDataset = (id: string) =>
+  catalogGet<CatalogDataset>(`/datasets/${encodeURIComponent(id)}`);
 
 export const fetchDataService = (id: string) =>
   catalogGet<DataService>(`/data-services/${encodeURIComponent(id)}`);
@@ -86,43 +86,43 @@ export const fetchDataService = (id: string) =>
 export const fetchTools = async () =>
   (await catalogGet<{ items: CatalogTool[] }>('/tools')).items;
 
-export const fetchDistributionSummaries = (params: QueryParams = {}) =>
-  getAllPages<DistributionSummary>('/distributions', {
+export const fetchCatalogDatasetSummaries = (params: QueryParams = {}) =>
+  getAllPages<CatalogDatasetSummary>('/datasets', {
     standard: [...listedStandards()],
     lifecycle: listedLifecycles,
     ...params,
   });
 
-export const fetchAllDistributionSummaries = () =>
-  getAllPages<DistributionSummary>('/distributions', {
+export const fetchAllCatalogDatasetSummaries = () =>
+  getAllPages<CatalogDatasetSummary>('/datasets', {
     lifecycle: listedLifecycles,
   });
 
-export const fetchAllDatasetSummaries = () =>
-  getAllPages<DatasetSummary>('/datasets', {});
+export const fetchAllCollectionSummaries = () =>
+  getAllPages<CollectionSummary>('/collections', {});
 
-export const fetchDatasetSummaries = () =>
-  getAllPages<DatasetSummary>('/datasets', {
+export const fetchCollectionSummaries = () =>
+  getAllPages<CollectionSummary>('/collections', {
     standard: [...listedStandards()],
   });
 
-export const fetchDataset = (id: string) =>
-  catalogGet<Dataset>(`/datasets/${encodeURIComponent(id)}`);
+export const fetchCollection = (id: string) =>
+  catalogGet<Collection>(`/collections/${encodeURIComponent(id)}`);
 
-let distributionSummaries: Promise<DistributionSummary[]> | undefined;
+let catalogDatasetSummaries: Promise<CatalogDatasetSummary[]> | undefined;
 
 // One shared request for the whole list: the selector, the legacy route
 // lookup and the view migration all read it
-export const loadDistributionSummaries = () => {
-  distributionSummaries ??= fetchDistributionSummaries().catch((err) => {
-    distributionSummaries = undefined;
+export const loadCatalogDatasetSummaries = () => {
+  catalogDatasetSummaries ??= fetchCatalogDatasetSummaries().catch((err) => {
+    catalogDatasetSummaries = undefined;
     throw err;
   });
-  return distributionSummaries;
+  return catalogDatasetSummaries;
 };
 
-export const catalogDatasetUrl = (datasetId: string): string =>
-  `${discoveryUrl}/datasets/${encodeURIComponent(datasetId)}`;
+export const catalogCollectionUrl = (collectionId: string): string =>
+  `${discoveryUrl}/collections/${encodeURIComponent(collectionId)}`;
 
-export const catalogDistributionUrl = (distributionId: string): string =>
-  `${discoveryUrl}/distributions/${encodeURIComponent(distributionId)}`;
+export const catalogDatasetUrl = (catalogDatasetId: string): string =>
+  `${discoveryUrl}/datasets/${encodeURIComponent(catalogDatasetId)}`;

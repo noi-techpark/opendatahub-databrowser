@@ -4,7 +4,7 @@ SPDX-FileCopyrightText: NOI Techpark <digital@noi.bz.it>
 SPDX-License-Identifier: AGPL-3.0-or-later
 -->
 
-<!-- The body the viewer of the current distribution renders on a page; the
+<!-- The body the viewer of the current dataset renders on a page; the
 page puts it in its layout -->
 <template>
   <component :is="body" v-if="body != null" v-bind="bodyProps" />

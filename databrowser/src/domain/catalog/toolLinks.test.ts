@@ -3,7 +3,7 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
 import { describe, expect, it } from 'vitest';
-import { fillToolUrl, toolsForDistribution } from './toolLinks';
+import { fillToolUrl, toolsForCatalogDataset } from './toolLinks';
 import { CatalogTool } from './types';
 
 const tool = (
@@ -13,46 +13,46 @@ const tool = (
 ): CatalogTool => ({
   id,
   detail: { en: { title: id } },
-  urlTemplate: 'https://example.org/{distributionId}',
+  urlTemplate: 'https://example.org/{datasetId}',
   appliesTo: { standards, natures },
 });
 
-describe('toolsForDistribution', () => {
+describe('toolsForCatalogDataset', () => {
   const tools = [
     tool('databrowser', ['opendatahub-content']),
     tool('map', ['opendatahub-content'], ['static']),
     tool('realtime-only', ['opendatahub-content'], ['realtime']),
     tool('gtfs-viewer', ['gtfs']),
   ];
-  const distribution = {
+  const catalogDataset = {
     standard: { name: 'opendatahub-content' },
     nature: 'static' as const,
   };
 
   it('matches standard and nature, an empty nature list matches all', () => {
     expect(
-      toolsForDistribution(tools, distribution).map(({ id }) => id)
+      toolsForCatalogDataset(tools, catalogDataset).map(({ id }) => id)
     ).toEqual(['databrowser', 'map']);
   });
 
   it('treats an empty standards list as any standard, as the catalog contract does', () => {
     const anyStandard = [tool('everything', []), tool('gtfs-only', ['gtfs'])];
     expect(
-      toolsForDistribution(anyStandard, distribution).map(({ id }) => id)
+      toolsForCatalogDataset(anyStandard, catalogDataset).map(({ id }) => id)
     ).toEqual(['everything']);
   });
 
-  it('treats empty standards and natures together as any distribution', () => {
+  it('treats empty standards and natures together as any dataset', () => {
     const open = tool('open', [], []);
     expect(
-      toolsForDistribution([open], {
+      toolsForCatalogDataset([open], {
         standard: { name: 'netex' },
         nature: 'realtime',
       })
     ).toEqual([open]);
   });
 
-  it('matches entities exactly, and a distribution without one fails a non-empty list', () => {
+  it('matches entities exactly, and a dataset without one fails a non-empty list', () => {
     const stations: CatalogTool = {
       ...tool('analytics', ['opendatahub-timeseries']),
       appliesTo: {
@@ -66,7 +66,9 @@ describe('toolsForDistribution', () => {
       nature: 'static' as const,
     });
     const matched = (entity?: string) =>
-      toolsForDistribution([stations], timeseries(entity)).map(({ id }) => id);
+      toolsForCatalogDataset([stations], timeseries(entity)).map(
+        ({ id }) => id
+      );
     expect(matched('ParkingStation')).toEqual(['analytics']);
     expect(matched('parkingstation')).toEqual([]);
     expect(matched('Bicycle')).toEqual([]);
@@ -77,7 +79,7 @@ describe('toolsForDistribution', () => {
     const open = tool('open', []);
     const empty = { ...open, appliesTo: { ...open.appliesTo, entities: [] } };
     expect(
-      toolsForDistribution([open, empty], {
+      toolsForCatalogDataset([open, empty], {
         standard: { name: 'opendatahub-timeseries', entity: 'Bicycle' },
         nature: 'static',
       })
@@ -86,7 +88,7 @@ describe('toolsForDistribution', () => {
 
   it('leaves out the excluded tool', () => {
     expect(
-      toolsForDistribution(tools, distribution, 'databrowser').map(
+      toolsForCatalogDataset(tools, catalogDataset, 'databrowser').map(
         ({ id }) => id
       )
     ).toEqual(['map']);
@@ -94,9 +96,9 @@ describe('toolsForDistribution', () => {
 });
 
 describe('fillToolUrl', () => {
-  const distribution = {
+  const catalogDataset = {
     id: 'museums.pois',
-    datasetId: 'museums',
+    collectionId: 'museums',
     accessURL:
       'https://tourism.api.opendatahub.com/v1/ODHActivityPoi?tagfilter=museums',
   };
@@ -104,8 +106,8 @@ describe('fillToolUrl', () => {
   it('encodes values and keeps the access path readable', () => {
     expect(
       fillToolUrl(
-        'https://t.example/{datasetId}/{distributionId}?u={accessURL}&p={accessPath}',
-        distribution
+        'https://t.example/{collectionId}/{datasetId}?u={accessURL}&p={accessPath}',
+        catalogDataset
       )
     ).toBe(
       'https://t.example/museums/museums.pois?u=https%3A%2F%2Ftourism.api.opendatahub.com%2Fv1%2FODHActivityPoi%3Ftagfilter%3Dmuseums&p=v1/ODHActivityPoi?tagfilter=museums'
@@ -115,8 +117,8 @@ describe('fillToolUrl', () => {
   it('fills the record id URL-encoded', () => {
     expect(
       fillToolUrl(
-        'https://t.example/{distributionId}/{recordId}',
-        distribution,
+        'https://t.example/{datasetId}/{recordId}',
+        catalogDataset,
         'a/b c'
       )
     ).toBe('https://t.example/museums.pois/a%2Fb%20c');

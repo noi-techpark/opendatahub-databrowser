@@ -38,31 +38,35 @@ const router = useRouter();
 const route = useRoute();
 
 const { isTableView } = storeToRefs(useDatasetViewStore());
-const { dataset, distribution } = storeToRefs(useCatalogContextStore());
+const { collection, catalogDataset } = storeToRefs(useCatalogContextStore());
 const { description } = storeToRefs(useDatasetBaseInfoStore());
 const language = useUserSettings().getUserSettingRef(
   'preferredDatasetLanguage'
 );
 
-// The titles the header shows, dataset and distribution side by side, so the
-// distributions of one dataset pin under different names; a legacy route
-// without a catalog distribution has neither title
+// The titles the header shows, collection and dataset side by side, so the
+// datasets of one collection pin under different names; a legacy route
+// without a catalog dataset has neither title
 const label = computed(() => {
-  const datasetTitle = pickLocalized(
-    dataset.value?.detail,
+  const collectionTitle = pickLocalized(
+    collection.value?.detail,
     language.value
   )?.title;
-  const distributionTitle = pickLocalized(
-    distribution.value?.detail,
+  const catalogDatasetTitle = pickLocalized(
+    catalogDataset.value?.detail,
     language.value
   )?.title;
-  if (datasetTitle && distributionTitle && datasetTitle !== distributionTitle)
-    return `${datasetTitle} – ${distributionTitle}`;
+  if (
+    collectionTitle &&
+    catalogDatasetTitle &&
+    collectionTitle !== catalogDatasetTitle
+  )
+    return `${collectionTitle} – ${catalogDatasetTitle}`;
   return (
-    datasetTitle ??
-    distributionTitle ??
+    collectionTitle ??
+    catalogDatasetTitle ??
     description.value?.title ??
-    distribution.value?.id ??
+    catalogDataset.value?.id ??
     (route.path.split('/').filter(Boolean).pop() || t('datasets.header.pin'))
   );
 });

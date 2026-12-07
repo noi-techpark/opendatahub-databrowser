@@ -4,122 +4,122 @@
     "status": 200,
     "contentType": "application/json"
   },
-  "http://catalog.test/v1/datasets?pagenumber=1&pagesize=200": {
+  "http://catalog.test/v1/collections?pagenumber=1&pagesize=200": {
     "file": "479b33a31c65ee68.bin",
     "status": 200,
     "contentType": "application/json"
   },
-  "http://catalog.test/v1/datasets/activities": {
+  "http://catalog.test/v1/collections/activities": {
     "file": "75c23db48afc648f.bin",
     "status": 200,
     "contentType": "application/json"
   },
-  "http://catalog.test/v1/datasets/accommodation": {
+  "http://catalog.test/v1/collections/accommodation": {
     "file": "2cbbf918fdbf5abf.bin",
     "status": 200,
     "contentType": "application/json"
   },
-  "http://catalog.test/v1/datasets/associations": {
+  "http://catalog.test/v1/collections/associations": {
     "file": "c1fd0e1f5a326540.bin",
     "status": 200,
     "contentType": "application/json"
   },
-  "http://catalog.test/v1/datasets/bike-sharing": {
+  "http://catalog.test/v1/collections/bike-sharing": {
     "file": "2976f723dd251d5d.bin",
     "status": 200,
     "contentType": "application/json"
   },
-  "http://catalog.test/v1/datasets/activities-and-pois": {
+  "http://catalog.test/v1/collections/activities-and-pois": {
     "file": "a887c57b128d4c45.bin",
     "status": 200,
     "contentType": "application/json"
   },
-  "http://catalog.test/v1/datasets/air-quality": {
+  "http://catalog.test/v1/collections/air-quality": {
     "file": "b1880a7aab72573f.bin",
     "status": 200,
     "contentType": "application/json"
   },
-  "http://catalog.test/v1/distributions/museums.pois": {
+  "http://catalog.test/v1/datasets/museums.pois": {
     "file": "d9d15ace864c07dc.bin",
     "status": 200,
     "contentType": "application/json"
   },
-  "http://catalog.test/v1/distributions/parking-stations.inventory": {
+  "http://catalog.test/v1/datasets/parking-stations.inventory": {
     "file": "25eeba9ddc16e17e.bin",
     "status": 200,
     "contentType": "application/json"
   },
-  "http://catalog.test/v1/datasets/craft": {
+  "http://catalog.test/v1/collections/craft": {
     "file": "0858120ba8abbe6c.bin",
     "status": 200,
     "contentType": "application/json"
   },
-  "http://catalog.test/v1/datasets/cross-country-ski-tracks": {
+  "http://catalog.test/v1/collections/cross-country-ski-tracks": {
     "file": "c35037cce82af7c6.bin",
     "status": 200,
     "contentType": "application/json"
   },
-  "http://catalog.test/v1/datasets/culture-and-sights": {
+  "http://catalog.test/v1/collections/culture-and-sights": {
     "file": "17243590f3a7ff61.bin",
     "status": 200,
     "contentType": "application/json"
   },
-  "http://catalog.test/v1/datasets/cycling-routes": {
+  "http://catalog.test/v1/collections/cycling-routes": {
     "file": "739709283163f446.bin",
     "status": 200,
     "contentType": "application/json"
   },
-  "http://catalog.test/v1/datasets/doctors-and-pharmacies": {
+  "http://catalog.test/v1/collections/doctors-and-pharmacies": {
     "file": "ba6921b555c1af6b.bin",
     "status": 200,
     "contentType": "application/json"
   },
-  "http://catalog.test/v1/datasets/museums": {
+  "http://catalog.test/v1/collections/museums": {
     "file": "90b92df7b2d88c05.bin",
     "status": 200,
     "contentType": "application/json"
   },
-  "http://catalog.test/v1/datasets/e-charging-plug-accessibility": {
+  "http://catalog.test/v1/collections/e-charging-plug-accessibility": {
     "file": "b993843308518384.bin",
     "status": 200,
     "contentType": "application/json"
   },
-  "http://catalog.test/v1/datasets/parking-stations": {
+  "http://catalog.test/v1/collections/parking-stations": {
     "file": "4323340768dc65fb.bin",
     "status": 200,
     "contentType": "application/json"
   },
-  "http://catalog.test/v1/datasets/e-charging-stations": {
+  "http://catalog.test/v1/collections/e-charging-stations": {
     "file": "3cd61c60ce902ec3.bin",
     "status": 200,
     "contentType": "application/json"
   },
-  "http://catalog.test/v1/datasets/eating-and-drinking": {
+  "http://catalog.test/v1/collections/eating-and-drinking": {
     "file": "d4b54bfe3c3771d9.bin",
     "status": 200,
     "contentType": "application/json"
   },
-  "http://catalog.test/v1/datasets/gastronomy": {
+  "http://catalog.test/v1/collections/gastronomy": {
     "file": "b47ae115a4ed1532.bin",
     "status": 200,
     "contentType": "application/json"
   },
-  "http://catalog.test/v1/datasets/hiking-trails": {
+  "http://catalog.test/v1/collections/hiking-trails": {
     "file": "e003dc5e0e7c2022.bin",
     "status": 200,
     "contentType": "application/json"
   },
-  "http://catalog.test/v1/datasets/horses": {
+  "http://catalog.test/v1/collections/horses": {
     "file": "dab9e518f76edcee.bin",
     "status": 200,
     "contentType": "application/json"
   },
-  "http://catalog.test/v1/datasets/lifts": {
+  "http://catalog.test/v1/collections/lifts": {
     "file": "9b5a52dc6fda1448.bin",
     "status": 200,
     "contentType": "application/json"
   },
-  "http://catalog.test/v1/distributions/parking-stations.facilities-inventory": {
+  "http://catalog.test/v1/datasets/parking-stations.facilities-inventory": {
     "file": "1a37008e87e2c4f8.bin",
     "status": 200,
     "contentType": "application/json"
@@ -184,32 +184,32 @@
     "status": 200,
     "contentType": "application/vnd.mapbox-vector-tile"
   },
-  "http://catalog.test/v1/datasets/mountains": {
+  "http://catalog.test/v1/collections/mountains": {
     "file": "51cdc156fe6cf9ab.bin",
     "status": 200,
     "contentType": "application/json"
   },
-  "http://catalog.test/v1/datasets/mountain-bike-routes": {
+  "http://catalog.test/v1/collections/mountain-bike-routes": {
     "file": "68dff12296b43184.bin",
     "status": 200,
     "contentType": "application/json"
   },
-  "http://catalog.test/v1/datasets/nightlife-and-entertainment": {
+  "http://catalog.test/v1/collections/nightlife-and-entertainment": {
     "file": "776e305e5031c2db.bin",
     "status": 200,
     "contentType": "application/json"
   },
-  "http://catalog.test/v1/datasets/parking-sensors": {
+  "http://catalog.test/v1/collections/parking-sensors": {
     "file": "6ed880aa9df0c813.bin",
     "status": 200,
     "contentType": "application/json"
   },
-  "http://catalog.test/v1/datasets/points-of-interest": {
+  "http://catalog.test/v1/collections/points-of-interest": {
     "file": "96958bd62b1c22db.bin",
     "status": 200,
     "contentType": "application/json"
   },
-  "http://catalog.test/v1/datasets/public-institutions": {
+  "http://catalog.test/v1/collections/public-institutions": {
     "file": "d11ddf3ec0a44f33.bin",
     "status": 200,
     "contentType": "application/json"
@@ -244,57 +244,57 @@
     "status": 200,
     "contentType": "application/x-protobuf"
   },
-  "http://catalog.test/v1/datasets/running-and-fitness": {
+  "http://catalog.test/v1/collections/running-and-fitness": {
     "file": "5fcf11b4f79f7097.bin",
     "status": 200,
     "contentType": "application/json"
   },
-  "http://catalog.test/v1/datasets/service-providers": {
+  "http://catalog.test/v1/collections/service-providers": {
     "file": "83b62f836a02ca14.bin",
     "status": 200,
     "contentType": "application/json"
   },
-  "http://catalog.test/v1/datasets/shops": {
+  "http://catalog.test/v1/collections/shops": {
     "file": "f2a98138486de302.bin",
     "status": 200,
     "contentType": "application/json"
   },
-  "http://catalog.test/v1/datasets/skyalps-flights": {
+  "http://catalog.test/v1/collections/skyalps-flights": {
     "file": "421c728df0cc570a.bin",
     "status": 200,
     "contentType": "application/json"
   },
-  "http://catalog.test/v1/datasets/slopes": {
+  "http://catalog.test/v1/collections/slopes": {
     "file": "30439b29def38896.bin",
     "status": 200,
     "contentType": "application/json"
   },
-  "http://catalog.test/v1/datasets/snowparks": {
+  "http://catalog.test/v1/collections/snowparks": {
     "file": "3b6dc339808d2991.bin",
     "status": 200,
     "contentType": "application/json"
   },
-  "http://catalog.test/v1/datasets/sports-and-leisure": {
+  "http://catalog.test/v1/collections/sports-and-leisure": {
     "file": "b52df150f0b30a4c.bin",
     "status": 200,
     "contentType": "application/json"
   },
-  "http://catalog.test/v1/datasets/sta-public-transport": {
+  "http://catalog.test/v1/collections/sta-public-transport": {
     "file": "bb2ac158d6c5dd27.bin",
     "status": 200,
     "contentType": "application/json"
   },
-  "http://catalog.test/v1/datasets/ticket-vending-machines": {
+  "http://catalog.test/v1/collections/ticket-vending-machines": {
     "file": "fd6f62e0290a4b89.bin",
     "status": 200,
     "contentType": "application/json"
   },
-  "http://catalog.test/v1/datasets/toboggan-runs": {
+  "http://catalog.test/v1/collections/toboggan-runs": {
     "file": "304ee63826fb1e1d.bin",
     "status": 200,
     "contentType": "application/json"
   },
-  "http://catalog.test/v1/datasets/transport-info-and-providers": {
+  "http://catalog.test/v1/collections/transport-info-and-providers": {
     "file": "b2afe52b4dd099df.bin",
     "status": 200,
     "contentType": "application/json"

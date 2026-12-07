@@ -11,8 +11,8 @@ import en from '@/locales/en.json';
 import { CatalogPage } from '../../catalog/routeNames';
 import { ChartsPageName } from '../../timeseries/chartsRoute';
 import { HomePageName } from '../homeRoute';
-import mapDatasets from './map-datasets.json';
-import mapDistributions from './map-distributions.json';
+import mapCollections from './map-collections.json';
+import mapCatalogDatasets from './map-datasets.json';
 
 // The home's mounted tests run without WebGL: the map and the filter panel
 // are stand-ins that show their slots and take their props
@@ -96,17 +96,17 @@ export async function homeRouter(query = '') {
       { path: '/', name: HomePageName, component: blank },
       { path: '/charts', name: ChartsPageName, component: blank },
       {
-        path: '/catalog/distributions',
+        path: '/catalog/datasets',
         name: CatalogPage.PICK,
         component: blank,
       },
       {
-        path: '/catalog/distributions/:distributionId',
+        path: '/catalog/datasets/:catalogDatasetId',
         name: CatalogPage.TABLE,
         component: blank,
       },
       {
-        path: '/catalog/distributions/:distributionId/records/:recordId',
+        path: '/catalog/datasets/:catalogDatasetId/records/:recordId',
         name: CatalogPage.RECORD,
         component: blank,
       },
@@ -124,12 +124,12 @@ export function homePlugins(
     defaultOptions: { queries: { retry: false } },
   });
   queryClient.setQueryData(
-    ['catalog', 'home', 'dataset-summaries'],
-    mapDatasets.items
+    ['catalog', 'home', 'collection-summaries'],
+    mapCollections.items
   );
   queryClient.setQueryData(
-    ['catalog', 'home', 'distribution-summaries'],
-    mapDistributions.items
+    ['catalog', 'home', 'catalog-dataset-summaries'],
+    mapCatalogDatasets.items
   );
   return [router, createPinia(), i18n(), [VueQueryPlugin, { queryClient }]];
 }

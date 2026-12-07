@@ -15,11 +15,11 @@ import {
 import { catalog, http } from '../../../pages/__fixtures__/recordedHttp';
 import { decodeChartsState } from '../../timeseries/chartsUrlState';
 import { seriesKey } from '../../timeseries/seriesKey';
-import { originDistributions } from './__fixtures__/twoOrigins';
+import { originCatalogDatasets } from './__fixtures__/twoOrigins';
 
 // One station type cut to two origins (ADR 0042 of the catalog): every page
-// reads within the fixed query of its distribution, and a series on the
-// charts keeps the distribution that holds it
+// reads within the fixed query of its dataset, and a series on the
+// charts keeps the dataset that holds it
 
 vi.mock('axios', async (importOriginal) => {
   const actual = await importOriginal<typeof import('axios')>();
@@ -47,9 +47,9 @@ beforeEach(() => {
   vi.useFakeTimers({ toFake: ['Date'] });
   vi.setSystemTime(NOW);
   http.reset();
-  http.distributions = [
-    ...catalog.distributions.filter(({ id }) => !id.startsWith('parking-')),
-    ...originDistributions,
+  http.catalogDatasets = [
+    ...catalog.datasets.filter(({ id }) => !id.startsWith('parking-')),
+    ...originCatalogDatasets,
   ];
   vi.spyOn(console, 'warn').mockImplementation(() => undefined);
   localStorage.clear();
@@ -69,7 +69,7 @@ const inspectHref = async (w: VueWrapper) => {
 
 describe('two origins of one station type', () => {
   it('lists the series of its own origin only', async () => {
-    const w = await openPage(`/catalog/distributions/${B}`);
+    const w = await openPage(`/catalog/datasets/${B}`);
     await settle(tableReady);
     expect(
       w
@@ -85,19 +85,19 @@ describe('two origins of one station type', () => {
 
   it('opens a series of its origin and says a series of the other is not one of its own', async () => {
     await openPage(
-      `/catalog/distributions/${B}/records/${encodeURIComponent(key('900'))}`
+      `/catalog/datasets/${B}/records/${encodeURIComponent(key('900'))}`
     );
     await settle((w) => w.find('[data-test="series-page"]').exists());
     closePage();
 
     const other = await openPage(
-      `/catalog/distributions/${B}/records/${encodeURIComponent(key('105'))}`
+      `/catalog/datasets/${B}/records/${encodeURIComponent(key('105'))}`
     );
     await settle((w) => w.find('[data-test="series-unknown"]').exists());
     expect(other.find('[data-test="series-page"]').exists()).toBe(false);
   });
 
-  it('lists the stations of a chosen distribution and names their series with it', async () => {
+  it('lists the stations of a chosen dataset and names their series with it', async () => {
     const w = await openPage(`/charts?tb=add&a.d=${B}`);
     await settle((w) => w.findAll('[data-test="station-item"]').length > 0);
     expect(
@@ -121,10 +121,10 @@ describe('two origins of one station type', () => {
     );
   });
 
-  it('draws a series within the scope of its distribution and inspects it there', async () => {
+  it('draws a series within the scope of its dataset and inspects it there', async () => {
     const w = await openPage(`/charts?v=1&p=a:${B}@${key('900')}`);
     expect(await inspectHref(w)).toBe(
-      `/catalog/distributions/${B}/records/${encodeURIComponent(key('900'))}`
+      `/catalog/datasets/${B}/records/${encodeURIComponent(key('900'))}`
     );
     await flushPromises();
     expect(
@@ -136,10 +136,10 @@ describe('two origins of one station type', () => {
     ).toBe(true);
   });
 
-  it('finds the distribution of a series in a link made before series named one', async () => {
+  it('finds the dataset of a series in a link made before series named one', async () => {
     const w = await openPage(`/charts?v=1&p=a:${key('900')}`);
     expect(await inspectHref(w)).toBe(
-      `/catalog/distributions/${B}/records/${encodeURIComponent(key('900'))}`
+      `/catalog/datasets/${B}/records/${encodeURIComponent(key('900'))}`
     );
     const probes = decoded().filter((url) => url.endsWith('&limit=1'));
     expect(probes).toEqual(
@@ -151,10 +151,8 @@ describe('two origins of one station type', () => {
   });
 
   // The recorded station list starts with station 105, which origin A holds
-  it('charts a station of an inventory as series of the distribution that holds it', async () => {
-    const w = await openPage(
-      '/catalog/distributions/parking-stations.b.static'
-    );
+  it('charts a station of an inventory as series of the dataset that holds it', async () => {
+    const w = await openPage('/catalog/datasets/parking-stations.b.static');
     await settle(tableReady);
     await w
       .findAll('#dataset-table [data-test="dataset-edit-link"] button')[0]

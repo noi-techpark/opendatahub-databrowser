@@ -21,7 +21,7 @@ describe('pin images', () => {
     expect(parsePinImageId('pin|odd|red|A')).toBeUndefined();
   });
 
-  it('greys the pins of other datasets once something is active', () => {
+  it('greys the pins of other collections once something is active', () => {
     expect(pinState(undefined, 'a')).toBe('normal');
     expect(pinState('a', 'a')).toBe('normal');
     expect(pinState('a', 'b')).toBe('dim');

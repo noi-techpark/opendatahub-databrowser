@@ -33,7 +33,7 @@ const filter: Codec<Filter | undefined> = {
 
 export const defaultPageSize = 25;
 
-// The keys of a distribution page:
+// The keys of a dataset page:
 //   tab     the entity type shown; the first present type when absent
 //   q       name search across every type
 //   f       filters of the tab, repeated, each one condition of `where`,

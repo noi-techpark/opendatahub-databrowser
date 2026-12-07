@@ -9,7 +9,7 @@ import type {
 import type { RealtimeEntity } from './format';
 
 // What the three realtime views show, read from GTFS-RT or SIRI. Nothing is
-// joined from other distributions: stops, routes and trips are their ids
+// joined from other datasets: stops, routes and trips are their ids
 
 export interface Vehicle {
   id: string;

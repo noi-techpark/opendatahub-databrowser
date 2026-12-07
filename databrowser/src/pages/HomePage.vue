@@ -15,10 +15,10 @@ SPDX-License-Identifier: AGPL-3.0-or-later
         <HomeSearch
           v-model="home.query.value"
           @select-entry="home.selection.selectEntry"
-          @open-dataset="home.openDataset"
-          @open-distribution="home.openDistribution"
+          @open-collection="home.openCollection"
+          @open-catalog-dataset="home.openCatalogDataset"
           @open-location="(location) => router.push(location)"
-          @show-live="home.showDistribution"
+          @show-live="home.showCatalogDataset"
         />
       </template>
       <template #rail>
@@ -36,8 +36,8 @@ SPDX-License-Identifier: AGPL-3.0-or-later
           v-else
           v-model:category="category"
           v-model:open="open"
-          :datasets="home.datasets.data.value!"
-          :distributions="home.distributions.data.value!"
+          :collections="home.collections.data.value!"
+          :catalog-datasets="home.catalogDatasets.data.value!"
           :enabled="home.enabled.value"
           :live-ids="home.liveIds.value"
           :colors="colors"
@@ -85,11 +85,12 @@ watch(home.revealed, (revealed) => {
 
 const loaded = computed(
   () =>
-    home.datasets.data.value != null && home.distributions.data.value != null
+    home.collections.data.value != null &&
+    home.catalogDatasets.data.value != null
 );
 
 const loadFailed = computed(
-  () => home.datasets.isError.value || home.distributions.isError.value
+  () => home.collections.isError.value || home.catalogDatasets.isError.value
 );
 
 const colors = computed(() =>

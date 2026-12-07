@@ -12,17 +12,17 @@ import {
   computeCatalogTableLocation,
 } from '../catalog/catalogLocation';
 import {
-  findDistributionsForRoute,
+  findCatalogDatasetsForRoute,
   sameQueryValue,
   withoutFixedQuery,
-} from '../catalog/distributionLookup';
-import type { DistributionSummary } from '../catalog/types';
-import { liveFeed } from '../viewers/distributionLiveFeed';
+} from '../catalog/catalogDatasetLookup';
+import type { CatalogDatasetSummary } from '../catalog/types';
+import { liveFeed } from '../viewers/catalogDatasetLiveFeed';
 import { resolveViewer } from '../viewers/registry';
 
 // Its viewer reads the access URL itself, so the URL names the whole feed
-const isFeed = (distribution: DistributionSummary) => {
-  const resolution = resolveViewer(distribution);
+const isFeed = (catalogDataset: CatalogDatasetSummary) => {
+  const resolution = resolveViewer(catalogDataset);
   return resolution.kind === 'viewer' && resolution.viewer.capabilities.feed;
 };
 
@@ -39,53 +39,53 @@ export const isPastedUrl = (value: string) =>
   parseHttpUrl(value.trim()) != null;
 
 export interface PastedUrlTarget {
-  distribution: DistributionSummary;
+  catalogDataset: CatalogDatasetSummary;
   location:
     | ReturnType<typeof computeCatalogTableLocation>
     | ReturnType<typeof computeCatalogRecordLocation>;
 }
 
 function feedsAt(
-  distributions: DistributionSummary[],
+  catalogDatasets: CatalogDatasetSummary[],
   access: AccessLocation
-): DistributionSummary[] {
+): CatalogDatasetSummary[] {
   const path = access.pathSegments.join('/');
-  const candidates = distributions.flatMap((distribution) => {
-    if (!isFeed(distribution)) return [];
-    const fixed = computeAccessLocation(distribution.accessURL);
+  const candidates = catalogDatasets.flatMap((catalogDataset) => {
+    if (!isFeed(catalogDataset)) return [];
+    const fixed = computeAccessLocation(catalogDataset.accessURL);
     const fixedPairs = Object.entries(fixed.query);
     const matches =
       fixed.pathSegments.join('/') === path &&
       fixedPairs.every(([key, value]) =>
         sameQueryValue(access.query[key], value)
       );
-    return matches ? [{ distribution, specificity: fixedPairs.length }] : [];
+    return matches ? [{ catalogDataset, specificity: fixedPairs.length }] : [];
   });
   // Feeds on one path differ by their fixed query (SIRI's datasetId), so the
   // feed fixing the most pairs is the one asked for, as for legacy routes
   const best = Math.max(0, ...candidates.map(({ specificity }) => specificity));
   return candidates
     .filter(({ specificity }) => specificity === best)
-    .map(({ distribution }) => distribution);
+    .map(({ catalogDataset }) => catalogDataset);
 }
 
 function tableTargets(
-  distributions: DistributionSummary[],
+  catalogDatasets: CatalogDatasetSummary[],
   access: AccessLocation
 ): PastedUrlTarget[] {
   return adapters.flatMap(({ domain, combinableParameters }) =>
-    findDistributionsForRoute(
-      distributions,
+    findCatalogDatasetsForRoute(
+      catalogDatasets,
       domain,
       access.pathSegments,
       access.query
-    ).map((distribution) => ({
-      distribution,
+    ).map((catalogDataset) => ({
+      catalogDataset,
       location: computeCatalogTableLocation(
-        distribution.id,
+        catalogDataset.id,
         withoutFixedQuery(
           access.query,
-          distribution.accessURL,
+          catalogDataset.accessURL,
           combinableParameters
         )
       ),
@@ -93,20 +93,20 @@ function tableTargets(
   );
 }
 
-// A feed the map cannot draw opens its distribution page, which has no viewer
+// A feed the map cannot draw opens its dataset page, which has no viewer
 // for its standard yet and links it in the catalog; the query is the feed's own
-const feedPages = (feeds: DistributionSummary[]): PastedUrlTarget[] =>
-  feeds.map((distribution) => ({
-    distribution,
-    location: computeCatalogTableLocation(distribution.id, {}),
+const feedPages = (feeds: CatalogDatasetSummary[]): PastedUrlTarget[] =>
+  feeds.map((catalogDataset) => ({
+    catalogDataset,
+    location: computeCatalogTableLocation(catalogDataset.id, {}),
   }));
 
 // A child path is a record only where the API family reads records at the
-// distribution's path plus the id; elsewhere it is another endpoint. The
+// dataset's path plus the id; elsewhere it is another endpoint. The
 // catalog summary carries no such fact, so it comes from the adapter of the
-// distribution's standard.
+// dataset's standard.
 function recordTargets(
-  distributions: DistributionSummary[],
+  catalogDatasets: CatalogDatasetSummary[],
   access: AccessLocation
 ): PastedUrlTarget[] {
   const recordId = access.pathSegments.at(-1);
@@ -115,21 +115,21 @@ function recordTargets(
   return adapters
     .filter(({ recordPath }) => recordPath)
     .flatMap(({ domain }) =>
-      findDistributionsForRoute(distributions, domain, parent, access.query)
+      findCatalogDatasetsForRoute(catalogDatasets, domain, parent, access.query)
     )
-    .map((distribution) => ({
-      distribution,
+    .map((catalogDataset) => ({
+      catalogDataset,
       location: computeCatalogRecordLocation(
-        distribution.id,
+        catalogDataset.id,
         recordId,
-        withoutFixedQuery(access.query, distribution.accessURL)
+        withoutFixedQuery(access.query, catalogDataset.accessURL)
       ),
     }));
 }
 
 export function resolvePastedUrl(
   value: string,
-  distributions: DistributionSummary[]
+  catalogDatasets: CatalogDatasetSummary[]
 ) {
   const url = parseHttpUrl(value);
   if (url == null) return undefined;
@@ -139,13 +139,13 @@ export function resolvePastedUrl(
   } catch {
     return undefined;
   }
-  const sameHost = distributions.filter(
+  const sameHost = catalogDatasets.filter(
     (d) => parseHttpUrl(d.accessURL)?.host === url.host
   );
   const feeds = feedsAt(sameHost, access);
   const shown = feeds.filter((d) => liveFeed(d) != null);
   if (shown.length === 1)
-    return { kind: 'live' as const, distribution: shown[0] };
+    return { kind: 'live' as const, catalogDataset: shown[0] };
   const table = feeds.length
     ? feedPages(feeds)
     : tableTargets(sameHost, access);

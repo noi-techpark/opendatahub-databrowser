@@ -21,7 +21,7 @@ import { SeriesRef, seriesKey } from '../../timeseries/seriesKey';
 
 // The bodies of the timeseries viewers, mounted through the real routes on
 // recorded responses: the series list and the series page of a .latest
-// distribution, and the series table and row actions of the stations
+// dataset, and the series table and row actions of the stations
 
 vi.hoisted(() => {
   process.env.TZ = 'Europe/Rome';
@@ -150,7 +150,7 @@ afterEach(() => {
 
 describe('the series list', () => {
   it('lists the latest series with fixed columns, paging by offset', async () => {
-    const w = await openPage('/catalog/distributions/parking-stations.latest');
+    const w = await openPage('/catalog/datasets/parking-stations.latest');
     await settle(tableReady);
 
     expect(dataRequests()).toEqual([`${LATEST}?limit=15`]);
@@ -170,13 +170,13 @@ describe('the series list', () => {
       'occupied | P02 - City parking ParkingStation · 102 Inactive | 233',
     ]);
     expect(w.find('[data-test="dataset-detail-link"]').attributes('href')).toBe(
-      '/catalog/distributions/parking-stations.latest/records/ParkingStation~113~occupied~300'
+      '/catalog/datasets/parking-stations.latest/records/ParkingStation~113~occupied~300'
     );
   });
 
   it('keeps the legacy where, limit and offset of the address', async () => {
     const w = await openPage(
-      '/catalog/distributions/parking-stations.latest?where=sactive.eq.true&offset=200&limit=50&select=scode,mvalue'
+      '/catalog/datasets/parking-stations.latest?where=sactive.eq.true&offset=200&limit=50&select=scode,mvalue'
     );
     await settle(tableReady);
 
@@ -196,7 +196,7 @@ describe('the series list', () => {
 
   it('goes to the next page by offset', async () => {
     const w = await openPage(
-      '/catalog/distributions/parking-stations.latest?limit=3'
+      '/catalog/datasets/parking-stations.latest?limit=3'
     );
     await settle(tableReady);
     await w.find('[data-test="dataset-table-next-page"]').trigger('click');
@@ -205,7 +205,7 @@ describe('the series list', () => {
   });
 
   it('writes ticked series to the address and sends them to the charts', async () => {
-    const w = await openPage('/catalog/distributions/parking-stations.latest');
+    const w = await openPage('/catalog/datasets/parking-stations.latest');
     await settle(tableReady);
 
     await w.findAll('[data-test="series-select"] input')[1].setValue(true);
@@ -227,7 +227,7 @@ describe('the series list', () => {
 
   it('lists the leaves of a JSON series below it, expanded in the address', async () => {
     withJsonSeries();
-    const w = await openPage('/catalog/distributions/parking-stations.latest');
+    const w = await openPage('/catalog/datasets/parking-stations.latest');
     await settle(tableReady);
     expect(w.findAll('#dataset-table tbody tr')).toHaveLength(4);
 
@@ -243,10 +243,10 @@ describe('the series list', () => {
 
 describe('the header of the series viewer', () => {
   const recordUrl = (key: string) =>
-    `/catalog/distributions/parking-stations.latest/records/${encodeURIComponent(key)}`;
+    `/catalog/datasets/parking-stations.latest/records/${encodeURIComponent(key)}`;
 
   it('offers the filters on the list of series', async () => {
-    const w = await openPage('/catalog/distributions/parking-stations.latest');
+    const w = await openPage('/catalog/datasets/parking-stations.latest');
     await settle(tableReady);
     expect(headerControls(w).filters).toBe('enabled');
   });
@@ -261,7 +261,7 @@ describe('the header of the series viewer', () => {
 
 describe('the series page', () => {
   const recordUrl = (key: string, search = '') =>
-    `/catalog/distributions/parking-stations.latest/records/${encodeURIComponent(key)}${search}`;
+    `/catalog/datasets/parking-stations.latest/records/${encodeURIComponent(key)}${search}`;
 
   it('draws a number series and shows its facts, with its own sub-bar', async () => {
     answerHistory(ref('occupied'), [30, 33]);
@@ -288,7 +288,7 @@ describe('the series page', () => {
     ).toBe(false);
   });
 
-  it('names its station as a reference to the station in the inventory of the dataset', async () => {
+  it('names its station as a reference to the station in the inventory of the collection', async () => {
     answerHistory(ref('occupied'), [30, 33]);
     const w = await openPage(recordUrl(seriesKey(ref('occupied'))));
     const link = '[data-test="series-station"] a';
@@ -301,7 +301,7 @@ describe('the series page', () => {
     expect(station.text()).toContain('Reference');
     expect(w.find(link).text()).toBe('P05 - Laurin');
     expect(w.find(link).attributes('href')).toBe(
-      '/catalog/distributions/parking-stations.inventory/records/105'
+      '/catalog/datasets/parking-stations.inventory/records/105'
     );
   });
 
@@ -391,7 +391,7 @@ describe('the series page', () => {
     ],
   ])('says that %s is not a series', async (_, id) => {
     const w = await openPage(
-      `/catalog/distributions/parking-stations.latest/records/${encodeURIComponent(id)}`
+      `/catalog/datasets/parking-stations.latest/records/${encodeURIComponent(id)}`
     );
     await settle((w) => w.find('[data-test="series-unknown"]').exists());
     expect(w.find('[data-test="series-page"]').exists()).toBe(false);
@@ -402,7 +402,7 @@ describe('the series page', () => {
 describe('the Timeseries category of a station', () => {
   it('lists every series of the station, each row opening its series page', async () => {
     const w = await openPage(
-      '/catalog/distributions/parking-stations.inventory/records/105#measurements'
+      '/catalog/datasets/parking-stations.inventory/records/105#measurements'
     );
     await settle(tableReady);
 
@@ -414,7 +414,7 @@ describe('the Timeseries category of a station', () => {
     expect(
       w.find('[data-test="dataset-detail-link"]').attributes('href')
     ).toMatch(
-      /^\/catalog\/distributions\/parking-stations\.latest\/records\/ParkingStation~105~/
+      /^\/catalog\/datasets\/parking-stations\.latest\/records\/ParkingStation~105~/
     );
 
     const before = dataRequests().length;
@@ -435,18 +435,18 @@ describe('the series table of the list and of a station', () => {
   };
 
   it('has the same columns in both', async () => {
-    const list = await header('/catalog/distributions/parking-stations.latest');
+    const list = await header('/catalog/datasets/parking-stations.latest');
     const station = await header(
-      '/catalog/distributions/parking-stations.inventory/records/105#measurements'
+      '/catalog/datasets/parking-stations.inventory/records/105#measurements'
     );
     expect(station).toEqual(list);
   });
 
   it.each([
-    ['the list', '/catalog/distributions/parking-stations.latest'],
+    ['the list', '/catalog/datasets/parking-stations.latest'],
     [
       'a station',
-      '/catalog/distributions/parking-stations.inventory/records/105#measurements',
+      '/catalog/datasets/parking-stations.inventory/records/105#measurements',
     ],
   ])('sizes its columns to their content on %s', async (_, url) => {
     const w = await openPage(url);
@@ -457,12 +457,12 @@ describe('the series table of the list and of a station', () => {
   it.each([
     [
       'the list',
-      '/catalog/distributions/parking-stations.latest',
+      '/catalog/datasets/parking-stations.latest',
       `${LATEST}?limit=15`,
     ],
     [
       'a station',
-      '/catalog/distributions/parking-stations.inventory/records/105#measurements',
+      '/catalog/datasets/parking-stations.inventory/records/105#measurements',
       `${LATEST}?where=scode.in.(%22105%22)&limit=-1`,
     ],
   ])('shows a failed read in its place on %s', async (_, url, request) => {
@@ -490,9 +490,7 @@ describe('the station table', () => {
   };
 
   it('offers the timeseries row actions', async () => {
-    const w = await openPage(
-      '/catalog/distributions/parking-stations.inventory'
-    );
+    const w = await openPage('/catalog/datasets/parking-stations.inventory');
     await settle(tableReady);
     expect((await openActions(w)).map((a) => a.text())).toEqual([
       'Show in charts',
@@ -501,21 +499,17 @@ describe('the station table', () => {
   });
 
   it('goes to the Timeseries category of the station', async () => {
-    const w = await openPage(
-      '/catalog/distributions/parking-stations.inventory'
-    );
+    const w = await openPage('/catalog/datasets/parking-stations.inventory');
     await settle(tableReady);
     await (await openActions(w))[1].trigger('click');
     await settle(() => router.currentRoute.value.hash === '#measurements');
     expect(router.currentRoute.value.path).toBe(
-      '/catalog/distributions/parking-stations.inventory/records/105'
+      '/catalog/datasets/parking-stations.inventory/records/105'
     );
   });
 
   it('shows the number and text series of the station in the charts', async () => {
-    const w = await openPage(
-      '/catalog/distributions/parking-stations.inventory'
-    );
+    const w = await openPage('/catalog/datasets/parking-stations.inventory');
     await settle(tableReady);
     await (await openActions(w))[0].trigger('click');
     await settle(() => router.currentRoute.value.path === '/charts');

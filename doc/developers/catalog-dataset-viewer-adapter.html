@@ -1,0 +1,255 @@
+<!doctype html>
+<!--
+SPDX-FileCopyrightText: NOI Techpark <digital@noi.bz.it>
+
+SPDX-License-Identifier: CC0-1.0
+-->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Dataset Viewer Adapter</title>
+<style>
+:root {
+  --bg: #f7f7f5; --panel: #ffffff; --ink: #1d1f23; --muted: #5d6470; --line: #c9ced6;
+  --edge: #3d4552; --catalog: #e8f0fb; --catalog-b: #4a78c2; --hub: #eaf6ee; --hub-b: #3f9161;
+  --ext: #f4eefa; --ext-b: #8a63b8; --people: #fbf3e6; --people-b: #c08a2c;
+  --store: #f1f3f6; --accent: #d9534f;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #15171b; --panel: #1d2026; --ink: #e6e8eb; --muted: #9aa2ae; --line: #3a404a;
+    --edge: #b4bcc8; --catalog: #1b2738; --catalog-b: #6f9be0; --hub: #172a20; --hub-b: #5fbf88;
+    --ext: #261d31; --ext-b: #b08ddc; --people: #2d2516; --people-b: #d9a54a;
+    --store: #23272e; --accent: #f07b76;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #15171b; --panel: #1d2026; --ink: #e6e8eb; --muted: #9aa2ae; --line: #3a404a;
+  --edge: #b4bcc8; --catalog: #1b2738; --catalog-b: #6f9be0; --hub: #172a20; --hub-b: #5fbf88;
+  --ext: #261d31; --ext-b: #b08ddc; --people: #2d2516; --people-b: #d9a54a;
+  --store: #23272e; --accent: #f07b76;
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--ink);
+  font: 15px/1.55 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+main { max-width: 1080px; margin: 0 auto; padding: 24px 16px 64px; }
+h1 { font-size: 26px; margin: 0 0 4px; }
+h2 { font-size: 19px; margin: 40px 0 12px; }
+h3 { font-size: 16px; margin: 24px 0 8px; }
+p, li { max-width: 900px; }
+p.lead { color: var(--muted); margin: 0 0 20px; }
+a { color: var(--catalog-b); }
+nav.toc { background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 10px 16px; font-size: 14px; }
+nav.toc ol { margin: 4px 0; padding-left: 20px; }
+.diagram { background: var(--panel); border: 1px solid var(--line); border-radius: 10px;
+  padding: 8px; overflow-x: auto; }
+.diagram svg { display: block; min-width: 760px; width: 100%; height: auto; }
+table { width: 100%; border-collapse: collapse; background: var(--panel);
+  border: 1px solid var(--line); border-radius: 10px; overflow: hidden; font-size: 14px; }
+th, td { text-align: left; vertical-align: top; padding: 8px 10px; border-bottom: 1px solid var(--line); }
+th { background: var(--store); font-weight: 600; }
+tr:last-child td { border-bottom: 0; }
+.tablewrap { overflow-x: auto; }
+code { font: 13px ui-monospace, SFMono-Regular, Menlo, monospace; background: var(--store);
+  padding: 1px 4px; border-radius: 4px; overflow-wrap: anywhere; }
+pre { background: var(--panel); border: 1px solid var(--line); border-radius: 8px; padding: 10px 12px;
+  overflow-x: auto; font: 13px/1.45 ui-monospace, SFMono-Regular, Menlo, monospace; }
+pre code { background: none; padding: 0; }
+.not { color: var(--accent); }
+.note { border-left: 3px solid var(--catalog-b); background: var(--panel); padding: 8px 12px; border-radius: 0 8px 8px 0; }
+
+svg text { fill: var(--ink); font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+svg .t { font-size: 13px; font-weight: 600; }
+svg .s { font-size: 11px; fill: var(--muted); }
+svg .zt { font-size: 12px; font-weight: 700; }
+svg .z-catalog { fill: var(--catalog); stroke: var(--catalog-b); }
+svg .z-hub { fill: var(--hub); stroke: var(--hub-b); }
+svg .z-people { fill: var(--people); stroke: var(--people-b); }
+svg .box { fill: var(--panel); stroke: var(--catalog-b); stroke-width: 1.3; }
+svg .box-h { fill: var(--panel); stroke: var(--hub-b); stroke-width: 1.2; }
+svg .e { fill: none; stroke: var(--edge); stroke-width: 1.3; }
+svg .arrow { fill: var(--edge); }
+</style>
+</head>
+<body>
+<main>
+<h1>The dataset viewer adapter</h1>
+<p class="lead">How the databrowser builds the page of a catalog dataset: the shell, the viewer contract, the one registry table, the configurations generated from the catalog and from service descriptors, the cells and row actions viewers bring, and the redirects that keep old URLs working. Paths are relative to <code>databrowser/src/</code>. How a dataset reaches its viewer, standard by standard, is on the companion page <a href="catalog-dataset-viewer-selection.html">How the databrowser decides what to show</a>; the design rules behind both are in <a href="viewers.md"><code>viewers.md</code></a>.</p>
+
+<nav class="toc"><ol>
+<li><a href="#page">One page per dataset</a></li>
+<li><a href="#contract">The viewer contract</a></li>
+<li><a href="#registry">The registry and its port</a></li>
+<li><a href="#configs">Configured bodies and generated configurations</a></li>
+<li><a href="#cells">Cells and row actions</a></li>
+<li><a href="#family">API families</a></li>
+<li><a href="#legacy">Legacy URLs</a></li>
+<li><a href="#add">Adding a format</a></li>
+</ol></nav>
+
+<h2 id="page">1. One page per dataset</h2>
+<p>A dataset has two routes, both declared in <code>routes.ts</code>: <code>/catalog/datasets/:catalogDatasetId</code> (<code>pages/CatalogDatasetPage.vue</code>) and <code>/catalog/datasets/:catalogDatasetId/records/:recordId</code> (<code>pages/CatalogRecordPage.vue</code>). Each page is the same three layers: <code>CatalogRouteGate</code> (not found, not supported), the layout (<code>DatasetBaseLayout</code> or <code>SingleDatasetLayout</code> with the dataset header), and <code>ViewerBody</code>, which renders the list or record body of the dataset's viewer with the props the viewer declares (<code>viewers/shell/ViewerBody.vue</code>, <code>useViewerBody.ts</code>). No page, route or header exists per format.</p>
+
+<div class="diagram">
+<svg viewBox="0 0 980 360" role="img" aria-label="From the catalog dataset to the rendered body">
+  <defs><marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="arrow"/></marker></defs>
+  <rect x="10" y="20" width="200" height="320" rx="10" class="z-hub" stroke-width="1.2"/>
+  <text x="22" y="40" class="zt">Open Data Hub catalog</text>
+  <rect x="25" y="55" width="170" height="70" rx="8" class="box-h"/>
+  <text x="35" y="76" class="t">GET /v1/datasets/{id}</text>
+  <text x="35" y="94" class="s">standard.name, .entity, .version</text>
+  <text x="35" y="110" class="s">nature, mediaType, accessURL</text>
+  <rect x="25" y="145" width="170" height="54" rx="8" class="box-h"/>
+  <text x="35" y="166" class="t">GET /v1/data-services/{id}</text>
+  <text x="35" y="184" class="s">endpointURL of accessService</text>
+  <rect x="25" y="219" width="170" height="54" rx="8" class="box-h"/>
+  <text x="35" y="240" class="t">GET /v1/tools</text>
+  <text x="35" y="256" class="s">appliesTo: standards, natures,</text>
+  <text x="35" y="268" class="s">entities</text>
+
+  <rect x="230" y="20" width="740" height="320" rx="10" class="z-catalog" stroke-width="1.2"/>
+  <text x="242" y="40" class="zt">databrowser</text>
+  <rect x="250" y="55" width="200" height="70" rx="8" class="box"/>
+  <text x="260" y="76" class="t">catalogContextStore</text>
+  <text x="260" y="94" class="s">dataset, dataService, dataset</text>
+  <text x="260" y="110" class="s">viewer, capabilities, target</text>
+  <rect x="250" y="160" width="200" height="70" rx="8" class="box"/>
+  <text x="260" y="181" class="t">catalog/viewerLookup.ts</text>
+  <text x="260" y="199" class="s">port: resolve, familyCapabilities,</text>
+  <text x="260" y="215" class="s">standards</text>
+  <rect x="250" y="260" width="200" height="66" rx="8" class="box"/>
+  <text x="260" y="281" class="t">viewers/registry.ts</text>
+  <text x="260" y="299" class="s">viewerTable, familyViewers</text>
+  <text x="260" y="315" class="s">installed by appExtensions.ts</text>
+
+  <rect x="490" y="55" width="220" height="70" rx="8" class="box"/>
+  <text x="500" y="76" class="t">CatalogRouteGate</text>
+  <text x="500" y="94" class="s">404: not found</text>
+  <text x="500" y="110" class="s">unsupported-standard | nature | format</text>
+  <rect x="490" y="160" width="220" height="70" rx="8" class="box"/>
+  <text x="500" y="181" class="t">DatasetBaseLayout + header</text>
+  <text x="500" y="199" class="s">controls from capabilities</text>
+  <text x="500" y="215" class="s">(headerCapabilities.ts)</text>
+  <rect x="490" y="260" width="220" height="66" rx="8" class="box"/>
+  <text x="500" y="281" class="t">ViewerBody</text>
+  <text x="500" y="299" class="s">viewer.body.list | .record</text>
+  <text x="500" y="315" class="s">bound to viewer.props</text>
+
+  <rect x="750" y="160" width="200" height="70" rx="8" class="box"/>
+  <text x="760" y="181" class="t">configured body</text>
+  <text x="760" y="199" class="s">TableView / DetailView with the</text>
+  <text x="760" y="215" class="s">DatasetConfig of viewRegistry.ts</text>
+  <rect x="750" y="260" width="200" height="66" rx="8" class="box"/>
+  <text x="760" y="281" class="t">own body</text>
+  <text x="760" y="299" class="s">SeriesList, TransitList, VehiclesBody,</text>
+  <text x="760" y="315" class="s">GbfsBody, …: loads its own data</text>
+
+  <polyline class="e" points="195,90 248,90" marker-end="url(#a)"/>
+  <polyline class="e" points="195,172 222,172 222,112 248,112" marker-end="url(#a)"/>
+  <polyline class="e" points="350,125 350,158" marker-end="url(#a)"/>
+  <polyline class="e" points="350,258 350,232" marker-end="url(#a)"/>
+  <polyline class="e" points="450,90 488,90" marker-end="url(#a)"/>
+  <polyline class="e" points="600,125 600,158" marker-end="url(#a)"/>
+  <polyline class="e" points="600,230 600,258" marker-end="url(#a)"/>
+  <polyline class="e" points="710,293 730,293 730,195 748,195" marker-end="url(#a)"/>
+  <polyline class="e" points="710,293 748,293" marker-end="url(#a)"/>
+</svg>
+</div>
+<p>The tools list feeds only the dataset picker: a dataset the databrowser cannot open lists the tools whose <code>appliesTo</code> matches it (<a href="catalog-dataset-viewer-selection.html#tools">section 5 of the selection page</a>).</p>
+
+<h2 id="contract">2. The viewer contract</h2>
+<p>The contract lives beside the catalog that reads it, in <code>domain/catalog/viewerContract.ts</code>, so <code>catalog/</code>, <code>datasets/</code>, <code>cellComponents/</code> and <code>timeseries/</code> import no viewer; viewers import the contract. ESLint enforces the direction (<code>app/import-direction-*</code> in <code>eslint.config.js</code>, pinned by <code>importDirection.lint.test.ts</code>).</p>
+<div class="tablewrap"><table>
+<tr><th>Field of <code>Viewer</code></th><th>Meaning</th></tr>
+<tr><td><code>id</code></td><td>unique among the viewers (<code>registry.test.ts</code>)</td></tr>
+<tr><td><code>family</code></td><td>set only for the configured bodies: <code>content</code> or <code>timeseries</code>, the API family of <code>catalog/adapters.ts</code></td></tr>
+<tr><td><code>body.list</code>, <code>body.record</code></td><td>lazy components; a viewer without <code>record</code> opens no record page</td></tr>
+<tr><td><code>props</code></td><td>what both bodies receive; <code>viewers/defineViewer.ts</code> type-checks it against the props the bodies declare, so a wrong or missing prop fails <code>vue-tsc</code></td></tr>
+<tr><td><code>ownsRecordNavigation</code></td><td>the record body draws its own sub-bar (<code>RecordSubBar</code>), the shell draws none</td></tr>
+<tr><td><code>capabilities</code></td><td>header controls (<code>export</code>, <code>edit</code>, <code>languages</code>, <code>search</code>, <code>filters</code>, <code>columns</code>), plus <code>charts</code> (<code>series</code>, <code>stations</code>, <code>none</code>: what <code>/charts</code> draws of a record) and <code>feed</code> (the body reads the access URL in the browser, so a pasted copy of it opens the dataset)</td></tr>
+<tr><td><code>recordCapabilities</code></td><td>header controls that differ on a record page, such as <code>filters: false</code></td></tr>
+</table></div>
+<p>The header reads the capabilities through <code>catalogContextStore.capabilities</code> (<code>datasets/ui/header/headerCapabilities.ts</code>); on a record page the store merges <code>recordCapabilities</code> over them.</p>
+
+<h3>The viewers today</h3>
+<div class="tablewrap"><table>
+<tr><th>Viewer (<code>id</code>)</th><th>Folder</th><th>family</th><th>Bodies</th><th>Capabilities</th></tr>
+<tr><td><code>content</code></td><td><code>viewers/content/</code></td><td>content</td><td>TableView / DetailView</td><td>export, edit, languages, search, filters, columns</td></tr>
+<tr><td><code>timeseries-stations</code></td><td><code>viewers/timeseries/</code></td><td>timeseries</td><td>TableView / DetailView</td><td>export, search, filters, columns; charts <code>stations</code></td></tr>
+<tr><td><code>timeseries-series</code></td><td><code>viewers/timeseries/</code></td><td>timeseries</td><td>SeriesList / SeriesRecord (own sub-bar)</td><td>export, filters (not on a record); charts <code>series</code></td></tr>
+<tr><td><code>transit</code></td><td><code>viewers/transit/</code></td><td>none</td><td>TransitList / TransitRecord (own sub-bar)</td><td>search, filters</td></tr>
+<tr><td><code>realtime-vehicles-&lt;format&gt;</code></td><td><code>viewers/realtime/</code></td><td>none</td><td>VehiclesBody / VehicleRecordBody (own sub-bar)</td><td>filters (not on a record); feed</td></tr>
+<tr><td><code>realtime-trips-&lt;format&gt;</code></td><td><code>viewers/realtime/</code></td><td>none</td><td>TripsBody / TripRecordBody (own sub-bar)</td><td>filters (not on a record); feed</td></tr>
+<tr><td><code>realtime-alerts-&lt;format&gt;</code></td><td><code>viewers/realtime/</code></td><td>none</td><td>AlertsBody / AlertRecordBody (own sub-bar)</td><td>filters (not on a record); feed</td></tr>
+<tr><td><code>gbfs</code></td><td><code>viewers/gbfs/</code></td><td>none</td><td>GbfsBody, no record</td><td>filters; feed</td></tr>
+</table></div>
+<p>The realtime viewers are factories (<code>viewers/realtime/index.ts</code>): each takes the format of its row, one of <code>gtfsRtJson</code>, <code>gtfsRtProtobuf</code>, <code>siriXml</code>, <code>siriJson</code> (<code>realtime/format.ts</code>), and hands it to its bodies as the <code>format</code> prop, which picks the <code>Accept</code> header and the decoder (<code>realtime/formats.ts</code>).</p>
+
+<h2 id="registry">3. The registry and its port</h2>
+<p><code>viewers/registry.ts</code> holds <code>viewerTable</code>: one row per kind of dataset, keyed by four catalog facts, each exact or <code>*</code>, and the viewer it opens. The row may also name a <code>live</code> layer, the decoder the home map uses to draw that feed (<code>viewers/catalogDatasetLiveFeed.ts</code>). Rows never overlap, so lookup is exact string matching and the order of rows means nothing; <code>registry.test.ts</code> fails on a duplicate or overlapping key. The rows and the lookup are laid out on the <a href="catalog-dataset-viewer-selection.html#table">selection page</a>.</p>
+<p>The catalog module does not import the registry. It asks through the port <code>catalog/viewerLookup.ts</code>: <code>resolveViewer</code>, <code>familyCapabilities</code> and <code>listedStandards</code>. <code>appExtensions.ts</code> installs <code>viewerLookup</code> from the registry at wiring time (<code>registerViewerLookup</code>); tests do it in <code>test/viewerLookup.setup.ts</code>. <code>catalog/catalogDatasetCharts.ts</code> (<code>chartsOf</code>) answers the charts page from the same port.</p>
+<p>ESLint forbids comparing a standard-name literal anywhere in <code>src/domain/**</code> and <code>src/pages/**</code> outside tests (<code>app/no-standard-comparison</code>, names from <code>catalog/standardNames.json</code>; proved by <code>viewers/standardComparison.lint.test.ts</code>). Only the registry rows name standards.</p>
+
+<h2 id="configs">4. Configured bodies and generated configurations</h2>
+<h3>Configured bodies: the view registry</h3>
+<p>A viewer with a <code>family</code> renders the configured bodies <code>TableView</code> and <code>DetailView</code>, driven by a <code>DatasetConfig</code> (<code>datasets/config/types.ts</code>): a list of columns and a detail of categories, sections and properties, each property a registered cell with an <code>objectMapping</code> (<a href="dataset-configuration.md"><code>dataset-configuration.md</code></a>). Which <code>DatasetConfig</code> is chosen is a second, exact lookup in <code>datasets/config/registry/viewRegistry.ts</code> (<code>resolveView.ts</code>): <code>dataset:&lt;id&gt;</code>, then <code>name/version/entity[/nature]</code>, then an authored wildcard <code>name/version/*/nature</code>, otherwise the explicit state "no view configured" (<code>NoViewConfigured.vue</code>). <code>viewRegistry.coverage.test.ts</code> checks every dataset of the committed snapshot <code>__fixtures__/catalog-datasets.json</code> against it; gaps accepted on purpose are listed in <code>acknowledgedGaps</code>.</p>
+<p>The authored configs are under <code>src/config/tourism/</code> and <code>src/config/mobility/</code>. The user can switch a configured page to the view generated from the API's OpenAPI document (header choice "generated", <code>datasets/config/load/loadGeneratedConfig.ts</code>, <a href="generated-config.md"><code>generated-config.md</code></a>); a catalog route never falls back to it on its own (<code>datasetConfigResolver.ts</code>).</p>
+
+<h3>Configurations generated by a viewer</h3>
+<p>A viewer that has no authored config builds one from data and renders it with the same machinery, so every detail page has the category rail and the same cells. The builders are in <code>datasets/ui/common/generatedDetail.ts</code> (<code>detailCategory</code>, <code>detailSection</code>, <code>textProperty</code>, <code>urlProperty</code>, <code>internalReference</code>) and render through <code>GeneratedDetail.vue</code> and <code>MainAndSubCategories</code>.</p>
+<div class="tablewrap"><table>
+<tr><th>Generated from</th><th>Where</th><th>What it builds</th></tr>
+<tr><td>the public-transport-querify descriptor (<code>GET /{dataset}</code>)</td><td><code>viewers/transit/listConfig.ts</code>, <code>detailConfig.ts</code></td><td>one list config per entity type (columns, widths, <code>TransitValueCell</code> for references and XML), one detail config per entity (typed values, References, Referenced by, one category per lens)</td></tr>
+<tr><td>a decoded GTFS-RT or SIRI alert</td><td><code>viewers/realtime/alertDetail.ts</code></td><td>the alert record's categories</td></tr>
+<tr><td>a GBFS system</td><td><code>viewers/gbfs/systemDetail.ts</code>, <code>feedsDetail.ts</code></td><td>the System and Feeds tabs</td></tr>
+</table></div>
+<p>Transit lenses are declared by name in <code>viewers/transit/lenses/lensComponents.ts</code> (<code>departures</code>, <code>stop-sequence</code>, <code>dates</code>, <code>passing-times</code>), the names the descriptor gives them; a lens without an entry waits for its view.</p>
+
+<h2 id="cells">5. Cells and row actions</h2>
+<p>A config names a cell by string in <code>component</code>; it is drawn by whatever is registered under that name. Each viewer folder declares its cells in <code>cells/names.ts</code> (the names its columns use) and <code>cells/index.ts</code> (the registrations), and its row actions as a name-to-action map. <code>viewers/extensions.ts</code> collects them into one plugin, <code>viewerExtensions</code>:</p>
+<div class="tablewrap"><table>
+<tr><th>Folder</th><th>Cells</th><th>Row actions</th></tr>
+<tr><td><code>timeseries/</code></td><td><code>TimeseriesSparklineCell</code> (station list), <code>SeriesTableCell</code> (the Timeseries category of a station), <code>SeriesDataTypeCell</code>, <code>SeriesStationCell</code>, <code>SeriesValueCell</code></td><td><code>timeseries.showInCharts</code>, <code>timeseries.goToTimeseries</code> (<code>timeseries/rowActions.ts</code>)</td></tr>
+<tr><td><code>transit/</code></td><td><code>TransitValueCell</code>, <code>TransitLensCell</code></td><td>none</td></tr>
+<tr><td><code>realtime/</code></td><td><code>RealtimeDelayCell</code>, <code>RealtimePeriodCell</code>, <code>RealtimeRefsCell</code></td><td>none</td></tr>
+<tr><td><code>gbfs/</code></td><td><code>GbfsAvailabilityCell</code>, <code>GbfsStateCell</code></td><td>none</td></tr>
+</table></div>
+<p><code>appExtensions.ts</code> installs, in order, the viewer lookup, the core cells (<code>cellComponents/plugins/registerCellComponents</code>), the live cells (<code>live/cells</code>) and <code>viewerExtensions</code>; <code>main.ts</code> installs <code>appExtensions</code>. A name registered twice is refused at install (<code>registerRowActions.ts</code>, <code>cellRegistry</code>) and by <code>viewers/extensions.test.ts</code>. A list config names its row actions in <code>rowActions</code>, for example <code>config/mobility/stationTypes/stationTypes.listView.ts</code>: <code>['timeseries.showInCharts', 'timeseries.goToTimeseries']</code>; <code>rowActionsOf</code> skips names nobody registered.</p>
+
+<h2 id="family">6. API families</h2>
+<p>What the databrowser does differently per upstream API is one declaration per family in <code>catalog/adapters.ts</code>, not a switch in callers. The two families:</p>
+<div class="tablewrap"><table>
+<tr><th>Field</th><th><code>content</code></th><th><code>timeseries</code></th></tr>
+<tr><td><code>standard</code> / <code>domain</code></td><td><code>opendatahub-content</code> / <code>tourism</code></td><td><code>opendatahub-timeseries</code> / <code>mobility</code></td></tr>
+<tr><td><code>combinableParameters</code></td><td><code>rawfilter</code></td><td><code>where</code></td></tr>
+<tr><td><code>pageParameters</code> (never sent to the API)</td><td>none</td><td><code>sel</code>, <code>ex</code></td></tr>
+<tr><td><code>allRows</code> (export)</td><td><code>pagesize=1000000</code></td><td><code>limit=1000000</code></td></tr>
+<tr><td><code>csvExport</code>, <code>auth</code>, <code>recordPath</code></td><td>yes, yes, yes</td><td>no, no, no</td></tr>
+<tr><td><code>applyArea</code> (<code>?bbox=</code>)</td><td><code>polygon=</code> WKT</td><td><code>scoordinate.bbi.(…)</code> and-ed into <code>where</code></td></tr>
+</table></div>
+<p>A dataset reaches its family only through its viewer's <code>family</code>; a legacy path route reaches it through its domain (<code>adapterForDomain</code>). <code>catalog/catalogDatasetRoute.ts</code> turns the <code>accessURL</code> (minus the data service's <code>endpointURL</code>) into the path and the fixed query the configured body reads. The fixed query, such as <code>where=sorigin.eq.SBB</code> of a per-provider dataset (catalog ADR 0042), is applied to every request and shown as a locked chip; a user filter in a combinable parameter is and-ed with it.</p>
+
+<h2 id="legacy">7. Legacy URLs</h2>
+<p>Every <code>/dataset/&lt;table|detail|edit|raw|new&gt;/:domain/:pathSegments+</code> URL that <code>main</code> served keeps opening the same view. <code>catalog/legacyRouteGuard.ts</code> runs before such a route renders:</p>
+<ol>
+<li>A route that already carries <code>catalogDatasetId</code> is redirected (table, detail) or left alone (edit, raw, new).</li>
+<li>A domain without an API family stays legacy.</li>
+<li>Otherwise <code>findCatalogDatasetForRoute</code> (<code>catalog/catalogDatasetLookup.ts</code>) takes the datasets of the family's standard whose <code>accessURL</code> path equals the route path and whose every fixed query pair is in the route query. The one with the most fixed pairs wins; a tie matches nothing, and so does a route that sets a parameter another dataset of that path fixes (unless it is a combinable filter that is not exactly another dataset's expression), spells a fixed key in another case, or repeats a filter.</li>
+<li>A table or detail route with a winner is redirected to the catalog route with its fixed query dropped; an edit, raw or new route stays and gets <code>catalogDatasetId</code> in its query. No winner, or a catalog that cannot be reached, leaves the route a legacy path route that renders the embedded config of its domain.</li>
+</ol>
+<p>Under per-provider datasets an old URL that names no provider usually matches several datasets, so it stays legacy and still renders. One that names the provider (<code>ParkingStation?where=sorigin.eq.SBB</code>) redirects to <code>parking-stations.sbb.static</code>.</p>
+<p><strong>The guard.</strong> <code>catalog/legacyUrls.test.ts</code> pushes every URL of the corpus <code>catalog/__fixtures__/legacyUrls.json</code> through the router (pages stubbed) and asserts route name, params, query and hash. The corpus holds 311 old URLs (128 table, 91 detail, 85 edit, 4 new, 3 raw), each with its source on <code>main</code> and its expected outcome: 259 stay legacy, 37 redirect to the catalog route, 15 stay edit routes with a <code>catalogDatasetId</code>. They are resolved against <code>catalog/__fixtures__/legacyUrls.catalog.json</code>, a frozen copy of 303 dataset summaries of the catalog seed (186 timeseries, 117 content), so a catalog change never moves the expectations silently. The same snapshot feeds <code>viewers/timeseries/series/seriesList.legacyQuery.test.ts</code> (a legacy latest-values URL makes exactly the old API request) and the home tests. The render guard <code>pages/configuredBodies.render.test.ts</code> checks that the configured pages render as before.</p>
+
+<h2 id="add">8. Adding a format</h2>
+<ol>
+<li>A folder <code>viewers/&lt;folder&gt;/</code> with <code>index.ts</code> exporting <code>defineViewer({ id, body, props, ownsRecordNavigation, capabilities })</code>, its bodies, load composables, <code>urlState.ts</code>, <code>en.json</code> (merged under <code>viewers.&lt;folder&gt;</code> by <code>i18n.ts</code>) and tests.</li>
+<li>One row per catalog key in <code>viewerTable</code>; <code>*</code> only for a fact the viewer ignores.</li>
+<li>One dataset per row in <code>viewers/__fixtures__/seed-datasets.json</code>, as the catalog seed registers it.</li>
+<li>Cells or row actions: <code>cells/names.ts</code>, <code>cells/index.ts</code>, one line in <code>viewers/extensions.ts</code>.</li>
+<li>A layer on the home map: <code>live</code> on the row, a decoder in <code>live/liveFeed.ts</code>.</li>
+</ol>
+<p class="note">Selection is declared, never inferred: nothing reads an id, an id suffix, an access URL shape, a record id or the order of rows to choose a viewer.</p>
+</main>
+</body>
+</html>

@@ -11,9 +11,9 @@ import { signedInToken } from './support/mockKeycloak';
 // phone, that closes once a range is applied, refetches the chart and writes
 // the range to the address
 
-const distribution = 'parking-stations.sta.facilities-timeseries';
+const catalogDataset = 'parking-stations.sta.facilities-timeseries';
 const chartsUrl = `/charts?v=2&p=${encodeURIComponent(
-  `a:${distribution}@ParkingFacility~${stationCodes(3).join('!')}~free~600`
+  `a:${catalogDataset}@ParkingFacility~${stationCodes(3).join('!')}~free~600`
 )}`;
 
 const field = (page: Page) => page.locator('[data-test="range-field"]');

@@ -6,13 +6,13 @@ import { pickLocalized } from '../../../catalog/localized';
 import { providerNamesOf } from '../../../catalog/providers';
 import type {
   CatalogLifecycle,
-  DistributionSummary,
+  CatalogDatasetSummary,
 } from '../../../catalog/types';
-import { seriesDistributionsOf } from '../../seriesDistributions';
+import { seriesCatalogDatasetsOf } from '../../seriesCatalogDatasets';
 import { fixedWhereMatcher, type RowMatcher } from './fixedWhere';
 
 /**
- * A distribution of the catalog whose records are series, as the picker
+ * A dataset of the catalog whose records are series, as the picker
  * names and filters by it: its station type, its title, the providers it
  * lists, and the fixed `where` of its access URL that cuts the station type
  * to its origins (ADR 0042 of the catalog).
@@ -27,7 +27,7 @@ export interface SeriesSource {
   matches: RowMatcher;
 }
 
-// A distribution whose fixed query the browser cannot read is never chosen
+// A dataset whose fixed query the browser cannot read is never chosen
 const never: RowMatcher = () => false;
 const always: RowMatcher = () => true;
 
@@ -37,11 +37,11 @@ const fixedWhereOf = (fixed: Record<string, string | string[]>) => {
 };
 
 export const seriesSourcesOf = (
-  summaries: readonly DistributionSummary[],
+  summaries: readonly CatalogDatasetSummary[],
   locale: string
 ): SeriesSource[] => {
   const summaryOf = new Map(summaries.map((s) => [s.id, s]));
-  return seriesDistributionsOf(summaries)
+  return seriesCatalogDatasetsOf(summaries)
     .flatMap(({ id, scope }) => {
       const summary = summaryOf.get(id);
       if (summary == null) return [];
@@ -72,7 +72,7 @@ const PREFERENCE: readonly CatalogLifecycle[] = [
   'retired',
 ];
 
-/** The fields of a station a fixed `where` of a distribution may name. */
+/** The fields of a station a fixed `where` of a dataset may name. */
 export interface SourceRow {
   stype: string;
   scode?: string;
@@ -81,7 +81,7 @@ export interface SourceRow {
 }
 
 /**
- * The distribution that holds a station. When two claim it, as a deprecated
+ * The dataset that holds a station. When two claim it, as a deprecated
  * one and its successor can, the one further along its lifecycle wins, so the
  * choice never depends on the order of the list.
  */

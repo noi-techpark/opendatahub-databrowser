@@ -149,7 +149,7 @@ it('holds a layer back while its filters are pending', async () => {
 
 it('says which feed a new one replaced', async () => {
   const { wrapper, home } = await mountMap(`?layers=${vehicles}`);
-  home.showDistribution(siri);
+  home.showCatalogDataset(siri);
   await flushPromises();
   expect(wrapper.find('[data-test="home-live-notice"]').text()).toContain(
     'replaced STA vehicle positions (GTFS-RT JSON)'
@@ -329,7 +329,7 @@ it('offers the record page of a link it cannot place', async () => {
     'The selected entry cannot be shown on the map.'
   );
   expect(notice.get('a').attributes('href')).toBe(
-    `/catalog/distributions/${parking}/records/103`
+    `/catalog/datasets/${parking}/records/103`
   );
 });
 

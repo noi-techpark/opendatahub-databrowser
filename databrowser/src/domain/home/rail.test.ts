@@ -3,67 +3,72 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
 import { expect, it } from 'vitest';
-import type { DatasetSummary, DistributionSummary } from '../catalog/types';
-import datasets from './__fixtures__/datasets.json';
-import distributions from './__fixtures__/distributions.json';
-import mapDatasets from './__fixtures__/map-datasets.json';
-import mapDistributions from './__fixtures__/map-distributions.json';
+import type {
+  CollectionSummary,
+  CatalogDatasetSummary,
+} from '../catalog/types';
+import collections from './__fixtures__/collections.json';
+import catalogDatasets from './__fixtures__/datasets.json';
+import mapCollections from './__fixtures__/map-collections.json';
+import mapCatalogDatasets from './__fixtures__/map-datasets.json';
 import {
   categories,
   categoryLabelKey,
-  datasetToggleState,
-  datasetsInCategory,
+  collectionToggleState,
+  collectionsInCategory,
   keepOneFeed,
-  mappableDistributions,
-  toggleDataset,
+  mappableCatalogDatasets,
+  toggleCollection,
 } from './rail';
 
-const ds = datasets.items as DatasetSummary[];
+const colls = collections.items as CollectionSummary[];
 
-const all = distributions.items as DistributionSummary[];
+const all = catalogDatasets.items as CatalogDatasetSummary[];
 
-const mappable = mappableDistributions('accommodation', all, ds);
+const mappable = mappableCatalogDatasets('accommodation', all, colls);
 
 const two = [mappable[0], { ...mappable[0], id: 'second' }];
 
 it('lists the categories of the catalog', () => {
-  expect(categories(ds)).toContain('tourism');
+  expect(categories(colls)).toContain('tourism');
 });
 
-it('keeps only the datasets of a category', () => {
+it('keeps only the collections of a category', () => {
   expect(
-    datasetsInCategory(ds, 'tourism').every((d) =>
+    collectionsInCategory(colls, 'tourism').every((d) =>
       d.categories.includes('tourism')
     )
   ).toBe(true);
-  expect(datasetsInCategory(ds, 'missing')).toEqual([]);
+  expect(collectionsInCategory(colls, 'missing')).toEqual([]);
 });
 
-it('maps the distributions of a dataset preview', () => {
+it('maps the datasets of a collection preview', () => {
   expect(mappable.length).toBeGreaterThan(0);
 });
 
-it('ignores a preview key without its distribution', () => {
-  const mapDs = mapDatasets.items as DatasetSummary[];
-  const mapAll = mapDistributions.items as DistributionSummary[];
-  const original = mappableDistributions('parking-stations', mapAll, mapDs);
+it('ignores a preview key without its dataset', () => {
+  const mapDs = mapCollections.items as CollectionSummary[];
+  const mapAll = mapCatalogDatasets.items as CatalogDatasetSummary[];
+  const original = mappableCatalogDatasets('parking-stations', mapAll, mapDs);
   expect(original).toHaveLength(2);
   const fewer = mapAll.filter((d) => d.id !== original[0].id);
-  expect(mappableDistributions('parking-stations', fewer, mapDs)).toHaveLength(
-    1
+  expect(
+    mappableCatalogDatasets('parking-stations', fewer, mapDs)
+  ).toHaveLength(1);
+});
+
+it('derives the toggle state of a collection from its datasets', () => {
+  expect(collectionToggleState(two, new Set(two.map(({ id }) => id)))).toBe(
+    'on'
   );
+  expect(collectionToggleState(two, new Set([two[0].id]))).toBe('partial');
+  expect(collectionToggleState(two, new Set())).toBe('off');
 });
 
-it('derives the toggle state of a dataset from its distributions', () => {
-  expect(datasetToggleState(two, new Set(two.map(({ id }) => id)))).toBe('on');
-  expect(datasetToggleState(two, new Set([two[0].id]))).toBe('partial');
-  expect(datasetToggleState(two, new Set())).toBe('off');
-});
-
-it('toggles every distribution of a dataset and keeps the others', () => {
-  const enabled = toggleDataset(two, new Set(['other']), true);
+it('toggles every dataset of a collection and keeps the others', () => {
+  const enabled = toggleCollection(two, new Set(['other']), true);
   expect(enabled).toEqual(new Set(['other', two[0].id, 'second']));
-  expect(toggleDataset(two, enabled, false)).toEqual(new Set(['other']));
+  expect(toggleCollection(two, enabled, false)).toEqual(new Set(['other']));
 });
 
 it('names the label key of a category', () => {
@@ -86,7 +91,7 @@ it('replaces the live feed on the map by the one switched on', () => {
   });
 });
 
-it('switches on only the first feed of a dataset turned on as a whole', () => {
+it('switches on only the first feed of a collection turned on as a whole', () => {
   expect(keepOneFeed(new Set(['bus', 'train']), new Set(), feeds)).toEqual({
     enabled: new Set(['bus']),
     replaced: undefined,

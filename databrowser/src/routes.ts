@@ -3,7 +3,7 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
 import { createRouter, createWebHistory } from 'vue-router';
-import { catalogDatasetUrl } from './domain/catalog/catalogApi';
+import { catalogCollectionUrl } from './domain/catalog/catalogApi';
 import { createLegacyRouteGuard } from './domain/catalog/legacyRouteGuard';
 import { CatalogPage } from './domain/catalog/routeNames';
 import { ViewKey } from './domain/datasets/config/types';
@@ -55,17 +55,17 @@ export const router = createRouter({
       component: () => import('./pages/DatasetLinkPage.vue'),
     },
     {
-      path: '/catalog/distributions',
+      path: '/catalog/datasets',
       component: () => import('./pages/CatalogPickPage.vue'),
       name: CatalogPage.PICK,
     },
     {
-      path: '/catalog/distributions/:distributionId',
-      component: () => import('./pages/CatalogDistributionPage.vue'),
+      path: '/catalog/datasets/:catalogDatasetId',
+      component: () => import('./pages/CatalogDatasetPage.vue'),
       name: CatalogPage.TABLE,
     },
     {
-      path: '/catalog/distributions/:distributionId/records/:recordId',
+      path: '/catalog/datasets/:catalogDatasetId/records/:recordId',
       component: () => import('./pages/CatalogRecordPage.vue'),
       name: CatalogPage.RECORD,
     },
@@ -91,11 +91,11 @@ export const router = createRouter({
       : []),
     {
       // Old catalogue links carry a MetaData id, which is an alias of a
-      // catalog dataset
+      // catalog collection
       path: '/dataset-overview/:id',
       meta: { leavesApp: true },
       beforeEnter: (to) => {
-        window.location.assign(catalogDatasetUrl(String(to.params.id)));
+        window.location.assign(catalogCollectionUrl(String(to.params.id)));
         return false;
       },
       component: () => import('./pages/HomePage.vue'),

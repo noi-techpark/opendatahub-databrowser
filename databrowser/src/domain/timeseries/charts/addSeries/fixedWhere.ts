@@ -114,7 +114,7 @@ const holds = (node: Node, row: StationFields): boolean => {
  * the catalog writes them into access URLs (`sorigin.eq.SBB`,
  * `sorigin.in.(FAMAS,"Municipality Bolzano")`, and() and or() of those).
  * Undefined for an expression outside that part of the language: such a
- * distribution is then never resolved in the browser rather than resolved
+ * dataset is then never resolved in the browser rather than resolved
  * wrongly. A field the row does not carry never matches.
  */
 export const fixedWhereMatcher = (where: string): RowMatcher | undefined => {

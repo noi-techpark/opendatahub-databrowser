@@ -4,7 +4,7 @@ SPDX-FileCopyrightText: NOI Techpark <digital@noi.bz.it>
 SPDX-License-Identifier: AGPL-3.0-or-later
 -->
 
-<!-- The body of a GBFS distribution: its access URL is the discovery file,
+<!-- The body of a GBFS dataset: its access URL is the discovery file,
 and the feeds it lists are parts of one system, switched in the sub-bar of
 the one page, never pages of their own -->
 <template>
@@ -36,7 +36,7 @@ the one page, never pages of their own -->
         :gbfs="gbfs"
         :url="url"
         :read-at="live.updatedAt.value"
-        :area="distribution?.enhancement?.bbox"
+        :area="catalogDataset?.enhancement?.bbox"
       />
     </template>
 
@@ -80,8 +80,8 @@ const url = useGbfsUrl();
 const state = computed(() => url.state.value);
 const locationOf = useStateLocation(url.schema);
 
-const { distribution } = storeToRefs(useCatalogContextStore());
-const accessUrl = computed(() => distribution.value?.accessURL ?? '');
+const { catalogDataset } = storeToRefs(useCatalogContextStore());
+const accessUrl = computed(() => catalogDataset.value?.accessURL ?? '');
 
 const live = useLiveDocument<Gbfs>({
   source: () =>

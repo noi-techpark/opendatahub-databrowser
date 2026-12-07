@@ -7,7 +7,7 @@ import vueTsEslintConfig from '@vue/eslint-config-typescript';
 import skipFormatting from '@vue/eslint-config-prettier/skip-formatting';
 import standardNames from './src/domain/catalog/standardNames.json' with { type: 'json' };
 
-// Only the rows of the viewer registry name a distribution's standard; every
+// Only the rows of the viewer registry name a dataset's standard; every
 // other module reads the viewer, its capabilities or its row
 // (doc/developers/viewers.md)
 const standardName = `/^(${standardNames.join('|')})$/`;

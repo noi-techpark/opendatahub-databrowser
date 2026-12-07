@@ -4,7 +4,7 @@ SPDX-FileCopyrightText: NOI Techpark <digital@noi.bz.it>
 SPDX-License-Identifier: AGPL-3.0-or-later
 -->
 
-<!-- Every state of the graph of a distribution but a loaded one: loading,
+<!-- Every state of the graph of a dataset but a loaded one: loading,
 no graph yet, the service unavailable, a failed answer -->
 <template>
   <ContentAlignmentX class="py-6">
@@ -43,7 +43,7 @@ no graph yet, the service unavailable, a failed answer -->
       </p>
       <a
         class="self-start text-sm text-green-500 underline"
-        :href="catalogDistributionUrl(distribution)"
+        :href="catalogDatasetUrl(catalogDataset)"
         >{{ t('viewers.transit.state.openInCatalog') }}</a
       >
     </section>
@@ -61,10 +61,10 @@ no graph yet, the service unavailable, a failed answer -->
 import { computed } from 'vue';
 import { useI18n } from 'vue-i18n';
 import ContentAlignmentX from '@/components/content/ContentAlignmentX.vue';
-import { catalogDistributionUrl } from '../../catalog/catalogApi';
+import { catalogDatasetUrl } from '../../catalog/catalogApi';
 import { failureOfError } from './api/querifyApi';
 import TransitFailure from './TransitFailure.vue';
-import { useDistributionId } from './useTransitContext';
+import { useCatalogDatasetId } from './useTransitContext';
 
 const props = defineProps<{ loading: boolean; error: Error | null }>();
 
@@ -72,7 +72,7 @@ const emit = defineEmits<{ retry: [] }>();
 
 const { t } = useI18n();
 
-const distribution = useDistributionId();
+const catalogDataset = useCatalogDatasetId();
 
 const failure = computed(() => failureOfError(props.error));
 </script>

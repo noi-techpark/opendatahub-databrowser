@@ -229,11 +229,11 @@ const moveTargetsOf = (card: RailCard) =>
     .map((panel, index) => ({ id: panel.id, index, size: panel.keys.length }))
     .filter((p) => p.id !== card.panelId);
 
-// The series' record in the distribution that holds it
+// The series' record in the dataset that holds it
 const inspectLocation = (card: RailCard) =>
-  card.distribution == null
+  card.catalogDataset == null
     ? undefined
-    : computeCatalogRecordLocation(card.distribution, card.info.key);
+    : computeCatalogRecordLocation(card.catalogDataset, card.info.key);
 
 const hasForecast = (panel: PanelView) =>
   panel.series.some((series) => series.forecast);

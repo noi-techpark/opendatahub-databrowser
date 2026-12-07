@@ -1,0 +1,267 @@
+<!doctype html>
+<!--
+SPDX-FileCopyrightText: NOI Techpark <digital@noi.bz.it>
+
+SPDX-License-Identifier: CC0-1.0
+-->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Dataset Viewer Selection</title>
+<style>
+:root {
+  --bg: #f7f7f5; --panel: #ffffff; --ink: #1d1f23; --muted: #5d6470; --line: #c9ced6;
+  --edge: #3d4552; --catalog: #e8f0fb; --catalog-b: #4a78c2; --hub: #eaf6ee; --hub-b: #3f9161;
+  --ext: #f4eefa; --ext-b: #8a63b8; --people: #fbf3e6; --people-b: #c08a2c;
+  --store: #f1f3f6; --accent: #d9534f;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #15171b; --panel: #1d2026; --ink: #e6e8eb; --muted: #9aa2ae; --line: #3a404a;
+    --edge: #b4bcc8; --catalog: #1b2738; --catalog-b: #6f9be0; --hub: #172a20; --hub-b: #5fbf88;
+    --ext: #261d31; --ext-b: #b08ddc; --people: #2d2516; --people-b: #d9a54a;
+    --store: #23272e; --accent: #f07b76;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #15171b; --panel: #1d2026; --ink: #e6e8eb; --muted: #9aa2ae; --line: #3a404a;
+  --edge: #b4bcc8; --catalog: #1b2738; --catalog-b: #6f9be0; --hub: #172a20; --hub-b: #5fbf88;
+  --ext: #261d31; --ext-b: #b08ddc; --people: #2d2516; --people-b: #d9a54a;
+  --store: #23272e; --accent: #f07b76;
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--ink);
+  font: 15px/1.55 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+main { max-width: 1080px; margin: 0 auto; padding: 24px 16px 64px; }
+h1 { font-size: 26px; margin: 0 0 4px; }
+h2 { font-size: 19px; margin: 40px 0 12px; }
+h3 { font-size: 16px; margin: 24px 0 8px; }
+p, li { max-width: 900px; }
+p.lead { color: var(--muted); margin: 0 0 20px; }
+a { color: var(--catalog-b); }
+nav.toc { background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 10px 16px; font-size: 14px; }
+nav.toc ol { margin: 4px 0; padding-left: 20px; }
+.diagram { background: var(--panel); border: 1px solid var(--line); border-radius: 10px;
+  padding: 8px; overflow-x: auto; }
+.diagram svg { display: block; min-width: 760px; width: 100%; height: auto; }
+table { width: 100%; border-collapse: collapse; background: var(--panel);
+  border: 1px solid var(--line); border-radius: 10px; overflow: hidden; font-size: 14px; }
+th, td { text-align: left; vertical-align: top; padding: 8px 10px; border-bottom: 1px solid var(--line); }
+th { background: var(--store); font-weight: 600; }
+tr:last-child td { border-bottom: 0; }
+.tablewrap { overflow-x: auto; }
+code { font: 13px ui-monospace, SFMono-Regular, Menlo, monospace; background: var(--store);
+  padding: 1px 4px; border-radius: 4px; overflow-wrap: anywhere; }
+pre { background: var(--panel); border: 1px solid var(--line); border-radius: 8px; padding: 10px 12px;
+  overflow-x: auto; font: 13px/1.45 ui-monospace, SFMono-Regular, Menlo, monospace; }
+pre code { background: none; padding: 0; }
+.not { color: var(--accent); }
+.note { border-left: 3px solid var(--catalog-b); background: var(--panel); padding: 8px 12px; border-radius: 0 8px 8px 0; }
+
+svg text { fill: var(--ink); font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+svg .t { font-size: 13px; font-weight: 600; }
+svg .s { font-size: 11px; fill: var(--muted); }
+svg .zt { font-size: 12px; font-weight: 700; }
+svg .z-catalog { fill: var(--catalog); stroke: var(--catalog-b); }
+svg .z-hub { fill: var(--hub); stroke: var(--hub-b); }
+svg .z-people { fill: var(--people); stroke: var(--people-b); }
+svg .box { fill: var(--panel); stroke: var(--catalog-b); stroke-width: 1.3; }
+svg .box-h { fill: var(--panel); stroke: var(--hub-b); stroke-width: 1.2; }
+svg .e { fill: none; stroke: var(--edge); stroke-width: 1.3; }
+svg .arrow { fill: var(--edge); }
+svg .key { fill: var(--panel); stroke: var(--people-b); stroke-width: 1.2; }
+svg .bad { fill: var(--panel); stroke: var(--accent); stroke-width: 1.2; }
+td.k { white-space: nowrap; }
+</style>
+</head>
+<body>
+<main>
+<h1>How the databrowser decides what to show for a dataset</h1>
+<p class="lead">From the catalog's dataset summary to the viewer, its bodies, its tabs and its charts, and what happens when nothing matches. Every step is an exact lookup in a registration; nothing is inferred from ids, access URLs or record shapes. Paths are relative to <code>databrowser/src/</code>. The contract that viewers implement is on the companion page <a href="catalog-dataset-viewer-adapter.html">The dataset viewer adapter</a>.</p>
+
+<nav class="toc"><ol>
+<li><a href="#chain">The selection chain</a></li>
+<li><a href="#table">Step 1: the viewer table</a></li>
+<li><a href="#view">Step 2: the view registry</a></li>
+<li><a href="#tabs">Step 3: bodies, tabs and charts</a></li>
+<li><a href="#tools">Tools of the catalog</a></li>
+<li><a href="#unknown">When nothing matches</a></li>
+<li><a href="#examples">One dataset per standard</a></li>
+<li><a href="#where">Where each registration lives</a></li>
+</ol></nav>
+
+<h2 id="chain">1. The selection chain</h2>
+<div class="diagram">
+<svg viewBox="0 0 980 330" role="img" aria-label="Selection chain from catalog facts to the rendered page">
+  <defs><marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="arrow"/></marker></defs>
+  <rect x="10" y="20" width="190" height="170" rx="8" class="key"/>
+  <text x="22" y="42" class="t">dataset summary</text>
+  <text x="22" y="64" class="s">standard.name</text>
+  <text x="22" y="82" class="s">nature</text>
+  <text x="22" y="100" class="s">standard.entity</text>
+  <text x="22" y="118" class="s">mediaType</text>
+  <text x="22" y="140" class="s">id, standard.version</text>
+  <text x="22" y="156" class="s">(view registry only)</text>
+  <text x="22" y="176" class="s">GET /v1/datasets/{id}</text>
+
+  <rect x="240" y="20" width="200" height="88" rx="8" class="box"/>
+  <text x="252" y="42" class="t">1. viewerTable</text>
+  <text x="252" y="62" class="s">viewers/registry.ts</text>
+  <text x="252" y="80" class="s">exact key, then * per column</text>
+  <text x="252" y="96" class="s">at most one row matches</text>
+
+  <rect x="240" y="140" width="200" height="88" rx="8" class="box"/>
+  <text x="252" y="162" class="t">2. viewRegistry</text>
+  <text x="252" y="182" class="s">only for a viewer with a family</text>
+  <text x="252" y="198" class="s">dataset:id → key → wildcard</text>
+  <text x="252" y="214" class="s">datasets/config/registry/</text>
+
+  <rect x="480" y="20" width="220" height="88" rx="8" class="box"/>
+  <text x="492" y="42" class="t">viewer</text>
+  <text x="492" y="62" class="s">body.list, body.record, props</text>
+  <text x="492" y="80" class="s">capabilities → header controls</text>
+  <text x="492" y="96" class="s">charts, feed, live layer</text>
+
+  <rect x="480" y="140" width="220" height="88" rx="8" class="box"/>
+  <text x="492" y="162" class="t">DatasetConfig</text>
+  <text x="492" y="182" class="s">columns, cells, row actions</text>
+  <text x="492" y="198" class="s">detail categories (rail, #slug)</text>
+  <text x="492" y="214" class="s">src/config/tourism | mobility</text>
+
+  <rect x="740" y="20" width="230" height="208" rx="8" class="box"/>
+  <text x="752" y="42" class="t">3. the page</text>
+  <text x="752" y="64" class="s">list body: table, map, tabs</text>
+  <text x="752" y="82" class="s">record body: rail or own sub-bar</text>
+  <text x="752" y="100" class="s">tabs and filters in the URL</text>
+  <text x="752" y="118" class="s">(each folder's urlState.ts)</text>
+  <text x="752" y="144" class="s">charts: /charts reads</text>
+  <text x="752" y="160" class="s">capabilities.charts (chartsOf)</text>
+  <text x="752" y="186" class="s">home map: the row's live layer</text>
+  <text x="752" y="204" class="s">pasted URL: capabilities.feed</text>
+
+  <rect x="240" y="258" width="460" height="56" rx="8" class="bad"/>
+  <text x="252" y="280" class="t">no row: unsupported-standard | unsupported-nature | unsupported-format</text>
+  <text x="252" y="298" class="s">no view: "no view configured", the generated view can be picked</text>
+
+  <polyline class="e" points="200,64 238,64" marker-end="url(#a)"/>
+  <polyline class="e" points="440,64 478,64" marker-end="url(#a)"/>
+  <polyline class="e" points="590,108 590,124 340,124 340,138" marker-end="url(#a)"/>
+  <polyline class="e" points="440,184 478,184" marker-end="url(#a)"/>
+  <polyline class="e" points="700,64 738,64" marker-end="url(#a)"/>
+  <polyline class="e" points="700,184 738,184" marker-end="url(#a)"/>
+  <polyline class="e" points="220,64 220,286 238,286" marker-end="url(#a)"/>
+  <polyline class="e" points="340,228 340,256" marker-end="url(#a)"/>
+</svg>
+</div>
+<p><code>catalogContextStore.ts</code> loads the dataset of the route, its data service and its collection, calls <code>resolveViewer</code>, and, for a viewer with a <code>family</code>, <code>resolveView</code>. Everything on the page reads the result from that store.</p>
+
+<h2 id="table">2. Step 1: the viewer table</h2>
+<p><code>viewerTable</code> in <code>viewers/registry.ts</code>, as it stands:</p>
+<div class="tablewrap"><table>
+<tr><th>standard</th><th>nature</th><th>entity</th><th>mediaType</th><th>viewer</th><th>live</th></tr>
+<tr><td class="k"><code>opendatahub-content</code></td><td><code>static</code></td><td>*</td><td>*</td><td><code>contentViewer</code></td><td></td></tr>
+<tr><td class="k"><code>opendatahub-timeseries</code></td><td><code>static</code></td><td>*</td><td>*</td><td><code>timeseriesStationsViewer</code></td><td></td></tr>
+<tr><td class="k"><code>opendatahub-timeseries</code></td><td><code>realtime</code></td><td>*</td><td>*</td><td><code>timeseriesSeriesViewer</code></td><td></td></tr>
+<tr><td class="k"><code>gtfs</code></td><td><code>static</code></td><td>*</td><td>*</td><td><code>transitViewer</code></td><td></td></tr>
+<tr><td class="k"><code>netex</code></td><td><code>static</code></td><td>*</td><td>*</td><td><code>transitViewer</code></td><td></td></tr>
+<tr><td class="k"><code>gbfs</code></td><td>*</td><td>*</td><td><code>application/json</code></td><td><code>gbfsViewer</code></td><td></td></tr>
+<tr><td class="k"><code>gtfs-rt</code></td><td><code>realtime</code></td><td><code>VehiclePosition</code></td><td><code>application/json</code></td><td><code>realtimeVehicles('gtfsRtJson')</code></td><td><code>gtfs-rt-json</code></td></tr>
+<tr><td class="k"><code>gtfs-rt</code></td><td><code>realtime</code></td><td><code>VehiclePosition</code></td><td><code>application/x-protobuf</code></td><td><code>realtimeVehicles('gtfsRtProtobuf')</code></td><td></td></tr>
+<tr><td class="k"><code>gtfs-rt</code></td><td><code>realtime</code></td><td><code>TripUpdate</code></td><td>json / x-protobuf</td><td><code>realtimeTrips(…)</code></td><td></td></tr>
+<tr><td class="k"><code>gtfs-rt</code></td><td><code>realtime</code></td><td><code>Alert</code></td><td>json / x-protobuf</td><td><code>realtimeAlerts(…)</code></td><td></td></tr>
+<tr><td class="k"><code>siri</code></td><td><code>realtime</code></td><td><code>VM</code></td><td><code>application/xml</code></td><td><code>realtimeVehicles('siriXml')</code></td><td><code>siri-vm-xml</code></td></tr>
+<tr><td class="k"><code>siri</code></td><td><code>realtime</code></td><td><code>VM</code></td><td><code>application/json</code></td><td><code>realtimeVehicles('siriJson')</code></td><td></td></tr>
+<tr><td class="k"><code>siri</code></td><td><code>realtime</code></td><td><code>ET</code></td><td>xml / json</td><td><code>realtimeTrips(…)</code></td><td></td></tr>
+<tr><td class="k"><code>siri</code></td><td><code>realtime</code></td><td><code>SX</code></td><td>xml / json</td><td><code>realtimeAlerts(…)</code></td><td></td></tr>
+</table></div>
+<p>The table has 18 rows; the "json / x-protobuf" and "xml / json" lines above stand for one row per media type. GBFS takes any nature because the catalog registers GBFS <code>static</code> although its status feeds change by the minute (comment on its row).</p>
+<p><strong>Lookup.</strong> <code>findViewerRow</code> tries the dataset's exact key, then the keys with <code>*</code> in place of its nature, its entity and its media type, in every combination; a missing entity or media type is looked up as <code>*</code> only. Because <code>registry.test.ts</code> rejects overlapping rows, at most one key hits. Media types and entities are compared exactly as the catalog registers them.</p>
+<p><strong>Without a row,</strong> <code>resolveViewer</code> says why, so the page and the picker can say it too:</p>
+<div class="tablewrap"><table>
+<tr><th>Resolution</th><th>When</th><th>Example (from <code>registry.test.ts</code>)</th></tr>
+<tr><td><code>unsupported-standard</code></td><td>no row names the standard</td><td><code>netex-epip</code></td></tr>
+<tr><td><code>unsupported-nature</code></td><td>rows name the standard, none takes the nature</td><td><code>gtfs</code> <code>archive</code>, <code>gtfs-rt</code> <code>static</code></td></tr>
+<tr><td><code>unsupported-format</code></td><td>a row takes the nature, but not this entity or media type</td><td><code>gtfs-rt</code> <code>VehiclePosition</code> as <code>text/csv</code>; an entity <code>Shape</code>; no entity</td></tr>
+</table></div>
+
+<h2 id="view">3. Step 2: the view registry</h2>
+<p>A viewer with a <code>family</code> (<code>content</code>, <code>timeseries-stations</code>, <code>timeseries-series</code>) also needs an authored <code>DatasetConfig</code>. <code>resolveView</code> (<code>datasets/config/registry/resolveView.ts</code>) looks it up in <code>viewRegistry.ts</code> by exact strings, in a fixed order:</p>
+<ol>
+<li><code>datasets['&lt;id&gt;']</code>: an override for one dataset (none today);</li>
+<li><code>keys['name/version/entity/nature']</code>, then <code>keys['name/version/entity']</code>: the content entities, such as <code>opendatahub-content/v1/Accommodation</code>;</li>
+<li><code>wildcards['name/version/*/nature']</code>: the timeseries station types, <code>opendatahub-timeseries/v2/*/static</code> (<code>mobilityConfigs.stationTypes</code>) and <code>opendatahub-timeseries/v2/*/realtime</code> (<code>mobilityConfigs.stationTypesLatest</code>);</li>
+<li>none: the explicit state "no view configured"; the user may pick the view generated from the API's OpenAPI document instead.</li>
+</ol>
+<p>The configured bodies render the config; <code>timeseries-series</code> renders its own <code>SeriesList</code>, but its family still makes the picker require a view (<code>catalog/collectionOptions.ts</code>).</p>
+
+<h2 id="tabs">4. Step 3: bodies, tabs and charts</h2>
+<p>The viewer gives the body. Each body decides its tabs from the data it reads, and keeps the tab in the URL, declared in its folder's <code>urlState.ts</code>:</p>
+<div class="tablewrap"><table>
+<tr><th>Body</th><th>Tabs or categories</th><th>URL key</th></tr>
+<tr><td>DetailView (content, stations)</td><td>the categories of the config, on the rail</td><td>hash <code>#&lt;slug&gt;</code></td></tr>
+<tr><td>SeriesRecord</td><td>Chart, JSON</td><td><code>tab=chart|json</code> (<code>timeseries/urlState.ts</code>)</td></tr>
+<tr><td>TransitList</td><td>one per entity type the archive has (<code>present</code> in the descriptor), types no layer describes after a divider</td><td><code>tab=&lt;type&gt;</code> (<code>transit/urlState.ts</code>)</td></tr>
+<tr><td>TransitRecord</td><td>Main, References, Referenced by, one category per lens of the type</td><td>hash</td></tr>
+<tr><td>Vehicles, Trips, Alerts bodies</td><td>the entity's view, and Feed</td><td><code>tab=view|feed</code> (<code>realtime/urlState.ts</code>)</td></tr>
+<tr><td>GbfsBody</td><td>Stations, Free vehicles (only when the system has <code>free_bike_status</code> or <code>vehicle_status</code>), System, Feeds</td><td><code>tab=stations|vehicles|system|feed</code> (<code>gbfs/urlState.ts</code>)</td></tr>
+</table></div>
+<p><strong>Charts.</strong> <code>/charts</code> (<code>domain/timeseries/</code>) is a page of its own, not a viewer. It offers the datasets whose viewer declares <code>charts</code> (<code>chartsOf</code> in <code>catalog/catalogDatasetCharts.ts</code>, read by <code>timeseries/seriesCatalogDatasets.ts</code>): <code>series</code> datasets provide the series, <code>stations</code> datasets their stations. A station list reaches it through the row action <code>timeseries.showInCharts</code>, the home map through "Show in charts" on a station of a <code>stations</code> viewer (<code>home/selectionActions.ts</code>).</p>
+<p><strong>Home map.</strong> A row with <code>live</code> lets the home draw that feed's vehicles (<code>viewers/catalogDatasetLiveFeed.ts</code>); a pasted URL opens a dataset when its viewer declares <code>feed</code> (<code>home/resolveUrl.ts</code>).</p>
+
+<h2 id="tools">5. Tools of the catalog</h2>
+<p>The catalog registers connected tools with an <code>appliesTo</code> of <code>standards</code>, <code>natures</code> and an optional <code>entities</code>, an empty or absent list matching any (<code>ToolAppliesTo</code> in the catalog's <code>contracts/catalog.openapi.yaml</code>, ADR 0043; seed <code>seed/l-tools.yaml</code>: <code>databrowser</code> for content and timeseries, <code>analytics</code> for timeseries static and realtime of the station types its layers draw). <code>entities</code> is compared exactly with the dataset's <code>standard.entity</code>, and a dataset without an entity fails a non-empty list. The databrowser does not use them to pick its own view. <code>toolsForCatalogDataset</code> (<code>catalog/toolLinks.ts</code>) gives the collection picker the other tools for a dataset the databrowser cannot open, excluding its own entry (<code>VITE_APP_CATALOG_TOOL_ID</code>, default <code>databrowser</code>), next to "Open in the catalog". The map web component matches tools the same way (<code>toolApplies</code>, <code>webcomponents/opendatahub-map/lib/tools.ts</code>), as it imports nothing of the databrowser.</p>
+
+<h2 id="unknown">6. When nothing matches</h2>
+<ul>
+<li><strong>Catalog route.</strong> <code>computeCatalogDatasetTarget</code> (<code>catalog/catalogDatasetRoute.ts</code>) throws <code>UnsupportedCatalogDatasetError</code> with the resolution, and <code>CatalogRouteGate.vue</code> shows "The databrowser does not show {standard} datasets" (or the nature and format variants), the hint that the catalog may list other tools, and the link "Open in the catalog" to the dataset's public page (<code>catalogDatasetUrl</code> in <code>catalog/catalogApi.ts</code>). A 404 from the catalog shows "not found".</li>
+<li><strong>Dataset picker.</strong> It lists only datasets of the standards the table names: <code>fetchCatalogDatasetSummaries</code> (<code>catalog/catalogApi.ts</code>) sends <code>standard=</code> with <code>listedStandards()</code>, and retired ones are dropped. A dataset of a listed standard that resolves to <code>unsupported-nature</code> or <code>unsupported-format</code> is shown disabled as "Not supported yet"; one without a view as "No databrowser view". A collection with no openable dataset is not listed.</li>
+<li><strong>Home.</strong> The home reads every dataset of every standard (<code>fetchAllCatalogDatasetSummaries</code>); selecting one without a viewer opens its dataset route, where the gate explains.</li>
+<li><strong>A new standard in the catalog contract</strong> must be added to <code>catalog/standardNames.json</code>; <code>registry.test.ts</code> checks that the table names only standards of that list.</li>
+</ul>
+
+<h2 id="examples">7. One dataset per standard</h2>
+<p>Each example is a dataset of the catalog seed (<code>seed/*.yaml</code> of opendatahub-catalog) and of the fixture <code>viewers/__fixtures__/seed-datasets.json</code>.</p>
+
+<h3>opendatahub-content: <code>accommodation.lts</code></h3>
+<p>Facts: <code>opendatahub-content</code> <code>v1</code> <code>Accommodation</code>, <code>static</code>, <code>application/json</code>, <code>accessURL</code> <code>https://tourism.api.opendatahub.com/v1/Accommodation?source=lts</code>. Row: content, <code>static</code> → <code>contentViewer</code> (family <code>content</code>). View: <code>keys['opendatahub-content/v1/Accommodation']</code> → <code>tourismConfigs.accommodation</code>. Body: TableView with the fixed query <code>source=lts</code> as a locked chip; record: DetailView with its categories on the rail, editable with a token. Header: export (JSON and CSV), languages, search, filters, columns. Charts: none.</p>
+
+<h3>opendatahub-timeseries, static: <code>parking-stations.sbb.static</code></h3>
+<p>Facts: <code>opendatahub-timeseries</code> <code>v2</code> <code>ParkingStation</code>, <code>static</code>, <code>accessURL</code> <code>…/v2/flat/ParkingStation?where=sorigin.eq.SBB</code>. Row → <code>timeseriesStationsViewer</code>. View: <code>wildcards['opendatahub-timeseries/v2/*/static']</code> → <code>mobilityConfigs.stationTypes</code>. Body: the station table with a "Last 24 h" sparkline column (<code>TimeseriesSparklineCell</code>) and the row actions Show in charts and Go to timeseries; record: the station detail, whose Timeseries category (slug <code>measurements</code>, <code>config/mobility/timeseriesCategory.ts</code>) lists its series (<code>SeriesTableCell</code>). Charts: <code>stations</code>.</p>
+
+<h3>opendatahub-timeseries, timeseries: <code>parking-stations.sbb.timeseries</code></h3>
+<p>Facts: as above with <code>realtime</code> and <code>accessURL</code> <code>…/v2/flat/ParkingStation/*/latest?where=sorigin.eq.SBB</code>. Row → <code>timeseriesSeriesViewer</code>. View: <code>wildcards['opendatahub-timeseries/v2/*/realtime']</code> must resolve, though the body is its own. Body: <code>SeriesList</code>, one row per station × data type × period; record: <code>SeriesRecord</code>, a series by its series key, with Chart and JSON tabs and its own sub-bar. Header: export, filters; no search or columns. Charts: <code>series</code>.</p>
+
+<h3>gtfs: <code>sta-public-transport.gtfs-static</code></h3>
+<p>Facts: <code>gtfs</code>, <code>static</code>, <code>application/zip</code>. Row → <code>transitViewer</code>; no family, so no view registry. Body: <code>TransitList</code> reads the composed descriptor from public-transport-querify (<code>GET /{dataset}</code> at <code>VITE_APP_QUERIFY_URL</code>, by default <code>/public-transport-querify</code> on the catalog's origin) and builds one tab and list config per type present; header search is the service's name search across types. Record: <code>TransitRecord</code>, an entity <code>&lt;type&gt;:&lt;key&gt;</code>, with References, Referenced by and the lenses the gtfs layer declares (<code>departures</code> on stops, <code>stop-sequence</code> on trips, <code>dates</code> on calendar and calendar_dates). A 404 on the descriptor says no graph is loaded yet.</p>
+
+<h3>netex: <code>sta-public-transport.netex</code></h3>
+<p>Facts: <code>netex</code> <code>1.0</code>, <code>static</code>, <code>application/zip</code>. Same row target and bodies as GTFS; the descriptor's layers differ. NeTEx adds node types with an <code>xml</code> column, paged references with "Load more", references with several candidates, and the <code>passing-times</code> lens of a service journey (layer <code>it-l2</code>).</p>
+
+<h3>gtfs-rt: <code>sta-public-transport.gtfs-rt-vehicle-positions-json</code></h3>
+<p>Facts: <code>gtfs-rt</code> <code>2.0</code> <code>VehiclePosition</code>, <code>realtime</code>, <code>application/json</code>. Row → <code>realtimeVehicles('gtfsRtJson')</code> with live layer <code>gtfs-rt-json</code>, so the home map draws its vehicles too. Body: <code>VehiclesBody</code>, read and polled in the browser, tabs Vehicles and Feed; a vehicle is a record (<code>VehicleRecordBody</code>) with its fields, its position on a map and the Feed view of its entity, kept current by the same poll. The same feed as <code>application/x-protobuf</code> (<code>…-vehicle-positions-protobuf</code>) is another row with the protobuf decoder and no live layer. <code>TripUpdate</code> and <code>Alert</code> datasets go to the trips and alerts viewers, whose trips and alerts are records with their own sub-bar.</p>
+
+<h3>siri: <code>sta-public-transport.siri-et</code></h3>
+<p>Facts: <code>siri</code> <code>2.0</code> <code>ET</code>, <code>realtime</code>, <code>application/xml</code>. Row → <code>realtimeTrips('siriXml')</code>. Body: <code>TripsBody</code>, tabs Trips and Feed; record: <code>TripRecordBody</code>, one journey. <code>VM</code> in XML (<code>sta-public-transport.siri-vm</code>) has the live layer <code>siri-vm-xml</code>; <code>SX</code> opens the alerts viewer.</p>
+
+<h3>gbfs: <code>bike-sharing.bolzano</code></h3>
+<p>Facts: <code>gbfs</code> <code>2.1</code>, <code>static</code>, <code>application/json</code>, <code>accessURL</code> <code>https://gbfs.otp.opendatahub.com/bz/2.1/gbfs.json</code>. Row (any nature) → <code>gbfsViewer</code>. Body: <code>GbfsBody</code>, the system read from its auto-discovery file in the browser, tabs Stations, Free vehicles, System and Feeds; System and Feeds are generated details. No record page.</p>
+
+<h2 id="where">8. Where each registration lives</h2>
+<div class="tablewrap"><table>
+<tr><th>Decision</th><th>Registration</th><th>Checked by</th></tr>
+<tr><td>which viewer opens a dataset</td><td><code>viewers/registry.ts</code> (<code>viewerTable</code>)</td><td><code>viewers/registry.test.ts</code> against <code>viewers/__fixtures__/seed-datasets.json</code> and the catalog snapshot</td></tr>
+<tr><td>bodies, props, capabilities of a viewer</td><td><code>viewers/&lt;folder&gt;/index.ts</code> (<code>defineViewer</code>)</td><td><code>vue-tsc</code>, mount tests per folder</td></tr>
+<tr><td>which authored view a configured body renders</td><td><code>datasets/config/registry/viewRegistry.ts</code></td><td><code>viewRegistry.coverage.test.ts</code>, <code>npm run catalog:check</code></td></tr>
+<tr><td>columns, detail categories, cells and row actions of an authored view</td><td><code>src/config/tourism/</code>, <code>src/config/mobility/</code></td><td><code>pages/configuredBodies.render.test.ts</code></td></tr>
+<tr><td>cells and row actions a viewer brings</td><td><code>viewers/&lt;folder&gt;/cells/</code>, <code>timeseries/rowActions.ts</code>, collected in <code>viewers/extensions.ts</code></td><td><code>viewers/extensions.test.ts</code></td></tr>
+<tr><td>transit lenses</td><td><code>viewers/transit/lenses/lensComponents.ts</code></td><td>transit tests</td></tr>
+<tr><td>realtime encodings</td><td><code>viewers/realtime/formats.ts</code></td><td><code>decode.test.ts</code>, <code>protobuf.test.ts</code></td></tr>
+<tr><td>API family behaviour</td><td><code>catalog/adapters.ts</code>, <code>registry.ts</code> <code>familyViewers</code></td><td><code>registry.test.ts</code></td></tr>
+<tr><td>standards of the catalog contract</td><td><code>catalog/standardNames.json</code></td><td><code>registry.test.ts</code>, ESLint <code>app/no-standard-comparison</code></td></tr>
+<tr><td>tools for an unopenable dataset</td><td>the catalog's <code>/v1/tools</code>, matched in <code>catalog/toolLinks.ts</code></td><td><code>toolLinks.test.ts</code></td></tr>
+<tr><td>old URLs to datasets</td><td><code>catalog/legacyRouteGuard.ts</code>, <code>catalogDatasetLookup.ts</code></td><td><code>legacyUrls.test.ts</code> on the frozen <code>legacyUrls.catalog.json</code></td></tr>
+</table></div>
+</main>
+</body>
+</html>

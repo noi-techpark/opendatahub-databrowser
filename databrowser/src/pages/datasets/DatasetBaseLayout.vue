@@ -54,7 +54,7 @@ const isConfigured = computed(
 const capturedError = ref<Error>();
 const error = computed(() => capturedError.value ?? resolveError.value);
 
-// The registry has no view for the distribution, an explicit state
+// The registry has no view for the dataset, an explicit state
 const noViewKey = computed(() =>
   resolveError.value instanceof NoViewConfiguredError
     ? resolveError.value.key

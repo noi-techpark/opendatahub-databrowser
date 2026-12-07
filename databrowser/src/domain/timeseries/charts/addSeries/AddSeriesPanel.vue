@@ -236,7 +236,7 @@ const now = useNow({
   scheduler: (tick) => useIntervalFn(tick, 60_000),
 });
 
-// Every list names its series by distribution, so the catalog comes first
+// Every list names its series by dataset, so the catalog comes first
 const {
   sources,
   isPending: sourcesPending,

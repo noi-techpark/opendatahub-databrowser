@@ -203,7 +203,7 @@ const countText = computed(() => {
 });
 
 const filtered = computed(
-  () => props.filters.stype != null || props.filters.distributions.length > 0
+  () => props.filters.stype != null || props.filters.catalogDatasets.length > 0
 );
 
 const noResultMessage = computed(() => {

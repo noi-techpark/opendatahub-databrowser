@@ -13,42 +13,42 @@ import { CatalogPage } from '../../catalog/routeNames';
 import { ChartsPageName } from '../../timeseries/chartsRoute';
 import { decodeChartsState } from '../../timeseries/chartsUrlState';
 import entries from '../__fixtures__/entries-103.json';
-import map from '../__fixtures__/map-distributions.json';
-import datasets from '../__fixtures__/selection-datasets.json';
+import map from '../__fixtures__/map-datasets.json';
+import collections from '../__fixtures__/selection-collections.json';
 import { entrySelection, type HomeSelection } from '../selection';
 import type { Entry } from '../search';
 import SelectionCard from './SelectionCard.vue';
 
 const api = vi.hoisted(() => ({
   summaries: vi.fn(),
-  fetchDataset: vi.fn(),
+  fetchCollection: vi.fn(),
   stationChartSeries: vi.fn(),
 }));
 
 vi.mock('../../catalog/catalogApi', async (importOriginal) => ({
   ...(await importOriginal<typeof import('../../catalog/catalogApi')>()),
-  fetchAllDistributionSummaries: api.summaries,
-  fetchDataset: api.fetchDataset,
+  fetchAllCatalogDatasetSummaries: api.summaries,
+  fetchCollection: api.fetchCollection,
 }));
 
 vi.mock('../../viewers/timeseries/rowActions', () => ({
   stationChartSeries: api.stationChartSeries,
 }));
 
-const byId: Record<string, unknown> = datasets;
+const byId: Record<string, unknown> = collections;
 
 const station = entrySelection(entries.items[0] as Entry);
 
 const otherStation = entrySelection(entries.items[1] as Entry);
 
 const vehicle: HomeSelection = {
-  distributionId: 'sta-public-transport.siri-vm',
+  catalogDatasetId: 'sta-public-transport.siri-vm',
   featureId: 'ch:1:sjyid:100001:3-001',
   title: 'R 103',
 };
 
 const accommodation: HomeSelection = {
-  distributionId: 'accommodation.lts',
+  catalogDatasetId: 'accommodation.lts',
   featureId: 'ABC123',
   title: 'Hotel Laurin',
   kind: 'accommodation',
@@ -67,8 +67,8 @@ let wrapper: ReturnType<typeof mount>;
 beforeEach(async () => {
   api.summaries.mockReset();
   api.summaries.mockResolvedValue([...legacy.items, ...map.items]);
-  api.fetchDataset.mockReset();
-  api.fetchDataset.mockImplementation(async (id: string) => byId[id]);
+  api.fetchCollection.mockReset();
+  api.fetchCollection.mockImplementation(async (id: string) => byId[id]);
   api.stationChartSeries.mockReset();
   api.stationChartSeries.mockResolvedValue([occupied]);
   const page = { template: '<div />' };
@@ -78,12 +78,12 @@ beforeEach(async () => {
       { path: '/', component: page },
       { path: '/charts', name: ChartsPageName, component: page },
       {
-        path: '/catalog/distributions/:distributionId',
+        path: '/catalog/datasets/:catalogDatasetId',
         name: CatalogPage.TABLE,
         component: page,
       },
       {
-        path: '/catalog/distributions/:distributionId/records/:recordId',
+        path: '/catalog/datasets/:catalogDatasetId/records/:recordId',
         name: CatalogPage.RECORD,
         component: page,
       },
@@ -132,18 +132,18 @@ it('shows the title and kind of a station', async () => {
   expect(find('selection-kind').text()).toBe('ParkingStation');
 });
 
-it('names the distribution and dataset of a station', async () => {
+it('names the dataset and collection of a station', async () => {
   await render(station);
-  expect(find('selection-distribution').text()).toBe(
+  expect(find('selection-catalog-dataset').text()).toBe(
     'Parking stations, inventory'
   );
-  expect(find('selection-dataset').text()).toBe('Parking stations');
+  expect(find('selection-collection').text()).toBe('Parking stations');
 });
 
 it('opens the record page of a station', async () => {
   await render(station);
   expect(href('selection-openEntry')).toBe(
-    '/catalog/distributions/parking-stations.inventory/records/103'
+    '/catalog/datasets/parking-stations.inventory/records/103'
   );
 });
 
@@ -153,7 +153,7 @@ it('shows a station in the charts with its series', async () => {
   expect(api.stationChartSeries).toHaveBeenCalledWith({
     stype: 'ParkingStation',
     scode: '103',
-    datasetId: 'parking-stations',
+    collectionId: 'parking-stations',
   });
   expect(router.currentRoute.value.name).toBe(ChartsPageName);
   expect(
@@ -210,7 +210,7 @@ it('forgets the charts state of the previous selection', async () => {
 it('opens the record page of a content record', async () => {
   await render(accommodation);
   expect(href('selection-openEntry')).toBe(
-    '/catalog/distributions/accommodation.lts/records/ABC123'
+    '/catalog/datasets/accommodation.lts/records/ABC123'
   );
 });
 
@@ -222,7 +222,7 @@ it('offers no charts for a content record', async () => {
 it('opens the record page of a live vehicle', async () => {
   await render(vehicle);
   expect(href('selection-openEntry')).toMatch(
-    /^\/catalog\/distributions\/sta-public-transport\.siri-vm\/records\//
+    /^\/catalog\/datasets\/sta-public-transport\.siri-vm\/records\//
   );
 });
 
@@ -241,17 +241,17 @@ it('offers no charts for a live vehicle', async () => {
 
 it('opens a feature of a transit archive as its entry', async () => {
   await render({
-    distributionId: 'sta-public-transport.gtfs-static',
+    catalogDatasetId: 'sta-public-transport.gtfs-static',
     featureId: 'it:22021:5853:0:3001',
     title: 'Bolzano, Piazza Walther',
     kind: 'stop',
   });
   expect(href('selection-openEntry')).toBe(
-    '/catalog/distributions/sta-public-transport.gtfs-static/records/it:22021:5853:0:3001'
+    '/catalog/datasets/sta-public-transport.gtfs-static/records/it:22021:5853:0:3001'
   );
 });
 
-it('opens the distribution of a record no viewer shows', async () => {
+it('opens the dataset of a record no viewer shows', async () => {
   api.summaries.mockResolvedValue([
     ...legacy.items,
     ...map.items.map((d) =>
@@ -261,36 +261,36 @@ it('opens the distribution of a record no viewer shows', async () => {
     ),
   ]);
   await render({
-    distributionId: 'sta-public-transport.gtfs-static',
+    catalogDatasetId: 'sta-public-transport.gtfs-static',
     featureId: 'it:22021:5853:0:3001',
     title: 'Bolzano, Piazza Walther',
     kind: 'stop',
   });
-  expect(href('selection-openDistribution')).toBe(
-    '/catalog/distributions/sta-public-transport.gtfs-static'
+  expect(href('selection-openCatalogDataset')).toBe(
+    '/catalog/datasets/sta-public-transport.gtfs-static'
   );
 });
 
-it('still opens the distribution when the catalog cannot be read', async () => {
+it('still opens the dataset when the catalog cannot be read', async () => {
   api.summaries.mockRejectedValue(new Error('offline'));
   await render(station);
   // The summaries retry once
   await vi.waitFor(() => expect(find('selection-failed').exists()).toBe(true), {
     timeout: 3000,
   });
-  expect(href('selection-openDistribution')).toBe(
-    '/catalog/distributions/parking-stations.inventory'
+  expect(href('selection-openCatalogDataset')).toBe(
+    '/catalog/datasets/parking-stations.inventory'
   );
 });
 
-it('keeps its actions when the dataset cannot be read', async () => {
-  api.fetchDataset.mockRejectedValue(new Error('offline'));
+it('keeps its actions when the collection cannot be read', async () => {
+  api.fetchCollection.mockRejectedValue(new Error('offline'));
   await render(station);
-  await vi.waitFor(() => expect(api.fetchDataset).toHaveBeenCalledTimes(2), {
+  await vi.waitFor(() => expect(api.fetchCollection).toHaveBeenCalledTimes(2), {
     timeout: 3000,
   });
   await flushPromises();
-  expect(find('selection-dataset').text()).toBe('parking-stations');
+  expect(find('selection-collection').text()).toBe('parking-stations');
   expect(find('selection-openEntry').exists()).toBe(true);
   expect(find('selection-show-in-charts').exists()).toBe(true);
 });

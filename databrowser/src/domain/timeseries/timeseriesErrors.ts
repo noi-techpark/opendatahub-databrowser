@@ -6,10 +6,10 @@ import axios from 'axios';
 
 // Codes, not texts: the UI words them
 export type QuotaReason = 'range-too-long' | 'quota-exceeded';
-// no-distribution: a series named without its distribution that no
-// distribution of the catalog holds
+// no-dataset: a series named without its dataset that no
+// dataset of the catalog holds
 export type RequestReason =
-  'invalid-range' | 'request-failed' | 'no-distribution' | 'unknown';
+  'invalid-range' | 'request-failed' | 'no-dataset' | 'unknown';
 
 // The client refused a range over the limit before sending it, or the API
 // answered 429. `detail` is the API's own text

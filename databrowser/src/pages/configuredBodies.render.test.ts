@@ -116,7 +116,7 @@ const recordHeader = {
 
 describe('the content table', () => {
   it('renders the header, the authored columns, the rows and the footer of accommodations', async () => {
-    const w = await open('/catalog/distributions/accommodation.accommodations');
+    const w = await open('/catalog/datasets/accommodation.accommodations');
     await settle(tableReady);
 
     expect(headerControls(w)).toEqual({ ...tableHeader, language: true });
@@ -172,7 +172,7 @@ describe('the content table', () => {
 describe('a filtered and searched content table', () => {
   it('shows the search term and marks the filters in the header', async () => {
     const w = await open(
-      '/catalog/distributions/accommodation.accommodations?rawfilter=eq(Active,true)&searchfilter=Hotel'
+      '/catalog/datasets/accommodation.accommodations?rawfilter=eq(Active,true)&searchfilter=Hotel'
     );
     await settle(tableReady);
 
@@ -193,7 +193,7 @@ describe('a filtered and searched content table', () => {
 describe('the content detail', () => {
   it('renders the header, the categories and the main data of an accommodation', async () => {
     const w = await open(
-      '/catalog/distributions/accommodation.accommodations/records/0D502BB9-5856-4D77-8C13-D2533602B2E7'
+      '/catalog/datasets/accommodation.accommodations/records/0D502BB9-5856-4D77-8C13-D2533602B2E7'
     );
     await settle(
       (w) =>
@@ -224,7 +224,7 @@ describe('the content detail', () => {
 
 describe('the static timeseries table', () => {
   it('renders the header, the station columns, the rows and the footer of parking stations', async () => {
-    const w = await open('/catalog/distributions/parking-stations.inventory');
+    const w = await open('/catalog/datasets/parking-stations.inventory');
     await settle(tableReady);
 
     expect(headerControls(w)).toEqual({ ...tableHeader, language: false });
@@ -264,7 +264,7 @@ describe('the static timeseries table', () => {
 describe('the station detail', () => {
   it('renders the header, the categories and the main data of a parking station', async () => {
     const w = await open(
-      '/catalog/distributions/parking-stations.inventory/records/105'
+      '/catalog/datasets/parking-stations.inventory/records/105'
     );
     await settle(
       (w) =>
@@ -297,10 +297,10 @@ describe('the site header', () => {
 
   it.each([
     ['a text page', '/about'],
-    ['the table', '/catalog/distributions/accommodation.accommodations'],
+    ['the table', '/catalog/datasets/accommodation.accommodations'],
     [
       'the detail',
-      '/catalog/distributions/accommodation.accommodations/records/0D502BB9-5856-4D77-8C13-D2533602B2E7',
+      '/catalog/datasets/accommodation.accommodations/records/0D502BB9-5856-4D77-8C13-D2533602B2E7',
     ],
   ])(
     'frames %s full width, as the home page and discovery',
@@ -320,8 +320,8 @@ describe('the site header', () => {
   it('is the same on the table and the detail', async () => {
     const headers: string[] = [];
     for (const path of [
-      '/catalog/distributions/accommodation.accommodations',
-      '/catalog/distributions/accommodation.accommodations/records/0D502BB9-5856-4D77-8C13-D2533602B2E7',
+      '/catalog/datasets/accommodation.accommodations',
+      '/catalog/datasets/accommodation.accommodations/records/0D502BB9-5856-4D77-8C13-D2533602B2E7',
     ]) {
       const w = await open(path);
       await flushPromises();

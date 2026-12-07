@@ -3,84 +3,93 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
 import { pickLocalized } from '../catalog/localized';
-import type { DatasetSummary, DistributionSummary } from '../catalog/types';
-import { liveFeed } from '../viewers/distributionLiveFeed';
+import type {
+  CollectionSummary,
+  CatalogDatasetSummary,
+} from '../catalog/types';
+import { liveFeed } from '../viewers/catalogDatasetLiveFeed';
 import { previewKeys } from './layers';
 
-export const mappableDistributions = (
-  datasetId: string,
-  distributions: DistributionSummary[],
-  datasets: DatasetSummary[]
+export const mappableCatalogDatasets = (
+  collectionId: string,
+  catalogDatasets: CatalogDatasetSummary[],
+  collections: CollectionSummary[]
 ) => {
   const keys = new Set(
-    datasets
-      .filter((d) => d.id === datasetId && d.preview)
+    collections
+      .filter((d) => d.id === collectionId && d.preview)
       .flatMap((d) => previewKeys(d.preview!.tiles))
   );
-  return distributions.filter(
+  return catalogDatasets.filter(
     (d) =>
-      d.datasetId === datasetId &&
+      d.collectionId === collectionId &&
       (d.nature === 'realtime' ? liveFeed(d) != null : keys.has(d.id))
   );
 };
 
-/** A dataset, or one of its distributions, the rail is asked to show. */
+/** A collection, or one of its datasets, the rail is asked to show. */
 export interface RailReveal {
-  datasetId: string;
-  distributionId?: string;
+  collectionId: string;
+  catalogDatasetId?: string;
 }
 
 export interface RailMembers {
-  /** Every distribution of the dataset: those the map draws first, then the others by title. */
-  distributions: DistributionSummary[];
+  /** Every dataset of the collection: those the map draws first, then the others by title. */
+  catalogDatasets: CatalogDatasetSummary[];
   /** The ids of those the map draws; only they have a switch. */
   mappable: ReadonlySet<string>;
 }
 
 export const railMembers = (
-  datasetId: string,
-  distributions: DistributionSummary[],
-  datasets: DatasetSummary[],
+  collectionId: string,
+  catalogDatasets: CatalogDatasetSummary[],
+  collections: CollectionSummary[],
   language: string
 ): RailMembers => {
-  const drawn = mappableDistributions(datasetId, distributions, datasets);
+  const drawn = mappableCatalogDatasets(
+    collectionId,
+    catalogDatasets,
+    collections
+  );
   const mappable = new Set(drawn.map((d) => d.id));
-  const title = (d: DistributionSummary) =>
+  const title = (d: CatalogDatasetSummary) =>
     pickLocalized(d.title, language) ?? d.id;
-  const others = distributions
-    .filter((d) => d.datasetId === datasetId && !mappable.has(d.id))
+  const others = catalogDatasets
+    .filter((d) => d.collectionId === collectionId && !mappable.has(d.id))
     .sort((a, b) => title(a).localeCompare(title(b)));
-  return { distributions: [...drawn, ...others], mappable };
+  return { catalogDatasets: [...drawn, ...others], mappable };
 };
 
-export const categories = (datasets: DatasetSummary[]) =>
-  [...new Set(datasets.flatMap((d) => d.categories))].sort();
+export const categories = (collections: CollectionSummary[]) =>
+  [...new Set(collections.flatMap((d) => d.categories))].sort();
 
-export const datasetsInCategory = (
-  datasets: DatasetSummary[],
+export const collectionsInCategory = (
+  collections: CollectionSummary[],
   category?: string
 ) =>
-  category ? datasets.filter((d) => d.categories.includes(category)) : datasets;
+  category
+    ? collections.filter((d) => d.categories.includes(category))
+    : collections;
 
-export function datasetToggleState(
-  distributions: DistributionSummary[],
+export function collectionToggleState(
+  catalogDatasets: CatalogDatasetSummary[],
   enabled: ReadonlySet<string>
 ): 'on' | 'partial' | 'off' {
-  const count = distributions.filter((d) => enabled.has(d.id)).length;
+  const count = catalogDatasets.filter((d) => enabled.has(d.id)).length;
   return count === 0
     ? 'off'
-    : count === distributions.length
+    : count === catalogDatasets.length
       ? 'on'
       : 'partial';
 }
 
-export function toggleDataset(
-  distributions: DistributionSummary[],
+export function toggleCollection(
+  catalogDatasets: CatalogDatasetSummary[],
   enabled: ReadonlySet<string>,
   on: boolean
 ): Set<string> {
   const next = new Set(enabled);
-  for (const d of distributions) {
+  for (const d of catalogDatasets) {
     if (on) next.add(d.id);
     else next.delete(d.id);
   }

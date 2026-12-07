@@ -4,7 +4,10 @@
 
 import axios from 'axios';
 import { withOdhBaseUrl } from '../../config/utils';
-import { fetchDataset, loadDistributionSummaries } from '../catalog/catalogApi';
+import {
+  fetchCollection,
+  loadCatalogDatasetSummaries,
+} from '../catalog/catalogApi';
 import { LegacyMetaData, isMetaDataId, migrateViews } from './migrateViews';
 import { useUserSettings } from './userSettings';
 
@@ -44,14 +47,14 @@ const fetchLegacyMetaData = async (
   );
 };
 
-const fetchDatasetOfAliases = async (
+const fetchCollectionOfAliases = async (
   ids: string[]
 ): Promise<Record<string, string | undefined>> =>
   Object.fromEntries(
     await Promise.all(
       ids.map(async (id) => {
         try {
-          return [id, (await fetchDataset(id)).id] as const;
+          return [id, (await fetchCollection(id)).id] as const;
         } catch {
           return [id, undefined] as const;
         }
@@ -61,7 +64,7 @@ const fetchDatasetOfAliases = async (
 
 /**
  * Re-key the saved column sets from MetaData ids and API paths to catalog
- * distributions. It runs once per browser while `/v1/MetaData` still answers.
+ * datasets. It runs once per browser while `/v1/MetaData` still answers.
  * If the catalog or MetaData cannot be reached nothing is written, the next
  * visit tries again.
  */
@@ -78,18 +81,18 @@ export const runViewMigration = async (): Promise<void> => {
       isMetaDataId
     );
 
-    const [distributions, metaData, datasetOfAlias] = await Promise.all([
-      loadDistributionSummaries(),
+    const [catalogDatasets, metaData, collectionOfAlias] = await Promise.all([
+      loadCatalogDatasetSummaries(),
       metaDataIds.length > 0 ? fetchLegacyMetaData(metaDataIds) : {},
-      metaDataIds.length > 0 ? fetchDatasetOfAliases(metaDataIds) : {},
+      metaDataIds.length > 0 ? fetchCollectionOfAliases(metaDataIds) : {},
     ]);
 
     const { views } = migrateViews({
       views: settings.views,
       preferredDatasetSource: settings.preferredDatasetSource,
-      distributions,
+      catalogDatasets,
       metaData,
-      datasetOfAlias,
+      collectionOfAlias,
     });
 
     await updateUserSetting('views', views, { skipGuards: true });

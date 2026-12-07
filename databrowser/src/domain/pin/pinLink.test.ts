@@ -17,7 +17,8 @@ import contract from './pin-links.contract.json';
 const consoleUrl = 'https://console.opendatahub.com';
 
 // A pin link's parameters, in its fragment
-const pinParams = (link: string) => new URLSearchParams(new URL(link).hash.slice(1));
+const pinParams = (link: string) =>
+  new URLSearchParams(new URL(link).hash.slice(1));
 
 // The console's decoder: base64url, UTF-8, JSON
 const decodePayload = (encoded: string): unknown => {
@@ -75,9 +76,9 @@ describe('tableViewPinLink', () => {
       url: 'a'.repeat(room - 1),
     });
     expect(fits).toBeDefined();
-    expect(
-      pinParams(fits!).get('payload')!.length
-    ).toBeLessThanOrEqual(MAX_PAYLOAD_CHARS);
+    expect(pinParams(fits!).get('payload')!.length).toBeLessThanOrEqual(
+      MAX_PAYLOAD_CHARS
+    );
 
     expect(
       tableViewPinLink(consoleUrl, { label: 'x', url: 'a'.repeat(room + 8) })
@@ -87,16 +88,16 @@ describe('tableViewPinLink', () => {
 
 describe('withoutTrailingSlash', () => {
   it.each([
-    ['/catalog/distributions/a.b/', '/catalog/distributions/a.b'],
-    ['/catalog/distributions/a.b', '/catalog/distributions/a.b'],
+    ['/catalog/datasets/a.b/', '/catalog/datasets/a.b'],
+    ['/catalog/datasets/a.b', '/catalog/datasets/a.b'],
     [
-      '/catalog/distributions/a.b/?pagenumber=2',
-      '/catalog/distributions/a.b?pagenumber=2',
+      '/catalog/datasets/a.b/?pagenumber=2',
+      '/catalog/datasets/a.b?pagenumber=2',
     ],
-    ['/catalog/distributions/a.b/#top', '/catalog/distributions/a.b#top'],
+    ['/catalog/datasets/a.b/#top', '/catalog/datasets/a.b#top'],
     [
-      '/catalog/distributions/a.b?rawfilter=eq(X,a/)#t/',
-      '/catalog/distributions/a.b?rawfilter=eq(X,a/)#t/',
+      '/catalog/datasets/a.b?rawfilter=eq(X,a/)#t/',
+      '/catalog/datasets/a.b?rawfilter=eq(X,a/)#t/',
     ],
   ])('%s -> %s', (href, expected) => {
     expect(withoutTrailingSlash(href)).toBe(expected);
@@ -105,7 +106,7 @@ describe('withoutTrailingSlash', () => {
 
 describe('chartPinLink', () => {
   const series = {
-    distribution: 'parking-stations.sbb.timeseries',
+    dataset: 'parking-stations.sbb.timeseries',
     stationType: 'ParkingStation',
     station: '105',
     dataType: 'occupied',
@@ -132,10 +133,10 @@ describe('chartPinLink', () => {
     expect(decodePayload(params.get('payload')!)).toEqual(payload);
   });
 
-  // Bicibox stations of one distribution, as the charts page pins them
+  // Bicibox stations of one dataset, as the charts page pins them
   const bicibox = (count: number) =>
     Array.from({ length: count }, (_, i) => ({
-      distribution: 'bike-parking.sta.timeseries',
+      dataset: 'bike-parking.sta.timeseries',
       stationType: 'BikeParking',
       station: String(1900 + i),
       dataType: 'free',

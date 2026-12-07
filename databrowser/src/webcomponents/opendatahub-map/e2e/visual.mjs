@@ -288,8 +288,8 @@ async function overview() {
   );
   const header = await text(page.locator('header'));
   check(
-    'overview: header counts records and datasets',
-    /^[\d.,]+ Records from 2 datasets selected\.\s*Total no\. of dataset: \d+/.test(
+    'overview: header counts records and collections',
+    /^[\d.,]+ Records from 2 collections selected\.\s*Total no\. of collection: \d+/.test(
       header
     ),
     header
@@ -300,7 +300,7 @@ async function overview() {
       (await page.getByRole('button', { name: 'Close' }).count()) >= 1
   );
   const rows = await page.locator('ul.divide-y > li').count();
-  check('overview: rail lists the datasets', rows > 10, `${rows} rows`);
+  check('overview: rail lists the collections', rows > 10, `${rows} rows`);
   check(
     'overview: a fully selected row is checked, a partly selected one is indeterminate',
     (await page.locator('ul.divide-y input:checked').count()) >= 1 &&
@@ -322,7 +322,7 @@ async function overview() {
   );
   check(
     'overview: the note box shows',
-    /Note!\s*Only datasets containing geographical coordinates can be shown on the map\./.test(
+    /Note!\s*Only collections containing geographical coordinates can be shown on the map\./.test(
       await text(page.locator('.bg-dialog'))
     )
   );
@@ -341,12 +341,12 @@ async function overview() {
   await page.getByPlaceholder('Insert search value ...').fill('');
   await page
     .getByRole('button', {
-      name: /^Show the distributions of Parking stations/,
+      name: /^Show the datasets of Parking stations/,
     })
     .click();
   await page.waitForTimeout(500);
   check(
-    'overview: parent expands to its distributions',
+    'overview: parent expands to its datasets',
     (await page.locator('ul.divide-y ul.ml-4 > li').count()) >= 2
   );
   check(
@@ -363,7 +363,7 @@ async function overview() {
   await page.getByRole('option', { name: 'DE' }).click();
   check(
     'overview: language picker switches the interface',
-    /Datensätze aus 2 ausgewählten/.test(await text(page.locator('header')))
+    /Einträge aus 2 ausgewählten/.test(await text(page.locator('header')))
   );
   await page.getByRole('button', { name: 'Schließen' }).click();
   const closes = await events(page, 'close');
@@ -381,7 +381,7 @@ async function select() {
   await page.waitForTimeout(1500);
   check(
     'select: nothing selected at first',
-    /^0 Records from 0 datasets selected\./.test(
+    /^0 Records from 0 collections selected\./.test(
       await text(page.locator('header'))
     )
   );
@@ -393,13 +393,13 @@ async function select() {
     .click();
   const c = await settled(page);
   check(
-    'select: ticking a dataset draws its pins',
+    'select: ticking a collection draws its pins',
     c.points + c.clusters > 0,
     JSON.stringify(c)
   );
   check(
     'select: header counts the new selection',
-    /^[\d.,]+ Records from 1 datasets selected\./.test(
+    /^[\d.,]+ Records from 1 collections selected\./.test(
       await text(page.locator('header'))
     )
   );
@@ -422,13 +422,13 @@ async function select() {
 async function preselected() {
   const page = await open(
     browser,
-    common(`dataset="parking-stations" ${view} zoom="8"`),
+    common(`collection="parking-stations" ${view} zoom="8"`),
     { width: 1280, height: 800 },
     composite
   );
   const c = await settled(page);
   check(
-    'preselected: dataset attribute draws the dataset',
+    'preselected: collection attribute draws the collection',
     c.points + c.clusters > 0,
     JSON.stringify(c)
   );
@@ -447,23 +447,23 @@ async function preselected() {
     'preselected: the full rail is there',
     (await page.locator('ul.divide-y > li').count()) > 10
   );
-  await shot(page, 'preselected-dataset');
+  await shot(page, 'preselected-collection');
   await page.context().close();
   const one = await open(
     browser,
-    common(`distribution="parking-stations.inventory" ${view} zoom="8"`),
+    common(`dataset="parking-stations.inventory" ${view} zoom="8"`),
     { width: 1280, height: 800 },
     composite
   );
   await settled(one);
   await one
     .getByRole('button', {
-      name: /^Show the distributions of Parking stations/,
+      name: /^Show the datasets of Parking stations/,
     })
     .click();
   await one.waitForTimeout(500);
   check(
-    'preselected: distribution attribute ticks only that distribution',
+    'preselected: dataset attribute ticks only that dataset',
     (await one.locator('ul.divide-y ul.ml-4 input:checked').count()) === 1
   );
   await one.context().close();
@@ -486,7 +486,7 @@ async function cluster(tag = composite) {
   await panel.waitFor();
   const header = await text(panel.locator('h3'));
   check(
-    'cluster: header names dataset and count',
+    'cluster: header names collection and count',
     new RegExp(`^Cluster for Museums with ${found[0].count} markers$`).test(
       header
     ),
@@ -496,7 +496,7 @@ async function cluster(tag = composite) {
   const href = (await link.getAttribute('href')) ?? '';
   check(
     'cluster: "Open in table view" goes through the tool areaUrlTemplate with a bbox',
-    /\/distributions\/museums\.pois\?bbox=-?[\d.]+%2C-?[\d.]+%2C-?[\d.]+%2C-?[\d.]+/.test(
+    /\/datasets\/museums\.pois\?bbox=-?[\d.]+%2C-?[\d.]+%2C-?[\d.]+%2C-?[\d.]+/.test(
       href
     ),
     href
@@ -611,7 +611,7 @@ async function point(language = 'en', tag = composite) {
   );
   const body = await text(panel);
   check(
-    `point ${language}: the dataset letter badge shows`,
+    `point ${language}: the collection letter badge shows`,
     /^\S\s/.test(body),
     body.slice(0, 40)
   );
@@ -622,14 +622,14 @@ async function point(language = 'en', tag = composite) {
       /Record-specific information/.test(body)
     );
     check(
-      'point: dataset-specific information',
-      /Dataset-specific information:/.test(body)
+      'point: collection-specific information',
+      /Collection-specific information:/.test(body)
     );
     const tool = panel.getByRole('link', { name: /Open in the databrowser/ });
     const href = (await tool.getAttribute('href')) ?? '';
     check(
       'point: "Open in <tool>" uses the recordUrlTemplate',
-      /\/distributions\/parking-stations\.inventory\/records\//.test(href),
+      /\/datasets\/parking-stations\.inventory\/records\//.test(href),
       href
     );
     check(
@@ -637,9 +637,9 @@ async function point(language = 'en', tag = composite) {
       (await panel.getByRole('link', { name: 'Raw' }).count()) === 1
     );
     check(
-      'point: dataset detail and table view links',
+      'point: collection detail and table view links',
       (await panel
-        .getByRole('link', { name: 'Detailpage of dataset' })
+        .getByRole('link', { name: 'Detailpage of collection' })
         .count()) === 1 &&
         (await panel.getByRole('link', { name: 'Table view' }).count()) === 1
     );
@@ -668,7 +668,7 @@ async function point(language = 'en', tag = composite) {
 async function raw() {
   const page = await open(
     browser,
-    common(`dataset="parking-stations" ${view} zoom="10"`)
+    common(`collection="parking-stations" ${view} zoom="10"`)
   );
   const c = await settled(page);
   check('raw: pins render', c.points + c.clusters > 0, JSON.stringify(c));
@@ -682,7 +682,7 @@ async function raw() {
   await page.context().close();
   const bare = await open(
     browser,
-    common(`dataset="parking-stations" detail="none" ${view} zoom="13"`)
+    common(`collection="parking-stations" detail="none" ${view} zoom="13"`)
   );
   await settled(bare, (n) => n.points > 0);
   const single = (await pins(bare)).find((pin) => pin.kind === 'point');
@@ -696,7 +696,7 @@ async function raw() {
   check(
     'raw detail=none: the feature event carries the record',
     features.length === 1 &&
-      features[0].detail.distributionId?.startsWith('parking-stations.'),
+      features[0].detail.datasetId?.startsWith('parking-stations.'),
     JSON.stringify(features[0]?.detail)
   );
   await bare.context().close();
@@ -716,7 +716,7 @@ async function raw() {
 async function clusteringRequest() {
   const page = await open(
     browser,
-    common(`dataset="parking-stations" ${view} zoom="8"`)
+    common(`collection="parking-stations" ${view} zoom="8"`)
   );
   await settled(page);
   await page.waitForTimeout(500);
@@ -732,7 +732,7 @@ async function clusteringRequest() {
   const custom = await open(
     browser,
     common(
-      `dataset="parking-stations" cluster-radius="80" cluster-max-zoom="12" ${view} zoom="8"`
+      `collection="parking-stations" cluster-radius="80" cluster-max-zoom="12" ${view} zoom="8"`
     )
   );
   await settled(custom);
@@ -751,7 +751,7 @@ async function clusteringRequest() {
 async function shapes() {
   const page = await open(
     browser,
-    common('dataset="activities-and-pois" center="11.5,47.25" zoom="10"')
+    common('collection="activities-and-pois" center="11.5,47.25" zoom="10"')
   );
   const c = await settled(page, (n) => n.lines + n.polygons > 0);
   check(
@@ -767,7 +767,7 @@ async function shapes() {
 
 async function restore(found) {
   const attributes = common(
-    `distribution="parking-stations.inventory" ${view} zoom="13" record="parking-stations.inventory/${found.recordId}"`
+    `dataset="parking-stations.inventory" ${view} zoom="13" record="parking-stations.inventory/${found.recordId}"`
   );
   const page = await open(browser, attributes);
   await settled(page, (c) => c.points > 0);
@@ -783,7 +783,7 @@ async function restore(found) {
   const missing = await open(
     browser,
     common(
-      `distribution="parking-stations.inventory" ${view} zoom="13" record="parking-stations.inventory/nope"`
+      `dataset="parking-stations.inventory" ${view} zoom="13" record="parking-stations.inventory/nope"`
     )
   );
   await settled(missing, (c) => c.points > 0);
@@ -805,13 +805,13 @@ async function mobile() {
   );
   await settled(page);
   check(
-    'mobile: rail hidden until the Datasets button is pressed',
+    'mobile: rail hidden until the Collections button is pressed',
     (await page.getByPlaceholder('Insert search value ...').isVisible()) ===
       false
   );
-  await page.getByRole('button', { name: 'Datasets' }).click();
+  await page.getByRole('button', { name: 'Collections' }).click();
   check(
-    'mobile: the Datasets button shows the rail',
+    'mobile: the Collections button shows the rail',
     await page.getByPlaceholder('Insert search value ...').isVisible()
   );
   await shot(page, 'mobile-rail');
@@ -821,7 +821,7 @@ async function mobile() {
 async function keyboard() {
   const page = await open(
     browser,
-    common(`dataset="museums" ${view} zoom="13"`)
+    common(`collection="museums" ${view} zoom="13"`)
   );
   await settled(page, (c) => c.points + c.clusters > 0);
   const one = (await pins(page))[0];
@@ -847,12 +847,12 @@ async function keyboard() {
 async function perf() {
   for (const [name, attributes] of [
     ['basemap only', ''],
-    ['accommodation', 'dataset="accommodation"'],
+    ['accommodation', 'collection="accommodation"'],
     [
       'accommodation, no clustering (thousands of pins)',
-      'dataset="accommodation" cluster-max-zoom="0"',
+      'collection="accommodation" cluster-max-zoom="0"',
     ],
-    ['parking-stations', 'dataset="parking-stations"'],
+    ['parking-stations', 'collection="parking-stations"'],
   ]) {
     const page = await open(browser, common(`${attributes} ${view} zoom="9"`));
     const started = Date.now();

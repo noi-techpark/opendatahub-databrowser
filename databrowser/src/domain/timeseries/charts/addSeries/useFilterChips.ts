@@ -50,14 +50,14 @@ export const useFilterChips = (
               { stype: undefined }
             ),
           ]),
-      ...f.distributions.map((id) =>
+      ...f.catalogDatasets.map((id) =>
         chip(
           `d:${id}`,
-          t('timeseries.charts.add.filters.chip.distribution', {
+          t('timeseries.charts.add.filters.chip.dataset', {
             value: titleOf(id),
           }),
           {
-            distributions: f.distributions.filter((d) => d !== id),
+            catalogDatasets: f.catalogDatasets.filter((d) => d !== id),
           }
         )
       ),

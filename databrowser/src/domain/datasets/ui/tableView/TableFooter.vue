@@ -87,7 +87,7 @@ const { t, locale } = useI18n();
 const props = defineProps<{
   pagination: Pagination;
   navigation: NavigationCallback;
-  // Records of the whole distribution, as the catalog counts them
+  // Records of the whole dataset, as the catalog counts them
   recordCount?: number;
   // Rows of this page in a keyset list, which reaches a page only from its
   // neighbour and so only steps back and forth, even when it counts
@@ -111,7 +111,7 @@ const jumpable = computed(
       props.pagination.pageCount === Infinity)
 );
 
-// The catalog's record count covers the whole distribution, the total only
+// The catalog's record count covers the whole dataset, the total only
 // what matches the filters
 const outOf = computed(() =>
   Math.max(props.pagination.totalItems ?? 0, props.recordCount ?? 0)

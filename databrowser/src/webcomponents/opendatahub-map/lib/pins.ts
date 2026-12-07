@@ -49,12 +49,12 @@ export function parsePinImageId(id: string): PinSpec | undefined {
   return { state, color, letter: letter.join('|') };
 }
 
-// With something active, only markers of the active dataset keep their colour.
+// With something active, only markers of the active collection keep their colour.
 export function pinState(
-  activeDataset: string | undefined,
-  markerDataset: string
+  activeCollection: string | undefined,
+  markerCollection: string
 ): PinState {
-  return activeDataset === undefined || activeDataset === markerDataset
+  return activeCollection === undefined || activeCollection === markerCollection
     ? 'normal'
     : 'dim';
 }

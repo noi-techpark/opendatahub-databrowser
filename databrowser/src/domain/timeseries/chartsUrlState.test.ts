@@ -142,12 +142,12 @@ describe('charts state', () => {
   });
 
   it('writes the stations of one data type next to each other as one run', () => {
-    const dist = 'weather.siag.timeseries';
+    const catalogDatasetId = 'weather.siag.timeseries';
     const at = (scode: string, tname = 'air-temperature') =>
-      `${dist}@${seriesKey({ stype: 'MeteoStation', scode, tname, mperiod: 600 })}`;
+      `${catalogDatasetId}@${seriesKey({ stype: 'MeteoStation', scode, tname, mperiod: 600 })}`;
     const keys = [at('83200MS'), at('a!b,c~d'), at('9'), at('9', 'wind')];
     expect(encodeChartsState({ panels: [{ id: 'a', keys }] }).p).toEqual([
-      `a:${dist}@MeteoStation~83200MS!a%21b%2Cc%7Ed!9~air-temperature~600,${dist}@MeteoStation~9~wind~600`,
+      `a:${catalogDatasetId}@MeteoStation~83200MS!a%21b%2Cc%7Ed!9~air-temperature~600,${catalogDatasetId}@MeteoStation~9~wind~600`,
     ]);
     expect(roundTrip({ panels: [{ id: 'a', keys }] }).panels[0].keys).toEqual(
       keys

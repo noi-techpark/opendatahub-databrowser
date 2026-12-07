@@ -242,8 +242,8 @@ describe('createSignIn with keycloak-js', () => {
 
   it('never leaves the callback fragment in the address', async () => {
     vi.spyOn(window, 'location', 'get').mockReturnValue({
-      href: 'https://app.example/catalog/distributions/x#state=s&code=c',
-      pathname: '/catalog/distributions/x',
+      href: 'https://app.example/catalog/datasets/x#state=s&code=c',
+      pathname: '/catalog/datasets/x',
       search: '',
       hash: '#state=s&code=c',
       assign,
@@ -258,7 +258,7 @@ describe('createSignIn with keycloak-js', () => {
     await done;
 
     expect(replaceState.mock.calls[0][2]).toBe(
-      'https://app.example/catalog/distributions/x'
+      'https://app.example/catalog/datasets/x'
     );
   });
 

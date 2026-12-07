@@ -3,16 +3,19 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
 import { describe, expect, it } from 'vitest';
-import { emptyChooseData, facetValues, narrowDatasets } from './chooseData';
+import { emptyChooseData, facetValues, narrowCollections } from './chooseData';
 import { decodeChooseData, encodeChooseData } from './chooseDataUrlState';
-import type { DatasetOption, DistributionOption } from './datasetOptions';
+import type {
+  CollectionOption,
+  CatalogDatasetOption,
+} from './collectionOptions';
 
 const option = (
   id: string,
   nature: string,
   provider: string,
   unavailable?: 'no-view'
-): DistributionOption =>
+): CatalogDatasetOption =>
   ({
     id,
     title: id,
@@ -24,36 +27,40 @@ const option = (
       standard: { name: 'opendatahub-timeseries' },
       providers: [{ provider: { name: provider }, closed: false }],
     },
-  }) as unknown as DistributionOption;
+  }) as unknown as CatalogDatasetOption;
 
-const dataset = (
+const collection = (
   id: string,
   categories: string[],
-  distributions: DistributionOption[]
-): DatasetOption => ({
+  catalogDatasets: CatalogDatasetOption[]
+): CollectionOption => ({
   id,
   title: id,
   categories,
-  distributions,
-  openable: distributions.filter((d) => d.unavailable == null),
+  catalogDatasets,
+  openable: catalogDatasets.filter((d) => d.unavailable == null),
 });
 
 const options = [
-  dataset(
+  collection(
     'air',
     ['environment'],
     [option('air.a22', 'realtime', 'A22'), option('air.appa', 'static', 'APPA')]
   ),
-  dataset('parking', ['mobility'], [option('parking.a22', 'realtime', 'A22')]),
-  dataset(
+  collection(
+    'parking',
+    ['mobility'],
+    [option('parking.a22', 'realtime', 'A22')]
+  ),
+  collection(
     'gtfs',
     ['mobility'],
     [option('gtfs.sta', 'static', 'STA', 'no-view')]
   ),
 ];
 
-describe('narrowDatasets and facetValues', () => {
-  it('counts the datasets each value lists, under the other choices only', () => {
+describe('narrowCollections and facetValues', () => {
+  it('counts the collections each value lists, under the other choices only', () => {
     const state = emptyChooseData();
     state.facets.provider = ['A22'];
     expect(facetValues(options, state, 'provider')).toEqual([
@@ -68,7 +75,7 @@ describe('narrowDatasets and facetValues', () => {
     ]);
   });
 
-  it('counts under the search too, a dataset only where a distribution with the value is found', () => {
+  it('counts under the search too, a collection only where a dataset with the value is found', () => {
     const state = emptyChooseData();
     state.q = 'appa';
     expect(facetValues(options, state, 'provider')).toEqual([
@@ -83,15 +90,15 @@ describe('narrowDatasets and facetValues', () => {
   });
 
   it('leaves the lists as they are while nothing is chosen', () => {
-    expect(narrowDatasets(options, emptyChooseData().facets)).toBe(options);
+    expect(narrowCollections(options, emptyChooseData().facets)).toBe(options);
   });
 
-  it('keeps of a dataset the distributions that pass every choice, and only a dataset it can open', () => {
+  it('keeps of a collection the datasets that pass every choice, and only a collection it can open', () => {
     const state = emptyChooseData();
     state.facets.nature = ['static'];
-    const narrowed = narrowDatasets(options, state.facets);
+    const narrowed = narrowCollections(options, state.facets);
     expect(narrowed.map((d) => d.id)).toEqual(['air']);
-    expect(narrowed[0].distributions.map((d) => d.id)).toEqual(['air.appa']);
+    expect(narrowed[0].catalogDatasets.map((d) => d.id)).toEqual(['air.appa']);
     expect(narrowed[0].openable.map((d) => d.id)).toEqual(['air.appa']);
   });
 });

@@ -10,13 +10,13 @@ vi.mock('axios', () => ({
 }));
 
 import {
+  catalogCollectionUrl,
   catalogDatasetUrl,
-  catalogDistributionUrl,
   catalogGet,
-  fetchDatasetSummaries,
+  fetchCollectionSummaries,
 } from './catalogApi';
 
-describe('fetchDatasetSummaries', () => {
+describe('fetchCollectionSummaries', () => {
   it('reads every page with pagenumber and pagesize', async () => {
     get.mockImplementation(
       async (_path: string, { params }: { params: URLSearchParams }) => {
@@ -30,7 +30,7 @@ describe('fetchDatasetSummaries', () => {
         };
       }
     );
-    const items = await fetchDatasetSummaries();
+    const items = await fetchCollectionSummaries();
     expect(items.map((item) => item.id)).toEqual(['d1', 'd2']);
     const sent = get.mock.calls.map(([, { params }]) => params.toString());
     expect(sent[0]).toContain('pagenumber=1');
@@ -52,12 +52,12 @@ it('sends an entry bearer only when supplied', async () => {
 
 describe('catalog page links', () => {
   // The pages are the discovery app's, never the catalog API's origin
-  it('open the dataset and distribution pages of the discovery app', () => {
-    expect(catalogDatasetUrl('museums')).toBe(
-      'https://discovery.opendatahub.com/datasets/museums'
+  it('open the collection and dataset pages of the discovery app', () => {
+    expect(catalogCollectionUrl('museums')).toBe(
+      'https://discovery.opendatahub.com/collections/museums'
     );
-    expect(catalogDistributionUrl('museums.siag')).toBe(
-      'https://discovery.opendatahub.com/distributions/museums.siag'
+    expect(catalogDatasetUrl('museums.siag')).toBe(
+      'https://discovery.opendatahub.com/datasets/museums.siag'
     );
   });
 });

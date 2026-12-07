@@ -33,30 +33,30 @@ service descriptor; every body keeps its state in the URL.
 
 ### 2.1 How a viewer is chosen today
 
-`catalogContextStore.ts:60` calls `resolveViewer(distribution)` (`viewers/registry.ts:61-77`): filter the
+`catalogContextStore.ts:60` calls `resolveViewer(dataset)` (`viewers/registry.ts:61-77`): filter the
 `viewers` array by `match.standard`, take the **first** whose `natures`, `mediaTypes` and `entities` lists
-accept the distribution (`registry.ts:44-54`). Selection logic lives in all of these places:
+accept the dataset (`registry.ts:44-54`). Selection logic lives in all of these places:
 
 | # | Where | What it decides | How |
 |---|---|---|---|
-| 1 | `viewers/registry.ts:44-77` | viewer of a distribution | predicate over optional lists, first match |
+| 1 | `viewers/registry.ts:44-77` | viewer of a dataset | predicate over optional lists, first match |
 | 2 | `viewers/*/index.ts` | each viewer's `match` | declared, but split over five files |
-| 3 | `viewers/distributionKind.ts:13-50` | "entity" of a realtime feed | alias table, then **last path segment of `accessURL`** |
+| 3 | `viewers/catalogDatasetKind.ts:13-50` | "entity" of a realtime feed | alias table, then **last path segment of `accessURL`** |
 | 4 | `viewers/realtime/useRealtimeFeed.ts:26-33`, `gtfsRt.ts:137`, `siri.ts:188` | vehicles, trips or alerts view; decoder | re-derives entity and media type, defaults to `'vehicles'` |
 | 5 | `viewers/realtime/RealtimeBody.vue:45,93,132-140` | which table and columns | `entity === ...` ternaries in the template |
 | 6 | `viewers/timeseries/seriesRecord.ts:11-19`, `index.ts:40` | series page or station detail | **shape of the record id** |
 | 7 | `live/liveFeed.ts:53-78` | which feed the home map can draw | second hand-written standard, entity and media switch |
 | 8 | `home/resolveUrl.ts:22,49-52` | pasted URL is a realtime feed | hard-coded `['gtfs-rt','siri']` |
 | 9 | `home/selectionActions.ts:42` | "Show in charts" on a selection | identity compare with `timeseriesStationsViewer` |
-| 10 | `timeseries/charts/useSeriesDistributions.ts:22-37` | chartable, and "filtered" | `capabilities.charts`; **`accessURL` has a query** |
+| 10 | `timeseries/charts/useSeriesCatalogDatasets.ts:22-37` | chartable, and "filtered" | `capabilities.charts`; **`accessURL` has a query** |
 | 11 | `viewers/shell/viewerCapabilities.ts:37-41`, `registry.ts:38-39` | capabilities of a legacy path route | first viewer of the family, so array order |
-| 12 | `pages/datasets/DatasetBaseLayout.vue:53`, `catalog/datasetOptions.ts:44-47`, `catalog/distributionRoute.ts:48` | configured body or not | `viewer.family != null` |
+| 12 | `pages/datasets/DatasetBaseLayout.vue:53`, `catalog/collectionOptions.ts:44-47`, `catalog/catalogDatasetRoute.ts:48` | configured body or not | `viewer.family != null` |
 | 13 | `viewers/transit/useTransitContext.ts:58`, `listConfig.ts:45`, `detailConfig.ts:103` | a type is a NeTEx node | "has a column of type `xml`" |
 
 ### 2.2 Answers
 
 - **One visible declaration per format?** No. A reader must open `registry.ts`, five `index.ts` files and
-  `distributionKind.ts`, then follow the entity into `RealtimeBody.vue`. GTFS and NeTEx are produced by a
+  `catalogDatasetKind.ts`, then follow the entity into `RealtimeBody.vue`. GTFS and NeTEx are produced by a
   `.map()` (`transit/index.ts:28-36`) and GTFS-RT and SIRI share anonymous lists (`realtime/index.ts:19`).
 - **Does selection depend on URL shapes, path segments, ids or ordering?** Yes: path segments (row 3), id
   shape (row 6), query presence (row 10), array order (rows 1 and 11; a test forbids overlap on standard and
@@ -97,7 +97,7 @@ export const viewerTable: readonly ViewerRow[] = [
 - A viewer keeps `id`, `body`, `capabilities` and declares what rows 7 to 11 infer: `liveLayer` (the home
   map's decoder), `recordKinds`, `family`, and its `cells`, `rowActions` and lenses, registered by one loop
   so `cellComponents/` and `datasets/` stop importing `viewers/`. Realtime bodies get `entity` and `format`
-  as props; `distributionKind.ts`, `FormatOf` and the `?? 'vehicles'` default go away.
+  as props; `catalogDatasetKind.ts`, `FormatOf` and the `?? 'vehicles'` default go away.
 - Rows 7 to 10 read the table instead of comparing standards or viewer identity; the lint rule then covers
   all of `src/` except `registry.ts`.
 
@@ -105,13 +105,13 @@ export const viewerTable: readonly ViewerRow[] = [
 
 1. **`standard.entity` is free text** (`catalog.openapi.yaml:2026-2032`), required only for content and
    timeseries. Needed: required and enumerated for `gtfs-rt` and `siri`, one spelling each (the seeds
-   already carry them). That removes the alias table and the path fallback (`distributionKind.ts:13-32`).
+   already carry them). That removes the alias table and the path fallback (`catalogDatasetKind.ts:13-32`).
 2. **GBFS is registered `static`** (catalog `seed/i-bike-sharing.yaml:7`) while the viewer polls it
    (`gbfs/index.ts:7-8`): the seed says `realtime`, or the contract states what `static` means here.
 3. **`derived` nature** is in `catalog/types.ts:21` but not in the contract (`static|realtime|archive`).
-4. **`mediaType` normal form**: lower-cased and stripped in two places (`distributionKind.ts:8`,
+4. **`mediaType` normal form**: lower-cased and stripped in two places (`catalogDatasetKind.ts:8`,
    `liveFeed.ts:64`). The contract promises the bare type, or the catalog client normalises once.
-5. **"Filtered" timeseries distributions** are guessed from an `accessURL` query (row 10). ADR 0021 keeps
+5. **"Filtered" timeseries datasets** are guessed from an `accessURL` query (row 10). ADR 0021 keeps
    upstream filters out of the catalog, so the charts page needs another fact or drops the preference.
 6. **Series or station record** (row 6) is an app routing question: give the series page an explicit
    record form (a declared prefix or query key) instead of parsing ids.
@@ -183,7 +183,7 @@ export const viewerTable: readonly ViewerRow[] = [
   and `ui/HomeMap.vue` (256) exceed the bar; `HomeMap.vue:161-163` holds applied and pending filters in
   refs, to be checked against the "every setting in the URL" claim.
 - **Medium** `home/resolveUrl.ts:44-70` matches pasted URLs by path and query. Legitimate as a reverse
-  lookup, but it should read the registry (row 8) and share the matcher of `catalog/distributionLookup.ts`.
+  lookup, but it should read the registry (row 8) and share the matcher of `catalog/catalogDatasetLookup.ts`.
 - **Low** Non-null assertions (`home/rail.ts:17`, `home/layers.ts:202`, `home/useHomeSelection.ts:118,156`,
   `timeseries/series/SeriesFilters.vue:179-180`, `live/livePoller.ts:312-313`);
   `pages/datasets/DatasetBaseLayout.vue:68` logs `--------ERROR CAPTURED` (older than the branch).
@@ -201,7 +201,7 @@ Screenshots under the session scratchpad: `realtime-build/`, `transit-browser/`,
    `transit-browser/01-gtfs-p.png`). The sticky Detail column stacks DETAIL and ACTIONS: a one-line row is
    about 105 px tall, five rows fit a screen, and the column covers the third data column. On a phone the
    row should be the link and the actions one overflow button.
-2. **Five rows of chrome before data on a phone** (`transit-browser/01-gtfs-p.png`): app bar, dataset
+2. **Five rows of chrome before data on a phone** (`transit-browser/01-gtfs-p.png`): app bar, collection
    picker, a row with two lone icon buttons, the version line, the tabs.
 3. **Three detail looks.** Content and transit use the category rail (`netex-browser/04-sj-references-d.png`).
    The alert record (`realtime-build/03-gtfs-rt-json-alert-record-1440x900.png`) and GBFS System
@@ -229,7 +229,7 @@ Screenshots under the session scratchpad: `realtime-build/`, `transit-browser/`,
    their own free-vehicle dots.
 10. **Empty cells** are blank or "–" within one table (`transit-browser/01-gtfs-d.png`); an empty
     "TRANSLATIONS 0" tab is offered.
-11. **Home** (`phase4/final/empty-1440x900.png`): the rail is a long list of "1 distribution" rows; the logo
+11. **Home** (`phase4/final/empty-1440x900.png`): the rail is a long list of "1 dataset" rows; the logo
     sits about 80 px further right than on every other page; the map filters use the design system's black
     segmented control (`phase4/final/filters-390x844.png`) while the toolbox filters are plain native
     selects: two visual languages one click apart.
@@ -257,7 +257,7 @@ commits:
 | WP14 One timeseries table | done, `299950ef` (row links) and `d77a56b8` (column sizing) |
 
 1. **WP1 Registry table.** The exact-key table of 2.3, rows written out, duplicate-key test, lookup only.
-2. **WP2 Catalog facts** (blocked on 2.4 items 1 to 4). Delete `distributionKind.ts` and the path fallback;
+2. **WP2 Catalog facts** (blocked on 2.4 items 1 to 4). Delete `catalogDatasetKind.ts` and the path fallback;
    normalise media type once in the catalog client.
 3. **WP3 Realtime by declaration.** Rows pass `entity` and `format`; three views replace `RealtimeBody`;
    `useRealtimeRows` split per entity plus a text module.

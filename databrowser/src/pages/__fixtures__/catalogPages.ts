@@ -117,7 +117,7 @@ export const text = (w: VueWrapper, selector: string) =>
 
 export const dataRequests = () =>
   http.served.filter((url) =>
-    /^\/v[12]\/(?!distributions|data-services|datasets|Source|Publisher)/.test(
+    /^\/v[12]\/(?!datasets|data-services|collections|Source|Publisher)/.test(
       url
     )
   );

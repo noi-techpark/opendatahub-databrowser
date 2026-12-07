@@ -1,6 +1,6 @@
 name: Catalog view coverage
 
-# Every distribution of a claimed standard in the live catalog needs an
+# Every dataset of a claimed standard in the live catalog needs an
 # authored view in the databrowser. Pull requests check the committed
 # snapshot, this check reads the live catalog so that a catalog change fails
 # here and not in an unrelated pull request.

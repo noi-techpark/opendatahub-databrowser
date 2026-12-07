@@ -3,10 +3,10 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
 import {
-  searchDatasetOptions,
-  type DatasetOption,
-  type DistributionOption,
-} from './datasetOptions';
+  searchCollectionOptions,
+  type CollectionOption,
+  type CatalogDatasetOption,
+} from './collectionOptions';
 import { providerNamesOf } from './providers';
 import { listedStandards } from './viewerLookup';
 
@@ -18,8 +18,11 @@ interface FacetSpec {
   titleKey: string;
   // The message key of a value's name; without one a value names itself
   labelKey?: (value: string) => string;
-  // The values one distribution has
-  valuesOf: (dataset: DatasetOption, option: DistributionOption) => string[];
+  // The values one dataset has
+  valuesOf: (
+    collection: CollectionOption,
+    option: CatalogDatasetOption
+  ) => string[];
   // The catalog's own order of its values; the rest follow by name
   order?: () => readonly string[];
 }
@@ -32,7 +35,7 @@ const facetTable = {
     urlKey: 'cat',
     titleKey: 'catalog.choose.facet.category',
     labelKey: (value) => `home.categories.${value}`,
-    valuesOf: (dataset) => dataset.categories,
+    valuesOf: (collection) => collection.categories,
     order: () => [
       'mobility',
       'tourism',
@@ -80,51 +83,51 @@ export const emptyChooseData = (): ChooseDataState => ({
   ) as Record<Facet, string[]>,
 });
 
-const distributionValues = (
-  dataset: DatasetOption,
-  option: DistributionOption,
+const catalogDatasetValues = (
+  collection: CollectionOption,
+  option: CatalogDatasetOption,
   facet: Facet
-): string[] => facetSpec(facet).valuesOf(dataset, option);
+): string[] => facetSpec(facet).valuesOf(collection, option);
 
 type Chosen = ChooseDataState['facets'];
 
 const passes = (
-  dataset: DatasetOption,
-  option: DistributionOption,
+  collection: CollectionOption,
+  option: CatalogDatasetOption,
   chosen: Chosen,
   except?: Facet
 ) =>
   FACETS.every((facet) => {
     const values = chosen[facet];
     if (facet === except || values.length === 0) return true;
-    return distributionValues(dataset, option, facet).some((value) =>
+    return catalogDatasetValues(collection, option, facet).some((value) =>
       values.includes(value)
     );
   });
 
 /**
- * The datasets as the chosen facets leave them: each with the distributions
+ * The collections as the chosen facets leave them: each with the datasets
  * that hold one chosen value of every facet, listed only while one of them
- * is a distribution the databrowser opens, as the selector lists the whole
+ * is a dataset the databrowser opens, as the selector lists the whole
  * catalog. A facet can be left out, for the counts of its own values.
  */
-export const narrowDatasets = (
-  options: readonly DatasetOption[],
+export const narrowCollections = (
+  options: readonly CollectionOption[],
   chosen: Chosen,
   except?: Facet
-): readonly DatasetOption[] => {
+): readonly CollectionOption[] => {
   if (FACETS.every((facet) => facet === except || chosen[facet].length === 0))
     return options;
-  return options.flatMap((dataset) => {
-    const distributions = dataset.distributions.filter((option) =>
-      passes(dataset, option, chosen, except)
+  return options.flatMap((collection) => {
+    const catalogDatasets = collection.catalogDatasets.filter((option) =>
+      passes(collection, option, chosen, except)
     );
-    const openable = distributions.filter(
+    const openable = catalogDatasets.filter(
       ({ unavailable }) => unavailable == null
     );
     return openable.length === 0
       ? []
-      : [{ ...dataset, distributions, openable }];
+      : [{ ...collection, catalogDatasets, openable }];
   });
 };
 
@@ -138,36 +141,40 @@ const byOrder = (facet: Facet) => (a: string, b: string) => {
 
 export interface FacetValue {
   value: string;
-  // Datasets the selector would list with this value chosen as well
+  // Collections the selector would list with this value chosen as well
   count: number;
 }
 
 /**
- * Every value a facet has in the lists, with the datasets the selector would
+ * Every value a facet has in the lists, with the collections the selector would
  * list with it chosen under the other choices and the search: counted from
- * the catalog, never assumed. Choosing a value lists a dataset when one of
- * its distributions with the value can be opened and one is found.
+ * the catalog, never assumed. Choosing a value lists a collection when one of
+ * its datasets with the value can be opened and one is found.
  */
 export const facetValues = (
-  options: readonly DatasetOption[],
+  options: readonly CollectionOption[],
   state: ChooseDataState,
   facet: Facet
 ): FacetValue[] => {
   const all = new Set<string>();
-  for (const dataset of options) {
-    for (const option of dataset.distributions) {
-      distributionValues(dataset, option, facet).forEach((v) => all.add(v));
+  for (const collection of options) {
+    for (const option of collection.catalogDatasets) {
+      catalogDatasetValues(collection, option, facet).forEach((v) =>
+        all.add(v)
+      );
     }
   }
-  const valuesOf = (dataset: DatasetOption, of: DistributionOption[]) =>
-    new Set(of.flatMap((option) => distributionValues(dataset, option, facet)));
+  const valuesOf = (collection: CollectionOption, of: CatalogDatasetOption[]) =>
+    new Set(
+      of.flatMap((option) => catalogDatasetValues(collection, option, facet))
+    );
   const counts = new Map<string, number>();
-  for (const { dataset, distributions } of searchDatasetOptions(
-    narrowDatasets(options, state.facets, facet),
+  for (const { collection, catalogDatasets } of searchCollectionOptions(
+    narrowCollections(options, state.facets, facet),
     state.q
   )) {
-    const found = valuesOf(dataset, distributions);
-    for (const value of valuesOf(dataset, dataset.openable)) {
+    const found = valuesOf(collection, catalogDatasets);
+    for (const value of valuesOf(collection, collection.openable)) {
       if (found.has(value)) counts.set(value, (counts.get(value) ?? 0) + 1);
     }
   }

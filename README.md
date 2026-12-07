@@ -134,9 +134,9 @@ Please take a look at the [Contributor Guidelines](https://github.com/noi-techpa
 
 You can find an introduction on how to start developing in the [contribute-to-development](./doc/contribute-to-development.md) and [guideline](./databrowser/guideline.md) files.
 
-How a catalog distribution page is built, and how the databrowser decides what to show for a
-distribution, is explained in [doc/developers/distribution-viewer-adapter.html](./doc/developers/distribution-viewer-adapter.html)
-and [doc/developers/distribution-viewer-selection.html](./doc/developers/distribution-viewer-selection.html);
+How a catalog dataset page is built, and how the databrowser decides what to show for a
+dataset, is explained in [doc/developers/catalog-dataset-viewer-adapter.html](./doc/developers/catalog-dataset-viewer-adapter.html)
+and [doc/developers/catalog-dataset-viewer-selection.html](./doc/developers/catalog-dataset-viewer-selection.html);
 the design rules are in [doc/developers/viewers.md](./doc/developers/viewers.md). The catalog
 integration (catalog API, public-transport-querify, local settings) is described in
 [databrowser/README.md](./databrowser/README.md).

@@ -6,11 +6,14 @@ import { useUrlState } from 'opendatahub-vue-design/url-state/vue';
 import { computed, ref, watch } from 'vue';
 import { useRouter } from 'vue-router';
 import { useUserSettings } from '../user/userSettings';
-import { useAllDatasetSummaries, useAllDistributionSummaries } from './catalog';
+import {
+  useAllCollectionSummaries,
+  useAllCatalogDatasetSummaries,
+} from './catalog';
 import { homeUrl } from './homeUrlState';
-import { distributionLayers, enabledLayers } from './layers';
+import { catalogDatasetLayers, enabledLayers } from './layers';
 import { computeCatalogTableLocation } from '../catalog/catalogLocation';
-import { keepOneFeed, mappableDistributions, type RailReveal } from './rail';
+import { keepOneFeed, mappableCatalogDatasets, type RailReveal } from './rail';
 import { useHomeSelection } from './useHomeSelection';
 
 /** Why a live feed the person asked for is not on the map. */
@@ -26,14 +29,14 @@ export function useHome() {
   const language = useUserSettings().getUserSettingRef(
     'preferredDatasetLanguage'
   );
-  const datasets = useAllDatasetSummaries();
-  const distributions = useAllDistributionSummaries();
+  const collections = useAllCollectionSummaries();
+  const catalogDatasets = useAllCatalogDatasetSummaries();
 
   const available = computed(() =>
-    distributionLayers(
+    catalogDatasetLayers(
       {
-        datasets: datasets.data.value,
-        distributions: distributions.data.value,
+        collections: collections.data.value,
+        catalogDatasets: catalogDatasets.data.value,
       },
       language.value
     )
@@ -90,65 +93,69 @@ export function useHome() {
 
   const dismissNotice = () => (liveNotice.value = undefined);
 
-  const openInRail = (datasetId: string) => {
+  const openInRail = (collectionId: string) => {
     const open = url.state.value.open;
-    if (!open.includes(datasetId)) url.set({ open: [...open, datasetId] });
+    if (!open.includes(collectionId))
+      url.set({ open: [...open, collectionId] });
   };
 
-  /** Puts a distribution on the map and opens its dataset in the rail. */
-  function showDistribution(id: string) {
-    const datasetId = distributions.data.value?.find(
+  /** Puts a dataset on the map and opens its collection in the rail. */
+  function showCatalogDataset(id: string) {
+    const collectionId = catalogDatasets.data.value?.find(
       (d) => d.id === id
-    )?.datasetId;
-    if (datasetId) openInRail(datasetId);
+    )?.collectionId;
+    if (collectionId) openInRail(collectionId);
     setEnabled(new Set([...enabled.value, id]));
   }
 
   // Only a transient pointer: the rail scrolls to it and marks the row; the
-  // dataset it opens is in the URL
+  // collection it opens is in the URL
   const revealed = ref<RailReveal>();
 
-  const inRail = (datasetId: string) =>
-    mappableDistributions(
-      datasetId,
-      distributions.data.value ?? [],
-      datasets.data.value ?? []
+  const inRail = (collectionId: string) =>
+    mappableCatalogDatasets(
+      collectionId,
+      catalogDatasets.data.value ?? [],
+      collections.data.value ?? []
     ).length > 0;
 
   /**
-   * Shows a dataset, or one of its distributions, in the rail: its category,
-   * the dataset opened, the row scrolled to and marked. A dataset with nothing
+   * Shows a collection, or one of its datasets, in the rail: its category,
+   * the collection opened, the row scrolled to and marked. A collection with nothing
    * the map draws has no row, so its page is opened instead.
    */
-  function reveal(datasetId: string, distributionId?: string) {
-    if (!inRail(datasetId)) {
+  function reveal(collectionId: string, catalogDatasetId?: string) {
+    if (!inRail(collectionId)) {
       const first =
-        distributionId ??
-        distributions.data.value?.find((d) => d.datasetId === datasetId)?.id;
+        catalogDatasetId ??
+        catalogDatasets.data.value?.find((d) => d.collectionId === collectionId)
+          ?.id;
       if (first) void router.push(computeCatalogTableLocation(first));
       return;
     }
-    const dataset = datasets.data.value?.find((d) => d.id === datasetId);
-    if (dataset && !dataset.categories.includes(url.state.value.category))
-      url.set({ category: dataset.categories[0] ?? '' });
-    openInRail(datasetId);
-    revealed.value = { datasetId, distributionId };
+    const collection = collections.data.value?.find(
+      (d) => d.id === collectionId
+    );
+    if (collection && !collection.categories.includes(url.state.value.category))
+      url.set({ category: collection.categories[0] ?? '' });
+    openInRail(collectionId);
+    revealed.value = { collectionId, catalogDatasetId };
   }
 
-  const openDataset = (datasetId: string) => reveal(datasetId);
+  const openCollection = (collectionId: string) => reveal(collectionId);
 
-  function openDistribution(id: string) {
-    const datasetId = distributions.data.value?.find(
+  function openCatalogDataset(id: string) {
+    const collectionId = catalogDatasets.data.value?.find(
       (d) => d.id === id
-    )?.datasetId;
-    if (datasetId) reveal(datasetId, id);
+    )?.collectionId;
+    if (collectionId) reveal(collectionId, id);
   }
 
   return {
     url,
     language,
-    datasets,
-    distributions,
+    collections,
+    catalogDatasets,
     enabled,
     liveIds,
     drawn,
@@ -156,9 +163,9 @@ export function useHome() {
     liveNotice,
     dismissNotice,
     setEnabled,
-    showDistribution,
-    openDataset,
-    openDistribution,
+    showCatalogDataset,
+    openCollection,
+    openCatalogDataset,
     revealed,
     query: url.model('q'),
   };

@@ -13,9 +13,9 @@ import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 import { defineComponent } from 'vue';
 import { createMemoryHistory, createRouter } from 'vue-router';
 import { CatalogPage } from '../catalog/routeNames';
-import mapDatasets from './__fixtures__/map-datasets.json';
+import mapCollections from './__fixtures__/map-collections.json';
 import entries103 from './__fixtures__/entries-103.json';
-import mapDistributions from './__fixtures__/map-distributions.json';
+import mapCatalogDatasets from './__fixtures__/map-datasets.json';
 import type { Entry } from './search';
 import { useHome, type Home } from './useHome';
 import { selectionLayerId } from './selectionPin';
@@ -48,12 +48,12 @@ async function mountHome(query: string, extra: unknown[] = []) {
   await router.push(`/${query}`);
   const queryClient = new QueryClient();
   queryClient.setQueryData(
-    ['catalog', 'home', 'dataset-summaries'],
-    mapDatasets.items
+    ['catalog', 'home', 'collection-summaries'],
+    mapCollections.items
   );
   queryClient.setQueryData(
-    ['catalog', 'home', 'distribution-summaries'],
-    [...mapDistributions.items, ...extra]
+    ['catalog', 'home', 'catalog-dataset-summaries'],
+    [...mapCatalogDatasets.items, ...extra]
   );
   let home: Home | undefined;
   mount(
@@ -77,7 +77,7 @@ async function mountHome(query: string, extra: unknown[] = []) {
   return { home: home!, written, router };
 }
 
-it('reads the distributions on the map from the link', async () => {
+it('reads the datasets on the map from the link', async () => {
   const { home } = await mountHome('?layers=parking-stations.inventory');
   expect([...home.enabled.value]).toEqual(['parking-stations.inventory']);
   expect(home.drawn.value.layers.map(({ id }) => id)).toEqual([
@@ -85,22 +85,22 @@ it('reads the distributions on the map from the link', async () => {
   ]);
 });
 
-it('writes a distribution switched on into the link', async () => {
+it('writes a dataset switched on into the link', async () => {
   const { home, written } = await mountHome('');
-  home.showDistribution('parking-stations.inventory');
+  home.showCatalogDataset('parking-stations.inventory');
   expect((await written()).layers).toBe('parking-stations.inventory');
 });
 
 it('replaces the live feed on the map and names the one it replaced', async () => {
   const { home, written } = await mountHome(`?layers=${vehicles}`);
-  home.showDistribution(siri);
+  home.showCatalogDataset(siri);
   expect((await written()).layers).toBe(siri);
   expect(home.liveNotice.value).toEqual({ replaced: vehicles });
   home.dismissNotice();
   expect(home.liveNotice.value).toBeUndefined();
 });
 
-it('says one feed at a time when a dataset asks for two', async () => {
+it('says one feed at a time when a collection asks for two', async () => {
   const { home, written } = await mountHome('');
   home.setEnabled(new Set([vehicles, siri]));
   expect((await written()).layers).toBe(vehicles);
@@ -113,9 +113,9 @@ it('keeps the first of two feeds a link names and rewrites the link', async () =
   expect(home.liveNotice.value).toBeUndefined();
 });
 
-it('shows a distribution and opens its dataset in the rail', async () => {
+it('shows a dataset and opens its collection in the rail', async () => {
   const { home, written } = await mountHome('?open=parking-stations');
-  home.showDistribution(siri);
+  home.showCatalogDataset(siri);
   await vi.waitFor(async () =>
     expect(await written()).toMatchObject({
       layers: siri,
@@ -124,9 +124,9 @@ it('shows a distribution and opens its dataset in the rail', async () => {
   );
 });
 
-it('opens a dataset in its category with its distributions listed', async () => {
+it('opens a collection in its category with its datasets listed', async () => {
   const { home, written } = await mountHome('?category=tourism');
-  home.openDataset('parking-stations');
+  home.openCollection('parking-stations');
   await vi.waitFor(async () =>
     expect(await written()).toMatchObject({
       category: 'mobility',
@@ -135,21 +135,21 @@ it('opens a dataset in its category with its distributions listed', async () => 
   );
 });
 
-it('asks the rail to show a dataset it opened', async () => {
+it('asks the rail to show a collection it opened', async () => {
   const { home } = await mountHome('');
-  home.openDataset('parking-stations');
+  home.openCollection('parking-stations');
   expect(home.revealed.value).toEqual({
-    datasetId: 'parking-stations',
-    distributionId: undefined,
+    collectionId: 'parking-stations',
+    catalogDatasetId: undefined,
   });
 });
 
-it('asks the rail to show a distribution, with its dataset opened in its category', async () => {
+it('asks the rail to show a dataset, with its collection opened in its category', async () => {
   const { home, written } = await mountHome('?category=tourism');
-  home.openDistribution('sta-public-transport.siri-et');
+  home.openCatalogDataset('sta-public-transport.siri-et');
   expect(home.revealed.value).toEqual({
-    datasetId: 'sta-public-transport',
-    distributionId: 'sta-public-transport.siri-et',
+    collectionId: 'sta-public-transport',
+    catalogDatasetId: 'sta-public-transport.siri-et',
   });
   await vi.waitFor(async () =>
     expect(await written()).toMatchObject({
@@ -159,20 +159,20 @@ it('asks the rail to show a distribution, with its dataset opened in its categor
   );
 });
 
-it('opens the page of a distribution whose dataset the map draws nothing of', async () => {
+it('opens the page of a dataset whose collection the map draws nothing of', async () => {
   const lonely = {
-    ...mapDistributions.items[0],
+    ...mapCatalogDatasets.items[0],
     id: 'lonely.static',
-    datasetId: 'lonely',
+    collectionId: 'lonely',
     nature: 'static',
   };
   const { home, router } = await mountHome('', [lonely]);
   const push = vi.spyOn(router, 'push').mockResolvedValue(undefined);
-  home.openDistribution('lonely.static');
+  home.openCatalogDataset('lonely.static');
   expect(home.revealed.value).toBeUndefined();
   expect(push).toHaveBeenCalledWith({
     name: CatalogPage.TABLE,
-    params: { distributionId: 'lonely.static' },
+    params: { catalogDatasetId: 'lonely.static' },
     query: {},
   });
 });
@@ -209,7 +209,7 @@ it('selects a search entry with its layer off as a pin at its place', async () =
     map: '16/46.497805/11.355115',
   });
   expect(home.selection.current.value).toMatchObject({
-    distributionId: parking,
+    catalogDatasetId: parking,
     featureId: '103',
     title: 'P03 - Piazza Walther',
     kind: 'ParkingStation',
@@ -223,14 +223,14 @@ it('leaves the pin out of the legend', async () => {
   expect(home.selection.pinLayer.value?.title).toBe('');
 });
 
-it('places the record of a link with its layer off from its distribution', async () => {
+it('places the record of a link with its layer off from its dataset', async () => {
   const { home } = await mountHome(`?sel=${parking}:103`);
   await vi.waitFor(() =>
     expect(home.selection.mapKey.value).toBe(`${selectionLayerId}:103`)
   );
   expect(get).toHaveBeenCalledWith(
     '/entries',
-    expect.objectContaining({ q: '103', distributionId: parking }),
+    expect.objectContaining({ q: '103', datasetId: parking }),
     expect.anything()
   );
 });
@@ -263,7 +263,7 @@ it('keys the record of a link on its drawn layer by its record id', async () => 
   expect(get).not.toHaveBeenCalled();
 });
 
-it('keys the record of a merged layer by its distribution first', async () => {
+it('keys the record of a merged layer by its dataset first', async () => {
   const { home } = await mountHome(
     `?layers=${parking},${facilities}&sel=${facilities}:103`
   );
@@ -273,7 +273,7 @@ it('keys the record of a merged layer by its distribution first', async () => {
   expect(home.selection.mapKey.value).toBe(`${facilities}:103`);
 });
 
-it('tries the merged layer of a record its tile gives no distribution', async () => {
+it('tries the merged layer of a record its tile gives no dataset', async () => {
   const { home } = await mountHome(
     `?layers=${parking},${facilities}&sel=${facilities}:103`
   );
@@ -337,7 +337,7 @@ it('selects a record on its layer again after the layer was off', async () => {
   expect(home.selection.mapKey.value).toBe(`${parking}:103`);
 });
 
-it('keeps the distribution of the link for a record several distributions hold', async () => {
+it('keeps the dataset of the link for a record several datasets hold', async () => {
   const { home, written } = await mountHome(
     `?layers=${parking},${facilities}&sel=${facilities}:103`
   );
@@ -374,21 +374,21 @@ it('clears the selection from the link', async () => {
   expect((await written()).sel).toBeUndefined();
 });
 
-it('takes the first merged distribution for a record several hold and the link does not name', async () => {
+it('takes the first merged dataset for a record several hold and the link does not name', async () => {
   const { home, written } = await mountHome(`?layers=${parking},${facilities}`);
   home.selection.pickFeature({ ...station103, layerId: '' });
   expect((await written()).sel).toBe(`${facilities}:103`);
   expect(home.selection.mapKey.value).toBe('103');
 });
 
-it('never writes the merged layer as the distribution of a record', async () => {
+it('never writes the merged layer as the dataset of a record', async () => {
   const { home, written } = await mountHome(`?layers=${parking},${facilities}`);
   home.selection.pickFeature({ ...station103, layerId: 'parking-stations' });
   expect((await written()).sel).toBe(`${facilities}:103`);
   expect(home.selection.mapKey.value).toBe('parking-stations:103');
 });
 
-it('looks again by distribution when a sibling switched off dissolves the merged layer', async () => {
+it('looks again by dataset when a sibling switched off dissolves the merged layer', async () => {
   const { home, written } = await mountHome(
     `?layers=${parking},${facilities}&sel=${parking}:103`
   );

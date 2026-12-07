@@ -69,7 +69,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
             </li>
             <li>
               <router-link to="/" class="hover-underline">
-                {{ t('header.nav.datasets') }}
+                {{ t('header.nav.collections') }}
               </router-link>
             </li>
             <li>

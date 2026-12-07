@@ -25,7 +25,7 @@ import { useSeriesTableUrl } from '../series/useSeriesTableUrl';
 
 // The record's own data is cut at 200 rows by the API, so the station's
 // series are read on their own, every one of them, within the scope of the
-// distribution on the page
+// dataset on the page
 const props = withDefaults(
   defineProps<{ stationType?: string; stationCode?: string }>(),
   { stationType: undefined, stationCode: undefined }
@@ -45,7 +45,7 @@ const { data, error, isPending } = useStationLatest(
 
 const { selected, expanded } = useSeriesTableUrl();
 
-// Each row opens its series page in the series distribution that holds the
+// Each row opens its series page in the series dataset that holds the
 // station, the one "Show in charts" reads; none until it is found
 const holderId = ref<string>();
 watch(

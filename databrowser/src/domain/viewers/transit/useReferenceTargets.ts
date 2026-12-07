@@ -23,12 +23,12 @@ interface Sample {
 // The entity each sampled value resolves to; a failed or unresolved read
 // leaves its value out
 const resolveTargets = async (
-  distribution: string,
+  catalogDataset: string,
   type: string,
   samples: Sample[]
 ) => {
   const answers = await Promise.allSettled(
-    samples.map((s) => querifyApi.refs(distribution, type, s.row))
+    samples.map((s) => querifyApi.refs(catalogDataset, type, s.row))
   );
   const targets = new Map<string, { type: string; id: string }>();
   answers.forEach((answer, i) => {
@@ -51,13 +51,13 @@ const resolveTargets = async (
 // calendar or calendar_dates), and one whose target resolves a partial key
 // (a NeTEx line_ref names its version only through /refs)
 export const useReferenceTargets = (
-  distribution: Ref<string>,
+  catalogDataset: Ref<string>,
   types: Ref<TypeDescriptor[]>,
   present: Ref<TypeDescriptor[]>,
   type: Ref<TypeDescriptor | undefined>,
   page: Ref<EntityPage | undefined>
 ) => {
-  const { entityLocation, valueLocation } = useTransitLocations(distribution);
+  const { entityLocation, valueLocation } = useTransitLocations(catalogDataset);
 
   const needsService = (column: ColumnDescriptor) => {
     const targets = targetsOf(column, present.value);
@@ -88,11 +88,17 @@ export const useReferenceTargets = (
     const current = type.value;
     const rows = samples.value;
     return {
-      queryKey: ['querify', distribution.value, 'targets', current?.name, rows],
+      queryKey: [
+        'querify',
+        catalogDataset.value,
+        'targets',
+        current?.name,
+        rows,
+      ],
       queryFn:
         current == null || rows.length === 0
           ? skipToken
-          : () => resolveTargets(distribution.value, current.name, rows),
+          : () => resolveTargets(catalogDataset.value, current.name, rows),
       retry: false,
       staleTime: 5 * 60_000,
     };

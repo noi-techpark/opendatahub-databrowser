@@ -9,7 +9,7 @@ import {
 } from '@tanstack/vue-query';
 import { computed, toValue, watchEffect, type MaybeRef, type Ref } from 'vue';
 import { useI18n } from 'vue-i18n';
-import { useDistributionSummaries } from '../../../catalog/useCatalog';
+import { useCatalogDatasetSummaries } from '../../../catalog/useCatalog';
 import {
   fetchDataTypePairs,
   fetchLatest,
@@ -24,10 +24,10 @@ import { holdsJson, stationSeriesQuery, valueKindQuery } from './browseQuery';
 import { dataTypeEntriesOf } from './dataTypes';
 import { seriesSourcesOf } from './seriesSources';
 
-/** The catalog's series distributions, loaded once per session. */
+/** The catalog's series datasets, loaded once per session. */
 export const useSeriesSources = () => {
   const { locale } = useI18n();
-  const { data, error, isPending, refetch } = useDistributionSummaries();
+  const { data, error, isPending, refetch } = useCatalogDatasetSummaries();
   return {
     sources: computed(() => seriesSourcesOf(data.value ?? [], locale.value)),
     error,

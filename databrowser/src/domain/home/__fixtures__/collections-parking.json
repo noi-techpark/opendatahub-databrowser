@@ -1,0 +1,127 @@
+{
+  "items": [
+    {
+      "bbox": [0, 44.70297866, 11.9382457801183, 47.70217093],
+      "categories": ["mobility"],
+      "closed": false,
+      "detail": {
+        "de": {
+          "description": "Parkhäuser und Parkplätze in Südtirol, im Trentino und in der Schweiz mit Kapazität und aktueller Belegung sowie die Parkanlagen, die mehrere Parkplätze zusammenfassen.",
+          "title": "Parkplätze"
+        },
+        "en": {
+          "description": "Car parks and parking areas in South Tyrol, Trentino and Switzerland with their capacity and current occupancy, and the parking facilities that group several car parks.",
+          "title": "Parking stations"
+        },
+        "it": {
+          "description": "Parcheggi in Alto Adige, Trentino e Svizzera con capacità e occupazione attuale, e le strutture di parcheggio che raggruppano più parcheggi.",
+          "title": "Parcheggi"
+        }
+      },
+      "datasetCount": 4,
+      "hasLanguage": ["en", "it", "de"],
+      "id": "parking-stations",
+      "licenses": ["CC-BY-4.0", "CC0-1.0"],
+      "lifecycle": "supported",
+      "modified": "2026-11-27T06:40:34Z",
+      "natures": ["realtime", "static"],
+      "owners": [
+        {
+          "name": "A22"
+        },
+        {
+          "name": "Affluences"
+        },
+        {
+          "name": "DOLOMITES Val Gardena"
+        },
+        {
+          "name": "Municipality of Bolzano"
+        },
+        {
+          "name": "Municipality of Merano"
+        },
+        {
+          "name": "Municipality of Rovereto"
+        },
+        {
+          "name": "Municipality of Trento"
+        },
+        {
+          "name": "NOI Techpark"
+        },
+        {
+          "name": "STA"
+        },
+        {
+          "name": "SWARCO"
+        },
+        {
+          "name": "Swiss Federal Railways (SBB)"
+        }
+      ],
+      "preview": {
+        "layers": ["stations"],
+        "maxzoom": 16,
+        "minzoom": 3,
+        "tiles": "http://catalog.localhost:8800/tiles/layers/{z}/{x}/{y}.pbf?keys=parking-stations.facilities-inventory,parking-stations.inventory&operationmode=pointsandtracks&displaytracksonzoomlevel=0&enableclustering=true&jsonselector=active,href,id,kind,origin,parent,title"
+      },
+      "standards": ["opendatahub-timeseries"],
+      "tags": ["transport", "mobility", "parking"]
+    },
+    {
+      "bbox": [
+        11.147643901315893, 46.4942917, 11.650688568876419, 46.71055522382472
+      ],
+      "categories": ["mobility"],
+      "closed": false,
+      "detail": {
+        "de": {
+          "description": "Sensoren auf einzelnen Parkplätzen an der Straße in Bozen, Meran und Brixen, auch auf Behindertenparkplätzen, mit ihrer aktuellen Belegung.",
+          "title": "Parksensoren"
+        },
+        "en": {
+          "description": "Sensors on single on-street parking spaces in Bolzano, Merano and Bressanone, including spaces reserved for people with disabilities, with their current occupancy.",
+          "title": "Parking sensors"
+        },
+        "it": {
+          "description": "Sensori sui singoli posti auto su strada a Bolzano, Merano e Bressanone, compresi i posti riservati alle persone con disabilità, con la loro occupazione attuale.",
+          "title": "Sensori di parcheggio"
+        }
+      },
+      "datasetCount": 2,
+      "hasLanguage": ["en", "it", "de"],
+      "id": "parking-sensors",
+      "licenses": ["CC0-1.0"],
+      "lifecycle": "supported",
+      "modified": "2026-11-25T23:10:59Z",
+      "natures": ["realtime", "static"],
+      "owners": [
+        {
+          "name": "Municipality of Bolzano"
+        },
+        {
+          "name": "Municipality of Bressanone"
+        },
+        {
+          "name": "Municipality of Merano"
+        }
+      ],
+      "preview": {
+        "layers": ["stations"],
+        "maxzoom": 16,
+        "minzoom": 8,
+        "tiles": "http://catalog.localhost:8800/tiles/layers/{z}/{x}/{y}.pbf?keys=parking-sensors.inventory&operationmode=pointsandtracks&displaytracksonzoomlevel=0&enableclustering=true&jsonselector=active,href,id,kind,origin,title"
+      },
+      "standards": ["opendatahub-timeseries"],
+      "tags": ["transport", "mobility", "parking"],
+      "temporal": {
+        "start": "2020-04-06T10:17:50Z"
+      }
+    }
+  ],
+  "pagenumber": 1,
+  "pagesize": 20,
+  "total": 2,
+  "totalPages": 1
+}

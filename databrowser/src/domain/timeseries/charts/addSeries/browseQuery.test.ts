@@ -65,9 +65,12 @@ describe('stationSearchQuery', () => {
     );
   });
 
-  it('cuts by each chosen distribution, several in or()', () => {
+  it('cuts by each chosen dataset, several in or()', () => {
     expect(
-      station(undefined, filters({ distributions: ['parking.sbb.timeseries'] }))
+      station(
+        undefined,
+        filters({ catalogDatasets: ['parking.sbb.timeseries'] })
+      )
     ).toBe(
       `${BASE}/*?select=stype,scode,sname,sorigin,sactive&where=and(sactive.eq.true,and(stype.eq."ParkingStation",sorigin.eq.SBB))&limit=50`
     );
@@ -76,7 +79,10 @@ describe('stationSearchQuery', () => {
         'p',
         filters({
           showInactive: true,
-          distributions: ['parking.all.timeseries', 'weather.siag.timeseries'],
+          catalogDatasets: [
+            'parking.all.timeseries',
+            'weather.siag.timeseries',
+          ],
         })
       )
     ).toBe(
@@ -84,13 +90,13 @@ describe('stationSearchQuery', () => {
     );
   });
 
-  it('ignores a chosen distribution of another station type than the filter', () => {
+  it('ignores a chosen dataset of another station type than the filter', () => {
     expect(
       station(
         'p0',
         filters({
           stype: 'MeteoStation',
-          distributions: ['parking.sbb.timeseries'],
+          catalogDatasets: ['parking.sbb.timeseries'],
         })
       )
     ).toBe(
@@ -139,7 +145,7 @@ describe('dataTypeStationsQuery', () => {
             ' bozen ',
             filters({
               stype: 'ParkingStation',
-              distributions: ['parking.sbb.timeseries'],
+              catalogDatasets: ['parking.sbb.timeseries'],
               showInactive: true,
             }),
             sources,

@@ -4,8 +4,8 @@ SPDX-FileCopyrightText: NOI Techpark <digital@noi.bz.it>
 SPDX-License-Identifier: AGPL-3.0-or-later
 -->
 
-<!-- The station type and the provider of the distribution that holds a
-station, with the distribution's full title for screen readers and on hover -->
+<!-- The station type and the provider of the dataset that holds a
+station, with the dataset's full title for screen readers and on hover -->
 <template>
   <span class="inline-flex flex-wrap items-center gap-1.5 text-sm">
     <span

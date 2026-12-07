@@ -10,9 +10,9 @@ import { mockApis } from './support/mockApis';
 // by default, and "Show gaps" leaves the line open there and goes into the
 // address
 
-const distribution = 'parking-stations.sta.facilities-timeseries';
+const catalogDataset = 'parking-stations.sta.facilities-timeseries';
 const chartsUrl = `/charts?v=2&p=${encodeURIComponent(
-  `a:${distribution}@ParkingFacility~S001~free~600`
+  `a:${catalogDataset}@ParkingFacility~S001~free~600`
 )}`;
 
 const HOUR = 3_600_000;

@@ -53,12 +53,12 @@ export function useHomeMapLive(home: Home, phone: () => boolean) {
   );
 
   const titleOf = (id: string) => {
-    const distribution = home.distributions.data.value?.find(
+    const catalogDataset = home.catalogDatasets.data.value?.find(
       (d) => d.id === id
     );
-    return distribution
-      ? (pickLocalized(distribution.title, home.language.value) ??
-          distribution.id)
+    return catalogDataset
+      ? (pickLocalized(catalogDataset.title, home.language.value) ??
+          catalogDataset.id)
       : id;
   };
 

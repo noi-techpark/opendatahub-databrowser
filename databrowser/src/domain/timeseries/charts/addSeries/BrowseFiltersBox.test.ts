@@ -43,7 +43,7 @@ describe('BrowseFiltersBox', () => {
   it('keeps the filters behind a disclosure that counts the ones set', async () => {
     wrapper = mountBox({
       freshOnly: true,
-      distributions: ['air.a22.timeseries'],
+      catalogDatasets: ['air.a22.timeseries'],
     });
     const toggle = wrapper.get('[data-test="filters-toggle"]');
     expect(toggle.attributes('aria-expanded')).toBe('false');
@@ -64,32 +64,32 @@ describe('BrowseFiltersBox', () => {
   it('shows a chip per filter set, each removing only itself', async () => {
     wrapper = mountBox({
       stype: 'ParkingStation',
-      distributions: ['parking.sbb.timeseries'],
+      catalogDatasets: ['parking.sbb.timeseries'],
       showInactive: true,
     });
     const chips = wrapper.findAll('[data-test="filter-chip"]');
     expect(chips.map((c) => c.text())).toEqual([
       'Station type: ParkingStation',
-      'Distribution: parking.sbb.timeseries title',
+      'Dataset: parking.sbb.timeseries title',
       'Including not active stations',
     ]);
     await chips[1].get('button').trigger('click');
     expect(updates()).toEqual([
       {
         stype: 'ParkingStation',
-        distributions: [],
+        catalogDatasets: [],
         freshOnly: false,
         showInactive: true,
       },
     ]);
   });
 
-  it('searches the distributions, grouped by station type, and chooses several', async () => {
-    wrapper = mountBox({ distributions: ['air.a22.timeseries'] });
+  it('searches the datasets, grouped by station type, and chooses several', async () => {
+    wrapper = mountBox({ catalogDatasets: ['air.a22.timeseries'] });
     await wrapper.get('[data-test="filters-toggle"]').trigger('click');
-    await wrapper.get('[data-test="distribution-filter"]').trigger('click');
+    await wrapper.get('[data-test="catalog-dataset-filter"]').trigger('click');
     const options = () =>
-      wrapper.get('[data-test="distribution-filter-options"]');
+      wrapper.get('[data-test="catalog-dataset-filter-options"]');
     expect(
       options()
         .findAll('legend')
@@ -102,29 +102,29 @@ describe('BrowseFiltersBox', () => {
         .map((l) => l.text())
     ).toEqual(['ParkingStation']);
     await options()
-      .get('[data-test="distribution-option-parking.sbb.timeseries"]')
+      .get('[data-test="catalog-dataset-option-parking.sbb.timeseries"]')
       .setValue(true);
-    expect(updates().at(-1)?.distributions).toEqual([
+    expect(updates().at(-1)?.catalogDatasets).toEqual([
       'air.a22.timeseries',
       'parking.sbb.timeseries',
     ]);
   });
 
-  it('offers only the distributions of the chosen station type', async () => {
+  it('offers only the datasets of the chosen station type', async () => {
     wrapper = mountBox({ stype: 'EnvironmentStation' });
     await wrapper.get('[data-test="filters-toggle"]').trigger('click');
-    await wrapper.get('[data-test="distribution-filter"]').trigger('click');
+    await wrapper.get('[data-test="catalog-dataset-filter"]').trigger('click');
     expect(
       wrapper
-        .findAll('[data-test^="distribution-option-"]')
+        .findAll('[data-test^="catalog-dataset-option-"]')
         .map((o) => o.attributes('data-test'))
-    ).toEqual(['distribution-option-air.a22.timeseries']);
+    ).toEqual(['catalog-dataset-option-air.a22.timeseries']);
   });
 
-  it('closes the distribution list on Escape without closing the panel', async () => {
+  it('closes the dataset list on Escape without closing the panel', async () => {
     wrapper = mountBox();
     await wrapper.get('[data-test="filters-toggle"]').trigger('click');
-    await wrapper.get('[data-test="distribution-filter"]').trigger('click');
+    await wrapper.get('[data-test="catalog-dataset-filter"]').trigger('click');
     const escape = new KeyboardEvent('keydown', {
       key: 'Escape',
       bubbles: true,
@@ -134,31 +134,31 @@ describe('BrowseFiltersBox', () => {
       once: true,
     });
     wrapper
-      .get('[data-test="distribution-filter-options"]')
+      .get('[data-test="catalog-dataset-filter-options"]')
       .element.dispatchEvent(escape);
     await wrapper.vm.$nextTick();
     expect(
-      wrapper.find('[data-test="distribution-filter-options"]').exists()
+      wrapper.find('[data-test="catalog-dataset-filter-options"]').exists()
     ).toBe(false);
     expect(reachedPanel).toBe(false);
     expect(document.activeElement).toBe(
-      wrapper.get('[data-test="distribution-filter"]').element
+      wrapper.get('[data-test="catalog-dataset-filter"]').element
     );
   });
 
   it('hands the focus back to its button on Done', async () => {
     wrapper = mountBox();
     await wrapper.get('[data-test="filters-toggle"]').trigger('click');
-    await wrapper.get('[data-test="distribution-filter"]').trigger('click');
+    await wrapper.get('[data-test="catalog-dataset-filter"]').trigger('click');
     await wrapper.vm.$nextTick();
     expect(document.activeElement).toBe(
       wrapper.get('input[type="search"]').element
     );
     await wrapper
-      .get('[data-test="distribution-filter-done"]')
+      .get('[data-test="catalog-dataset-filter-done"]')
       .trigger('click');
     expect(document.activeElement).toBe(
-      wrapper.get('[data-test="distribution-filter"]').element
+      wrapper.get('[data-test="catalog-dataset-filter"]').element
     );
   });
 });

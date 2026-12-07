@@ -33,27 +33,27 @@ export interface Standard {
   entity?: string;
 }
 
-export interface DatasetSummary {
+export interface CollectionSummary {
   id: string;
   detail: Detail;
   preview?: Preview;
   bbox?: number[];
 }
 
-export interface DistributionRef {
+export interface DatasetRef {
   id: string;
   title: LocalizedLabel;
   standard: Standard;
   nature: string;
 }
 
-export interface DatasetDetail extends DatasetSummary {
-  distributions: DistributionRef[];
+export interface CollectionDetail extends CollectionSummary {
+  datasets: DatasetRef[];
 }
 
-export interface DistributionDetail {
+export interface DatasetDetail {
   id: string;
-  datasetId: string;
+  collectionId: string;
   detail: Detail;
   standard: Standard;
   nature: string;
@@ -74,9 +74,9 @@ export interface Tool {
   appliesTo: { standards: string[]; natures: string[]; entities?: string[] };
 }
 
-export interface DistributionMeta {
+export interface DatasetMeta {
   id: string;
-  datasetId: string;
+  collectionId: string;
   title: LocalizedLabel;
   standard: Standard;
   nature: string;

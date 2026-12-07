@@ -12,7 +12,7 @@ import {
   toolActions,
   toolApplies,
 } from './tools';
-import type { DistributionMeta, Tool } from './types';
+import type { DatasetMeta, Tool } from './types';
 
 const databrowser: Tool = {
   id: 'databrowser',
@@ -20,12 +20,11 @@ const databrowser: Tool = {
     en: { title: 'databrowser' },
     de: { title: 'Databrowser' },
   },
-  urlTemplate:
-    'https://databrowser.example/catalog/distributions/{distributionId}',
+  urlTemplate: 'https://databrowser.example/catalog/datasets/{datasetId}',
   recordUrlTemplate:
-    'https://databrowser.example/catalog/distributions/{distributionId}/records/{recordId}',
+    'https://databrowser.example/catalog/datasets/{datasetId}/records/{recordId}',
   areaUrlTemplate:
-    'https://databrowser.example/catalog/distributions/{distributionId}?bbox={bbox}',
+    'https://databrowser.example/catalog/datasets/{datasetId}?bbox={bbox}',
   appliesTo: {
     standards: ['opendatahub-content', 'opendatahub-timeseries'],
     natures: ['static'],
@@ -35,7 +34,7 @@ const databrowser: Tool = {
 const withoutRecord: Tool = {
   id: 'other',
   detail: { en: { title: 'Other' } },
-  urlTemplate: 'https://other.example/{distributionId}',
+  urlTemplate: 'https://other.example/{datasetId}',
   appliesTo: { standards: [], natures: [] },
 };
 
@@ -46,9 +45,9 @@ const anyTool: Tool = {
   appliesTo: { standards: [], natures: [] },
 };
 
-const parking: DistributionMeta = {
+const parking: DatasetMeta = {
   id: 'parking-stations.inventory',
-  datasetId: 'parking-stations',
+  collectionId: 'parking-stations',
   title: { en: 'Inventory' },
   standard: { name: 'opendatahub-timeseries' },
   nature: 'static',
@@ -75,7 +74,7 @@ describe('toolApplies with entities', () => {
     id: 'analytics',
     appliesTo: { standards: [], natures: [], entities: ['ParkingStation'] },
   };
-  const entity = (name?: string): DistributionMeta => ({
+  const entity = (name?: string): DatasetMeta => ({
     ...parking,
     standard: { name: 'opendatahub-timeseries', entity: name },
   });
@@ -92,7 +91,7 @@ describe('toolApplies with entities', () => {
     ).toBe(true);
   });
 
-  it('fails a distribution without an entity on a non-empty list', () => {
+  it('fails a dataset without an entity on a non-empty list', () => {
     expect(toolApplies(stations, entity(undefined))).toBe(false);
   });
 });
@@ -101,20 +100,20 @@ describe('fillRecordUrl', () => {
   it('fills and URL-encodes the three placeholders', () => {
     expect(
       fillRecordUrl(databrowser.recordUrlTemplate ?? '', {
-        distributionId: parking.id,
-        datasetId: parking.datasetId,
+        datasetId: parking.id,
+        collectionId: parking.collectionId,
         recordId: 'urn:parking:skidata/abc def',
       })
     ).toBe(
-      'https://databrowser.example/catalog/distributions/parking-stations.inventory/records/urn%3Aparking%3Askidata%2Fabc%20def'
+      'https://databrowser.example/catalog/datasets/parking-stations.inventory/records/urn%3Aparking%3Askidata%2Fabc%20def'
     );
   });
 
   it('fills every occurrence and leaves unknown placeholders alone', () => {
     expect(
-      fillRecordUrl('{datasetId}/{datasetId}/{accessPath}', {
-        distributionId: 'd',
-        datasetId: 'x',
+      fillRecordUrl('{collectionId}/{collectionId}/{accessPath}', {
+        datasetId: 'd',
+        collectionId: 'x',
         recordId: 'r',
       })
     ).toBe('x/x/{accessPath}');
@@ -138,7 +137,7 @@ describe('toolActions', () => {
     expect(actions[0]?.url).toContain('/records/rec%201');
   });
 
-  it('honours the allow-list and the distribution match', () => {
+  it('honours the allow-list and the dataset match', () => {
     expect(
       toolActions([databrowser, anyTool], ['any'], parking, 'r', 'en', label)
     ).toHaveLength(1);
@@ -165,12 +164,12 @@ describe('area actions', () => {
   it('encodes the bbox as a whole', () => {
     expect(
       fillAreaUrl(databrowser.areaUrlTemplate ?? '', {
-        distributionId: parking.id,
-        datasetId: parking.datasetId,
+        datasetId: parking.id,
+        collectionId: parking.collectionId,
         bbox: '11.1,46.4,11.3,46.6',
       })
     ).toBe(
-      'https://databrowser.example/catalog/distributions/parking-stations.inventory?bbox=11.1%2C46.4%2C11.3%2C46.6'
+      'https://databrowser.example/catalog/datasets/parking-stations.inventory?bbox=11.1%2C46.4%2C11.3%2C46.6'
     );
   });
 
@@ -189,21 +188,21 @@ describe('area actions', () => {
 });
 
 describe('table view', () => {
-  const meta: DistributionMeta = {
+  const meta: DatasetMeta = {
     id: 'parking-stations.inventory',
-    datasetId: 'parking-stations',
+    collectionId: 'parking-stations',
     title: { en: 'Inventory' },
     standard: { name: 'opendatahub-timeseries' },
     nature: 'static',
   };
 
-  it('fills the tool URL from the distribution', () => {
+  it('fills the tool URL from the dataset', () => {
     expect(tableActions([databrowser], [], meta, 'en', (tool) => tool)).toEqual(
       [
         {
           toolId: 'databrowser',
           label: 'databrowser',
-          url: 'https://databrowser.example/catalog/distributions/parking-stations.inventory',
+          url: 'https://databrowser.example/catalog/datasets/parking-stations.inventory',
         },
       ]
     );
@@ -211,9 +210,9 @@ describe('table view', () => {
 
   it('skips templates that need the access URL', () => {
     expect(
-      fillToolUrl('https://x/{accessPath}?d={distributionId}', {
-        distributionId: 'a',
-        datasetId: 'b',
+      fillToolUrl('https://x/{accessPath}?d={datasetId}', {
+        datasetId: 'a',
+        collectionId: 'b',
       })
     ).toBeUndefined();
   });

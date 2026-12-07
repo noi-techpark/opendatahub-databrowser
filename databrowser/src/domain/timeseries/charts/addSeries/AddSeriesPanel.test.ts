@@ -22,7 +22,7 @@ vi.mock('../../timeseriesApi', async (importOriginal) => ({
   ...(await importOriginal<object>()),
   ...api,
 }));
-const catalog = vi.hoisted(() => ({ loadDistributionSummaries: vi.fn() }));
+const catalog = vi.hoisted(() => ({ loadCatalogDatasetSummaries: vi.fn() }));
 vi.mock('../../../catalog/catalogApi', async (importOriginal) => ({
   ...(await importOriginal<object>()),
   ...catalog,
@@ -153,7 +153,7 @@ beforeAll(() => {
 beforeEach(() => {
   vi.useFakeTimers({ toFake: ['Date'] });
   vi.setSystemTime(NOW);
-  catalog.loadDistributionSummaries.mockResolvedValue(summaries);
+  catalog.loadCatalogDatasetSummaries.mockResolvedValue(summaries);
   api.fetchStations.mockReset();
   api.fetchStations.mockImplementation(async (q: StationQuery) =>
     q.where?.includes('"amba"')
@@ -248,7 +248,7 @@ describe('Add series, by station', () => {
       'By station › Bolzano - Via Amba Alagai (BZ4)'
     );
     expect(text('station-summary')).toContain(
-      'Distribution: air.appabz.timeseries title'
+      'Dataset: air.appabz.timeseries title'
     );
 
     // Fresh first, the stale one last and marked
@@ -316,7 +316,7 @@ describe('Add series, by station', () => {
       stationQuery: 'ozone',
       filters: {
         stype: 'MeteoStation',
-        distributions: [],
+        catalogDatasets: [],
         freshOnly: false,
         showInactive: false,
       },
@@ -413,7 +413,7 @@ describe('Add series, by timeseries', () => {
     ({ wrapper, state } = await mountPanel({
       tab: 'timeseries',
       dataType: 'air-temperature',
-      filters: { distributions: [], freshOnly: true, showInactive: false },
+      filters: { catalogDatasets: [], freshOnly: true, showInactive: false },
     }));
     expect(findAll('series-row')).toHaveLength(1);
     expect(text('stale-hidden')).toContain(
@@ -430,8 +430,8 @@ describe('Add series, by timeseries', () => {
 });
 
 describe('Add series, tabs and tray', () => {
-  it('lists nothing before the catalog names the distributions, so no station reads as uncatalogued', async () => {
-    catalog.loadDistributionSummaries.mockReturnValue(new Promise(() => {}));
+  it('lists nothing before the catalog names the datasets, so no station reads as uncatalogued', async () => {
+    catalog.loadCatalogDatasetSummaries.mockReturnValue(new Promise(() => {}));
     ({ wrapper } = await mountPanel({ stationQuery: 'amba' }));
     expect(find('query-loading').exists()).toBe(true);
     expect(api.fetchStations).not.toHaveBeenCalled();
@@ -491,13 +491,13 @@ describe('Add series, tabs and tray', () => {
         [
           {
             key: 'air.appabz.timeseries@EnvironmentStation~BZ4~NO2~600',
-            distribution: 'air.appabz.timeseries',
+            catalogDataset: 'air.appabz.timeseries',
             kind: 'number',
             unit: 'µg/m³',
           },
           {
             key: 'air.appabz.timeseries@EnvironmentStation~BZ4~CO~600',
-            distribution: 'air.appabz.timeseries',
+            catalogDataset: 'air.appabz.timeseries',
             kind: 'number',
             unit: 'mg/m³',
           },
@@ -552,7 +552,7 @@ const typeView = (filters: Partial<AddSeriesState['filters']> = {}) =>
     tab: 'timeseries',
     dataType: 'number-available',
     filters: {
-      distributions: [],
+      catalogDatasets: [],
       freshOnly: false,
       showInactive: false,
       ...filters,
@@ -927,7 +927,7 @@ describe('Add series, focus and place', () => {
     ({ wrapper, closed } = await mountPanel({
       filters: {
         stype: 'EnvironmentStation',
-        distributions: [],
+        catalogDatasets: [],
         freshOnly: false,
         showInactive: false,
       },
@@ -1073,7 +1073,7 @@ describe('Add series, what the lists say', () => {
       stationQuery: 'a',
       filters: {
         stype: 'MeteoStation',
-        distributions: [],
+        catalogDatasets: [],
         freshOnly: false,
         showInactive: false,
       },
@@ -1265,7 +1265,7 @@ describe('Add series, rows in steps', () => {
       tab: 'timeseries',
       filters: {
         stype: 'MeteoStation',
-        distributions: [],
+        catalogDatasets: [],
         freshOnly: false,
         showInactive: false,
       },

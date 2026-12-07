@@ -37,7 +37,7 @@ fresh ones, or all -->
         </p>
         <p v-if="source != null" class="text-sm text-gray-700">
           {{
-            t('timeseries.charts.add.station.distribution', {
+            t('timeseries.charts.add.station.dataset', {
               title: source.title,
             })
           }}

@@ -9,7 +9,10 @@ import {
   computeCatalogRecordLocation,
   computeCatalogTableLocation,
 } from '../../catalog/catalogLocation';
-import { bboxQueryKey, distributionIdQueryKey } from '../../catalog/routeKeys';
+import {
+  bboxQueryKey,
+  catalogDatasetIdQueryKey,
+} from '../../catalog/routeKeys';
 import { computeRecordPathSegments } from './recordPath';
 import { RecordId } from '../types';
 import { DatasetDomain, DatasetPath, DatasetQuery } from '../config/types';
@@ -25,28 +28,28 @@ export const computeTableLocation = (
   if (domain == null || pathSegments == null) {
     return {};
   }
-  const distributionId = routeDistributionId(query);
-  if (distributionId != null) {
+  const catalogDatasetId = routeCatalogDatasetId(query);
+  if (catalogDatasetId != null) {
     return computeCatalogTableLocation(
-      distributionId,
-      withoutDistributionId(query)
+      catalogDatasetId,
+      withoutCatalogDatasetId(query)
     );
   }
   return { params: { domain, pathSegments }, query, name: DatasetPage.TABLE };
 };
 
-// The distribution a location belongs to travels in the query
-const routeDistributionId = (
+// The dataset a location belongs to travels in the query
+const routeCatalogDatasetId = (
   query: DatasetQuery['raw']
 ): string | undefined => {
-  const value = query[distributionIdQueryKey];
+  const value = query[catalogDatasetIdQueryKey];
   const first = Array.isArray(value) ? value[0] : value;
   return first == null || first === '' ? undefined : first;
 };
 
-const withoutDistributionId = (query: DatasetQuery['raw']) => {
+const withoutCatalogDatasetId = (query: DatasetQuery['raw']) => {
   const rest = { ...query };
-  delete rest[distributionIdQueryKey];
+  delete rest[catalogDatasetIdQueryKey];
   return rest;
 };
 
@@ -89,15 +92,15 @@ export const computeSingleRecordLocations = (
     query: singleRecordQuery,
   };
 
-  // A distribution's record is read on the catalog route. Editing and the raw
-  // view stay path routes that carry the distribution in their query
-  const distributionId = routeDistributionId(query);
+  // A dataset's record is read on the catalog route. Editing and the raw
+  // view stay path routes that carry the dataset in their query
+  const catalogDatasetId = routeCatalogDatasetId(query);
   const detailLocation =
-    distributionId != null
+    catalogDatasetId != null
       ? computeCatalogRecordLocation(
-          distributionId,
+          catalogDatasetId,
           recordId,
-          withoutDistributionId(singleRecordQuery)
+          withoutCatalogDatasetId(singleRecordQuery)
         )
       : { ...singleRecordLocation, name: DatasetPage.DETAIL };
 

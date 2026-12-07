@@ -84,7 +84,11 @@ import { useTransitRecordUrl } from '../urlState';
 import { lensColumn } from './lensColumns';
 import { dayIn, useAgencyTimezone } from './serviceDay';
 
-const props = defineProps<{ distribution: string; type: string; id: string }>();
+const props = defineProps<{
+  catalogDataset: string;
+  type: string;
+  id: string;
+}>();
 
 const { t } = useI18n();
 const intlLocale = useIntlLocale();
@@ -114,7 +118,7 @@ const serviceDayOf = (day: Date) =>
 
 // Today in the agency's timezone until a day is chosen, written into the
 // address so a shared link shows the same day
-const agency = useAgencyTimezone(computed(() => props.distribution));
+const agency = useAgencyTimezone(computed(() => props.catalogDataset));
 watch(
   () => agency.settled.value && date.value === '',
   (unset) => {
@@ -131,14 +135,14 @@ watch(
 const lens = useQuery({
   queryKey: computed(() => [
     'querify',
-    props.distribution,
+    props.catalogDataset,
     'departures',
     props.type,
     props.id,
     date.value,
   ]),
   queryFn: () =>
-    querifyApi.lens(props.distribution, props.type, props.id, 'departures', {
+    querifyApi.lens(props.catalogDataset, props.type, props.id, 'departures', {
       date: date.value,
     }),
   enabled: computed(() => date.value !== ''),
@@ -154,8 +158,8 @@ const stopQueries = useQueries({
     return [
       ...new Set([data.stop, ...data.departures.map((d) => d.stopId)]),
     ].map((id) => ({
-      queryKey: ['querify', props.distribution, 'entity', 'stops', id],
-      queryFn: () => querifyApi.entity(props.distribution, 'stops', id),
+      queryKey: ['querify', props.catalogDataset, 'entity', 'stops', id],
+      queryFn: () => querifyApi.entity(props.catalogDataset, 'stops', id),
       retry: false,
     }));
   }),
@@ -174,7 +178,7 @@ const platformText = (d: Departure) => {
 };
 
 const { recordLocation } = useTransitLocations(
-  computed(() => props.distribution)
+  computed(() => props.catalogDataset)
 );
 
 // A Platform column only when the stop is a station with platforms

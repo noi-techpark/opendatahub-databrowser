@@ -1,8 +1,8 @@
 {
-  "distributions": [
+  "datasets": [
     {
       "id": "accommodation.accommodations",
-      "datasetId": "accommodation",
+      "collectionId": "accommodation",
       "detail": {
         "en": {
           "description": "Every accommodation with its category, location, features and contact.",
@@ -38,7 +38,7 @@
     },
     {
       "id": "parking-stations.inventory",
-      "datasetId": "parking-stations",
+      "collectionId": "parking-stations",
       "detail": {
         "en": {
           "description": "Every car park and parking area with its capacity and provider metadata. The Legocity stations of NOI Techpark are inactive test stations.",
@@ -74,7 +74,7 @@
     },
     {
       "id": "parking-stations.latest",
-      "datasetId": "parking-stations",
+      "collectionId": "parking-stations",
       "detail": {
         "en": {
           "description": "Latest free and occupied spaces of every car park, with the forecasts some providers publish.",
@@ -119,7 +119,7 @@
       "endpointURL": "https://mobility.api.opendatahub.com"
     }
   ],
-  "datasets": [
+  "collections": [
     {
       "id": "accommodation",
       "hasLanguage": ["en", "it", "de"],

@@ -41,7 +41,7 @@ const summaries = [
 const sources = seriesSourcesOf(summaries, 'en');
 
 describe('seriesSourcesOf', () => {
-  it('keeps the series distributions, titled, with their providers and fixed where', () => {
+  it('keeps the series datasets, titled, with their providers and fixed where', () => {
     expect(
       sources.map(({ id, stype, provider, where }) => ({
         id,
@@ -90,7 +90,7 @@ describe('seriesSourcesOf', () => {
 });
 
 describe('resolveSource', () => {
-  it('finds the distribution of a station type and origin', () => {
+  it('finds the dataset of a station type and origin', () => {
     expect(
       resolveSource(sources, { stype: 'ParkingStation', sorigin: 'SBB' })?.id
     ).toBe('parking-stations.sbb.timeseries');
@@ -109,7 +109,7 @@ describe('resolveSource', () => {
     ).toBe('Municipality of Bolzano');
   });
 
-  it('prefers a supported distribution to a deprecated one of the same origin', () => {
+  it('prefers a supported dataset to a deprecated one of the same origin', () => {
     expect(
       resolveSource(sources, { stype: 'MeteoStation', sorigin: 'EURAC' })?.id
     ).toBe('weather.eurac-v2.timeseries');

@@ -20,7 +20,7 @@ exists before they change; mousedown keeps focus in the input on any click -->
       :url-state="urlState"
       :url-resolution="urlResolution"
       :entries-state="entriesState"
-      :datasets-failed="datasetsFailed"
+      :collections-failed="collectionsFailed"
       :too-long="tooLong"
       @retry-entries="emit('retry-entries')"
     />
@@ -88,7 +88,7 @@ withDefaults(
     urlState?: Search['urlState']['value'];
     urlResolution?: Search['urlResolution']['value'];
     entriesState?: Search['entriesState']['value'];
-    datasetsFailed: boolean;
+    collectionsFailed: boolean;
     tooLong: boolean;
   }>(),
   {

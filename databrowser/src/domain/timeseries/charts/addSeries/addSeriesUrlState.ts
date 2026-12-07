@@ -8,11 +8,11 @@ import type { PlacementTarget } from '../../placement';
 // The Add series panel of the charts page, beside the charts state:
 //   tb=add&a.tab=ts&a.q=<station search>&a.tq=<timeseries search>
 //   &a.s=<station type>:<station code>&a.t=<data type>&a.sq=<station filter>
-//   &a.type=<station type>&a.d=<distribution>(repeated)&a.fresh=1&a.inactive=1
+//   &a.type=<station type>&a.d=<dataset>(repeated)&a.fresh=1&a.inactive=1
 //   &a.to=<chart>|new
 // a.s and a.t are the drill-in of each tab, kept apart so a tab switch comes
 // back to where it was. The ticks before Add are not kept: they are a choice,
-// not a view. Older links carry a.d (then the one distribution listed, now a
+// not a view. Older links carry a.d (then the one dataset listed, now a
 // filter), a.active and a.o, which are read as far as they still mean anything
 export type AddSeriesTab = 'station' | 'timeseries';
 
@@ -27,7 +27,7 @@ export const stationTargetKey = (station: StationTarget): string =>
 
 export interface BrowseFilters {
   stype?: string;
-  distributions: string[];
+  catalogDatasets: string[];
   freshOnly: boolean;
   showInactive: boolean;
 }
@@ -46,7 +46,7 @@ export interface AddSeriesState {
 
 export const emptyAddSeries = (): AddSeriesState => ({
   tab: 'station',
-  filters: { distributions: [], freshOnly: false, showInactive: false },
+  filters: { catalogDatasets: [], freshOnly: false, showInactive: false },
   target: 'auto',
 });
 
@@ -83,7 +83,7 @@ export const decodeAddSeries = (
     stationFilter: first(params, 'a.sq'),
     filters: {
       stype: first(params, 'a.type'),
-      distributions: [...new Set(values(params, 'a.d'))],
+      catalogDatasets: [...new Set(values(params, 'a.d'))],
       freshOnly: first(params, 'a.fresh') === '1',
       showInactive: first(params, 'a.inactive') === '1',
     },
@@ -107,7 +107,7 @@ export const encodeAddSeries = (
   set('a.t', state.dataType);
   set('a.sq', state.stationFilter);
   set('a.type', filters.stype);
-  if (filters.distributions.length > 0) out['a.d'] = filters.distributions;
+  if (filters.catalogDatasets.length > 0) out['a.d'] = filters.catalogDatasets;
   if (filters.freshOnly) out['a.fresh'] = '1';
   if (filters.showInactive) out['a.inactive'] = '1';
   set(

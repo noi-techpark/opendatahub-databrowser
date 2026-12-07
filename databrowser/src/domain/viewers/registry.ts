@@ -2,7 +2,7 @@
 //
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
-import type { DistributionAdapter } from '../catalog/adapters';
+import type { CatalogDatasetAdapter } from '../catalog/adapters';
 import type { ViewerLookup } from '../catalog/viewerLookup';
 import type { CatalogNature } from '../catalog/types';
 import type { LiveKind } from '../live/liveFeed';
@@ -13,17 +13,17 @@ import { timeseriesSeriesViewer, timeseriesStationsViewer } from './timeseries';
 import { transitViewer } from './transit';
 import type {
   Viewer,
-  ViewerDistribution,
+  ViewerCatalogDataset,
   ViewerResolution,
 } from '../catalog/viewerContract';
 
 export const anyValue = '*';
 
 /**
- * One row per kind of distribution the databrowser opens, keyed by the
+ * One row per kind of dataset the databrowser opens, keyed by the
  * catalog's facts: `standard.name`, `nature`, `standard.entity` and
  * `mediaType`, each exact or `*` for any value. No two rows overlap, so a
- * distribution matches at most one row (registry.test.ts).
+ * dataset matches at most one row (registry.test.ts).
  */
 export interface ViewerRow {
   standard: string;
@@ -61,10 +61,10 @@ export const viewerTable: readonly ViewerRow[] = [
 
 /**
  * The viewer whose capabilities a legacy path route shows when no
- * distribution matched it: the configured list body of its API family.
+ * dataset matched it: the configured list body of its API family.
  */
 export const familyViewers: Readonly<
-  Record<DistributionAdapter['id'], Viewer>
+  Record<CatalogDatasetAdapter['id'], Viewer>
 > = {
   content: contentViewer,
   timeseries: timeseriesStationsViewer,
@@ -72,10 +72,10 @@ export const familyViewers: Readonly<
 
 const unique = (values: string[]) => [...new Set(values)];
 
-// Standards whose distributions the databrowser lists
+// Standards whose datasets the databrowser lists
 export const viewerStandards = unique(viewerTable.map((row) => row.standard));
 
-// Standards of the configured bodies: every distribution of them needs a
+// Standards of the configured bodies: every dataset of them needs a
 // view of the view registry (viewRegistry.coverage.test.ts)
 export const configuredStandards = unique(
   viewerTable
@@ -101,7 +101,7 @@ const exactThenAny = (value: string | undefined) =>
   value == null ? [anyValue] : [value, anyValue];
 
 /**
- * The row of a distribution: its exact key first, then the keys with `*` in
+ * The row of a dataset: its exact key first, then the keys with `*` in
  * place of its nature, entity or media type. Rows do not overlap, so at most
  * one of these keys is in the table.
  */
@@ -109,7 +109,7 @@ export const findViewerRow = ({
   standard,
   nature,
   mediaType,
-}: ViewerDistribution): ViewerRow | undefined => {
+}: ViewerCatalogDataset): ViewerRow | undefined => {
   for (const n of exactThenAny(nature))
     for (const e of exactThenAny(standard.entity))
       for (const m of exactThenAny(mediaType)) {
@@ -123,15 +123,15 @@ const takesNature = (row: ViewerRow, nature: CatalogNature) =>
   row.nature === anyValue || row.nature === nature;
 
 /**
- * The viewer of a distribution. A standard with rows but none for the
- * distribution is a state of its own: the databrowser does not open its
+ * The viewer of a dataset. A standard with rows but none for the
+ * dataset is a state of its own: the databrowser does not open its
  * nature, or this entity or media type, yet.
  */
 export const resolveViewer = (
-  distribution: ViewerDistribution
+  catalogDataset: ViewerCatalogDataset
 ): ViewerResolution => {
-  const { standard, nature } = distribution;
-  const row = findViewerRow(distribution);
+  const { standard, nature } = catalogDataset;
+  const row = findViewerRow(catalogDataset);
   if (row != null) return { kind: 'viewer', viewer: row.viewer };
   const rows = viewerTable.filter((r) => r.standard === standard.name);
   if (rows.length === 0)

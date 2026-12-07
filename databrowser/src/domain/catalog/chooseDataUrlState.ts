@@ -11,7 +11,7 @@ import {
 } from './chooseData';
 
 // The choose data view in the address, so a link opens it as it was:
-//   /catalog/distributions?q=air&cat=environment&nat=realtime&fmt=…&prv=A22
+//   /catalog/datasets?q=air&cat=environment&nat=realtime&fmt=…&prv=A22
 
 const values = (query: LocationQuery, key: string): string[] => {
   const raw = query[key];

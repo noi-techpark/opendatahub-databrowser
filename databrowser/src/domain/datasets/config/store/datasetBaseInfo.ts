@@ -34,28 +34,28 @@ export const useDatasetBaseInfo = (
   // Compute view key
   const viewKey = useComputeViewKey(routeName);
 
-  // What the catalog says about the distribution of the route
+  // What the catalog says about the dataset of the route
   const catalog = useCatalogContextStore();
 
-  // The user's view settings are keyed by distribution, or by path for a
-  // legacy route that no distribution matches
+  // The user's view settings are keyed by dataset, or by path for a
+  // legacy route that no dataset matches
   const viewSettingsKey = computed(
-    () => catalog.distributionId ?? toValue(routePath).join('/')
+    () => catalog.catalogDatasetId ?? toValue(routePath).join('/')
   );
   const viewSettings = useViewSettings(viewSettingsKey);
 
-  // Resolve dataset config. A catalog route waits until its distribution is
+  // Resolve dataset config. A catalog route waits until its dataset is
   // known, and then only the registry decides
   const resolveParams = computed(() =>
     catalog.isSettled &&
-    catalog.distributionError == null &&
+    catalog.catalogDatasetError == null &&
     !(catalog.isCatalogRoute && catalog.targetError != null)
       ? {
           baseChoice: viewSettings.baseChoice.value,
           domain: toValue(routeDomain),
           path: toValue(routePath),
           resolution:
-            catalog.distributionId == null ? undefined : catalog.resolution,
+            catalog.catalogDatasetId == null ? undefined : catalog.resolution,
         }
       : undefined
   );
@@ -126,10 +126,12 @@ export const useDatasetBaseInfo = (
 
   return {
     isLoading: computed(
-      () => isResolving.value && catalog.distributionError == null
+      () => isResolving.value && catalog.catalogDatasetError == null
     ),
-    isError: computed(() => isError.value || catalog.distributionError != null),
-    error: computed(() => catalog.distributionError ?? error.value),
+    isError: computed(
+      () => isError.value || catalog.catalogDatasetError != null
+    ),
+    error: computed(() => catalog.catalogDatasetError ?? error.value),
     viewSettingsKey,
     viewChoice: viewSettings.choice,
     baseFingerprint,

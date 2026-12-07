@@ -22,7 +22,7 @@ describe('content adapter area filter', () => {
     });
   });
 
-  it('keeps the fixed filters of the distribution', () => {
+  it('keeps the fixed filters of the dataset', () => {
     expect(adapter.applyArea({ tagfilter: 'museums' }, bbox)).toMatchObject({
       tagfilter: 'museums',
     });

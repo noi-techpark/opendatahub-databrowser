@@ -31,7 +31,7 @@ vi.mock('opendatahub-vue-design/map', async (importOriginal) => ({
 vi.mock('@/domain/catalog/catalogApi', async (importOriginal) => ({
   ...(await importOriginal<typeof import('@/domain/catalog/catalogApi')>()),
   catalogGet: async () => entries103,
-  fetchDataset: async () => ({}),
+  fetchCollection: async () => ({}),
 }));
 
 const vehicles = 'sta-public-transport.gtfs-rt-vehicle-positions-json';
@@ -118,9 +118,9 @@ it('selects an entry chosen in the search', async () => {
   expect((await settled()).query.sel).toBe('parking-stations.inventory:103');
 });
 
-it('opens a dataset chosen in the search in the rail', async () => {
+it('opens a collection chosen in the search in the rail', async () => {
   const { search, settled } = await openHome('?category=tourism');
-  search().vm.$emit('open-dataset', 'parking-stations');
+  search().vm.$emit('open-collection', 'parking-stations');
   expect((await settled()).query).toMatchObject({
     category: 'mobility',
     open: 'parking-stations',

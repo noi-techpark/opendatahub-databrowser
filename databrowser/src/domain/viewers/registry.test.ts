@@ -7,7 +7,7 @@ import { resolve } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { adapters } from '../catalog/adapters';
 import { CatalogNature, catalogStandardNames } from '../catalog/types';
-import seeds from './__fixtures__/seed-distributions.json';
+import seeds from './__fixtures__/seed-datasets.json';
 import {
   anyValue,
   familyViewers,
@@ -17,7 +17,7 @@ import {
   viewerStandards,
   viewerTable,
 } from './registry';
-import type { ViewerDistribution } from '../catalog/viewerContract';
+import type { ViewerCatalogDataset } from '../catalog/viewerContract';
 
 // PR builds read the committed snapshot of the catalog, the scheduled check
 // a fresh copy of the live one (npm run catalog:check)
@@ -25,16 +25,16 @@ const snapshotPath =
   process.env.CATALOG_SNAPSHOT ??
   resolve(
     __dirname,
-    '../datasets/config/registry/__fixtures__/catalog-distributions.json'
+    '../datasets/config/registry/__fixtures__/catalog-datasets.json'
   );
 
 const catalog = (
   JSON.parse(readFileSync(snapshotPath, 'utf8')) as {
-    items: (ViewerDistribution & { id: string; lifecycle: string })[];
+    items: (ViewerCatalogDataset & { id: string; lifecycle: string })[];
   }
 ).items;
 
-// Distributions the databrowser knows it cannot open yet, with the reason
+// Datasets the databrowser knows it cannot open yet, with the reason
 const acknowledgedUnsupported: Record<string, string> = {};
 
 const viewers = [...new Set(viewerTable.map(({ viewer }) => viewer))];
@@ -45,7 +45,7 @@ const key = (row: ViewerRow) =>
 const meets = (a: string, b: string) =>
   a === b || a === anyValue || b === anyValue;
 
-// Two rows overlap when one distribution could match both
+// Two rows overlap when one dataset could match both
 const overlapping = (rows: readonly ViewerRow[]) =>
   rows.flatMap((a, i) =>
     rows
@@ -63,7 +63,7 @@ const overlapping = (rows: readonly ViewerRow[]) =>
 // A value no catalog registers, standing in for any value under `*`
 const other = 'not-in-the-table';
 
-const distributionOf = (row: ViewerRow): ViewerDistribution => ({
+const catalogDatasetOf = (row: ViewerRow): ViewerCatalogDataset => ({
   standard: {
     name: row.standard,
     entity: row.entity === anyValue ? other : row.entity,
@@ -92,8 +92,8 @@ describe('the viewer table', () => {
   it.each(viewerTable.map((row) => [key(row), row] as const))(
     'finds the row %s',
     (_, row) => {
-      expect(findViewerRow(distributionOf(row))).toBe(row);
-      expect(resolveViewer(distributionOf(row))).toEqual({
+      expect(findViewerRow(catalogDatasetOf(row))).toBe(row);
+      expect(resolveViewer(catalogDatasetOf(row))).toEqual({
         kind: 'viewer',
         viewer: row.viewer,
       });
@@ -137,18 +137,20 @@ describe('the viewer table', () => {
     }
   });
 
-  it('opens every listed catalog distribution, or knows why it cannot', () => {
+  it('opens every listed catalog dataset, or knows why it cannot', () => {
     const unopened = catalog
       .filter(({ lifecycle }) => lifecycle !== 'retired')
       .filter(({ standard }) => viewerStandards.includes(standard.name))
-      .filter((distribution) => resolveViewer(distribution).kind !== 'viewer')
+      .filter(
+        (catalogDataset) => resolveViewer(catalogDataset).kind !== 'viewer'
+      )
       .filter(({ id }) => acknowledgedUnsupported[id] == null)
       .map(({ id, nature }) => `${id} (${nature})`);
     expect(unopened).toEqual([]);
   });
 });
 
-describe('the distributions of the catalog seeds', () => {
+describe('the datasets of the catalog seeds', () => {
   const expected: Record<string, string> = {
     'sta-public-transport.gtfs-static': 'transit',
     'sta-public-transport.netex': 'transit',
@@ -202,7 +204,7 @@ describe('resolveViewer without a row', () => {
     ['gtfs', 'archive'],
     ['opendatahub-timeseries', 'archive'],
     ['gtfs-rt', 'static'],
-  ])('does not open a %s distribution of nature %s yet', (name, nature) => {
+  ])('does not open a %s dataset of nature %s yet', (name, nature) => {
     expect(resolveViewer({ standard: { name }, nature })).toEqual({
       kind: 'unsupported-nature',
       standard: name,

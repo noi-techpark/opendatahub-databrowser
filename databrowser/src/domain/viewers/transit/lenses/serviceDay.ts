@@ -18,11 +18,11 @@ export const dayIn = (timezone: string | undefined, at: Date) =>
 // Service days count in the agency's timezone, which GTFS requires every
 // agency of a feed to share. Settled once the agency is read, or found
 // missing: then the browser's own timezone stands in
-export const useAgencyTimezone = (distribution: Ref<string>) => {
+export const useAgencyTimezone = (catalogDataset: Ref<string>) => {
   const agency = useQuery({
-    queryKey: computed(() => ['querify', distribution.value, 'agency']),
+    queryKey: computed(() => ['querify', catalogDataset.value, 'agency']),
     queryFn: () =>
-      querifyApi.list(distribution.value, 'agency', {
+      querifyApi.list(catalogDataset.value, 'agency', {
         filters: [],
         limit: 1,
       }),

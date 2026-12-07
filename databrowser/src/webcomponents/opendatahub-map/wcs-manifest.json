@@ -1,6 +1,6 @@
 {
   "title": "OpenDataHub Map",
-  "description": "Two custom elements on OpenDataHub vector tiles: <opendatahub-map>, the map alone with pins, clusters and an optional detail panel, and <opendatahub-databrowser-map>, the databrowser's map view with dataset rail, header and detail panels built on it.",
+  "description": "Two custom elements on OpenDataHub vector tiles: <opendatahub-map>, the map alone with pins, clusters and an optional detail panel, and <opendatahub-databrowser-map>, the databrowser's map view with collection rail, header and detail panels built on it.",
   "descriptionAbstract": "OpenDataHub catalog map",
   "license": "AGPL-3.0-or-later",
   "repositoryUrl": "https://github.com/noi-techpark/it.bz.opendatahub.databrowser.git",
@@ -21,7 +21,7 @@
       "organizationUrl": "https://noi.bz.it"
     }
   ],
-  "searchTags": ["map", "opendatahub", "catalog", "datasets"],
+  "searchTags": ["map", "opendatahub", "catalog", "collections"],
   "dist": {
     "basePath": "dist",
     "files": ["opendatahub-map.js"],
@@ -42,21 +42,21 @@
         "required": true
       },
       {
-        "key": "dataset",
+        "key": "collection",
         "type": "text",
-        "label": "Dataset id to show (merged preview of all its distributions)",
+        "label": "Collection id to show (merged preview of all its datasets)",
         "required": false
       },
       {
-        "key": "distribution",
+        "key": "dataset",
         "type": "text",
-        "label": "Distribution id to show",
+        "label": "Dataset id to show",
         "required": false
       },
       {
         "key": "selected",
         "type": "text",
-        "label": "Distribution ids selected initially, comma-separated",
+        "label": "Dataset ids selected initially, comma-separated",
         "required": false
       },
       {

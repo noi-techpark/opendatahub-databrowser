@@ -2,10 +2,10 @@
 //
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
-import type { DistributionAdapter } from './adapters';
+import type { CatalogDatasetAdapter } from './adapters';
 import type {
   Capabilities,
-  ViewerDistribution,
+  ViewerCatalogDataset,
   ViewerResolution,
 } from './viewerContract';
 
@@ -15,14 +15,14 @@ import type {
  * instead of the catalog importing the registry.
  */
 export interface ViewerLookup {
-  resolve: (distribution: ViewerDistribution) => ViewerResolution;
+  resolve: (catalogDataset: ViewerCatalogDataset) => ViewerResolution;
   // The capabilities of the configured list body of an API family
-  familyCapabilities: (family: DistributionAdapter['id']) => Capabilities;
-  // Standards whose distributions the databrowser lists
+  familyCapabilities: (family: CatalogDatasetAdapter['id']) => Capabilities;
+  // Standards whose datasets the databrowser lists
   standards: readonly string[];
 }
 
-// Functions that take no component context (route targets, dataset options)
+// Functions that take no component context (route targets, collection options)
 // read the lookup, so it is module state
 let registered: ViewerLookup | undefined;
 
@@ -42,11 +42,11 @@ const lookup = (): ViewerLookup => {
 };
 
 export const resolveViewer = (
-  distribution: ViewerDistribution
-): ViewerResolution => lookup().resolve(distribution);
+  catalogDataset: ViewerCatalogDataset
+): ViewerResolution => lookup().resolve(catalogDataset);
 
 export const familyCapabilities = (
-  family: DistributionAdapter['id']
+  family: CatalogDatasetAdapter['id']
 ): Capabilities => lookup().familyCapabilities(family);
 
 export const listedStandards = (): readonly string[] => lookup().standards;

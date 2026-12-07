@@ -4,7 +4,7 @@ SPDX-FileCopyrightText: NOI Techpark <digital@noi.bz.it>
 SPDX-License-Identifier: AGPL-3.0-or-later
 -->
 
-<!-- The sub-bar of a live distribution, in the place of the series page's
+<!-- The sub-bar of a live dataset, in the place of the series page's
 Chart/JSON bar: the views of the one feed on the left, its read state, pause
 and read now on the right, and below them the choice a large feed asks for. On
 a phone the state is a row of its own at reading size: it is the page's most

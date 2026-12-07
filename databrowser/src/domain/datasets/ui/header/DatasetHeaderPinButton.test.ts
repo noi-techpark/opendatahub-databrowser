@@ -13,9 +13,9 @@ import DatasetHeaderPinButton from './DatasetHeaderPinButton.vue';
 const state = vi.hoisted(() => ({
   consoleUrl: '',
   isTableView: true,
-  dataset: undefined as
+  collection: undefined as
     { detail: Record<string, { title: string }> } | undefined,
-  distribution: undefined as
+  catalogDataset: undefined as
     { id: string; detail: Record<string, { title: string }> } | undefined,
   configTitle: undefined as string | undefined,
 }));
@@ -32,8 +32,8 @@ vi.mock('../../view/store/datasetViewStore', () => ({
 
 vi.mock('@/domain/catalog/catalogContextStore', () => ({
   useCatalogContextStore: () => ({
-    dataset: ref(state.dataset),
-    distribution: ref(state.distribution),
+    collection: ref(state.collection),
+    catalogDataset: ref(state.catalogDataset),
   }),
 }));
 
@@ -87,8 +87,8 @@ describe('DatasetHeaderPinButton', () => {
   beforeEach(() => {
     state.consoleUrl = consoleOrigin;
     state.isTableView = true;
-    state.dataset = { detail: { en: { title: 'Accommodations' } } };
-    state.distribution = {
+    state.collection = { detail: { en: { title: 'Accommodations' } } };
+    state.catalogDataset = {
       id: 'accommodations.rooms',
       detail: { en: { title: 'Rooms' } },
     };
@@ -97,19 +97,19 @@ describe('DatasetHeaderPinButton', () => {
 
   it('is hidden without a console URL', async () => {
     state.consoleUrl = '';
-    const { wrapper } = await mountAt('/catalog/distributions/a.b');
+    const { wrapper } = await mountAt('/catalog/datasets/a.b');
     expect(wrapper.find('[data-test="pin-to-dashboard"]').exists()).toBe(false);
   });
 
   it('is hidden outside the table view', async () => {
     state.isTableView = false;
-    const { wrapper } = await mountAt('/catalog/distributions/a.b');
+    const { wrapper } = await mountAt('/catalog/datasets/a.b');
     expect(wrapper.find('[data-test="pin-to-dashboard"]').exists()).toBe(false);
   });
 
   it('links to the console in the same tab with the current location', async () => {
     const path =
-      '/catalog/distributions/a.b?rawfilter=eq(Active,true)&rawsort=Shortname&searchfilter=hotel&language=de&pagenumber=2&pagesize=50#top';
+      '/catalog/datasets/a.b?rawfilter=eq(Active,true)&rawsort=Shortname&searchfilter=hotel&language=de&pagenumber=2&pagesize=50#top';
     const { wrapper } = await mountAt(path);
     const anchor = wrapper.find('a');
     expect(anchor.attributes('target')).toBeUndefined();
@@ -126,33 +126,33 @@ describe('DatasetHeaderPinButton', () => {
   });
 
   it('follows the route when filters change', async () => {
-    const { wrapper, router } = await mountAt('/catalog/distributions/a.b');
-    await router.push('/catalog/distributions/a.b?rawfilter=eq(X,1)');
+    const { wrapper, router } = await mountAt('/catalog/datasets/a.b');
+    await router.push('/catalog/datasets/a.b?rawfilter=eq(X,1)');
     expect(decode(wrapper.find('a').attributes('href')!).url).toBe(
-      `${window.location.origin}/catalog/distributions/a.b?rawfilter=eq(X,1)`
+      `${window.location.origin}/catalog/datasets/a.b?rawfilter=eq(X,1)`
     );
   });
 
-  it('labels the pin with the dataset title alone when the distribution has the same one', async () => {
-    state.distribution = {
+  it('labels the pin with the collection title alone when the dataset has the same one', async () => {
+    state.catalogDataset = {
       id: 'accommodations.main',
       detail: { en: { title: 'Accommodations' } },
     };
-    const { wrapper } = await mountAt('/catalog/distributions/a.b');
+    const { wrapper } = await mountAt('/catalog/datasets/a.b');
     expect(decode(wrapper.find('a').attributes('href')!).label).toBe(
       'Accommodations'
     );
   });
 
-  it('labels the pin with the distribution title when the dataset has none', async () => {
-    state.dataset = undefined;
-    const { wrapper } = await mountAt('/catalog/distributions/a.b');
+  it('labels the pin with the dataset title when the collection has none', async () => {
+    state.collection = undefined;
+    const { wrapper } = await mountAt('/catalog/datasets/a.b');
     expect(decode(wrapper.find('a').attributes('href')!).label).toBe('Rooms');
   });
 
   it('labels a legacy route with the title of the config', async () => {
-    state.dataset = undefined;
-    state.distribution = undefined;
+    state.collection = undefined;
+    state.catalogDataset = undefined;
     state.configTitle = 'Accommodation';
     const { wrapper } = await mountAt('/dataset/table/tourism/Accommodation');
     expect(decode(wrapper.find('a').attributes('href')!).label).toBe(
@@ -161,8 +161,8 @@ describe('DatasetHeaderPinButton', () => {
   });
 
   it('falls back to the last path segment of a legacy route without any title', async () => {
-    state.dataset = undefined;
-    state.distribution = undefined;
+    state.collection = undefined;
+    state.catalogDataset = undefined;
     const { wrapper } = await mountAt('/dataset/table/tourism/Accommodation');
     expect(decode(wrapper.find('a').attributes('href')!).label).toBe(
       'Accommodation'
@@ -171,16 +171,16 @@ describe('DatasetHeaderPinButton', () => {
 
   it('pins the path without a trailing slash and keeps query and hash', async () => {
     const { wrapper } = await mountAt(
-      '/catalog/distributions/a.b/?rawfilter=eq(X,1)&pagenumber=2#top'
+      '/catalog/datasets/a.b/?rawfilter=eq(X,1)&pagenumber=2#top'
     );
     expect(decode(wrapper.find('a').attributes('href')!).url).toBe(
-      `${window.location.origin}/catalog/distributions/a.b?rawfilter=eq(X,1)&pagenumber=2#top`
+      `${window.location.origin}/catalog/datasets/a.b?rawfilter=eq(X,1)&pagenumber=2#top`
     );
   });
 
   it('is unavailable, focusable and explained when the view is too long to pin', async () => {
     const { wrapper } = await mountAt(
-      `/catalog/distributions/a.b?rawfilter=${'x'.repeat(50000)}`
+      `/catalog/datasets/a.b?rawfilter=${'x'.repeat(50000)}`
     );
     expect(wrapper.find('a').exists()).toBe(false);
     const button = wrapper.find('button');

@@ -26,13 +26,13 @@ const json = (route: Route, body: unknown, status = 200) =>
   });
 
 const catalogResponses: [RegExp, string][] = [
-  [/^\/v1\/distributions$/, 'catalog-distributions.json'],
-  [
-    /^\/v1\/distributions\/parking-stations\.sta\.facilities-timeseries$/,
-    'catalog-distribution.json',
-  ],
   [/^\/v1\/datasets$/, 'catalog-datasets.json'],
-  [/^\/v1\/datasets\/parking-stations$/, 'catalog-dataset.json'],
+  [
+    /^\/v1\/datasets\/parking-stations\.sta\.facilities-timeseries$/,
+    'catalog-dataset.json',
+  ],
+  [/^\/v1\/collections$/, 'catalog-collections.json'],
+  [/^\/v1\/collections\/parking-stations$/, 'catalog-collection.json'],
   [
     /^\/v1\/data-services\/opendatahub-timeseries-api$/,
     'catalog-data-service.json',

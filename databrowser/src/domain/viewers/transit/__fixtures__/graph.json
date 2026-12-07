@@ -1,5 +1,5 @@
 {
-  "distribution": "sta-public-transport.gtfs-static",
+  "dataset": "sta-public-transport.gtfs-static",
   "layers": [
     {
       "adds": "The files of the GTFS Schedule reference with fares v1, their keys and references, and three lenses: departures, service dates, stop sequence",

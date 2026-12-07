@@ -4,17 +4,17 @@
 
 import { expect, it } from 'vitest';
 import catalog from '../catalog/__fixtures__/legacyUrls.catalog.json';
-import type { DistributionSummary } from '../catalog/types';
-import map from './__fixtures__/map-distributions.json';
+import type { CatalogDatasetSummary } from '../catalog/types';
+import map from './__fixtures__/map-datasets.json';
 import { isPastedUrl, resolvePastedUrl } from './resolveUrl';
 
 // The snapshot predates the providers of a summary; no test here reads them
-const items: DistributionSummary[] = catalog.items.map((item) => ({
-  ...(item as Omit<DistributionSummary, 'providers'>),
+const items: CatalogDatasetSummary[] = catalog.items.map((item) => ({
+  ...(item as Omit<CatalogDatasetSummary, 'providers'>),
   providers: [],
 }));
 
-const feeds = map.items as DistributionSummary[];
+const feeds = map.items as CatalogDatasetSummary[];
 
 it.each([
   [
@@ -32,7 +32,7 @@ it.each([
 ])('resolves %s to its table', (url, id) => {
   const result = resolvePastedUrl(url, items);
   expect(result?.kind).toBe('match');
-  if (result?.kind === 'match') expect(result.distribution.id).toBe(id);
+  if (result?.kind === 'match') expect(result.catalogDataset.id).toBe(id);
 });
 
 it.each([
@@ -48,7 +48,7 @@ it.each([
   const result = resolvePastedUrl(url, feeds);
   expect(result).toEqual({
     kind: 'live',
-    distribution: feeds.find((d) => d.id === id),
+    catalogDataset: feeds.find((d) => d.id === id),
   });
 });
 
@@ -59,7 +59,7 @@ it('keeps extra parameters of a live feed URL out of the result', () => {
   );
   expect(result).toMatchObject({
     kind: 'live',
-    distribution: { id: 'sta-public-transport.siri-vm' },
+    catalogDataset: { id: 'sta-public-transport.siri-vm' },
   });
   expect(result).not.toHaveProperty('location');
 });
@@ -71,20 +71,22 @@ it('offers both encodings of a feed the map cannot show', () => {
   );
   expect(result?.kind).toBe('chooser');
   if (result?.kind === 'chooser')
-    expect(result.targets.map(({ distribution }) => distribution.id)).toEqual([
+    expect(
+      result.targets.map(({ catalogDataset }) => catalogDataset.id)
+    ).toEqual([
       'sta-public-transport.gtfs-rt-trip-updates-json',
       'sta-public-transport.gtfs-rt-trip-updates-protobuf',
     ]);
 });
 
-it('opens the distribution page of a feed the map cannot show', () => {
+it('opens the dataset page of a feed the map cannot show', () => {
   const result = resolvePastedUrl(
     'https://siri.api.opendatahub.com/v1/rest/et?datasetId=SAD-trains',
     feeds
   );
   expect(result).toMatchObject({
     kind: 'match',
-    distribution: { id: 'sta-public-transport.siri-et' },
+    catalogDataset: { id: 'sta-public-transport.siri-et' },
     location: { query: {} },
   });
 });
@@ -96,11 +98,11 @@ it('treats http and https of one host as the same API', () => {
   );
   expect(result).toMatchObject({
     kind: 'match',
-    distribution: { id: 'accommodation.lts' },
+    catalogDataset: { id: 'accommodation.lts' },
   });
 });
 
-it('returns a chooser for equally specific distributions', () => {
+it('returns a chooser for equally specific datasets', () => {
   const first = items.find((d) => d.id === 'accommodation.lts')!;
   const result = resolvePastedUrl(first.accessURL, [
     first,
@@ -108,20 +110,19 @@ it('returns a chooser for equally specific distributions', () => {
   ]);
   expect(result?.kind).toBe('chooser');
   if (result?.kind === 'chooser')
-    expect(result.targets.map(({ distribution }) => distribution.id)).toEqual([
-      'accommodation.lts',
-      'duplicate',
-    ]);
+    expect(
+      result.targets.map(({ catalogDataset }) => catalogDataset.id)
+    ).toEqual(['accommodation.lts', 'duplicate']);
 });
 
-it('opens a content record at the path of its distribution', () => {
+it('opens a content record at the path of its dataset', () => {
   const result = resolvePastedUrl(
     'https://tourism.api.opendatahub.com/v1/Accommodation/abc?source=lts',
     items
   );
   expect(result).toMatchObject({
     kind: 'match',
-    distribution: { id: 'accommodation.lts' },
+    catalogDataset: { id: 'accommodation.lts' },
     location: { params: { recordId: 'abc' } },
   });
 });

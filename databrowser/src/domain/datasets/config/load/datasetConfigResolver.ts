@@ -10,7 +10,7 @@ import { loadDatasetConfig } from './datasetConfigLoader';
 import { providerForGeneratedDatasetConfig } from './loadGeneratedConfig';
 
 /**
- * The registry has no authored view for a distribution. It is an explicit
+ * The registry has no authored view for a dataset. It is an explicit
  * state, the user may pick the generated view from there.
  */
 export class NoViewConfiguredError extends Error {
@@ -25,7 +25,7 @@ export interface ResolveDatasetConfigParams {
   baseChoice: BaseChoice;
   domain: string | undefined;
   path: string[] | undefined;
-  // Set for catalog routes: the registry resolution of the distribution
+  // Set for catalog routes: the registry resolution of the dataset
   resolution?: ViewResolution;
 }
 
@@ -59,7 +59,7 @@ export const resolveDatasetConfig = async ({
     return resolution.config;
   }
 
-  // Legacy path route that no catalog distribution matches
+  // Legacy path route that no catalog dataset matches
   return await loadDatasetConfig('embedded', domain, path);
 };
 

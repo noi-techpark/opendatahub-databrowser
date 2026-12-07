@@ -156,7 +156,7 @@ const records = computed(() =>
 );
 
 // Its series are read within the page's scope and charted as series of the
-// distribution that holds their station
+// dataset that holds their station
 const { scope, holder } = useSeriesSource();
 
 const rowActions = [showSeriesInCharts(holder)];

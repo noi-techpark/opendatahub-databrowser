@@ -10,7 +10,7 @@ import {
   transitRecordSchema,
 } from './urlState';
 
-describe('the keys of a distribution page', () => {
+describe('the keys of a dataset page', () => {
   it('keep a tab, a search, filters, a sort and a keyset page', () => {
     const state = {
       tab: 'stop_times',

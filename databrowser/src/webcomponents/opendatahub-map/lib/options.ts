@@ -47,23 +47,23 @@ export function parseNumber(value: unknown): number | undefined {
 }
 
 export interface RecordRef {
-  distributionId: string;
+  datasetId: string;
   recordId: string;
 }
 
-// <distributionId>/<recordId>; record ids may hold slashes, distribution ids never do.
+// <datasetId>/<recordId>; record ids may hold slashes, dataset ids never do.
 export function parseRecord(value: unknown): RecordRef | undefined {
   const text = String(value ?? '').trim();
   const slash = text.indexOf('/');
   if (slash <= 0 || slash === text.length - 1) return undefined;
   return {
-    distributionId: text.slice(0, slash),
+    datasetId: text.slice(0, slash),
     recordId: text.slice(slash + 1),
   };
 }
 
 export function formatRecord(ref: RecordRef | undefined) {
-  return ref ? `${ref.distributionId}/${ref.recordId}` : undefined;
+  return ref ? `${ref.datasetId}/${ref.recordId}` : undefined;
 }
 
 // An absent attribute keeps the fallback; a bare attribute or "true" turns it on, "false" off.

@@ -46,7 +46,7 @@ describe('seriesInfo', () => {
     });
     expect(toPlaced(info, 'e-charging-stations.bfe.timeseries')).toEqual({
       key: `e-charging-stations.bfe.timeseries@${info.key}`,
-      distribution: 'e-charging-stations.bfe.timeseries',
+      catalogDataset: 'e-charging-stations.bfe.timeseries',
       kind: 'number',
       unit: '',
     });
@@ -85,7 +85,7 @@ describe('placedSeriesOf', () => {
     mvalue: 12,
   });
 
-  it('places the drawable keys in order as series of the distribution that holds each station, reading each unknown station once', async () => {
+  it('places the drawable keys in order as series of the dataset that holds each station, reading each unknown station once', async () => {
     const reads: string[] = [];
     const holders: Record<string, string> = {
       EC1: 'e-charging-stations.bfe.timeseries',
@@ -113,19 +113,19 @@ describe('placedSeriesOf', () => {
     expect(placed).toEqual([
       {
         key: `${bfe}@${plugs.key}~plugs.1.status`,
-        distribution: bfe,
+        catalogDataset: bfe,
         kind: 'string',
         unit: '',
       },
       {
         key: `${sbb}@${occupied.key}`,
-        distribution: sbb,
+        catalogDataset: sbb,
         kind: 'number',
         unit: 'spaces',
       },
       {
         key: `${bfe}@${plugs.key}~plugs.1.power`,
-        distribution: bfe,
+        catalogDataset: bfe,
         kind: 'number',
         unit: '',
       },

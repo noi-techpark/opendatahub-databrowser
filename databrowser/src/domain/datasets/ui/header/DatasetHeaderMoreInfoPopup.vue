@@ -17,7 +17,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
     <template #container>
       <PopoverCustomPanel>
         <PopoverContent class="max-w-lg">
-          <div v-if="distribution != null" data-test="catalog-info">
+          <div v-if="catalogDataset != null" data-test="catalog-info">
             <div
               class="mr-1 mb-2 text-sm font-bold text-black md:w-auto md:text-base"
             >
@@ -25,7 +25,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
             </div>
             <div v-if="description" class="mb-4">{{ description }}</div>
             <p
-              v-if="distribution.lifecycle === 'deprecated'"
+              v-if="catalogDataset.lifecycle === 'deprecated'"
               class="mb-4 rounded-sm border-l-4 border-[#ffc107] bg-[#fff3cd] px-3 py-2.5 text-sm text-[#664d03]"
             >
               {{ t('catalog.header.deprecated') }}
@@ -61,7 +61,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
               </div>
             </dl>
             <ButtonExternalLink
-              :href="catalogDistributionUrl(distribution.id)"
+              :href="catalogDatasetUrl(catalogDataset.id)"
               :variant="Variant.ghost"
               class="w-full justify-center border-hint-info"
             >
@@ -89,7 +89,7 @@ import PopoverCustom from '@/components/popover/PopoverCustom.vue';
 import PopoverCustomButton from '@/components/popover/PopoverCustomButton.vue';
 import PopoverCustomPanel from '@/components/popover/PopoverCustomPanel.vue';
 import IconInfo from '@/components/svg/IconInfo.vue';
-import { catalogDistributionUrl } from '@/domain/catalog/catalogApi';
+import { catalogDatasetUrl } from '@/domain/catalog/catalogApi';
 import { useCatalogContextStore } from '@/domain/catalog/catalogContextStore';
 import { pickLocalized } from '@/domain/catalog/localized';
 import { useUserSettings } from '@/domain/user/userSettings';
@@ -101,23 +101,23 @@ const buttonClasses = computeButtonClasses({
   variant: Variant.ghost,
 });
 
-const { distribution } = storeToRefs(useCatalogContextStore());
+const { catalogDataset } = storeToRefs(useCatalogContextStore());
 
 const language = useUserSettings().getUserSettingRef(
   'preferredDatasetLanguage'
 );
 
 const detail = computed(() =>
-  pickLocalized(distribution.value?.detail, language.value)
+  pickLocalized(catalogDataset.value?.detail, language.value)
 );
 const title = computed(() => detail.value?.title);
 const description = computed(() => detail.value?.description);
 const namedProviders = computed(() =>
-  (distribution.value?.providers ?? []).flatMap((entry) =>
+  (catalogDataset.value?.providers ?? []).flatMap((entry) =>
     entry.provider ? [{ ...entry, provider: entry.provider }] : []
   )
 );
 const recordCount = computed(
-  () => distribution.value?.enhancement?.recordCount
+  () => catalogDataset.value?.enhancement?.recordCount
 );
 </script>

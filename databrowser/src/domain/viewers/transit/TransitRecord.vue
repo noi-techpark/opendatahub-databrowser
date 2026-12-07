@@ -59,7 +59,7 @@ read, then its detail or its raw answer -->
       v-else
       :record="record"
       :type="record.type.value"
-      :distribution="distribution"
+      :catalog-dataset="catalogDataset"
       :types="graph.data.value.types"
       :title-of="titleOf"
       :locations="locations"
@@ -87,7 +87,7 @@ import TransitVersionBar from './TransitVersionBar.vue';
 import { useStateLocation } from '../../live/useStateLocation';
 import { useTransitRecordUrl } from './urlState';
 import {
-  useDistributionId,
+  useCatalogDatasetId,
   useGraphVersion,
   useTransitLocations,
 } from './useTransitContext';
@@ -95,16 +95,16 @@ import { useTransitRecord } from './useTransitRecord';
 
 const { t } = useI18n();
 const route = useRoute();
-const distribution = useDistributionId();
-const { graph, present, titleOf } = useGraphVersion(distribution);
-const locations = useTransitLocations(distribution);
+const catalogDataset = useCatalogDatasetId();
+const { graph, present, titleOf } = useGraphVersion(catalogDataset);
+const locations = useTransitLocations(catalogDataset);
 
 const url = useTransitRecordUrl();
 const raw = computed(() => url.state.value.raw);
 const locationOf = useStateLocation(url.schema);
 
 const record = useTransitRecord({
-  distribution,
+  catalogDataset,
   types: computed(() => (graph.data.value == null ? undefined : present.value)),
   url,
   recordLocation: locations.recordLocation,
@@ -126,7 +126,7 @@ const { routeQuery } = storeToRefs(useTableViewRouteQueryStore());
 const back = computed(() => {
   const type = record.entityRef.value?.type;
   return routeQuery.value.tab === type
-    ? computeCatalogTableLocation(distribution.value, routeQuery.value)
+    ? computeCatalogTableLocation(catalogDataset.value, routeQuery.value)
     : locations.listLocation({ tab: type });
 });
 </script>

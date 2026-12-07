@@ -1,11 +1,11 @@
 {
   "state": {
-    "loading": "Loading the graph of this distribution…",
-    "noGraph": "This distribution has no graph yet",
+    "loading": "Loading the graph of this dataset…",
+    "noGraph": "This dataset has no graph yet",
     "noGraphHint": "Its tables appear once its format flow has loaded a version. Until then the archive can be downloaded from the catalog.",
     "openInCatalog": "Open in the catalog",
     "unavailable": "The timetable data is unavailable right now",
-    "unavailableHint": "The service is busy or cannot be reached. The distribution is fine; try again in a moment.",
+    "unavailableHint": "The service is busy or cannot be reached. The dataset is fine; try again in a moment.",
     "failed": "This request could not be answered",
     "retry": "Try again",
     "noTypes": "This version holds no entities.",

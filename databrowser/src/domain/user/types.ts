@@ -7,7 +7,7 @@ import { PropertyConfig } from '../datasets/config/types';
 type ConfigId = string;
 
 /**
- * Which view a user sees for a distribution: the authored view of the
+ * Which view a user sees for a dataset: the authored view of the
  * registry, the view generated from the API schema, or one of the user's
  * own column sets.
  */
@@ -28,19 +28,19 @@ export interface UserSettingTableViewConfig {
   configs: TableViewColumnConfig[];
 }
 
-// Settings of the views, keyed by catalog distribution id. Legacy path routes
-// that no distribution matches use their path (`v1/Article`) as key.
+// Settings of the views, keyed by catalog dataset id. Legacy path routes
+// that no dataset matches use their path (`v1/Article`) as key.
 export interface UserSettingsViews {
   tableView: Record<string, UserSettingTableViewConfig>;
   active: Record<string, ViewChoice>;
-  // Column sets of old keys that no single distribution could be assigned to
+  // Column sets of old keys that no single dataset could be assigned to
   unassigned: Record<string, UserSettingTableViewConfig>;
   // Copy of the column sets as they were before the key migration
   tableViewLegacy?: Record<string, UserSettingTableViewConfig>;
 }
 
 export interface UserSettings {
-  // 2 once the view settings are keyed by distribution
+  // 2 once the view settings are keyed by dataset
   viewsVersion: number;
   // Replaced by views.active, read once by the key migration
   preferredDatasetSource?: string;

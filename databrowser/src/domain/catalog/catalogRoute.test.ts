@@ -10,15 +10,15 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { DatasetPage } from '../../routes';
 import { useCatalogContextStore } from './catalogContextStore';
 import { createLegacyRouteGuard } from './legacyRouteGuard';
-import { openDistribution } from './openDistribution';
+import { openCatalogDataset } from './openCatalogDataset';
 import { CatalogPage } from './routeNames';
-import { DataService, Distribution, DistributionSummary } from './types';
+import { DataService, CatalogDataset, CatalogDatasetSummary } from './types';
 
 const api = vi.hoisted(() => ({
-  fetchDistribution: vi.fn(),
+  fetchCatalogDataset: vi.fn(),
   fetchDataService: vi.fn(),
-  fetchDataset: vi.fn(),
-  loadDistributionSummaries: vi.fn(),
+  fetchCollection: vi.fn(),
+  loadCatalogDatasetSummaries: vi.fn(),
 }));
 
 vi.mock('./catalogApi', async (importOriginal) => ({
@@ -32,13 +32,13 @@ const standard = (entity: string, name = 'opendatahub-content') => ({
   entity,
 });
 
-const distribution = (
+const catalogDataset = (
   id: string,
   accessURL: string,
-  options: Partial<Distribution> = {}
-): Distribution => ({
+  options: Partial<CatalogDataset> = {}
+): CatalogDataset => ({
   id,
-  datasetId: id.split('.')[0],
+  collectionId: id.split('.')[0],
   detail: { en: { title: id } },
   hasLanguage: ['en'],
   providers: [],
@@ -51,15 +51,15 @@ const distribution = (
   ...options,
 });
 
-const museums = distribution(
+const museums = catalogDataset(
   'museums.pois',
   'https://tourism.api.opendatahub.com/v1/ODHActivityPoi?tagfilter=museums'
 );
-const everything = distribution(
+const everything = catalogDataset(
   'activities-and-pois.pois',
   'https://tourism.api.opendatahub.com/v1/ODHActivityPoi'
 );
-const parking = distribution(
+const parking = catalogDataset(
   'parking-stations.inventory',
   'https://mobility.api.opendatahub.com/v2/flat/ParkingStation',
   {
@@ -67,15 +67,15 @@ const parking = distribution(
     accessService: 'timeseries-api',
   }
 );
-const lifts = distribution(
+const lifts = catalogDataset(
   'lifts.pois',
   'https://tourism.api.opendatahub.com/v1/ODHActivityPoi?rawfilter=in(TagIds.%5B%5D,%27lifts%27)'
 );
 const all = [museums, everything, parking, lifts];
 
-const toSummary = (value: Distribution): DistributionSummary => ({
+const toSummary = (value: CatalogDataset): CatalogDatasetSummary => ({
   id: value.id,
-  datasetId: value.datasetId,
+  collectionId: value.collectionId,
   title: { en: value.id },
   standard: value.standard,
   mediaType: value.mediaType,
@@ -105,12 +105,12 @@ const createTestRouter = () => {
     history: createMemoryHistory(),
     routes: [
       {
-        path: '/catalog/distributions/:distributionId',
+        path: '/catalog/datasets/:catalogDatasetId',
         component: page,
         name: CatalogPage.TABLE,
       },
       {
-        path: '/catalog/distributions/:distributionId/records/:recordId',
+        path: '/catalog/datasets/:catalogDatasetId/records/:recordId',
         component: page,
         name: CatalogPage.RECORD,
       },
@@ -154,7 +154,7 @@ const recordNavigations = (router: Router) => {
 
 beforeEach(() => {
   vi.resetAllMocks();
-  api.fetchDistribution.mockImplementation(async (id: string) => {
+  api.fetchCatalogDataset.mockImplementation(async (id: string) => {
     const found = all.find((value) => value.id === id);
     if (found == null) {
       throw new Error(`no ${id}`);
@@ -164,13 +164,13 @@ beforeEach(() => {
   api.fetchDataService.mockImplementation(
     async (id: string) => dataServices[id]
   );
-  api.fetchDataset.mockImplementation(async (id: string) => ({
+  api.fetchCollection.mockImplementation(async (id: string) => ({
     id,
     detail: {},
     hasLanguage: [],
     tags: [],
   }));
-  api.loadDistributionSummaries.mockResolvedValue(all.map(toSummary));
+  api.loadCatalogDatasetSummaries.mockResolvedValue(all.map(toSummary));
 });
 
 describe('the catalog route', () => {
@@ -189,9 +189,9 @@ describe('the catalog route', () => {
     return { router, queryClient, store, visited };
   };
 
-  it('stays on the catalog route and fetches the distribution once', async () => {
+  it('stays on the catalog route and fetches the dataset once', async () => {
     const { router, store, visited } = await setup(
-      '/catalog/distributions/museums.pois?pagenumber=2'
+      '/catalog/datasets/museums.pois?pagenumber=2'
     );
 
     await vi.waitFor(() => expect(store.target).toBeDefined());
@@ -201,21 +201,19 @@ describe('the catalog route', () => {
       pathSegments: ['v1', 'ODHActivityPoi'],
       query: { tagfilter: 'museums' },
     });
-    expect(store.distributionId).toBe('museums.pois');
-    expect(visited).toEqual([
-      '/catalog/distributions/museums.pois?pagenumber=2',
-    ]);
+    expect(store.catalogDatasetId).toBe('museums.pois');
+    expect(visited).toEqual(['/catalog/datasets/museums.pois?pagenumber=2']);
     expect(router.currentRoute.value.fullPath).toBe(
-      '/catalog/distributions/museums.pois?pagenumber=2'
+      '/catalog/datasets/museums.pois?pagenumber=2'
     );
-    expect(api.fetchDistribution).toHaveBeenCalledTimes(1);
+    expect(api.fetchCatalogDataset).toHaveBeenCalledTimes(1);
     expect(api.fetchDataService).toHaveBeenCalledTimes(1);
-    expect(api.loadDistributionSummaries).not.toHaveBeenCalled();
+    expect(api.loadCatalogDatasetSummaries).not.toHaveBeenCalled();
   });
 
   it('keeps the route while paging, filtering, switching language and opening a record', async () => {
     const { router, store, visited } = await setup(
-      '/catalog/distributions/museums.pois'
+      '/catalog/datasets/museums.pois'
     );
     await vi.waitFor(() => expect(store.target).toBeDefined());
 
@@ -224,62 +222,60 @@ describe('the catalog route', () => {
     await router.push({ query: { language: 'de' } });
     await router.push({
       name: CatalogPage.RECORD,
-      params: { distributionId: 'museums.pois', recordId: 'abc' },
+      params: { catalogDatasetId: 'museums.pois', recordId: 'abc' },
     });
     await router.push({
       name: CatalogPage.TABLE,
-      params: { distributionId: 'museums.pois' },
+      params: { catalogDatasetId: 'museums.pois' },
       query: { language: 'de' },
     });
 
-    expect(
-      visited.every((path) => path.startsWith('/catalog/distributions/'))
-    ).toBe(true);
+    expect(visited.every((path) => path.startsWith('/catalog/datasets/'))).toBe(
+      true
+    );
     expect(store.recordId).toBeUndefined();
-    expect(api.fetchDistribution).toHaveBeenCalledTimes(1);
+    expect(api.fetchCatalogDataset).toHaveBeenCalledTimes(1);
     expect(api.fetchDataService).toHaveBeenCalledTimes(1);
   });
 
   it('exposes the record of a record route', async () => {
-    const { store } = await setup(
-      '/catalog/distributions/museums.pois/records/abc'
-    );
+    const { store } = await setup('/catalog/datasets/museums.pois/records/abc');
     expect(store.recordId).toBe('abc');
     expect(store.isCatalogRoute).toBe(true);
   });
 
-  it('reuses what the selector requested when it opens a distribution', async () => {
+  it('reuses what the selector requested when it opens a dataset', async () => {
     const { router, queryClient, store } = await setup(
-      '/catalog/distributions/museums.pois'
+      '/catalog/datasets/museums.pois'
     );
     await vi.waitFor(() => expect(store.target).toBeDefined());
-    api.fetchDistribution.mockClear();
+    api.fetchCatalogDataset.mockClear();
 
-    await openDistribution(queryClient, router, 'parking-stations.inventory');
+    await openCatalogDataset(queryClient, router, 'parking-stations.inventory');
     await vi.waitFor(() => expect(store.target?.domain).toBe('mobility'));
 
     expect(router.currentRoute.value.fullPath).toBe(
-      '/catalog/distributions/parking-stations.inventory'
+      '/catalog/datasets/parking-stations.inventory'
     );
-    expect(api.fetchDistribution).toHaveBeenCalledTimes(1);
+    expect(api.fetchCatalogDataset).toHaveBeenCalledTimes(1);
 
     // Switching back is answered from the cache
-    api.fetchDistribution.mockClear();
+    api.fetchCatalogDataset.mockClear();
     api.fetchDataService.mockClear();
-    await openDistribution(queryClient, router, 'museums.pois');
+    await openCatalogDataset(queryClient, router, 'museums.pois');
     await vi.waitFor(() => expect(store.target?.domain).toBe('tourism'));
-    expect(api.fetchDistribution).not.toHaveBeenCalled();
+    expect(api.fetchCatalogDataset).not.toHaveBeenCalled();
     expect(api.fetchDataService).not.toHaveBeenCalled();
   });
 
   it('reports an unsupported standard as a target error', async () => {
-    api.fetchDistribution.mockResolvedValueOnce(
-      distribution('sta.epip', 'https://example.org/epip.zip', {
+    api.fetchCatalogDataset.mockResolvedValueOnce(
+      catalogDataset('sta.epip', 'https://example.org/epip.zip', {
         standard: { name: 'netex-epip' },
         accessService: undefined,
       })
     );
-    const { store } = await setup('/catalog/distributions/sta.epip');
+    const { store } = await setup('/catalog/datasets/sta.epip');
     await vi.waitFor(() => expect(store.targetError).toBeDefined());
     expect(store.target).toBeUndefined();
     expect(store.isSettled).toBe(true);
@@ -294,23 +290,23 @@ describe('legacy path routes', () => {
     return { router, visited };
   };
 
-  it('map a table route to its distribution in one navigation, splitting off the fixed query', async () => {
+  it('map a table route to its dataset in one navigation, splitting off the fixed query', async () => {
     const { router, visited } = await visit(
       '/dataset/table/tourism/v1/ODHActivityPoi?tagfilter=museums&pagenumber=2&language=de'
     );
     expect(router.currentRoute.value.name).toBe(CatalogPage.TABLE);
     expect(router.currentRoute.value.fullPath).toBe(
-      '/catalog/distributions/museums.pois?pagenumber=2&language=de'
+      '/catalog/datasets/museums.pois?pagenumber=2&language=de'
     );
     expect(visited).toEqual([router.currentRoute.value.fullPath]);
   });
 
-  it('map a detail route to the record route of its distribution', async () => {
+  it('map a detail route to the record route of its dataset', async () => {
     const { router } = await visit(
       '/dataset/detail/tourism/v1/ODHActivityPoi/abc?tagfilter=museums'
     );
     expect(router.currentRoute.value.fullPath).toBe(
-      '/catalog/distributions/museums.pois/records/abc'
+      '/catalog/datasets/museums.pois/records/abc'
     );
   });
 
@@ -319,18 +315,18 @@ describe('legacy path routes', () => {
       '/dataset/table/mobility/v2/flat/ParkingStation?limit=20'
     );
     expect(router.currentRoute.value.fullPath).toBe(
-      '/catalog/distributions/parking-stations.inventory?limit=20'
+      '/catalog/datasets/parking-stations.inventory?limit=20'
     );
   });
 
-  it('go to the catalog route of a distributionId they carry, without a lookup', async () => {
+  it('go to the catalog route of a catalogDatasetId they carry, without a lookup', async () => {
     const { router } = await visit(
-      '/dataset/table/tourism/v1/ODHActivityPoi?tagfilter=museums&distributionId=museums.pois'
+      '/dataset/table/tourism/v1/ODHActivityPoi?tagfilter=museums&catalogDatasetId=museums.pois'
     );
     expect(router.currentRoute.value.fullPath).toBe(
-      '/catalog/distributions/museums.pois?tagfilter=museums'
+      '/catalog/datasets/museums.pois?tagfilter=museums'
     );
-    expect(api.loadDistributionSummaries).not.toHaveBeenCalled();
+    expect(api.loadCatalogDatasetSummaries).not.toHaveBeenCalled();
   });
 
   it('stay legacy routes when the path is unknown', async () => {
@@ -338,11 +334,11 @@ describe('legacy path routes', () => {
     expect(router.currentRoute.value.name).toBe(DatasetPage.TABLE);
   });
 
-  it('stay legacy routes when two distributions match equally', async () => {
-    api.loadDistributionSummaries.mockResolvedValue([
+  it('stay legacy routes when two datasets match equally', async () => {
+    api.loadCatalogDatasetSummaries.mockResolvedValue([
       toSummary(museums),
       toSummary(
-        distribution(
+        catalogDataset(
           'museums-copy.pois',
           'https://tourism.api.opendatahub.com/v1/ODHActivityPoi?tagfilter=museums'
         )
@@ -354,7 +350,7 @@ describe('legacy path routes', () => {
     expect(router.currentRoute.value.name).toBe(DatasetPage.TABLE);
   });
 
-  it('stay legacy routes when the URL changed what the distribution fixes', async () => {
+  it('stay legacy routes when the URL changed what the dataset fixes', async () => {
     const { router } = await visit(
       '/dataset/table/tourism/v1/ODHActivityPoi?tagfilter=somethingelse'
     );
@@ -363,7 +359,7 @@ describe('legacy path routes', () => {
   });
 
   it('stay legacy routes while the catalog cannot be reached', async () => {
-    api.loadDistributionSummaries.mockRejectedValue(new Error('offline'));
+    api.loadCatalogDatasetSummaries.mockRejectedValue(new Error('offline'));
     const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
     const { router } = await visit(
       '/dataset/table/tourism/v1/ODHActivityPoi?tagfilter=museums'
@@ -372,12 +368,12 @@ describe('legacy path routes', () => {
     warn.mockRestore();
   });
 
-  it('keep a user rawfilter in the query of the distribution the other keys select', async () => {
+  it('keep a user rawfilter in the query of the dataset the other keys select', async () => {
     const { router, visited } = await visit(
       '/dataset/table/tourism/v1/ODHActivityPoi?tagfilter=museums&rawfilter=eq(Active,true)'
     );
     expect(router.currentRoute.value.name).toBe(CatalogPage.TABLE);
-    expect(router.currentRoute.value.params.distributionId).toBe(
+    expect(router.currentRoute.value.params.catalogDatasetId).toBe(
       'museums.pois'
     );
     expect(router.currentRoute.value.query).toEqual({
@@ -386,11 +382,11 @@ describe('legacy path routes', () => {
     expect(visited).toEqual([router.currentRoute.value.fullPath]);
   });
 
-  it('send the unfiltered distribution the user rawfilter', async () => {
+  it('send the unfiltered dataset the user rawfilter', async () => {
     const { router } = await visit(
       '/dataset/table/tourism/v1/ODHActivityPoi?rawfilter=eq(Active,true)&pagenumber=2'
     );
-    expect(router.currentRoute.value.params.distributionId).toBe(
+    expect(router.currentRoute.value.params.catalogDatasetId).toBe(
       'activities-and-pois.pois'
     );
     expect(router.currentRoute.value.query).toEqual({
@@ -399,7 +395,7 @@ describe('legacy path routes', () => {
     });
   });
 
-  it('drop a rawfilter that is the fixed one of the distribution, however it is encoded', async () => {
+  it('drop a rawfilter that is the fixed one of the dataset, however it is encoded', async () => {
     const encodings = [
       "in(TagIds.[],'lifts')",
       'in(TagIds.%5B%5D,%27lifts%27)',
@@ -412,7 +408,7 @@ describe('legacy path routes', () => {
         `/dataset/table/tourism/v1/ODHActivityPoi?rawfilter=${encoded}`
       );
       expect(router.currentRoute.value.fullPath).toBe(
-        '/catalog/distributions/lifts.pois'
+        '/catalog/datasets/lifts.pois'
       );
     }
   });
@@ -422,7 +418,7 @@ describe('legacy path routes', () => {
       const { router } = await visit(
         `/dataset/table/tourism/v1/ODHActivityPoi?rawfilter=${encoded}`
       );
-      expect(router.currentRoute.value.params.distributionId).toBe(
+      expect(router.currentRoute.value.params.catalogDatasetId).toBe(
         'activities-and-pois.pois'
       );
       expect(router.currentRoute.value.query.rawfilter).toBe(
@@ -431,7 +427,7 @@ describe('legacy path routes', () => {
     }
   });
 
-  it('stay legacy routes when a fixed rawfilter meets another distribution tagfilter', async () => {
+  it('stay legacy routes when a fixed rawfilter meets another dataset tagfilter', async () => {
     const { router } = await visit(
       "/dataset/table/tourism/v1/ODHActivityPoi?tagfilter=museums&rawfilter=in(TagIds.[],'lifts')"
     );
@@ -444,7 +440,7 @@ describe('legacy path routes', () => {
     );
     expect(router.currentRoute.value.name).toBe(CatalogPage.RECORD);
     expect(router.currentRoute.value.params).toMatchObject({
-      distributionId: 'museums.pois',
+      catalogDatasetId: 'museums.pois',
       recordId: 'abc',
     });
     expect(router.currentRoute.value.query).toEqual({
@@ -452,11 +448,13 @@ describe('legacy path routes', () => {
     });
   });
 
-  it('keep the edit route and give it the distribution in its query', async () => {
+  it('keep the edit route and give it the dataset in its query', async () => {
     const { router } = await visit(
       '/dataset/edit/tourism/v1/ODHActivityPoi/abc?tagfilter=museums'
     );
     expect(router.currentRoute.value.name).toBe(DatasetPage.EDIT);
-    expect(router.currentRoute.value.query.distributionId).toBe('museums.pois');
+    expect(router.currentRoute.value.query.catalogDatasetId).toBe(
+      'museums.pois'
+    );
   });
 });

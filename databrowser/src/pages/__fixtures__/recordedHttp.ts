@@ -19,16 +19,16 @@ interface Recorded {
   id: string;
 }
 
-export type RecordedDistribution = Recorded & {
+export type RecordedCatalogDataset = Recorded & {
   standard: { name: string; version?: string; entity?: string };
   nature: string;
   accessURL: string;
 };
 
 export const catalog = fixture<{
-  distributions: RecordedDistribution[];
+  datasets: RecordedCatalogDataset[];
   dataServices: Recorded[];
-  datasets: Recorded[];
+  collections: Recorded[];
 }>('catalog.json');
 
 const byId = <T extends Recorded>(items: T[], id: string) =>
@@ -46,19 +46,19 @@ export const answerRecorded = (url: URL): unknown => {
     return http.histories[select];
   }
   const tail = path.split('/').at(-1)!;
-  if (path.startsWith('/v1/distributions/')) {
-    return byId(http.distributions, tail);
+  if (path.startsWith('/v1/datasets/')) {
+    return byId(http.catalogDatasets, tail);
   }
-  if (path === '/v1/distributions') {
-    return { items: http.distributions, pagenumber: 1, totalPages: 1 };
+  if (path === '/v1/datasets') {
+    return { items: http.catalogDatasets, pagenumber: 1, totalPages: 1 };
   }
   if (path.startsWith('/v1/data-services/')) {
     return byId(catalog.dataServices, tail);
   }
-  if (path.startsWith('/v1/datasets/')) {
-    return byId(catalog.datasets, tail);
+  if (path.startsWith('/v1/collections/')) {
+    return byId(catalog.collections, tail);
   }
-  if (path === '/v1/datasets') {
+  if (path === '/v1/collections') {
     return { items: [], pagenumber: 1, totalPages: 1 };
   }
   if (path === '/v1/tools') {
@@ -94,7 +94,7 @@ export const answerRecorded = (url: URL): unknown => {
 
 export const http = {
   served: [] as string[],
-  distributions: catalog.distributions,
+  catalogDatasets: catalog.datasets,
   // Responses of a test, by path, in place of the recorded ones
   answers: {} as Record<string, unknown>,
   // History responses of a test for any range, by the path without the
@@ -105,7 +105,7 @@ export const http = {
   reset() {
     this.served = [];
     this.failures = [];
-    this.distributions = catalog.distributions;
+    this.catalogDatasets = catalog.datasets;
     this.answers = {};
     this.histories = {};
   },

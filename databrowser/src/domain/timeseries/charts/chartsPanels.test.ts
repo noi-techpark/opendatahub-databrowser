@@ -23,7 +23,7 @@ const model = (historyOf: Map<string, SeriesHistory>): ChartsModel => ({
   ),
   homeless: new Set(),
   historyOf,
-  distributionOf: () => 'd',
+  catalogDatasetOf: () => 'd',
   errorText: () => 'failed',
 });
 

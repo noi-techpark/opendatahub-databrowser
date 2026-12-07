@@ -127,7 +127,7 @@ describe('the record of an entity', () => {
   const input = (overrides: Partial<RecordInput> = {}): RecordInput => ({
     t,
     locale: 'en',
-    distribution: graph.distribution,
+    catalogDataset: graph.dataset,
     type: typeOf('routes'),
     entity: recorded<Entity>('route'),
     refs: [],

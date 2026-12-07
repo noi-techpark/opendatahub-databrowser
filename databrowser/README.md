@@ -55,7 +55,7 @@ npm install
 
 ### Catalog API
 
-The databrowser reads which datasets and distributions exist from the public, read-only
+The databrowser reads which collections and datasets exist from the public, read-only
 Open Data Hub catalog API. The base URL is set with `VITE_APP_CATALOG_API_URL`. To use the local
 catalog stack, which the edge of the local
 Open Data Hub ecosystem serves at `http://catalog.localhost:8800`, set it in your `.env`:
@@ -64,43 +64,43 @@ Open Data Hub ecosystem serves at `http://catalog.localhost:8800`, set it in you
 VITE_APP_CATALOG_API_URL=http://catalog.localhost:8800/v1
 ```
 
-Links to a dataset's or distribution's catalog page, and old `/dataset-overview/<id>` links, open the
+Links to a collection's or dataset's catalog page, and old `/dataset-overview/<id>` links, open the
 discovery app. Its origin is set with `VITE_APP_DISCOVERY_URL`; locally it is
 `http://discovery.localhost:8800`.
 
-A distribution is opened by its id at `/catalog/distributions/<distributionId>`, optionally
+A dataset is opened by its id at `/catalog/datasets/<catalogDatasetId>`, optionally
 with an area `?bbox=west,south,east,north` (decimal degrees) and for a single record at
-`/catalog/distributions/<distributionId>/records/<recordId>`. The viewer of a distribution is the
+`/catalog/datasets/<catalogDatasetId>/records/<recordId>`. The viewer of a dataset is the
 row of `viewerTable` in `src/domain/viewers/registry.ts` that its `standard.name`, `nature`,
-`standard.entity` and `mediaType` select; a distribution no row selects is "not supported (yet)".
+`standard.entity` and `mediaType` select; a dataset no row selects is "not supported (yet)".
 A content or timeseries viewer then picks its authored view from
-`src/domain/datasets/config/registry/viewRegistry.ts`: `distribution:<id>`, then
+`src/domain/datasets/config/registry/viewRegistry.ts`: `dataset:<id>`, then
 `name/version/entity[/nature]`, then an explicit wildcard, otherwise the page says that no view is
 configured. How the two registries decide is explained in
-[`doc/developers/distribution-viewer-selection.html`](../doc/developers/distribution-viewer-selection.html),
+[`doc/developers/catalog-dataset-viewer-selection.html`](../doc/developers/catalog-dataset-viewer-selection.html),
 the viewer contract in
-[`doc/developers/distribution-viewer-adapter.html`](../doc/developers/distribution-viewer-adapter.html).
+[`doc/developers/catalog-dataset-viewer-adapter.html`](../doc/developers/catalog-dataset-viewer-adapter.html).
 
 The catalog route renders the table and the record itself, the URL stays on it while paging,
 filtering, sorting and switching language. Its query string holds only what the user added, in the
 upstream API's own format (`pagenumber`, `rawfilter`, `where`, ...). The fixed query of the
-distribution (the query of its `accessURL`) is never in the URL: it is applied to every request and
+dataset (the query of its `accessURL`) is never in the URL: it is applied to every request and
 shown as a locked chip. A user filter in the same parameter is combined with it where the API
 allows (`rawfilter`, `where`), otherwise the fixed value wins and a notice is shown.
 
 The old `/dataset/table/...` and `/dataset/detail/...` routes keep working. Before they render they
-look up their distribution (exact `accessURL` path, every fixed query pair present; the
-distribution with the most fixed pairs wins) and, when one wins alone, are redirected to the
+look up their dataset (exact `accessURL` path, every fixed query pair present; the
+dataset with the most fixed pairs wins) and, when one wins alone, are redirected to the
 catalog route, the fixed query being dropped from the URL. The edit, raw and new routes stay and
-get the distribution as `distributionId` in their query. Unknown or ambiguous ones (an old URL that
-names no provider, where several per-provider distributions share the path), and URLs that changed a
+get the dataset as `catalogDatasetId` in their query. Unknown or ambiguous ones (an old URL that
+names no provider, where several per-provider datasets share the path), and URLs that changed a
 fixed parameter, stay legacy routes and are labelled so. The corpus
 `src/domain/catalog/__fixtures__/legacyUrls.json` pins the outcome of 311 old URLs against the frozen
 catalog snapshot `legacyUrls.catalog.json` (`legacyUrls.test.ts`).
 
 The registries are checked against the catalog by `npm run test`, which reads the committed
-snapshot `src/domain/datasets/config/registry/__fixtures__/catalog-distributions.json` and the seed
-fixture `src/domain/viewers/__fixtures__/seed-distributions.json`. To refresh the snapshot from a
+snapshot `src/domain/datasets/config/registry/__fixtures__/catalog-datasets.json` and the seed
+fixture `src/domain/viewers/__fixtures__/seed-datasets.json`. To refresh the snapshot from a
 catalog, or to run the view registry and viewer tests against a live catalog:
 
 ```bash
@@ -108,7 +108,7 @@ CATALOG_API_URL=http://catalog.localhost:8800/v1 npm run catalog:snapshot
 CATALOG_API_URL=http://catalog.localhost:8800/v1 npm run catalog:check
 ```
 
-A distribution that has no view yet is listed with a reason in `acknowledgedGaps` of the registry.
+A dataset that has no view yet is listed with a reason in `acknowledgedGaps` of the registry.
 
 ### Browser tests
 
@@ -117,7 +117,7 @@ by `vite preview` and every API answers from `e2e/fixtures` or from records made
 no test reaches a live endpoint. A fill page must scroll only its panels (`assertOnlyPanelsScroll`
 in `e2e/support/scrollInventory.ts`); a panel that scrolls its content carries the `scroll-panel`
 utility of `src/index.css`. CI runs them on every push, and `deploy-test-v2` waits for them.
-`e2e/fixtures/catalog-distributions.json` is a recorded catalog list cut down to what the tests need
+`e2e/fixtures/catalog-datasets.json` is a recorded catalog list cut down to what the tests need
 by `scripts/e2e-catalog-fixture.mjs`, whose header says how to record and cut it again.
 
 ```bash
@@ -138,7 +138,7 @@ VITE_APP_QUERIFY_URL=http://localhost:8091
 ### Site header
 
 Every page is framed by the design system's `SiteShell`, the full-width header of the
-Open Data Hub apps (discovery, console, backoffice): Datasets (in discovery), About and How To, "Send a
+Open Data Hub apps (discovery, console, backoffice): Collections (in discovery), About and How To, "Send a
 request", Log in and Register or the account avatar, and for a signed-in person a Console button.
 "Send a request" writes to `VITE_APP_HELP_EMAIL` (default `help@opendatahub.com`), the logo leads
 to `VITE_APP_WEBSITE_URL`, and the Console button to
@@ -159,7 +159,7 @@ The choice of columns is not carried. It is a setting of the browser (Attributes
 column sets, kept in the local storage), so a pinned view opens with the columns active in the
 browser that opens it, or the default columns in another browser or profile.
 
-The label of the pin is what the header shows: "dataset title – distribution title" when the two
+The label of the pin is what the header shows: "collection title – dataset title" when the two
 differ, else the one there is, then the title of the configuration, then the id.
 
 Set the console origin with `VITE_APP_CONSOLE_URL`; when empty the button is not shown. A view whose
@@ -175,7 +175,7 @@ VITE_APP_CONSOLE_URL=https://console.opendatahub.com
 Each chart of the charts page has a "Pin to console" action with the kind `chart`
 (`<console>/pin?v=1&tool=databrowser&kind=chart&payload=...`). The payload is
 `{ title?, range, series }`: `range` is `{ preset: '24h' | '3d' | '5d' }` when the page uses one of
-those presets, else `{ from, to }` in ISO 8601; each series names its catalog `distribution`,
+those presets, else `{ from, to }` in ISO 8601; each series names its catalog `dataset`,
 `stationType`, `station` (scode), `dataType` (tname) and `period`. JSON leaves are not pinned. A chart
 with no pinnable series, or whose link exceeds 2048 characters, shows the action as unavailable with
 the reason. See `doc/developers/viewers.md` for the payload and where it is built.

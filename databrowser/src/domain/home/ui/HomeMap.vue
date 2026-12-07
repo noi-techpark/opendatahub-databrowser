@@ -131,8 +131,8 @@ const openAction = computed(() => {
   return current
     ? selectionActions(
         current,
-        props.home.distributions.data.value?.find(
-          (d) => d.id === current.distributionId
+        props.home.catalogDatasets.data.value?.find(
+          (d) => d.id === current.catalogDatasetId
         )
       ).open
     : undefined;

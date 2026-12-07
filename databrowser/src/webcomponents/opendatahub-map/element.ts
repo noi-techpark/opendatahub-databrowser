@@ -11,7 +11,7 @@ export const tagName = 'opendatahub-map';
 export const databrowserTagName = 'opendatahub-databrowser-map';
 
 interface Exposed {
-  select(distributionId: string, recordId: string): boolean;
+  select(datasetId: string, recordId: string): boolean;
   clearSelection(): void;
   fitTo(bbox: number[]): void;
   pinsInView(): PinInView[];
@@ -68,8 +68,8 @@ function withMethods<T extends ElementClass>(Base: T) {
         ._instance?.exposed;
     }
 
-    select(distributionId: string, recordId: string) {
-      return this.api?.select(distributionId, recordId) ?? false;
+    select(datasetId: string, recordId: string) {
+      return this.api?.select(datasetId, recordId) ?? false;
     }
 
     clearSelection() {

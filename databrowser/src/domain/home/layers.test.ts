@@ -4,40 +4,43 @@
 
 import type { MapLayerSpec } from 'opendatahub-vue-design/map';
 import { expect, it } from 'vitest';
-import type { DatasetSummary, DistributionSummary } from '../catalog/types';
-import datasets from './__fixtures__/datasets.json';
-import distributions from './__fixtures__/distributions.json';
-import mapDatasets from './__fixtures__/map-datasets.json';
-import mapDistributions from './__fixtures__/map-distributions.json';
+import type {
+  CollectionSummary,
+  CatalogDatasetSummary,
+} from '../catalog/types';
+import collections from './__fixtures__/collections.json';
+import catalogDatasets from './__fixtures__/datasets.json';
+import mapCollections from './__fixtures__/map-collections.json';
+import mapCatalogDatasets from './__fixtures__/map-datasets.json';
 import {
-  distributionLayers,
+  catalogDatasetLayers,
   enabledLayers,
   filteredLayers,
   paintLayers,
   singleTileUrl,
 } from './layers';
 
-const ds = datasets.items as DatasetSummary[];
+const colls = collections.items as CollectionSummary[];
 
-const items = distributions.items as DistributionSummary[];
+const items = catalogDatasets.items as CatalogDatasetSummary[];
 
-const mapDs = mapDatasets.items as DatasetSummary[];
+const mapDs = mapCollections.items as CollectionSummary[];
 
-const mapItems = mapDistributions.items as DistributionSummary[];
+const mapItems = mapCatalogDatasets.items as CatalogDatasetSummary[];
 
 const accommodations = items.find(
   (item) => item.id === 'accommodation.accommodations'
 )!;
 
-it('derives a single tile source per distribution of a preview', () => {
-  const { layers } = distributionLayers(
-    { datasets: ds, distributions: items },
+it('derives a single tile source per dataset of a preview', () => {
+  const { layers } = catalogDatasetLayers(
+    { collections: colls, catalogDatasets: items },
     'en'
   );
   const single = layers.find((layer) => layer.id === accommodations.id)!;
   expect(single.source).toMatchObject({
     type: 'tiles',
-    minzoom: ds[0].preview!.minzoom,
+    minzoom: colls[0].preview!.minzoom,
     serverClustering: true,
   });
   if (single.source?.type === 'tiles') {
@@ -49,24 +52,24 @@ it('derives a single tile source per distribution of a preview', () => {
 });
 
 it('has no single tile URL for a key outside the preview', () => {
-  expect(singleTileUrl(ds[0].preview!.tiles, 'unknown')).toBeUndefined();
+  expect(singleTileUrl(colls[0].preview!.tiles, 'unknown')).toBeUndefined();
 });
 
-it('groups the distributions of a preview under their dataset', () => {
-  const { datasetLayers } = distributionLayers(
-    { datasets: mapDs, distributions: mapItems },
+it('groups the datasets of a preview under their collection', () => {
+  const { collectionLayers } = catalogDatasetLayers(
+    { collections: mapDs, catalogDatasets: mapItems },
     'en'
   );
-  const merged = datasetLayers.find((d) => d.id === 'parking-stations')!;
+  const merged = collectionLayers.find((c) => c.id === 'parking-stations')!;
   expect(merged.children?.map(({ id }) => id)).toHaveLength(2);
 });
 
 it('keeps the template braces and key commas of a merged preview plain', () => {
-  const { datasetLayers } = distributionLayers(
-    { datasets: mapDs, distributions: mapItems },
+  const { collectionLayers } = catalogDatasetLayers(
+    { collections: mapDs, catalogDatasets: mapItems },
     'en'
   );
-  const merged = datasetLayers.find((d) => d.id === 'parking-stations')!;
+  const merged = collectionLayers.find((c) => c.id === 'parking-stations')!;
   const ids = merged.children!.map(({ id }) => id).join(',');
   expect(merged.source).toMatchObject({ type: 'tiles' });
   if (merged.source?.type === 'tiles') {
@@ -75,24 +78,27 @@ it('keeps the template braces and key commas of a merged preview plain', () => {
   }
 });
 
-it('leaves a preview key without its distribution out of the dataset', () => {
-  const first = distributionLayers(
-    { datasets: mapDs, distributions: mapItems },
+it('leaves a preview key without its dataset out of the collection', () => {
+  const first = catalogDatasetLayers(
+    { collections: mapDs, catalogDatasets: mapItems },
     'en'
-  ).datasetLayers.find((d) => d.id === 'parking-stations')!.children![0].id;
-  const partial = distributionLayers(
-    { datasets: mapDs, distributions: mapItems.filter((d) => d.id !== first) },
+  ).collectionLayers.find((c) => c.id === 'parking-stations')!.children![0].id;
+  const partial = catalogDatasetLayers(
+    {
+      collections: mapDs,
+      catalogDatasets: mapItems.filter((d) => d.id !== first),
+    },
     'en'
-  ).datasetLayers.find((d) => d.id === 'parking-stations')!;
+  ).collectionLayers.find((c) => c.id === 'parking-stations')!;
   expect(partial.children).toHaveLength(1);
 });
 
-it('never tiles a realtime distribution', () => {
+it('never tiles a realtime dataset', () => {
   expect(
-    distributionLayers(
+    catalogDatasetLayers(
       {
-        datasets: ds,
-        distributions: [{ ...accommodations, nature: 'realtime' }],
+        collections: colls,
+        catalogDatasets: [{ ...accommodations, nature: 'realtime' }],
       },
       'en'
     ).layers
@@ -100,8 +106,8 @@ it('never tiles a realtime distribution', () => {
 });
 
 it('offers a live layer and feed for a vehicle feed', () => {
-  const { layers, live } = distributionLayers(
-    { datasets: mapDs, distributions: mapItems },
+  const { layers, live } = catalogDatasetLayers(
+    { collections: mapDs, catalogDatasets: mapItems },
     'en'
   );
   expect(live).toContainEqual(
@@ -111,21 +117,21 @@ it('offers a live layer and feed for a vehicle feed', () => {
     })
   );
   expect(
-    layers.find((d) => d.id === 'sta-public-transport.siri-vm')?.source
+    layers.find((c) => c.id === 'sta-public-transport.siri-vm')?.source
   ).toEqual({ type: 'live', marker: 'callout', features: [] });
 });
 
 it('derives each layer once', () => {
-  const { layers } = distributionLayers(
-    { datasets: mapDs, distributions: mapItems },
+  const { layers } = catalogDatasetLayers(
+    { collections: mapDs, catalogDatasets: mapItems },
     'en'
   );
   expect(new Set(layers.map((d) => d.id)).size).toBe(layers.length);
 });
 
 it('colours the enabled layers in the order given, whatever their catalog position', () => {
-  const { layers } = distributionLayers(
-    { datasets: mapDs, distributions: mapItems },
+  const { layers } = catalogDatasetLayers(
+    { collections: mapDs, catalogDatasets: mapItems },
     'en'
   );
   const enabled = [layers[0], layers.at(-1)!];
@@ -160,8 +166,8 @@ it('letters a layer by the first letter or digit of its title', () => {
   ).toEqual(['B', '3', undefined]);
 });
 
-it('gives a dataset layer the colour of its first child', () => {
-  const [dataset] = paintLayers([
+it('gives a collection layer the colour of its first child', () => {
+  const [collection] = paintLayers([
     {
       id: 'parking',
       title: 'Parking',
@@ -171,19 +177,19 @@ it('gives a dataset layer the colour of its first child', () => {
       ],
     },
   ]);
-  expect(dataset.color).toBe('map-kind-1');
-  expect(dataset.children?.map(({ color }) => color)).toEqual([
+  expect(collection.color).toBe('map-kind-1');
+  expect(collection.children?.map(({ color }) => color)).toEqual([
     'map-kind-1',
     'map-kind-2',
   ]);
 });
 
-const mapAll = distributionLayers(
-  { datasets: mapDs, distributions: mapItems },
+const mapAll = catalogDatasetLayers(
+  { collections: mapDs, catalogDatasets: mapItems },
   'en'
 );
 
-it('draws a whole dataset as its merged layer', () => {
+it('draws a whole collection as its merged layer', () => {
   const { layers } = enabledLayers(
     mapAll,
     new Set([
@@ -194,7 +200,7 @@ it('draws a whole dataset as its merged layer', () => {
   expect(layers.map(({ id }) => id)).toEqual(['parking-stations']);
 });
 
-it('draws a partly enabled dataset as single layers', () => {
+it('draws a partly enabled collection as single layers', () => {
   const { layers } = enabledLayers(
     mapAll,
     new Set(['parking-stations.inventory', 'sta-public-transport.netex'])

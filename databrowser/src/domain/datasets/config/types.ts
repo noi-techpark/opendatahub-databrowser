@@ -224,7 +224,7 @@ export interface DatasetQuery {
   stringified: Record<string, string>;
   default: Record<string, string>;
   preferred?: Record<string, string>;
-  // The fixed query of a catalog distribution, applied to table requests
+  // The fixed query of a catalog dataset, applied to table requests
   // and not part of the route query
   fixed?: Record<string, string | string[]>;
 }

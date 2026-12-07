@@ -64,7 +64,11 @@ import TransitFailure from '../TransitFailure.vue';
 import { useTransitLocations } from '../useTransitContext';
 import { lensColumn } from './lensColumns';
 
-const props = defineProps<{ distribution: string; type: string; id: string }>();
+const props = defineProps<{
+  catalogDataset: string;
+  type: string;
+  id: string;
+}>();
 
 const { t } = useI18n();
 const text = (key: string, named?: Record<string, string | number>) =>
@@ -73,18 +77,23 @@ const text = (key: string, named?: Record<string, string | number>) =>
 const lens = useQuery({
   queryKey: computed(() => [
     'querify',
-    props.distribution,
+    props.catalogDataset,
     'stop-sequence',
     props.type,
     props.id,
   ]),
   queryFn: () =>
-    querifyApi.lens(props.distribution, props.type, props.id, 'stop-sequence'),
+    querifyApi.lens(
+      props.catalogDataset,
+      props.type,
+      props.id,
+      'stop-sequence'
+    ),
   retry: false,
 });
 
 const { recordLocation } = useTransitLocations(
-  computed(() => props.distribution)
+  computed(() => props.catalogDataset)
 );
 
 const items = computed(() => lens.data.value?.items ?? []);

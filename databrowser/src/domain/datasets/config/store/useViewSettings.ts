@@ -15,8 +15,8 @@ import {
 import { BaseChoice } from '../load/datasetConfigResolver';
 
 /**
- * The view choice of the user for one key: a catalog distribution id, or the
- * path of a legacy route that no distribution matches.
+ * The view choice of the user for one key: a catalog dataset id, or the
+ * path of a legacy route that no dataset matches.
  */
 export const useViewSettings = (key: MaybeRef<string | undefined>) => {
   const { getUserSettingRef, updateUserSetting } = useUserSettings();

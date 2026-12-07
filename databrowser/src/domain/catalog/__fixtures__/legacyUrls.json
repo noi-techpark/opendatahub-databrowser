@@ -149,7 +149,7 @@
     "source": "src/config/tourism/accommodationTypes/accommodationTypes.route.ts on main",
     "expect": {
       "to": "catalog",
-      "distributionId": "accommodation.types",
+      "catalogDatasetId": "accommodation.types",
       "query": {},
       "hash": ""
     }
@@ -160,7 +160,7 @@
     "source": "src/config/tourism/accommodationTypes/accommodationTypes.route.ts on main",
     "expect": {
       "to": "catalog",
-      "distributionId": "accommodation.types",
+      "catalogDatasetId": "accommodation.types",
       "query": {},
       "hash": "",
       "recordId": "D23820C5-55BE-5D8B-AB13-5D1EDD353397"
@@ -172,9 +172,9 @@
     "source": "src/config/tourism/accommodationTypes/accommodationTypes.route.ts on main",
     "expect": {
       "to": "edit",
-      "distributionId": "accommodation.types",
+      "catalogDatasetId": "accommodation.types",
       "query": {
-        "distributionId": "accommodation.types"
+        "catalogDatasetId": "accommodation.types"
       },
       "hash": ""
     }
@@ -233,7 +233,7 @@
     "source": "src/config/tourism/district/district.route.ts on main",
     "expect": {
       "to": "catalog",
-      "distributionId": "municipalities.idm.districts",
+      "catalogDatasetId": "municipalities.idm.districts",
       "query": {},
       "hash": ""
     }
@@ -244,7 +244,7 @@
     "source": "src/config/tourism/district/district.route.ts on main",
     "expect": {
       "to": "catalog",
-      "distributionId": "municipalities.idm.districts",
+      "catalogDatasetId": "municipalities.idm.districts",
       "query": {},
       "hash": "",
       "recordId": "A31F448A-0F1D-51D5-88B3-807B5F768825"
@@ -256,9 +256,9 @@
     "source": "src/config/tourism/district/district.route.ts on main",
     "expect": {
       "to": "edit",
-      "distributionId": "municipalities.idm.districts",
+      "catalogDatasetId": "municipalities.idm.districts",
       "query": {
-        "distributionId": "municipalities.idm.districts"
+        "catalogDatasetId": "municipalities.idm.districts"
       },
       "hash": ""
     }
@@ -341,7 +341,7 @@
     "source": "src/config/tourism/experienceArea/experienceArea.route.ts on main",
     "expect": {
       "to": "catalog",
-      "distributionId": "tourism-areas.idm.experience-areas",
+      "catalogDatasetId": "tourism-areas.idm.experience-areas",
       "query": {},
       "hash": ""
     }
@@ -352,7 +352,7 @@
     "source": "src/config/tourism/experienceArea/experienceArea.route.ts on main",
     "expect": {
       "to": "catalog",
-      "distributionId": "tourism-areas.idm.experience-areas",
+      "catalogDatasetId": "tourism-areas.idm.experience-areas",
       "query": {},
       "hash": "",
       "recordId": "74123AB9-CD96-57B8-90C8-95C02F53F023"
@@ -364,9 +364,9 @@
     "source": "src/config/tourism/experienceArea/experienceArea.route.ts on main",
     "expect": {
       "to": "edit",
-      "distributionId": "tourism-areas.idm.experience-areas",
+      "catalogDatasetId": "tourism-areas.idm.experience-areas",
       "query": {
-        "distributionId": "tourism-areas.idm.experience-areas"
+        "catalogDatasetId": "tourism-areas.idm.experience-areas"
       },
       "hash": ""
     }
@@ -401,7 +401,7 @@
     "source": "src/config/tourism/measuringPoint/measuringPoint.route.ts on main",
     "expect": {
       "to": "catalog",
-      "distributionId": "snow-measuring-points.lts",
+      "catalogDatasetId": "snow-measuring-points.lts",
       "query": {},
       "hash": ""
     }
@@ -412,7 +412,7 @@
     "source": "src/config/tourism/measuringPoint/measuringPoint.route.ts on main",
     "expect": {
       "to": "catalog",
-      "distributionId": "snow-measuring-points.lts",
+      "catalogDatasetId": "snow-measuring-points.lts",
       "query": {},
       "hash": "",
       "recordId": "38B331D3-736D-5DD9-B67E-44ECEA20C433"
@@ -424,9 +424,9 @@
     "source": "src/config/tourism/measuringPoint/measuringPoint.route.ts on main",
     "expect": {
       "to": "edit",
-      "distributionId": "snow-measuring-points.lts",
+      "catalogDatasetId": "snow-measuring-points.lts",
       "query": {
-        "distributionId": "snow-measuring-points.lts"
+        "catalogDatasetId": "snow-measuring-points.lts"
       },
       "hash": ""
     }
@@ -485,7 +485,7 @@
     "source": "src/config/tourism/municipality/municipality.route.ts on main",
     "expect": {
       "to": "catalog",
-      "distributionId": "municipalities.idm",
+      "catalogDatasetId": "municipalities.idm",
       "query": {},
       "hash": ""
     }
@@ -496,7 +496,7 @@
     "source": "src/config/tourism/municipality/municipality.route.ts on main",
     "expect": {
       "to": "catalog",
-      "distributionId": "municipalities.idm",
+      "catalogDatasetId": "municipalities.idm",
       "query": {},
       "hash": "",
       "recordId": "6DA3B1C8-BCCB-5E33-A06F-4CE4F3FD2744"
@@ -508,9 +508,9 @@
     "source": "src/config/tourism/municipality/municipality.route.ts on main",
     "expect": {
       "to": "edit",
-      "distributionId": "municipalities.idm",
+      "catalogDatasetId": "municipalities.idm",
       "query": {
-        "distributionId": "municipalities.idm"
+        "catalogDatasetId": "municipalities.idm"
       },
       "hash": ""
     }
@@ -641,7 +641,7 @@
     "source": "src/config/tourism/region/region.route.ts on main",
     "expect": {
       "to": "catalog",
-      "distributionId": "tourism-areas.idm.regions",
+      "catalogDatasetId": "tourism-areas.idm.regions",
       "query": {},
       "hash": ""
     }
@@ -652,7 +652,7 @@
     "source": "src/config/tourism/region/region.route.ts on main",
     "expect": {
       "to": "catalog",
-      "distributionId": "tourism-areas.idm.regions",
+      "catalogDatasetId": "tourism-areas.idm.regions",
       "query": {},
       "hash": "",
       "recordId": "6EBBDBF4-9B0C-53EF-BDC1-BEC6E56DEDFD"
@@ -664,9 +664,9 @@
     "source": "src/config/tourism/region/region.route.ts on main",
     "expect": {
       "to": "edit",
-      "distributionId": "tourism-areas.idm.regions",
+      "catalogDatasetId": "tourism-areas.idm.regions",
       "query": {
-        "distributionId": "tourism-areas.idm.regions"
+        "catalogDatasetId": "tourism-areas.idm.regions"
       },
       "hash": ""
     }
@@ -821,7 +821,7 @@
     "source": "src/config/tourism/tourismAssociation/tourismAssociation.route.ts on main",
     "expect": {
       "to": "catalog",
-      "distributionId": "tourism-areas.idm.tourism-associations",
+      "catalogDatasetId": "tourism-areas.idm.tourism-associations",
       "query": {},
       "hash": ""
     }
@@ -832,7 +832,7 @@
     "source": "src/config/tourism/tourismAssociation/tourismAssociation.route.ts on main",
     "expect": {
       "to": "catalog",
-      "distributionId": "tourism-areas.idm.tourism-associations",
+      "catalogDatasetId": "tourism-areas.idm.tourism-associations",
       "query": {},
       "hash": "",
       "recordId": "4C10C06E-A610-5342-93E3-C4BC585F01B2"
@@ -844,9 +844,9 @@
     "source": "src/config/tourism/tourismAssociation/tourismAssociation.route.ts on main",
     "expect": {
       "to": "edit",
-      "distributionId": "tourism-areas.idm.tourism-associations",
+      "catalogDatasetId": "tourism-areas.idm.tourism-associations",
       "query": {
-        "distributionId": "tourism-areas.idm.tourism-associations"
+        "catalogDatasetId": "tourism-areas.idm.tourism-associations"
       },
       "hash": ""
     }
@@ -857,7 +857,7 @@
     "source": "src/config/tourism/trip/trip.route.ts on main",
     "expect": {
       "to": "catalog",
-      "distributionId": "skyalps-flights.skyalps",
+      "catalogDatasetId": "skyalps-flights.skyalps",
       "query": {},
       "hash": ""
     }
@@ -868,7 +868,7 @@
     "source": "src/config/tourism/trip/trip.route.ts on main",
     "expect": {
       "to": "catalog",
-      "distributionId": "skyalps-flights.skyalps",
+      "catalogDatasetId": "skyalps-flights.skyalps",
       "query": {},
       "hash": "",
       "recordId": "A159C1DC-C38C-5F58-B945-43F14028CFAE"
@@ -880,9 +880,9 @@
     "source": "src/config/tourism/trip/trip.route.ts on main",
     "expect": {
       "to": "edit",
-      "distributionId": "skyalps-flights.skyalps",
+      "catalogDatasetId": "skyalps-flights.skyalps",
       "query": {
-        "distributionId": "skyalps-flights.skyalps"
+        "catalogDatasetId": "skyalps-flights.skyalps"
       },
       "hash": ""
     }
@@ -917,7 +917,7 @@
     "source": "src/config/tourism/weather/weather.route.ts on main",
     "expect": {
       "to": "catalog",
-      "distributionId": "weather-forecasts.siag.bulletin",
+      "catalogDatasetId": "weather-forecasts.siag.bulletin",
       "query": {},
       "hash": ""
     }
@@ -928,7 +928,7 @@
     "source": "src/config/tourism/weather/weather.route.ts on main",
     "expect": {
       "to": "catalog",
-      "distributionId": "weather-forecasts.siag.bulletin",
+      "catalogDatasetId": "weather-forecasts.siag.bulletin",
       "query": {},
       "hash": "",
       "recordId": "329FA221-F29F-54FD-BDF6-88D7BFFDDF1C"
@@ -940,9 +940,9 @@
     "source": "src/config/tourism/weather/weather.route.ts on main",
     "expect": {
       "to": "edit",
-      "distributionId": "weather-forecasts.siag.bulletin",
+      "catalogDatasetId": "weather-forecasts.siag.bulletin",
       "query": {
-        "distributionId": "weather-forecasts.siag.bulletin"
+        "catalogDatasetId": "weather-forecasts.siag.bulletin"
       },
       "hash": ""
     }
@@ -953,7 +953,7 @@
     "source": "src/config/tourism/weatherDistrict/weatherDistrict.route.ts on main",
     "expect": {
       "to": "catalog",
-      "distributionId": "weather-forecasts.siag.districts",
+      "catalogDatasetId": "weather-forecasts.siag.districts",
       "query": {},
       "hash": ""
     }
@@ -964,7 +964,7 @@
     "source": "src/config/tourism/weatherDistrict/weatherDistrict.route.ts on main",
     "expect": {
       "to": "catalog",
-      "distributionId": "weather-forecasts.siag.districts",
+      "catalogDatasetId": "weather-forecasts.siag.districts",
       "query": {},
       "hash": "",
       "recordId": "02760BA4-47D6-55CC-83DA-CEAB50E61FB7"
@@ -976,9 +976,9 @@
     "source": "src/config/tourism/weatherDistrict/weatherDistrict.route.ts on main",
     "expect": {
       "to": "edit",
-      "distributionId": "weather-forecasts.siag.districts",
+      "catalogDatasetId": "weather-forecasts.siag.districts",
       "query": {
-        "distributionId": "weather-forecasts.siag.districts"
+        "catalogDatasetId": "weather-forecasts.siag.districts"
       },
       "hash": ""
     }
@@ -1013,7 +1013,7 @@
     "source": "src/config/tourism/weatherInfo/weatherInfo.route.ts on main",
     "expect": {
       "to": "catalog",
-      "distributionId": "weather-forecasts.siag.history",
+      "catalogDatasetId": "weather-forecasts.siag.history",
       "query": {},
       "hash": ""
     }
@@ -1024,7 +1024,7 @@
     "source": "src/config/tourism/weatherInfo/weatherInfo.route.ts on main",
     "expect": {
       "to": "catalog",
-      "distributionId": "weather-forecasts.siag.history",
+      "catalogDatasetId": "weather-forecasts.siag.history",
       "query": {},
       "hash": "",
       "recordId": "01C77BAA-C0C0-585F-8417-6F45F617D164"
@@ -1036,9 +1036,9 @@
     "source": "src/config/tourism/weatherInfo/weatherInfo.route.ts on main",
     "expect": {
       "to": "edit",
-      "distributionId": "weather-forecasts.siag.history",
+      "catalogDatasetId": "weather-forecasts.siag.history",
       "query": {
-        "distributionId": "weather-forecasts.siag.history"
+        "catalogDatasetId": "weather-forecasts.siag.history"
       },
       "hash": ""
     }
@@ -1097,7 +1097,7 @@
     "source": "src/config/tourism/wineAward/wineAward.route.ts on main",
     "expect": {
       "to": "catalog",
-      "distributionId": "wine-awards.suedtirolwein",
+      "catalogDatasetId": "wine-awards.suedtirolwein",
       "query": {},
       "hash": ""
     }
@@ -1108,7 +1108,7 @@
     "source": "src/config/tourism/wineAward/wineAward.route.ts on main",
     "expect": {
       "to": "catalog",
-      "distributionId": "wine-awards.suedtirolwein",
+      "catalogDatasetId": "wine-awards.suedtirolwein",
       "query": {},
       "hash": "",
       "recordId": "CA3A38F6-D86F-5581-A14D-68E4D69467D3"
@@ -1120,9 +1120,9 @@
     "source": "src/config/tourism/wineAward/wineAward.route.ts on main",
     "expect": {
       "to": "edit",
-      "distributionId": "wine-awards.suedtirolwein",
+      "catalogDatasetId": "wine-awards.suedtirolwein",
       "query": {
-        "distributionId": "wine-awards.suedtirolwein"
+        "catalogDatasetId": "wine-awards.suedtirolwein"
       },
       "hash": ""
     }
@@ -1133,7 +1133,7 @@
     "source": "catalog snapshot accommodation.features: the pathSegments and apiFilter the old dataset list linked to",
     "expect": {
       "to": "catalog",
-      "distributionId": "accommodation.features",
+      "catalogDatasetId": "accommodation.features",
       "query": {},
       "hash": ""
     }
@@ -1144,7 +1144,7 @@
     "source": "catalog snapshot accommodation.features: the pathSegments and apiFilter the old dataset list linked to; old detail/edit location of main (computeSingleRecordLocations)",
     "expect": {
       "to": "catalog",
-      "distributionId": "accommodation.features",
+      "catalogDatasetId": "accommodation.features",
       "query": {},
       "hash": "",
       "recordId": "CEDF8800-C6F3-542D-A474-72E1C3BF6A34"
@@ -1156,9 +1156,9 @@
     "source": "catalog snapshot accommodation.features: the pathSegments and apiFilter the old dataset list linked to; old detail/edit location of main (computeSingleRecordLocations)",
     "expect": {
       "to": "edit",
-      "distributionId": "accommodation.features",
+      "catalogDatasetId": "accommodation.features",
       "query": {
-        "distributionId": "accommodation.features"
+        "catalogDatasetId": "accommodation.features"
       },
       "hash": ""
     }
@@ -2070,7 +2070,7 @@
   {
     "kind": "table",
     "url": "/dataset/table/tourism/v1/accommodation",
-    "source": "typed address, lower-case entity: no distribution has that path",
+    "source": "typed address, lower-case entity: no dataset has that path",
     "expect": {
       "to": "legacy"
     }
@@ -2110,7 +2110,7 @@
   {
     "kind": "table",
     "url": "/dataset/table/tourism/v1/ODHActivityPoi?rawfilter=in(TagIds.%5B%5D,%27lifts%27)&language=de",
-    "source": "rawfilter as the API URL of the distribution spells it",
+    "source": "rawfilter as the API URL of the dataset spells it",
     "expect": {
       "to": "legacy"
     }
@@ -2142,7 +2142,7 @@
   {
     "kind": "table",
     "url": "/dataset/table/tourism/v1/ODHActivityPoi?tagfilter=no-such-tag",
-    "source": "a fixed parameter with a value no distribution fixes",
+    "source": "a fixed parameter with a value no dataset fixes",
     "expect": {
       "to": "legacy"
     }
@@ -2150,7 +2150,7 @@
   {
     "kind": "table",
     "url": "/dataset/table/tourism/v1/ODHActivityPoi?tagfilter=museums,hiking",
-    "source": "a fixed parameter with several tags: no distribution fixes that combination",
+    "source": "a fixed parameter with several tags: no dataset fixes that combination",
     "expect": {
       "to": "legacy"
     }
@@ -2174,7 +2174,7 @@
   {
     "kind": "table",
     "url": "/dataset/table/tourism/v1/Article?pagesize=50&language=de",
-    "source": "view config article, no catalog distribution",
+    "source": "view config article, no catalog dataset",
     "expect": {
       "to": "legacy"
     }
@@ -2182,7 +2182,7 @@
   {
     "kind": "table",
     "url": "/dataset/table/tourism/v1/Event?rawfilter=ge(DateBegin,%222025-01-01%22)&rawsort=DateBegin&pagesize=25",
-    "source": "view config event, no catalog distribution",
+    "source": "view config event, no catalog dataset",
     "expect": {
       "to": "legacy"
     }
@@ -2254,7 +2254,7 @@
   {
     "kind": "table",
     "url": "/dataset/table/mobility/v2/flat/BluetoothStation?limit=25&offset=0",
-    "source": "station type without distribution",
+    "source": "station type without dataset",
     "expect": {
       "to": "legacy"
     }
@@ -2278,7 +2278,7 @@
   {
     "kind": "table",
     "url": "/dataset/table/tourism/Accommodation?rawfilter=eq(Active,true)&fields=Id,Shortname&rawsort=-Shortname",
-    "source": "console pin shape: opendatahub-platform/apps/console/e2e/dashboard-support.ts:106 (no v1 segment: no distribution has that path)",
+    "source": "console pin shape: opendatahub-platform/apps/console/e2e/dashboard-support.ts:106 (no v1 segment: no dataset has that path)",
     "expect": {
       "to": "legacy"
     }
@@ -2329,7 +2329,7 @@
     "source": "reference link of a detail view (SubCategories.vue: /dataset/detail/<domain>/<first path segment>/<origin>/<id>)",
     "expect": {
       "to": "catalog",
-      "distributionId": "tourism-areas.idm.regions",
+      "catalogDatasetId": "tourism-areas.idm.regions",
       "query": {},
       "hash": "",
       "recordId": "B3DBE6C2-A8B8-4B6B-9D61-5E1D3B1C7F11"
@@ -2341,7 +2341,7 @@
     "source": "reference link of a detail view (SubCategories.vue)",
     "expect": {
       "to": "catalog",
-      "distributionId": "municipalities.idm",
+      "catalogDatasetId": "municipalities.idm",
       "query": {},
       "hash": "",
       "recordId": "3B1E8A4D-6C5B-4A8F-8E64-0E2B9E6A5D21"
@@ -2390,7 +2390,7 @@
   {
     "kind": "detail",
     "url": "/dataset/detail/tourism/v1/ODHActivityPoi/5E4F4A8E4B2A4B8EAC7B2D7A4D3F4C11?tagfilter=no-such-tag",
-    "source": "a fixed parameter with a value no distribution fixes",
+    "source": "a fixed parameter with a value no dataset fixes",
     "expect": {
       "to": "legacy"
     }
@@ -2485,13 +2485,13 @@
   },
   {
     "kind": "edit",
-    "url": "/dataset/edit/tourism/v1/Accommodation/0A4D0B1E-62C0-4C9E-9C3B-7B6E2F8D1A55?distributionId=accommodation.lts.rooms&language=de",
-    "source": "an edit address that already carries its distribution is left alone",
+    "url": "/dataset/edit/tourism/v1/Accommodation/0A4D0B1E-62C0-4C9E-9C3B-7B6E2F8D1A55?catalogDatasetId=accommodation.lts.rooms&language=de",
+    "source": "an edit address that already carries its dataset is left alone",
     "expect": {
       "to": "edit",
-      "distributionId": "accommodation.lts.rooms",
+      "catalogDatasetId": "accommodation.lts.rooms",
       "query": {
-        "distributionId": "accommodation.lts.rooms",
+        "catalogDatasetId": "accommodation.lts.rooms",
         "language": "de"
       },
       "hash": ""
@@ -2583,7 +2583,7 @@
     "source": "the ADR 0042 seed: a URL that names the provider the old API call already filtered by",
     "expect": {
       "to": "catalog",
-      "distributionId": "accommodation.lts",
+      "catalogDatasetId": "accommodation.lts",
       "query": {},
       "hash": ""
     }
@@ -2594,7 +2594,7 @@
     "source": "the ADR 0042 seed: a URL that names the provider the old API call already filtered by",
     "expect": {
       "to": "catalog",
-      "distributionId": "accommodation.lts",
+      "catalogDatasetId": "accommodation.lts",
       "query": {},
       "hash": "",
       "recordId": "0A4D0B1E-62C0-4C9E-9C3B-7B6E2F8D1A55"
@@ -2606,10 +2606,10 @@
     "source": "the ADR 0042 seed: a URL that names the provider the old API call already filtered by",
     "expect": {
       "to": "edit",
-      "distributionId": "accommodation.lts",
+      "catalogDatasetId": "accommodation.lts",
       "query": {
         "source": "lts",
-        "distributionId": "accommodation.lts"
+        "catalogDatasetId": "accommodation.lts"
       },
       "hash": ""
     }
@@ -2620,7 +2620,7 @@
     "source": "the ADR 0042 seed: a URL that names the provider the old API call already filtered by",
     "expect": {
       "to": "catalog",
-      "distributionId": "museums.siag",
+      "catalogDatasetId": "museums.siag",
       "query": {
         "language": "it"
       },
@@ -2633,7 +2633,7 @@
     "source": "the ADR 0042 seed: a URL that names the provider the old API call already filtered by",
     "expect": {
       "to": "catalog",
-      "distributionId": "parking-stations.sbb.static",
+      "catalogDatasetId": "parking-stations.sbb.static",
       "query": {
         "limit": "25"
       },
@@ -2646,7 +2646,7 @@
     "source": "the ADR 0042 seed: a URL that names the provider the old API call already filtered by",
     "expect": {
       "to": "catalog",
-      "distributionId": "parking-stations.sbb.timeseries",
+      "catalogDatasetId": "parking-stations.sbb.timeseries",
       "query": {},
       "hash": ""
     }
@@ -2657,7 +2657,7 @@
     "source": "the ADR 0042 seed: a .latest URL that names the origin the old API call already filtered by, with its legacy paging keys",
     "expect": {
       "to": "catalog",
-      "distributionId": "parking-stations.sbb.timeseries",
+      "catalogDatasetId": "parking-stations.sbb.timeseries",
       "query": {
         "limit": "25",
         "offset": "50"
@@ -2671,7 +2671,7 @@
     "source": "the ADR 0042 seed: a .latest URL that names the origin the old API call already filtered by, with its legacy paging keys",
     "expect": {
       "to": "catalog",
-      "distributionId": "e-charging-stations.bfe.timeseries",
+      "catalogDatasetId": "e-charging-stations.bfe.timeseries",
       "query": {
         "limit": "50"
       },
@@ -2684,7 +2684,7 @@
     "source": "the ADR 0042 seed: a .latest URL that names the origin the old API call already filtered by, with its legacy paging keys",
     "expect": {
       "to": "catalog",
-      "distributionId": "parking-sensors.axians.timeseries",
+      "catalogDatasetId": "parking-sensors.axians.timeseries",
       "query": {
         "offset": "200",
         "limit": "50",
@@ -2699,7 +2699,7 @@
     "source": "the ADR 0042 seed: a .latest URL that names the origin the old API call already filtered by, with its legacy paging keys",
     "expect": {
       "to": "catalog",
-      "distributionId": "air-quality.province-bolzano.timeseries",
+      "catalogDatasetId": "air-quality.province-bolzano.timeseries",
       "query": {
         "limit": "10",
         "offset": "20"

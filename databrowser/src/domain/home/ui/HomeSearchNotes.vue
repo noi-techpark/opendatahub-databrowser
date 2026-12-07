@@ -38,14 +38,14 @@ SPDX-License-Identifier: AGPL-3.0-or-later
       {{ t('home.search.entriesFailed') }}
     </p>
     <p
-      v-if="datasetsFailed"
+      v-if="collectionsFailed"
       class="text-hint-error"
-      data-test="home-search-datasets-failed"
+      data-test="home-search-collections-failed"
     >
-      {{ t('home.search.datasetsFailed') }}
+      {{ t('home.search.collectionsFailed') }}
     </p>
     <p v-if="tooLong" data-test="home-search-too-long">
-      {{ t('home.search.tooLong', { max: maxDatasetQuery }) }}
+      {{ t('home.search.tooLong', { max: maxCollectionQuery }) }}
     </p>
     <p v-if="loading" data-test="home-search-loading">
       {{ t('home.search.loading') }}
@@ -59,7 +59,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 <script setup lang="ts">
 import { computed } from 'vue';
 import { useI18n } from 'vue-i18n';
-import { maxDatasetQuery } from '../search';
+import { maxCollectionQuery } from '../search';
 import type { EntriesState, UrlResolution, UrlState } from '../useHomeSearch';
 
 const { t } = useI18n();
@@ -72,7 +72,7 @@ const props = withDefaults(
     urlState?: UrlState;
     urlResolution?: UrlResolution;
     entriesState?: EntriesState;
-    datasetsFailed: boolean;
+    collectionsFailed: boolean;
     tooLong: boolean;
   }>(),
   { urlState: undefined, urlResolution: undefined, entriesState: undefined }
@@ -87,7 +87,7 @@ const nothingFound = computed(
     props.empty &&
     props.urlState == null &&
     props.entriesState == null &&
-    !props.datasetsFailed &&
+    !props.collectionsFailed &&
     !props.tooLong
 );
 </script>

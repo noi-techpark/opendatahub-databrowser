@@ -128,7 +128,7 @@ import TransitFailure from './TransitFailure.vue';
 import TransitFilters from './TransitFilters.vue';
 import TransitTypeTabs from './TransitTypeTabs.vue';
 import TransitVersionBar from './TransitVersionBar.vue';
-import { useDistributionId, useTransitLocations } from './useTransitContext';
+import { useCatalogDatasetId, useTransitLocations } from './useTransitContext';
 import { useReferenceTargets } from './useReferenceTargets';
 import { useTransitList } from './useTransitList';
 
@@ -159,8 +159,8 @@ const {
 provideBodyHeader({ search: headerSearch, activeFilters });
 provideTableQueryBinding(binding);
 
-const distribution = useDistributionId();
-const { recordLocation, listLocation } = useTransitLocations(distribution);
+const catalogDataset = useCatalogDatasetId();
+const { recordLocation, listLocation } = useTransitLocations(catalogDataset);
 
 const tabLocation = (tab: string) =>
   listLocation({ tab, q: state.value.q, size: state.value.size });
@@ -179,7 +179,7 @@ const cols = computed(() =>
 const loadingRows = Array.from({ length: 8 }, (_, i) => ({ _id: `${i}` }));
 
 const { targetLocation } = useReferenceTargets(
-  distribution,
+  catalogDataset,
   computed(() => props.version.types),
   present,
   type,

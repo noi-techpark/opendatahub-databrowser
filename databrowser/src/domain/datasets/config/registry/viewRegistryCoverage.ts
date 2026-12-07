@@ -4,23 +4,23 @@
 
 import { catalogNatures } from '../../../catalog/types';
 import { resolveView } from './resolveView';
-import { ViewDistribution, ViewRegistry } from './types';
+import { ViewCatalogDataset, ViewRegistry } from './types';
 
-export interface CoverageDistribution extends ViewDistribution {
+export interface CoverageCatalogDataset extends ViewCatalogDataset {
   lifecycle: string;
 }
 
 export interface CoverageProblems {
-  // Distributions of a claimed standard that resolve to no view and are not
+  // Datasets of a claimed standard that resolve to no view and are not
   // acknowledged as a gap
   uncovered: string[];
-  // Acknowledged gaps that are covered now or match no distribution
+  // Acknowledged gaps that are covered now or match no dataset
   staleGaps: string[];
-  // Overrides naming a distribution that is not in the catalog
+  // Overrides naming a dataset that is not in the catalog
   deadOverrides: string[];
   // Violations of the registry shape
   invariants: string[];
-  // Entries that match no catalog distribution, reported as warnings
+  // Entries that match no catalog dataset, reported as warnings
   deadKeys: string[];
 }
 
@@ -33,7 +33,7 @@ const wildcardShape = /^[^/*]+\/[^/*]+\/\*(\/[^/*]+)?$/;
 
 /**
  * `standards` are the ones the databrowser claims to present with these
- * views; every distribution of them needs a view. The viewers declare them.
+ * views; every dataset of them needs a view. The viewers declare them.
  */
 export const checkRegistryShape = (
   registry: ViewRegistry,
@@ -77,17 +77,17 @@ export const checkRegistryCoverage = (
   registry: ViewRegistry,
   standards: readonly string[],
   acknowledgedGaps: Record<string, string>,
-  catalog: CoverageDistribution[]
+  catalog: CoverageCatalogDataset[]
 ): CoverageProblems => {
   const claimed = new Set(standards);
-  const claimedDistributions = catalog.filter(
+  const claimedCatalogDatasets = catalog.filter(
     ({ standard, lifecycle }) =>
       claimed.has(standard.name) && lifecycle !== 'retired'
   );
 
-  const resolutions = claimedDistributions.map((distribution) => ({
-    distribution,
-    resolution: resolveView(registry, distribution),
+  const resolutions = claimedCatalogDatasets.map((catalogDataset) => ({
+    catalogDataset,
+    resolution: resolveView(registry, catalogDataset),
   }));
 
   const gapKeys = new Set(
@@ -102,7 +102,8 @@ export const checkRegistryCoverage = (
         resolution.level === 'none' && acknowledgedGaps[resolution.key] == null
     )
     .map(
-      ({ distribution, resolution }) => `${distribution.id}: ${resolution.key}`
+      ({ catalogDataset, resolution }) =>
+        `${catalogDataset.id}: ${resolution.key}`
     );
 
   const staleGaps = Object.keys(acknowledgedGaps).filter(
@@ -110,7 +111,7 @@ export const checkRegistryCoverage = (
   );
 
   const catalogIds = new Set(catalog.map(({ id }) => id));
-  const deadOverrides = Object.keys(registry.distributions).filter(
+  const deadOverrides = Object.keys(registry.catalogDatasets).filter(
     (id) => !catalogIds.has(id)
   );
 

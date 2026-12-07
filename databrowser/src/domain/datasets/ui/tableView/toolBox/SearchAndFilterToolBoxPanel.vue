@@ -115,14 +115,14 @@ const props = defineProps<{
 }>();
 
 const { datasetDomain } = storeToRefs(useDatasetBaseInfoStore());
-const { distribution } = storeToRefs(useCatalogContextStore());
+const { catalogDataset } = storeToRefs(useCatalogContextStore());
 
-// The catalog's record count covers the whole distribution, the pagination
+// The catalog's record count covers the whole dataset, the pagination
 // total only what matches the filters
 const metaDataTotalCount = computed(() =>
   Math.max(
     props.pagination.totalItems ?? 0,
-    distribution.value?.enhancement?.recordCount ?? 0
+    catalogDataset.value?.enhancement?.recordCount ?? 0
   )
 );
 const filterTypeSelectOptions = computed(() => {

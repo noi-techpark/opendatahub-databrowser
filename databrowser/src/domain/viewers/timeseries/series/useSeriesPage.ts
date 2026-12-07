@@ -86,7 +86,7 @@ export const seriesLatestQuery = (
 };
 
 /**
- * The page of one series or leaf within its distribution's scope: its latest
+ * The page of one series or leaf within its dataset's scope: its latest
  * value, its history over the range of the address and, for a JSON series,
  * the history of its ticked leaves.
  */

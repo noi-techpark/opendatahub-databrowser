@@ -1,5 +1,5 @@
 {
-  "distribution": "sta-public-transport.netex",
+  "dataset": "sta-public-transport.netex",
   "layers": [
     {
       "adds": "The NeTEx base model: frames, organisations, stop places and quays, lines, routes, journey patterns, service journeys and their passing times, calendars, read as typed entities; every other element with an id kept as a node with its references and XML",

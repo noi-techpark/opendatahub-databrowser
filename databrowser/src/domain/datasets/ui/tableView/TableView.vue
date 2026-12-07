@@ -44,7 +44,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
     <TableFooter
       :pagination="pagination"
       :navigation="navigation"
-      :record-count="distribution?.enhancement?.recordCount"
+      :record-count="catalogDataset?.enhancement?.recordCount"
     />
   </section>
 
@@ -140,7 +140,7 @@ const {
 } = useTableLoad();
 
 const { addRecordSupported } = storeToRefs(useDatasetPermissionStore());
-const { distribution } = storeToRefs(useCatalogContextStore());
+const { catalogDataset } = storeToRefs(useCatalogContextStore());
 const { navigation } = storeToRefs(useNavigationStore());
 
 const {

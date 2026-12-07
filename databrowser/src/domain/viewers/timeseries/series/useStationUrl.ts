@@ -8,35 +8,35 @@ import { computed, type Ref } from 'vue';
 import { useRouter } from 'vue-router';
 import { useCatalogContextStore } from '../../../catalog/catalogContextStore';
 import { computeCatalogRecordLocation } from '../../../catalog/catalogLocation';
-import { loadStationDistribution } from '../../../timeseries/seriesDistributions';
+import { loadStationCatalogDataset } from '../../../timeseries/seriesCatalogDatasets';
 import type { SeriesRef } from '../../../timeseries/seriesKey';
 import { retryTimeseries } from '../../../timeseries/useTimeseries';
 
 /**
  * Where the station of a series lives: its record in the station
- * distribution of the page's dataset that lists it. None while it is looked
- * up, and none when no station distribution lists it or the lookup fails.
+ * dataset of the page's collection that lists it. None while it is looked
+ * up, and none when no station dataset lists it or the lookup fails.
  */
 export const useStationUrl = (series: Ref<SeriesRef>) => {
   const router = useRouter();
-  const { distribution } = storeToRefs(useCatalogContextStore());
+  const { catalogDataset } = storeToRefs(useCatalogContextStore());
 
   const station = computed(() => ({
     stype: series.value.stype,
     scode: series.value.scode,
-    datasetId: distribution.value?.datasetId,
+    collectionId: catalogDataset.value?.collectionId,
   }));
 
   // The query holds null for none, as it keeps no undefined
   const listedIn = useQuery({
     queryKey: computed(() => [
       'timeseries',
-      'station-distribution',
+      'station-catalog-dataset',
       station.value,
     ]),
     queryFn: async ({ signal }) =>
-      (await loadStationDistribution(station.value, signal))?.id ?? null,
-    enabled: computed(() => distribution.value != null),
+      (await loadStationCatalogDataset(station.value, signal))?.id ?? null,
+    enabled: computed(() => catalogDataset.value != null),
     staleTime: Infinity,
     retry: retryTimeseries,
   });

@@ -56,7 +56,7 @@ import { storeToRefs } from 'pinia';
 import { useDatasetBaseInfoStore } from '../../config/store/datasetBaseInfoStore';
 import { useToolBoxStore } from '../toolBox/toolBoxStore';
 
-// The route of a catalog distribution holds neither domain nor path
+// The route of a catalog dataset holds neither domain nor path
 const { datasetDomain, datasetPath } = storeToRefs(useDatasetBaseInfoStore());
 
 const toolboxStore = useToolBoxStore();

@@ -31,7 +31,7 @@ vi.mock('../../../timeseries/sparklineBatch', () => ({
   loadSparkline: api.loadSparkline,
 }));
 
-// The scope of the station distribution on the page, cut to one origin
+// The scope of the station dataset on the page, cut to one origin
 const scope = vi.hoisted(() => ({
   stype: 'ParkingStation',
   fixed: { where: 'sorigin.eq.SBB' },

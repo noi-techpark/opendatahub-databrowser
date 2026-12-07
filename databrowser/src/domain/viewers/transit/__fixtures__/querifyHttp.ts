@@ -17,10 +17,10 @@ export const recorded = <T>(name: string): T =>
 const prefix = '/public-transport-querify';
 
 export const transit = {
-  // Requests as `/<distribution>/<path>?<query>`, path segments decoded
+  // Requests as `/<dataset>/<path>?<query>`, path segments decoded
   served: [] as string[],
-  // Answers by the decoded path, `/<distribution>/stops/<id>`, or by the
-  // path and its decoded query, `/<distribution>/<type>/<id>/refs?cursor=3`
+  // Answers by the decoded path, `/<dataset>/stops/<id>`, or by the
+  // path and its decoded query, `/<dataset>/<type>/<id>/refs?cursor=3`
   answers: {} as Record<string, unknown>,
   // Failures by the decoded path, or the path and its query: a status, or 0
   // for no answer at all

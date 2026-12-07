@@ -1,0 +1,271 @@
+{
+  "items": [
+    {
+      "bbox": [6.038636, 45.832161, 12.419400215148926, 47.747582],
+      "categories": ["tourism"],
+      "closed": false,
+      "detail": {
+        "de": {
+          "description": "Hotels, Pensionen, Bed and Breakfasts, Bauernhöfe, Campingplätze, Ferienwohnungen, Jugendherbergen und Hütten in Südtirol und der Schweiz, mit Zimmern, Ausstattung und Kategorien.",
+          "title": "Unterkünfte"
+        },
+        "en": {
+          "description": "Hotels, pensions, bed and breakfasts, farmhouses, campsites, apartments, youth hostels and mountain huts in South Tyrol and Switzerland, with their rooms, features and categories.",
+          "title": "Accommodation"
+        },
+        "it": {
+          "description": "Hotel, pensioni, bed and breakfast, agriturismi, campeggi, appartamenti, ostelli e rifugi in Alto Adige e in Svizzera, con camere, servizi e categorie.",
+          "title": "Alloggi"
+        }
+      },
+      "datasetCount": 4,
+      "hasLanguage": ["en", "it", "de"],
+      "id": "accommodation",
+      "licenses": ["CC0-1.0"],
+      "lifecycle": "supported",
+      "modified": "2026-11-26T23:51:01Z",
+      "natures": ["static"],
+      "owners": [
+        {
+          "name": "Discover.swiss"
+        },
+        {
+          "name": "HGV"
+        },
+        {
+          "name": "LTS"
+        }
+      ],
+      "preview": {
+        "layers": ["points"],
+        "maxzoom": 16,
+        "minzoom": 4,
+        "tiles": "http://catalog.localhost:8800/tiles/layers/{z}/{x}/{y}.pbf?keys=accommodation.accommodations&operationmode=pointsandtracks&displaytracksonzoomlevel=0&enableclustering=true&jsonselector=gpstype,href,id,kind,source,title"
+      },
+      "standards": ["opendatahub-content"],
+      "tags": ["tourism", "accommodation"]
+    },
+    {
+      "bbox": [8.53750991821289, 12.005997, 46.736659, 47.3688387],
+      "categories": ["tourism"],
+      "closed": false,
+      "detail": {
+        "de": {
+          "title": "Aktivitäten"
+        },
+        "en": {
+          "description": "Outdoor and leisure activities such as tours, routes and courses. A curated subset of the activities and points of interest.",
+          "title": "Activities"
+        },
+        "it": {
+          "title": "Attività"
+        }
+      },
+      "datasetCount": 1,
+      "hasLanguage": ["en", "it", "de"],
+      "id": "activities",
+      "licenses": ["CC0-1.0"],
+      "lifecycle": "supported",
+      "modified": "2026-11-26T22:34:20Z",
+      "natures": ["static"],
+      "owners": [
+        {
+          "name": "Dolomiti Superski"
+        },
+        {
+          "name": "IDM"
+        },
+        {
+          "name": "LTS"
+        }
+      ],
+      "preview": {
+        "layers": ["points"],
+        "maxzoom": 16,
+        "minzoom": 2,
+        "tiles": "http://catalog.localhost:8800/tiles/layers/{z}/{x}/{y}.pbf?keys=activities.pois&operationmode=pointsandtracks&displaytracksonzoomlevel=0&enableclustering=true&jsonselector=gpstype,href,id,kind,source,title,title_de,title_it"
+      },
+      "standards": ["opendatahub-content"],
+      "tags": ["tourism", "leisure"]
+    },
+    {
+      "bbox": [-0.05481, 11.504400253295898, 46.736659, 51.53881],
+      "categories": ["tourism"],
+      "closed": true,
+      "detail": {
+        "de": {
+          "description": "Touristische Aktivitäten, Routen und Sehenswürdigkeiten in Südtirol, im Trentino und in Tirol, etwa Wander- und Radwege, Lifte und Pisten, Museen, Weinkellereien, Geschäfte, Haltestellen und Ladepunkte.",
+          "title": "Aktivitäten und Sehenswürdigkeiten"
+        },
+        "en": {
+          "description": "Tourist activities, routes and points of interest in South Tyrol, Trentino and Tyrol, such as hiking and cycling routes, lifts and slopes, museums, wineries, shops, public transport stops and charging points.",
+          "title": "Activities and points of interest"
+        },
+        "it": {
+          "description": "Attività turistiche, percorsi e punti di interesse in Alto Adige, Trentino e Tirolo, come sentieri, percorsi ciclabili, impianti e piste, musei, cantine, negozi, fermate del trasporto pubblico e punti di ricarica.",
+          "title": "Attività e punti di interesse"
+        }
+      },
+      "datasetCount": 1,
+      "hasLanguage": ["en", "it", "de"],
+      "id": "activities-and-pois",
+      "licenses": ["CC0-1.0"],
+      "lifecycle": "supported",
+      "modified": "2026-11-26T01:44:03Z",
+      "natures": ["static"],
+      "owners": [
+        {
+          "name": "Alperia (Neogy)"
+        },
+        {
+          "name": "Dolomiti Superski"
+        },
+        {
+          "name": "Driwe"
+        },
+        {
+          "name": "H2 Suedtirol Alto Adige"
+        },
+        {
+          "name": "IDM"
+        },
+        {
+          "name": "LTS"
+        },
+        {
+          "name": "Land Tirol"
+        },
+        {
+          "name": "NOI S.P.A."
+        },
+        {
+          "name": "Province of Bolzano"
+        },
+        {
+          "name": "Province of Trento"
+        },
+        {
+          "name": "Route220"
+        },
+        {
+          "name": "SIAG"
+        },
+        {
+          "name": "STA"
+        },
+        {
+          "name": "Stiftung Architektur Südtirol"
+        },
+        {
+          "name": "Suedtirol Wein"
+        },
+        {
+          "name": "Swiss Federal Office of Energy"
+        },
+        {
+          "name": "Various charging operators"
+        }
+      ],
+      "preview": {
+        "layers": ["points"],
+        "maxzoom": 16,
+        "minzoom": 1,
+        "tiles": "http://catalog.localhost:8800/tiles/layers/{z}/{x}/{y}.pbf?keys=activities-and-pois.pois&operationmode=pointsandtracks&displaytracksonzoomlevel=0&enableclustering=true&jsonselector=gpstype,href,id,kind,source,title,title_de,title_it"
+      },
+      "standards": ["opendatahub-content"],
+      "tags": ["tourism", "points-of-interest"]
+    },
+    {
+      "bbox": [10.844485, 45.73419942, 11.944027777777778, 47.003889],
+      "categories": ["environment"],
+      "closed": false,
+      "detail": {
+        "de": {
+          "description": "Luftgütemessstationen der Umweltagenturen Bozen und Trient und entlang der A22 mit Schadstoffkonzentrationen wie NO2, O3 und PM10.",
+          "title": "Luftqualität"
+        },
+        "en": {
+          "description": "Air quality measuring stations of the environmental agencies of Bolzano and Trento and along the A22 motorway, with pollutant concentrations such as NO2, O3 and PM10.",
+          "title": "Air quality"
+        },
+        "it": {
+          "description": "Stazioni di misura della qualità dell'aria delle agenzie per l'ambiente di Bolzano e Trento e lungo l'autostrada A22, con concentrazioni di inquinanti come NO2, O3 e PM10.",
+          "title": "Qualità dell'aria"
+        }
+      },
+      "datasetCount": 2,
+      "hasLanguage": ["en", "it", "de"],
+      "id": "air-quality",
+      "licenses": ["CC0-1.0"],
+      "lifecycle": "supported",
+      "modified": "2026-11-26T23:36:35Z",
+      "natures": ["realtime", "static"],
+      "owners": [
+        {
+          "name": "A22"
+        },
+        {
+          "name": "Municipality of Bolzano"
+        },
+        {
+          "name": "Province of Bolzano"
+        },
+        {
+          "name": "Province of Trento"
+        }
+      ],
+      "preview": {
+        "layers": ["stations"],
+        "maxzoom": 16,
+        "minzoom": 7,
+        "tiles": "http://catalog.localhost:8800/tiles/layers/{z}/{x}/{y}.pbf?keys=air-quality.inventory&operationmode=pointsandtracks&displaytracksonzoomlevel=0&enableclustering=true&jsonselector=active,href,id,kind,origin,title"
+      },
+      "standards": ["opendatahub-timeseries"],
+      "tags": ["environment", "air-quality"]
+    },
+    {
+      "bbox": [
+        10.595600128173828, 46.3473014831543, 11.948699951171875,
+        46.954200744628906
+      ],
+      "categories": ["tourism"],
+      "closed": false,
+      "detail": {
+        "de": {
+          "title": "Vereine"
+        },
+        "en": {
+          "description": "Clubs and associations. A curated subset of the activities and points of interest.",
+          "title": "Associations"
+        },
+        "it": {
+          "title": "Associazioni"
+        }
+      },
+      "datasetCount": 1,
+      "hasLanguage": ["en", "it", "de"],
+      "id": "associations",
+      "licenses": ["CC0-1.0"],
+      "lifecycle": "supported",
+      "modified": "2026-11-25T23:11:31Z",
+      "natures": ["static"],
+      "owners": [
+        {
+          "name": "LTS"
+        }
+      ],
+      "preview": {
+        "layers": ["points"],
+        "maxzoom": 16,
+        "minzoom": 7,
+        "tiles": "http://catalog.localhost:8800/tiles/layers/{z}/{x}/{y}.pbf?keys=associations.pois&operationmode=pointsandtracks&displaytracksonzoomlevel=0&enableclustering=true&jsonselector=gpstype,href,id,kind,source,title,title_de,title_it"
+      },
+      "standards": ["opendatahub-content"],
+      "tags": ["tourism", "public-services"]
+    }
+  ],
+  "pagenumber": 1,
+  "pagesize": 200,
+  "total": 37,
+  "totalPages": 1
+}

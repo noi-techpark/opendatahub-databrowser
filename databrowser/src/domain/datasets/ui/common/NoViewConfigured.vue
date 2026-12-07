@@ -25,9 +25,9 @@ SPDX-License-Identifier: AGPL-3.0-or-later
         {{ t('catalog.noView.generate') }}
       </ButtonCustom>
       <a
-        v-if="distributionId != null"
+        v-if="catalogDatasetId != null"
         class="underline"
-        :href="catalogDistributionUrl(distributionId)"
+        :href="catalogDatasetUrl(catalogDatasetId)"
       >
         {{ t('catalog.noView.openInCatalog') }}
       </a>
@@ -41,7 +41,7 @@ import { computed } from 'vue';
 import { useI18n } from 'vue-i18n';
 import ButtonCustom from '@/components/button/ButtonCustom.vue';
 import { Size } from '@/components/button/types';
-import { catalogDistributionUrl } from '@/domain/catalog/catalogApi';
+import { catalogDatasetUrl } from '@/domain/catalog/catalogApi';
 import { useCatalogContextStore } from '@/domain/catalog/catalogContextStore';
 import { acknowledgedGaps } from '../../config/registry/viewRegistry';
 import { useDatasetBaseInfoStore } from '../../config/store/datasetBaseInfoStore';
@@ -51,7 +51,7 @@ const props = defineProps<{ registryKey: string }>();
 
 const { t } = useI18n();
 
-const { distributionId } = storeToRefs(useCatalogContextStore());
+const { catalogDatasetId } = storeToRefs(useCatalogContextStore());
 const { viewSettingsKey } = storeToRefs(useDatasetBaseInfoStore());
 const viewSettings = useViewSettings(viewSettingsKey);
 

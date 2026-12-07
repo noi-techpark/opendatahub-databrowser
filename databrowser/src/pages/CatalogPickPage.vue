@@ -4,10 +4,10 @@ SPDX-FileCopyrightText: NOI Techpark <digital@noi.bz.it>
 SPDX-License-Identifier: AGPL-3.0-or-later
 -->
 
-<!-- The table before a distribution is chosen: the selector of the table
+<!-- The table before a dataset is chosen: the selector of the table
 header, open on the page, next to discovery's rail of facets. The facets
-narrow the datasets it lists, its search finds in them as in the header, and
-choosing a distribution opens its table. What is searched and chosen lives in
+narrow the collections it lists, its search finds in them as in the header, and
+choosing a dataset opens its table. What is searched and chosen lives in
 the address -->
 <template>
   <AppLayout fill>
@@ -47,10 +47,10 @@ the address -->
           @remove="removeChip"
           @clear="clearAll"
         />
-        <DatasetPicker
+        <CollectionPicker
           v-model:search="search"
           class="flex-1 pb-3"
-          :datasets="datasets"
+          :collections="collections"
         />
       </div>
     </FilterLayout>
@@ -65,7 +65,7 @@ import {
 } from 'opendatahub-vue-design';
 import { useI18n } from 'vue-i18n';
 import ChooseDataFilters from '@/domain/catalog/ui/ChooseDataFilters.vue';
-import DatasetPicker from '@/domain/catalog/ui/DatasetPicker.vue';
+import CollectionPicker from '@/domain/catalog/ui/CollectionPicker.vue';
 import { useChooseData } from '@/domain/catalog/useChooseData';
 import ViewSwitch from '@/domain/home/ui/ViewSwitch.vue';
 import AppLayout from '@/layouts/AppLayout.vue';
@@ -75,7 +75,7 @@ const { t } = useI18n();
 const {
   options,
   state,
-  datasets,
+  collections,
   search,
   toggle,
   chips,

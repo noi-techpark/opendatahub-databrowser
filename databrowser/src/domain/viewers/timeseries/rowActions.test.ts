@@ -17,15 +17,15 @@ import type { SeriesRow } from './series/seriesRows';
 
 const api = vi.hoisted(() => ({
   fetchStationLatest: vi.fn(),
-  loadSeriesDistribution: vi.fn(),
+  loadSeriesCatalogDataset: vi.fn(),
 }));
 
 vi.mock('../../timeseries/timeseriesApi', () => ({
   fetchStationLatest: api.fetchStationLatest,
 }));
 
-vi.mock('../../timeseries/seriesDistributions', () => ({
-  loadSeriesDistribution: api.loadSeriesDistribution,
+vi.mock('../../timeseries/seriesCatalogDatasets', () => ({
+  loadSeriesCatalogDataset: api.loadSeriesCatalogDataset,
 }));
 
 const sbb = {
@@ -36,7 +36,7 @@ const sbb = {
 const [occupied, free] = latest.data.filter((row) => row.scode === '113');
 
 beforeEach(() => {
-  api.loadSeriesDistribution.mockResolvedValue(sbb);
+  api.loadSeriesCatalogDataset.mockResolvedValue(sbb);
   api.fetchStationLatest.mockResolvedValue(
     [
       occupied,
@@ -58,14 +58,14 @@ const keysOf = (location: unknown) =>
 const station = { stype: 'ParkingStation', scode: '113' };
 
 describe('Show in charts of a station', () => {
-  it('reads the station within the scope of the distribution that holds it', async () => {
+  it('reads the station within the scope of the dataset that holds it', async () => {
     const location = await showStationInCharts.run(station, {});
-    expect(api.loadSeriesDistribution).toHaveBeenCalledWith(station);
+    expect(api.loadSeriesCatalogDataset).toHaveBeenCalledWith(station);
     expect(api.fetchStationLatest).toHaveBeenCalledWith(sbb.scope, '113');
     expect(location).toMatchObject({ name: ChartsPageName });
   });
 
-  it('sends the number and text series, named with that distribution', async () => {
+  it('sends the number and text series, named with that dataset', async () => {
     expect(keysOf(await showStationInCharts.run(station, {}))).toEqual([
       key('occupied'),
       key('free'),
@@ -73,8 +73,8 @@ describe('Show in charts of a station', () => {
     ]);
   });
 
-  it('sends nothing for a station no series distribution holds, or with only JSON values', async () => {
-    api.loadSeriesDistribution.mockResolvedValueOnce(undefined);
+  it('sends nothing for a station no series dataset holds, or with only JSON values', async () => {
+    api.loadSeriesCatalogDataset.mockResolvedValueOnce(undefined);
     expect(await stationChartSeries(station)).toEqual([]);
     api.fetchStationLatest.mockResolvedValue(
       [{ ...free, tname: 'forecast', mvalue: { predictions: [] } }].map(
@@ -101,7 +101,7 @@ describe('Show in charts of a series row', () => {
       ...patch,
     }) as SeriesRow;
 
-  it('names the series with the distribution that holds its station', async () => {
+  it('names the series with the dataset that holds its station', async () => {
     const holder = vi.fn(async () => sbb.id);
     expect(keysOf(await showSeriesInCharts(holder).run(row({}), {}))).toEqual([
       key('free'),
@@ -117,9 +117,9 @@ describe('Show in charts of a series row', () => {
     expect(keysOf(location)).toEqual([`${key('free')}~a`, `${key('free')}~b`]);
   });
 
-  it('fails when no distribution holds the station', async () => {
+  it('fails when no dataset holds the station', async () => {
     await expect(
       showSeriesInCharts(async () => undefined).run(row({}), {})
-    ).rejects.toThrow('No distribution');
+    ).rejects.toThrow('No dataset');
   });
 });

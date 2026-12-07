@@ -5,8 +5,8 @@
 import { reactiveComputed } from '@vueuse/core';
 import { MaybeRef, MaybeRefOrGetter, ToRefs, toRefs, toValue } from 'vue';
 import { RouteLocationNormalizedLoaded } from 'vue-router';
-import { DistributionTarget } from '../../catalog/distributionRoute';
-import { distributionIdQueryKey } from '../../catalog/routeKeys';
+import { CatalogDatasetTarget } from '../../catalog/catalogDatasetRoute';
+import { catalogDatasetIdQueryKey } from '../../catalog/routeKeys';
 import { CatalogPage, isCatalogRouteName } from '../../catalog/routeNames';
 import { RouteLocation } from '../config/types';
 import { DatasetPage } from '../../../routes';
@@ -18,13 +18,13 @@ import { computeRoutePath } from './routePath';
 import { computeRouteQuery } from './routeQuery';
 
 /**
- * A catalog route holds the distribution id and the API query state, and the
- * API path and fixed query come from the distribution. It is described as the
+ * A catalog route holds the dataset id and the API query state, and the
+ * API path and fixed query come from the dataset. It is described as the
  * table or detail route of the same view.
  */
 const computeCatalogRouteLocation = (
   route: RouteLocationNormalizedLoaded,
-  target: DistributionTarget | undefined
+  target: CatalogDatasetTarget | undefined
 ): RouteLocation => {
   const isRecord = route.name === CatalogPage.RECORD;
   return {
@@ -38,7 +38,7 @@ const computeCatalogRouteLocation = (
           : target.pathSegments,
     routeQuery: {
       ...route.query,
-      [distributionIdQueryKey]: String(route.params.distributionId),
+      [catalogDatasetIdQueryKey]: String(route.params.catalogDatasetId),
     },
     routeId: isRecord ? String(route.params.recordId) : undefined,
     routeFixedQuery: target?.query,
@@ -47,7 +47,7 @@ const computeCatalogRouteLocation = (
 
 export const computeRouteLocation = (
   route: RouteLocationNormalizedLoaded,
-  target?: DistributionTarget
+  target?: CatalogDatasetTarget
 ): RouteLocation =>
   isCatalogRouteName(route.name)
     ? computeCatalogRouteLocation(route, target)
@@ -63,7 +63,7 @@ export const computeRouteLocation = (
 
 export const useComputeRouteLocation = (
   route: MaybeRef<RouteLocationNormalizedLoaded>,
-  target?: MaybeRefOrGetter<DistributionTarget | undefined>
+  target?: MaybeRefOrGetter<CatalogDatasetTarget | undefined>
 ): ToRefs<RouteLocation> => {
   const result = reactiveComputed(() =>
     computeRouteLocation(toValue(route), toValue(target))

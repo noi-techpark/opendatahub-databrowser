@@ -75,7 +75,7 @@ describe.each([
     state.viewer = viewerOf(standard, nature);
   });
 
-  it('is the viewer of the distribution', () => {
+  it('is the viewer of the dataset', () => {
     expect(state.viewer?.id).toBe(id);
   });
 

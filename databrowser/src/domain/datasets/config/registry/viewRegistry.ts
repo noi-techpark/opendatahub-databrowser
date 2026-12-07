@@ -7,7 +7,7 @@ import { tourismConfigs } from '../../../../config/tourism';
 import { ViewRegistry } from './types';
 
 /**
- * Binds catalog distributions to the authored view configurations. It is
+ * Binds catalog datasets to the authored view configurations. It is
  * maintained by hand: picking a view is explicit, deterministic and covered by
  * viewRegistry.coverage.test.ts.
  *
@@ -16,7 +16,7 @@ import { ViewRegistry } from './types';
  * after the version.
  */
 export const viewRegistry: ViewRegistry = {
-  distributions: {},
+  catalogDatasets: {},
 
   keys: {
     'opendatahub-content/v1/Accommodation': tourismConfigs.accommodation,
@@ -70,11 +70,11 @@ export const viewRegistry: ViewRegistry = {
 };
 
 /**
- * Distributions of a claimed standard that have no view yet. Each entry is the
+ * Datasets of a claimed standard that have no view yet. Each entry is the
  * key that resolves to "no view configured", with the reason it is accepted.
  * The coverage test fails for an entry that is not a gap any more.
  */
 export const acknowledgedGaps: Record<string, string> = {
   'opendatahub-content/v1/AccommodationFeatures/static':
-    'Deprecated distribution without an authored view yet, the generated view can be picked explicitly',
+    'Deprecated dataset without an authored view yet, the generated view can be picked explicitly',
 };

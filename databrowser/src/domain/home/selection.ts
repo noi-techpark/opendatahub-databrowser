@@ -8,7 +8,7 @@ import type { Entry } from './search';
 // record's id in its source, the id of its record page; `kind` is what the
 // source calls it, the station type of a timeseries station
 export interface HomeSelection {
-  distributionId: string;
+  catalogDatasetId: string;
   featureId: string;
   title: string;
   kind?: string;
@@ -16,7 +16,7 @@ export interface HomeSelection {
 }
 
 export const entrySelection = (entry: Entry): HomeSelection => ({
-  distributionId: entry.distributionId,
+  catalogDatasetId: entry.datasetId,
   featureId: entry.id,
   title: entry.title || entry.code || entry.id,
   kind: entry.kind,

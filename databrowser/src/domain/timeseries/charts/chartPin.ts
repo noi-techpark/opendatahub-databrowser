@@ -23,17 +23,17 @@ export interface ChartPinned {
 
 /**
  * A series of the page as the console addresses it. A leaf of a JSON series
- * has no address there, and a series no distribution of the catalog holds has
+ * has no address there, and a series no dataset of the catalog holds has
  * none to name; both stay out of the pin.
  */
 export const pinSeries = (
   info: SeriesInfo,
-  distribution: string | undefined
+  catalogDataset: string | undefined
 ): ChartPinSeries | undefined =>
-  distribution == null || info.ref.leaf != null
+  catalogDataset == null || info.ref.leaf != null
     ? undefined
     : {
-        distribution,
+        dataset: catalogDataset,
         stationType: info.ref.stype,
         station: info.ref.scode,
         dataType: info.ref.tname,

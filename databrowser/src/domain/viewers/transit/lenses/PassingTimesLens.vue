@@ -59,7 +59,11 @@ import TransitFailure from '../TransitFailure.vue';
 import { useTransitLocations } from '../useTransitContext';
 import { lensColumn } from './lensColumns';
 
-const props = defineProps<{ distribution: string; type: string; id: string }>();
+const props = defineProps<{
+  catalogDataset: string;
+  type: string;
+  id: string;
+}>();
 
 const { t } = useI18n();
 const text = (key: string, named?: Record<string, string | number>) =>
@@ -68,18 +72,23 @@ const text = (key: string, named?: Record<string, string | number>) =>
 const lens = useQuery({
   queryKey: computed(() => [
     'querify',
-    props.distribution,
+    props.catalogDataset,
     'passing-times',
     props.type,
     props.id,
   ]),
   queryFn: () =>
-    querifyApi.lens(props.distribution, props.type, props.id, 'passing-times'),
+    querifyApi.lens(
+      props.catalogDataset,
+      props.type,
+      props.id,
+      'passing-times'
+    ),
   retry: false,
 });
 
 const { recordLocation } = useTransitLocations(
-  computed(() => props.distribution)
+  computed(() => props.catalogDataset)
 );
 
 // A time with the days after the journey's day it falls on

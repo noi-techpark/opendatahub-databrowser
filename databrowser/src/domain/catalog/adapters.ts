@@ -9,7 +9,7 @@ export type Bbox = [number, number, number, number];
 
 /**
  * An adapter holds everything the databrowser does differently per API
- * family. A distribution reaches it through the family of its viewer
+ * family. A dataset reaches it through the family of its viewer
  * (`resolveViewer`), a legacy path route through its domain; never through
  * the shape of a URL.
  *
@@ -17,13 +17,13 @@ export type Bbox = [number, number, number, number];
  * adapter names the internal domain of its API family and how it filters by
  * area.
  */
-export interface DistributionAdapter {
+export interface CatalogDatasetAdapter {
   id: 'content' | 'timeseries';
   standard: string;
   domain: DomainWithOpenApiDocument;
   /**
    * Parameters that hold a filter expression of the API's own language. A user
-   * filter in one of them is combined with the fixed query of a distribution
+   * filter in one of them is combined with the fixed query of a dataset
    * (`and(fixed,user)`), every other parameter keeps the fixed value.
    */
   combinableParameters: readonly string[];
@@ -35,7 +35,7 @@ export interface DistributionAdapter {
   csvExport: boolean;
   // Whether requests carry the bearer of a signed-in person
   auth: boolean;
-  // Whether the API reads one record at the distribution's path plus its id
+  // Whether the API reads one record at the dataset's path plus its id
   recordPath: boolean;
   /**
    * Add the area filter of a bounding box to the API query of a table
@@ -64,7 +64,7 @@ export const bboxToPolygon = ([west, south, east, north]: Bbox): string =>
 export const bboxToWhere = (bbox: Bbox): string =>
   `scoordinate.bbi.(${bbox.join(',')})`;
 
-export const adapters: readonly DistributionAdapter[] = [
+export const adapters: readonly CatalogDatasetAdapter[] = [
   {
     id: 'content',
     standard: 'opendatahub-content',
@@ -99,18 +99,18 @@ export const adapters: readonly DistributionAdapter[] = [
 ];
 
 export const adapterForFamily = (
-  family: DistributionAdapter['id']
-): DistributionAdapter => adapters.find(({ id }) => id === family)!;
+  family: CatalogDatasetAdapter['id']
+): CatalogDatasetAdapter => adapters.find(({ id }) => id === family)!;
 
 export const adapterForDomain = (
   domain: string | undefined
-): DistributionAdapter | undefined =>
+): CatalogDatasetAdapter | undefined =>
   adapters.find((adapter) => adapter.domain === domain);
 
 /** The family of an API named by its family (`content`) or its domain (`tourism`). */
 export const adapterForApi = (
   api: string | undefined
-): DistributionAdapter | undefined =>
+): CatalogDatasetAdapter | undefined =>
   adapters.find(({ id }) => id === api) ?? adapterForDomain(api);
 
 /**

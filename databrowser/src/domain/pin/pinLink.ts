@@ -25,9 +25,9 @@ export type ChartPinRange =
   // ISO 8601
   | { from: string; to: string };
 
-// A series of the charts page, by the catalog distribution that serves it
+// A series of the charts page, by the catalog dataset that serves it
 export interface ChartPinSeries {
-  distribution: string;
+  dataset: string;
   stationType: string;
   // scode
   station: string;

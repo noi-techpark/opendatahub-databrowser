@@ -4,7 +4,7 @@ SPDX-FileCopyrightText: NOI Techpark <digital@noi.bz.it>
 SPDX-License-Identifier: AGPL-3.0-or-later
 -->
 
-<!-- The Feed view of a live distribution: what was asked, what came back and
+<!-- The Feed view of a live dataset: what was asked, what came back and
 the decoded answer, as the series page's JSON tab shows its request and
 response -->
 <template>

@@ -5,17 +5,17 @@
 import { DatasetConfig } from '../types';
 
 export interface ViewRegistry {
-  // Level 1: exact distribution id
-  distributions: Record<string, DatasetConfig>;
+  // Level 1: exact dataset id
+  catalogDatasets: Record<string, DatasetConfig>;
   // Level 2: name/version/entity[/nature]
   keys: Record<string, DatasetConfig>;
   // Level 3: name/version/*/nature, authored explicitly
   wildcards: Record<string, DatasetConfig>;
 }
 
-export type ViewMatchLevel = 'distribution' | 'exact' | 'wildcard';
+export type ViewMatchLevel = 'dataset' | 'exact' | 'wildcard';
 
-export interface ViewDistribution {
+export interface ViewCatalogDataset {
   id: string;
   standard: { name: string; version?: string; entity?: string };
   nature: string;

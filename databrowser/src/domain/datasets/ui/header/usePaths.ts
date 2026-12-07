@@ -8,7 +8,7 @@ import { RouteLocationNamedRaw, useRouter } from 'vue-router';
 import { DatasetPage } from '../../../../routes';
 import { computeAccessLocation } from '../../../catalog/accessLocation';
 import { useCatalogContextStore } from '../../../catalog/catalogContextStore';
-import { distributionIdQueryKey } from '../../../catalog/routeKeys';
+import { catalogDatasetIdQueryKey } from '../../../catalog/routeKeys';
 import { useDatasetBaseInfoStore } from '../../config/store/datasetBaseInfoStore';
 import { useDatasetQueryStore } from '../../location/store/datasetQueryStore';
 
@@ -67,7 +67,7 @@ export const usePathsForCurrentRoute = () => {
 };
 
 const initPathBuilder = () => {
-  const { distribution } = storeToRefs(useCatalogContextStore());
+  const { catalogDataset } = storeToRefs(useCatalogContextStore());
   const { datasetDomain, datasetPath } = storeToRefs(useDatasetBaseInfoStore());
   const currentLanguage = useDatasetQueryStore().handle('language');
   const router = useRouter();
@@ -83,12 +83,12 @@ const initPathBuilder = () => {
       pathSegments: datasetPath.value ?? [],
     },
     query: {
-      ...(distribution.value == null
+      ...(catalogDataset.value == null
         ? {}
-        : computeAccessLocation(distribution.value.accessURL).query),
-      ...(distribution.value == null
+        : computeAccessLocation(catalogDataset.value.accessURL).query),
+      ...(catalogDataset.value == null
         ? {}
-        : { [distributionIdQueryKey]: distribution.value.id }),
+        : { [catalogDatasetIdQueryKey]: catalogDataset.value.id }),
       language: currentLanguage.value,
     },
     hash: preserveHash ? router.currentRoute.value.hash : undefined,

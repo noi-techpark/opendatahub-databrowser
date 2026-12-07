@@ -12,10 +12,10 @@ export interface AccessLocation {
 const trimSlashes = (value: string) => value.replace(/^\/+|\/+$/g, '');
 
 /**
- * Split the `accessURL` of a distribution into the API path, relative to the
- * data service endpoint, and the fixed query of the distribution.
+ * Split the `accessURL` of a dataset into the API path, relative to the
+ * data service endpoint, and the fixed query of the dataset.
  *
- * The fixed query is what selects the distribution's records, for example
+ * The fixed query is what selects the dataset's records, for example
  * `tagfilter=museums`. It is applied to every request.
  */
 export const computeAccessLocation = (

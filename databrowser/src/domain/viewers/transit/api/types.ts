@@ -68,7 +68,7 @@ export interface TypeDescriptor {
 }
 
 export interface GraphVersion {
-  distribution: string;
+  dataset: string;
   standard: Standard;
   version: string;
   loadedAt: string;

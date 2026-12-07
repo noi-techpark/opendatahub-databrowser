@@ -4,7 +4,7 @@
 
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { querifyUrl } from '@/config/utils';
-import { catalogDistributionUrl } from '@/domain/catalog/catalogApi';
+import { catalogDatasetUrl } from '@/domain/catalog/catalogApi';
 import { router } from '@/routes';
 import {
   closePage,
@@ -16,7 +16,7 @@ import {
 } from '../../../pages/__fixtures__/catalogPages';
 import {
   http,
-  type RecordedDistribution,
+  type RecordedCatalogDataset,
 } from '../../../pages/__fixtures__/recordedHttp';
 import InputSearch from '@/components/input/InputSearch.vue';
 import { recorded, transit } from './__fixtures__/querifyHttp';
@@ -50,10 +50,10 @@ vi.mock('swagger-client', () => ({
 
 vi.setConfig({ testTimeout: 20000 });
 
-const distribution = (id: string, name: string): RecordedDistribution =>
+const catalogDataset = (id: string, name: string): RecordedCatalogDataset =>
   ({
     id,
-    datasetId: 'sta-public-transport',
+    collectionId: 'sta-public-transport',
     detail: { en: { title: id } },
     hasLanguage: ['en'],
     standard: { name, version: '1.0' },
@@ -62,11 +62,11 @@ const distribution = (id: string, name: string): RecordedDistribution =>
     lifecycle: 'supported',
     accessURL: `https://example.org/${id}.zip`,
     providers: [],
-  }) as RecordedDistribution;
+  }) as RecordedCatalogDataset;
 
 const gtfs = 'sta-public-transport.gtfs-static';
 const netex = 'sta-public-transport.netex';
-const page = `/catalog/distributions/${gtfs}`;
+const page = `/catalog/datasets/${gtfs}`;
 
 const answer = (path: string, fixture: string) =>
   (transit.answers[`/${gtfs}${path}`] = recorded(fixture));
@@ -98,12 +98,12 @@ const lists = () => transit.served.filter((url) => !url.includes('/search'));
 beforeEach(() => {
   http.reset();
   transit.reset();
-  http.distributions = [
-    ...http.distributions,
-    distribution(gtfs, 'gtfs'),
-    distribution(netex, 'netex'),
+  http.catalogDatasets = [
+    ...http.catalogDatasets,
+    catalogDataset(gtfs, 'gtfs'),
+    catalogDataset(netex, 'netex'),
   ];
-  http.answers['/v1/datasets/sta-public-transport'] = {
+  http.answers['/v1/collections/sta-public-transport'] = {
     id: 'sta-public-transport',
     detail: { en: { title: 'STA public transport' } },
     hasLanguage: ['en'],
@@ -503,15 +503,15 @@ describe('a reference with several target types', () => {
 });
 
 describe('the states of the graph', () => {
-  it('says a distribution has no graph yet', async () => {
+  it('says a dataset has no graph yet', async () => {
     transit.failures[`/${gtfs}`] = 404;
     const w = await openPage(page);
     await settle(() => w.find('[data-test="transit-no-graph"]').exists());
     expect(w.find('[data-test="transit-no-graph"] h2').text()).toBe(
-      'This distribution has no graph yet'
+      'This dataset has no graph yet'
     );
     expect(w.find('[data-test="transit-no-graph"] a').attributes('href')).toBe(
-      catalogDistributionUrl(gtfs)
+      catalogDatasetUrl(gtfs)
     );
   });
 
@@ -649,7 +649,7 @@ describe('an entity', () => {
 });
 
 describe('a NeTEx archive', () => {
-  const netexPage = `/catalog/distributions/${netex}`;
+  const netexPage = `/catalog/datasets/${netex}`;
   const recordOf = (type: string, id: string, hash = '') =>
     `${netexPage}/records/${encodeURIComponent(`${type}:${id}`)}${hash}`;
 

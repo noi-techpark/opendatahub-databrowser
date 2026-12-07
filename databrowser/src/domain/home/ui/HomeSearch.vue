@@ -63,7 +63,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
       :url-state="urlState"
       :url-resolution="urlResolution"
       :entries-state="entriesState"
-      :datasets-failed="datasetsFailed"
+      :collections-failed="collectionsFailed"
       :too-long="tooLong"
       @choose="choose"
       @retry-entries="retry"
@@ -94,10 +94,10 @@ const props = withDefaults(defineProps<{ modelValue?: string }>(), {
 const emit = defineEmits<{
   'update:modelValue': [query: string];
   'select-entry': [entry: Entry];
-  'open-dataset': [datasetId: string];
-  'open-distribution': [distributionId: string];
+  'open-collection': [collectionId: string];
+  'open-catalog-dataset': [catalogDatasetId: string];
   'open-location': [location: RouteLocationRaw];
-  'show-live': [distributionId: string];
+  'show-live': [catalogDatasetId: string];
 }>();
 
 const inputId = useId();
@@ -121,7 +121,7 @@ const {
   groups,
   urlResolution,
   entriesState,
-  datasetsFailed,
+  collectionsFailed,
   urlState,
   loading,
   tooLong,
@@ -162,11 +162,12 @@ const choose = (option: SearchOption) => {
   close();
   const { action } = option;
   if (action.kind === 'entry') emit('select-entry', action.entry);
-  else if (action.kind === 'dataset') emit('open-dataset', action.datasetId);
-  else if (action.kind === 'distribution')
-    emit('open-distribution', action.distributionId);
+  else if (action.kind === 'collection')
+    emit('open-collection', action.collectionId);
+  else if (action.kind === 'catalogDataset')
+    emit('open-catalog-dataset', action.catalogDatasetId);
   else if (action.kind === 'location') emit('open-location', action.location);
-  else emit('show-live', action.distributionId);
+  else emit('show-live', action.catalogDatasetId);
 };
 
 const onInput = (event: Event) => {

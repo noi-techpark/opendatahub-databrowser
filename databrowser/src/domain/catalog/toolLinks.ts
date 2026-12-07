@@ -2,28 +2,28 @@
 //
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
-import { CatalogTool, DistributionSummary } from './types';
+import { CatalogTool, CatalogDatasetSummary } from './types';
 
-// An empty or absent list applies to any value; a distribution without an
+// An empty or absent list applies to any value; a dataset without an
 // entity fails a non-empty `entities` list
 const applies = (list: readonly string[] | undefined, value?: string) =>
   list == null || list.length === 0 || (value != null && list.includes(value));
 
 /**
- * Tools that can open a distribution, matched on its standard, nature and
+ * Tools that can open a dataset, matched on its standard, nature and
  * entity as in the catalog contract (`ToolAppliesTo`).
  */
-export const toolsForDistribution = (
+export const toolsForCatalogDataset = (
   tools: CatalogTool[],
-  distribution: Pick<DistributionSummary, 'standard' | 'nature'>,
+  catalogDataset: Pick<CatalogDatasetSummary, 'standard' | 'nature'>,
   excludeToolId?: string
 ): CatalogTool[] =>
   tools.filter(
     ({ id, appliesTo }) =>
       id !== excludeToolId &&
-      applies(appliesTo.standards, distribution.standard.name) &&
-      applies(appliesTo.natures, distribution.nature) &&
-      applies(appliesTo.entities, distribution.standard.entity)
+      applies(appliesTo.standards, catalogDataset.standard.name) &&
+      applies(appliesTo.natures, catalogDataset.nature) &&
+      applies(appliesTo.entities, catalogDataset.standard.entity)
   );
 
 /**
@@ -33,16 +33,19 @@ export const toolsForDistribution = (
  */
 export const fillToolUrl = (
   template: string,
-  distribution: Pick<DistributionSummary, 'id' | 'datasetId' | 'accessURL'>,
+  catalogDataset: Pick<
+    CatalogDatasetSummary,
+    'id' | 'collectionId' | 'accessURL'
+  >,
   recordId?: string
 ): string => {
-  const access = new URL(distribution.accessURL);
+  const access = new URL(catalogDataset.accessURL);
   const accessPath = `${access.pathname.replace(/^\//, '')}${access.search}`;
 
   const values: Record<string, string> = {
-    distributionId: encodeURIComponent(distribution.id),
-    datasetId: encodeURIComponent(distribution.datasetId),
-    accessURL: encodeURIComponent(distribution.accessURL),
+    datasetId: encodeURIComponent(catalogDataset.id),
+    collectionId: encodeURIComponent(catalogDataset.collectionId),
+    accessURL: encodeURIComponent(catalogDataset.accessURL),
     accessPath,
     recordId: recordId == null ? '' : encodeURIComponent(recordId),
   };

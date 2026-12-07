@@ -55,18 +55,18 @@ export const holdsJson = (rows: readonly SeriesSummary[]): boolean =>
 // A shorter text would match most of the 125,000 stations
 export const MIN_SEARCH_LENGTH = 2;
 
-/** The chosen distributions that the station type filter leaves. */
+/** The chosen datasets that the station type filter leaves. */
 export const chosenSources = (
   filters: BrowseFilters,
   sources: readonly SeriesSource[]
 ): SeriesSource[] =>
   sources.filter(
     (s) =>
-      filters.distributions.includes(s.id) &&
+      filters.catalogDatasets.includes(s.id) &&
       (filters.stype == null || s.stype === filters.stype)
   );
 
-// A distribution's own records: its station type, cut by its fixed where
+// A dataset's own records: its station type, cut by its fixed where
 const sourceClause = (source: SeriesSource) =>
   andWhere(equals('stype', source.stype), source.where) as string;
 
@@ -76,7 +76,7 @@ interface Scope {
 }
 
 // The station type goes into the path, where the API reads it cheapest; the
-// distributions and the inactive stations are conditions
+// datasets and the inactive stations are conditions
 const scopeOf = (
   filters: BrowseFilters,
   sources: readonly SeriesSource[]
@@ -100,7 +100,7 @@ export const searchText = (text: string | undefined): string | undefined => {
 
 /**
  * The stations matching a text by name or code, within the filters. Without
- * a text of two characters or a station type or distribution to list, there
+ * a text of two characters or a station type or dataset to list, there
  * is nothing to ask.
  */
 export const stationSearchQuery = (

@@ -6,7 +6,7 @@ import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { computeAccessLocation } from '../../../catalog/accessLocation';
-import type { DistributionSummary } from '../../../catalog/types';
+import type { CatalogDatasetSummary } from '../../../catalog/types';
 import { defaultMobilityTableQueryParameters } from '../../../datasets/ui/tableView/defaultValues';
 import { computeApiFullUrl } from '../../../datasets/location/apiLocation';
 import { latestUrl } from '../../../timeseries/timeseriesApi';
@@ -23,7 +23,7 @@ interface LegacyUrl {
   url: string;
   expect: {
     to: string;
-    distributionId?: string;
+    catalogDatasetId?: string;
     query?: Record<string, string>;
   };
 }
@@ -35,7 +35,7 @@ const corpus = JSON.parse(
   )
 ) as LegacyUrl[];
 
-const distributions = (
+const catalogDatasets = (
   JSON.parse(
     readFileSync(
       resolve(
@@ -44,14 +44,15 @@ const distributions = (
       ),
       'utf8'
     )
-  ) as { items: DistributionSummary[] }
+  ) as { items: CatalogDatasetSummary[] }
 ).items;
 
-// The redirect drops the fixed query of the distribution from the address,
-// and the series list reads it back from the distribution
+// The redirect drops the fixed query of the dataset from the address,
+// and the series list reads it back from the dataset
 const fixedQueryOf = (row: LegacyUrl): Record<string, string> =>
   computeAccessLocation(
-    distributions.find(({ id }) => id === row.expect.distributionId)!.accessURL
+    catalogDatasets.find(({ id }) => id === row.expect.catalogDatasetId)!
+      .accessURL
   ).query as Record<string, string>;
 
 const latestTables = corpus.filter(
@@ -108,7 +109,7 @@ describe('the series list of a legacy .latest URL', () => {
     }
   );
 
-  it('narrows the fixed query of the distribution by the filters of the list and the legacy where', () => {
+  it('narrows the fixed query of the dataset by the filters of the list and the legacy where', () => {
     const state = decodeSeriesList({
       where: 'sactive.eq.true',
       type: 'occupied',

@@ -9,14 +9,14 @@ import { useRoute } from 'vue-router';
 import { discoveryUrl, howToUrl } from '@/config/utils';
 
 /**
- * The header navigation. Datasets leads to discovery, as in the header of
+ * The header navigation. Collections leads to discovery, as in the header of
  * every Open Data Hub app; the other entries are the databrowser's own.
  */
 export function useSiteNav() {
   const { t } = useI18n();
   const route = useRoute();
   return computed<NavItem[]>(() => [
-    { label: t('header.nav.datasets'), href: discoveryUrl },
+    { label: t('header.nav.collections'), href: discoveryUrl },
     {
       label: t('header.nav.about'),
       to: '/about',

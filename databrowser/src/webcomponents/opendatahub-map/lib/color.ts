@@ -4,7 +4,7 @@
 
 // Same function as the databrowser's map: the hue is the string hash modulo 360, which JavaScript
 // keeps negative for some ids, and CSS wraps.
-export function datasetColor(id: string, saturation = 100, lightness = 75) {
+export function collectionColor(id: string, saturation = 100, lightness = 75) {
   let hash = 0;
   for (let index = 0; index < id.length; index++) {
     hash = id.charCodeAt(index) + ((hash << 5) - hash);
@@ -13,7 +13,7 @@ export function datasetColor(id: string, saturation = 100, lightness = 75) {
   return `hsl(${hash % 360}, ${saturation}%, ${lightness}%)`;
 }
 
-export function datasetLetter(title: string) {
+export function collectionLetter(title: string) {
   return Array.from(title.trim())[0]?.toUpperCase() ?? '?';
 }
 

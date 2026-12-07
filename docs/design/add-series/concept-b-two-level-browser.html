@@ -220,7 +220,7 @@ input.cb:indeterminate{background-color:var(--green);border-color:var(--green);b
 <header>
   <h1>Add series, concept B: choose an entry point, then drill in</h1>
   <p class="kicker">Open Data Hub databrowser, redesign of the timeseries chart picker. Mockup with fake South Tyrol data; every control on this page works.</p>
-  <p><strong>The idea.</strong> A light two-level browser, not a wizard. Two equal tabs at the top, <em>By station</em> and <em>By timeseries</em>, are both always available and none is a gate. Level 1 is a searchable list of the entry objects (stations, or timeseries such as air-temperature), each with a one-line size summary, so you know what is behind it before you open it. Optional filters hide in a compact disclosure: station type, an optional searchable multi-select of catalog distributions (grouped by station type, with counts), fresh only (last value within 24 h), and show not active (inactive stations are hidden by default). The distribution is never a first step: it is a filter and a label on every station and series, in the catalog's vocabulary ("Air quality stations by A22, timeseries"). Clicking an item drills into level 2 inside the same drawer: a station shows its series, a timeseries shows its stations grouped by station type. A timeseries whose values are JSON lists each station's series whole, with a <em>Choose parts</em> action: the parts (leaves) are chosen per station, in By station. The selection lives in a tray that survives every drill-in, back-step and tab switch, so one chart can be assembled from several places.</p>
+  <p><strong>The idea.</strong> A light two-level browser, not a wizard. Two equal tabs at the top, <em>By station</em> and <em>By timeseries</em>, are both always available and none is a gate. Level 1 is a searchable list of the entry objects (stations, or timeseries such as air-temperature), each with a one-line size summary, so you know what is behind it before you open it. Optional filters hide in a compact disclosure: station type, an optional searchable multi-select of catalog datasets (grouped by station type, with counts), fresh only (last value within 24 h), and show not active (inactive stations are hidden by default). The dataset is never a first step: it is a filter and a label on every station and series, in the catalog's vocabulary ("Air quality stations by A22, timeseries"). Clicking an item drills into level 2 inside the same drawer: a station shows its series, a timeseries shows its stations grouped by station type. A timeseries whose values are JSON lists each station's series whole, with a <em>Choose parts</em> action: the parts (leaves) are chosen per station, in By station. The selection lives in a tray that survives every drill-in, back-step and tab switch, so one chart can be assembled from several places.</p>
   <div class="cols">
     <div>
       <h3>User flows it was designed for</h3>
@@ -228,7 +228,7 @@ input.cb:indeterminate{background-color:var(--green);border-color:var(--green);b
         <li><strong>All series of one station.</strong> By station, type "BZ4" or "amba", click the station, "Select all fresh", Add.</li>
         <li><strong>One timeseries across many stations.</strong> By timeseries, click air-temperature, tick the MeteoStation group header (tri-state), Add.</li>
         <li><strong>Compare across both.</strong> Tick NO2 at three stations in the timeseries view, go back, open a station, tick its air-temperature, then Add once; the tray shows the series split per unit and the chart each lands in.</li>
-        <li><strong>Narrow, or widen.</strong> Type "temp" in By station: too many, so the list offers station type and distribution buttons and a hand-off to By timeseries with the text carried over. Looking for a decommissioned station? Turn on Show not active; each such station and its series carry a "not active" marker, apart from "stale".</li>
+        <li><strong>Narrow, or widen.</strong> Type "temp" in By station: too many, so the list offers station type and dataset buttons and a hand-off to By timeseries with the text carried over. Looking for a decommissioned station? Turn on Show not active; each such station and its series carry a "not active" marker, apart from "stale".</li>
       </ul>
     </div>
     <div>
@@ -236,10 +236,10 @@ input.cb:indeterminate{background-color:var(--green);border-color:var(--green);b
       <ul>
         <li><strong>Pro:</strong> every screen has one job and a short list; the drawer width is never fought over by two panes, and as one column it works as a bottom sheet unchanged.</li>
         <li><strong>Pro:</strong> counts before opening ("12 series", "64 stations") give the borders the matrix needs without a flat list of pairs.</li>
-        <li><strong>Pro:</strong> the distribution is an optional filter and a label, never a step; it is resolved from (station type, <code>sorigin</code>), so two providers of one station type stay apart without asking the user to know the catalog.</li>
+        <li><strong>Pro:</strong> the dataset is an optional filter and a label, never a step; it is resolved from (station type, <code>sorigin</code>), so two providers of one station type stay apart without asking the user to know the catalog.</li>
         <li><strong>Con:</strong> one click deeper than a flat grouped search: you cannot tick a series from level 1.</li>
         <li><strong>Con:</strong> cross-station, cross-type picks need back-and-forth, softened by the tray and the persistent selection.</li>
-        <li><strong>Con:</strong> level 1 counts, and the counts beside each distribution option, need data the timeseries API does not aggregate today (see the data note at the end). Inactive stations stay hidden until asked for, so the no-result state offers them.</li>
+        <li><strong>Con:</strong> level 1 counts, and the counts beside each dataset option, need data the timeseries API does not aggregate today (see the data note at the end). Inactive stations stay hidden until asked for, so the no-result state offers them.</li>
       </ul>
     </div>
   </div>
@@ -259,7 +259,7 @@ input.cb:indeterminate{background-color:var(--green);border-color:var(--green);b
     <button class="chip-btn" type="button" data-jump="ts">Timeseries, level 2</button>
     <button class="chip-btn" type="button" data-jump="toomany">Too many</button>
     <button class="chip-btn" type="button" data-jump="noresult">No result</button>
-    <button class="chip-btn" type="button" data-jump="dist">Distribution filter</button>
+    <button class="chip-btn" type="button" data-jump="dist">Dataset filter</button>
     <button class="chip-btn" type="button" data-jump="inactive">Not active shown</button>
     <button class="chip-btn" type="button" data-jump="tray">Tray with review</button>
   </div>
@@ -293,19 +293,19 @@ input.cb:indeterminate{background-color:var(--green);border-color:var(--green);b
     <thead><tr><th>Element</th><th>Source</th><th>Status</th></tr></thead>
     <tbody>
       <tr><td>Level 1 stations: name, code, type</td><td><code>GET /v2/flat/*?select=stype,scode,sname,sorigin,sactive&amp;where=or(sname.ire."q",scode.ire."q")&amp;limit=50</code>, 0.3 to 1 s, under 50 KB. Code prefix search with <code>^</code>, percent-encoded.</td><td><span class="tag ok">API today</span></td></tr>
-      <tr><td>Distribution of a station or series (the provider name on items and rows, the full title on hover and in the station summary)</td><td>Resolved client side from (<code>stype</code>, <code>sorigin</code>) through the catalog's timeseries distributions (<code>GET /v1/distributions?standard=opendatahub-timeseries&amp;pagesize=100</code>, loaded once, about 114 KB; data.md §3 and §4). Each distribution gives <code>standard.entity</code>, its title, its provider names and the fixed <code>where=sorigin...</code> of its <code>accessURL</code>. The catalog stores no station and no <code>sorigin</code> per station; the join is in the browser.</td><td><span class="tag cl">client</span></td></tr>
+      <tr><td>Dataset of a station or series (the provider name on items and rows, the full title on hover and in the station summary)</td><td>Resolved client side from (<code>stype</code>, <code>sorigin</code>) through the catalog's timeseries datasets (<code>GET /v1/datasets?standard=opendatahub-timeseries&amp;pagesize=100</code>, loaded once, about 114 KB; data.md §3 and §4). Each dataset gives <code>standard.entity</code>, its title, its provider names and the fixed <code>where=sorigin...</code> of its <code>accessURL</code>. The catalog stores no station and no <code>sorigin</code> per station; the join is in the browser.</td><td><span class="tag cl">client</span></td></tr>
       <tr><td>Show not active: hide or show inactive stations, and the "not active" marker</td><td><code>sactive</code> is a station property and comes from the station rows the timeseries API returns, in both calls (it is in the <code>select</code> of level 1 and level 2). Off (default) adds <code>sactive.eq.true</code> to the <code>where</code>; on drops it. It says nothing about freshness: an active station can be stale and an inactive one can have recent data, so the two markers are independent.</td><td><span class="tag ok">API today</span></td></tr>
       <tr><td>Level 1 stations: "12 series · last data 3 min ago"</td><td>Not in the station call. For the visible page, one <code>/latest?select=scode,tname,mvalidtime&amp;where=scode.in.(...)</code> per station type involved (about 0.2 s, about 10 KB per station), reduced to count and maximum on the client.</td><td><span class="tag cl">client, extra calls</span> <span class="tag new">a per-station summary would be cleaner</span></td></tr>
       <tr><td>Station search that also matches timeseries names (the "temp" demo)</td><td>The API cannot join stations to timeseries. With the 75 KB pair list it can only narrow to station types that carry the type, not to stations that do. The real build should match name and code only and send data type text to the other tab, which is what the too-many state's hand-off does.</td><td><span class="tag new">not honest today</span></td></tr>
       <tr><td>Level 1 timeseries: name, unit, description</td><td>Once per session <code>GET /v2/flat/*/*?select=stype,tname,tdescription,tunit,ttype&amp;limit=-1</code> (598 pairs, 75 KB, 0.7 s), grouped by <code>tname</code>, searched client side.</td><td><span class="tag ok">API today</span></td></tr>
       <tr><td>Level 1 timeseries: "5 station types"</td><td>Distinct <code>stype</code> per <code>tname</code> in the same pair list.</td><td><span class="tag cl">client</span></td></tr>
       <tr><td>Level 1 timeseries: "64 stations · 58 fresh"</td><td>Needs a count of stations and fresh series per timeseries. Today only by opening the type (<code>/v2/flat/*/{tname}/latest</code>: 0.24 s and 248 KB for air-temperature, 10 MB for number-available). A grouped-count capability or a catalog index field is required; until then show only "5 station types" at level 1 and the counts at level 2.</td><td><span class="tag new">new capability</span></td></tr>
-      <tr><td>Filters: station type, distribution</td><td>Station type is <code>where=stype.eq</code> server side. A chosen distribution applies its own fixed query (<code>stype</code> plus <code>sorigin.eq</code> from its <code>accessURL</code>); several distributions are an <code>or(...)</code>. The option list is the loaded catalog distributions, grouped by <code>standard.entity</code>, searched client side. The counts in the mockup cover the whole fake set; the real API gives no totals, so counts would cover only loaded rows, or be left out.</td><td><span class="tag ok">API today</span> <span class="tag new">counts</span></td></tr>
+      <tr><td>Filters: station type, dataset</td><td>Station type is <code>where=stype.eq</code> server side. A chosen dataset applies its own fixed query (<code>stype</code> plus <code>sorigin.eq</code> from its <code>accessURL</code>); several datasets are an <code>or(...)</code>. The option list is the loaded catalog datasets, grouped by <code>standard.entity</code>, searched client side. The counts in the mockup cover the whole fake set; the real API gives no totals, so counts would cover only loaded rows, or be left out.</td><td><span class="tag ok">API today</span> <span class="tag new">counts</span></td></tr>
       <tr><td>Filter "fresh only", all freshness</td><td><code>mvalidtime</code> is a string, cannot be filtered or ordered; age is computed client side, future and absurd years clamped. Stale means older than 24 h, no expected-interval logic.</td><td><span class="tag cl">client</span></td></tr>
       <tr><td>Level 2 station: series with unit, period, value, timestamp</td><td><code>GET /v2/flat/{stype}/*/latest?select=scode,sname,tname,tdescription,tunit,ttype,mperiod,mvalidtime,mvalue&amp;where=scode.eq."105"&amp;limit=-1</code>, 0.14 s, about 10 KB.</td><td><span class="tag ok">API today</span></td></tr>
-      <tr><td>Level 2 timeseries: stations grouped by station type, distribution on each row</td><td><code>GET /v2/flat/*/{tname}/latest?select=stype,scode,sname,sorigin,sactive,mperiod,mvalidtime,mvalue&amp;limit=50</code>, grouped on the client. Never <code>limit=-1</code> for the 13 types over 1,000 series. The mockup shows full group totals; with paging the group counts and the tri-state header cover what is loaded, and a "Load more" row replaces "Show N more". True totals per group need a count capability.</td><td><span class="tag ok">API today, paged</span> <span class="tag new">totals</span></td></tr>
+      <tr><td>Level 2 timeseries: stations grouped by station type, dataset on each row</td><td><code>GET /v2/flat/*/{tname}/latest?select=stype,scode,sname,sorigin,sactive,mperiod,mvalidtime,mvalue&amp;limit=50</code>, grouped on the client. Never <code>limit=-1</code> for the 13 types over 1,000 series. The mockup shows full group totals; with paging the group counts and the tri-state header cover what is loaded, and a "Load more" row replaces "Show N more". True totals per group need a count capability.</td><td><span class="tag ok">API today, paged</span> <span class="tag new">totals</span></td></tr>
       <tr><td>Tick, tri-state group headers, selection tray, unit split</td><td>Client state, in the URL for sharing. The series' unit is <code>tunit</code>.</td><td><span class="tag cl">client</span></td></tr>
-      <tr><td>Add to: chart of its unit, or new chart</td><td>Existing chart panels from URL state; chart key needs a distribution id, resolved at tick time from (<code>stype</code>, <code>sorigin</code>) through the same catalog lookup as the labels above (data.md §3 and §4).</td><td><span class="tag cl">client</span></td></tr>
+      <tr><td>Add to: chart of its unit, or new chart</td><td>Existing chart panels from URL state; chart key needs a dataset id, resolved at tick time from (<code>stype</code>, <code>sorigin</code>) through the same catalog lookup as the labels above (data.md §3 and §4).</td><td><span class="tag cl">client</span></td></tr>
       <tr><td>Optional fuzzy station search</td><td><code>GET /v1/entries?q=</code> once deployed; it skips realtime-only stations and returns no data types.</td><td><span class="tag ok">optional</span></td></tr>
     </tbody>
   </table>
@@ -517,7 +517,7 @@ const noun = tab=>tab==='station'?['station','stations']:['timeseries','timeseri
 function activeFilters(){
   const a=[];
   if (S.f.stype) a.push({k:'stype',label:'Station type: '+S.f.stype});
-  S.f.dist.forEach(id=>a.push({k:'dist',id,label:'Distribution: '+DIST_BY_ID.get(id).short}));
+  S.f.dist.forEach(id=>a.push({k:'dist',id,label:'Dataset: '+DIST_BY_ID.get(id).short}));
   if (S.f.fresh) a.push({k:'fresh',label:'Fresh only (last 24 h)'});
   if (S.f.inactive) a.push({k:'inactive',label:'Including not active stations',widens:true});
   return a;
@@ -570,12 +570,12 @@ function renderL1Pin(){
     <div class="filters" id="filters" ${S.filtersOpen?'':'hidden'}>
       <label class="wide">Station type<select class="inp" id="f-stype" data-f="stype"></select></label>
       <div class="dfield wide">
-        <span class="flbl" id="dist-lbl">Distribution <small>(optional)</small></span>
+        <span class="flbl" id="dist-lbl">Dataset <small>(optional)</small></span>
         <button class="inp dbtn" id="dist-btn" type="button" data-act="distpop" data-k="distpop" aria-labelledby="dist-lbl dist-sum" aria-expanded="${S.distOpen}" aria-controls="dist-pop" aria-haspopup="true"><span class="sum1" id="dist-sum"></span>${IC.chev}</button>
-        <div class="dpop" id="dist-pop" role="group" aria-label="Choose distributions" ${S.distOpen?'':'hidden'}>
-          <input class="inp" id="dq" type="search" autocomplete="off" placeholder="Search distributions" aria-label="Search distributions" value="${esc(S.dq)}">
+        <div class="dpop" id="dist-pop" role="group" aria-label="Choose datasets" ${S.distOpen?'':'hidden'}>
+          <input class="inp" id="dq" type="search" autocomplete="off" placeholder="Search datasets" aria-label="Search datasets" value="${esc(S.dq)}">
           <div class="dlist" id="dist-list"></div>
-          <div class="dfoot"><button class="link" type="button" data-act="distclear" data-k="distclear">Clear distributions</button><button class="btn sm" type="button" data-act="distpop" data-k="distdone">Done</button></div>
+          <div class="dfoot"><button class="link" type="button" data-act="distclear" data-k="distclear">Clear datasets</button><button class="btn sm" type="button" data-act="distpop" data-k="distdone">Done</button></div>
         </div>
       </div>
       <label class="chk"><input class="cb" type="checkbox" id="f-fresh" data-f="fresh" data-k="f-fresh" ${S.f.fresh?'checked':''}>Fresh only (last data within 24 h)</label>
@@ -606,7 +606,7 @@ function fillFilterOptions(){
 function renderDistField(){
   const list=$('#dist-list'); if(!list)return;
   const n=S.f.dist.length;
-  $('#dist-sum').textContent=n===0?'Any distribution':n===1?DIST_BY_ID.get(S.f.dist[0]).short:n+' distributions';
+  $('#dist-sum').textContent=n===0?'Any dataset':n===1?DIST_BY_ID.get(S.f.dist[0]).short:n+' datasets';
   const tk=tokens(S.dq), unit=S.tab==='station'?'stations':'timeseries', sc=list.scrollTop, groups=[];
   for (const st of STYPES){
     const ds=DISTS.filter(d=>d.stype===st&&tk.every(t=>norm(d.title+' '+d.stype).includes(t)))
@@ -616,7 +616,7 @@ function renderDistField(){
   list.innerHTML=groups.length?groups.map(([st,ds])=>`<div role="group" aria-labelledby="dg-${st}"><div class="dgh" id="dg-${st}">${esc(st)} <span>${ds.reduce((a,x)=>a+x.c,0)}</span></div>`+
     ds.map(({d,c,on})=>{const off=c===0&&!on;
       return `<label class="dopt ${off?'zero':''}"><input class="cb" type="checkbox" data-dist="${d.id}" data-k="d:${d.id}" ${on?'checked':''} ${off?'disabled':''}><span class="dtitle">${esc(d.title)}</span><span class="dcount">${c}<span class="sr-only"> ${unit}</span></span></label>`}).join('')+`</div>`).join('')
-    :`<p class="dnone">No distribution matches “${esc(S.dq)}”.</p>`;
+    :`<p class="dnone">No dataset matches “${esc(S.dq)}”.</p>`;
   list.scrollTop=sc;
 }
 function setDistOpen(open){
@@ -658,9 +658,9 @@ function renderL1Results(){
   let html='', msg;
   if (tab==='station' && !q && !nf){
     html=`<div class="state"><h3>Pick a station, or narrow first</h3>
-      <p>${res.length} stations${S.f.inactive?'':` (${stations.length-res.length} not active, hidden)`}. Search by name or code, or start from a station type or a distribution.</p>
+      <p>${res.length} stations${S.f.inactive?'':` (${stations.length-res.length} not active, hidden)`}. Search by name or code, or start from a station type or a dataset.</p>
       <div class="lbl">Station type</div><div class="opts">${typeButtons(res)}</div>
-      <div class="lbl">Distribution</div><div class="opts">${distButtons(res)}</div></div>`;
+      <div class="lbl">Dataset</div><div class="opts">${distButtons(res)}</div></div>`;
     msg=`${res.length} stations`;
   } else if (res.length===0){
     html=noResult(tab,q);
@@ -682,7 +682,7 @@ function tooMany(tab,q,res){
      <button class="btn" type="button" data-act="handoff">Search “${esc(q)}” in By timeseries</button>`:'';
   return `<div class="state"><h3>${res.length} ${noun(tab)[1]} match${q?` “${esc(q)}”`:''}</h3>
     <p>That is too many to list. Narrow it down, or refine the search.</p>
-    ${tab==='station'?`<div class="lbl">Narrow by station type</div><div class="opts">${typeButtons(res)}</div><div class="lbl">Narrow by distribution</div><div class="opts">${distButtons(res)}</div>`:''}
+    ${tab==='station'?`<div class="lbl">Narrow by station type</div><div class="opts">${typeButtons(res)}</div><div class="lbl">Narrow by dataset</div><div class="opts">${distButtons(res)}</div>`:''}
     ${hand}</div>`;
 }
 function noResult(tab,q){
@@ -721,7 +721,7 @@ function renderL2StationPin(){
   const st=stationById.get(S.focus), ids=st.series.map(s=>s.id), fresh=st.series.filter(s=>s.fresh);
   $('#pin').innerHTML=`<div class="sum"><h3>${esc(st.name)} <span class="code">(${esc(st.code)})</span></h3>
     <p><span class="dt">${esc(st.stype)}</span>${plural(st.series.length,'series','series')} ${st.active?'':inactBadge()}</p>
-    <p class="t3">Distribution: ${esc(st.dist.title)}</p></div>
+    <p class="t3">Dataset: ${esc(st.dist.title)}</p></div>
     <div class="tools">
       <button class="btn sm" type="button" data-act="selfresh" data-k="selfresh" ${fresh.length?'':'disabled'}>Select all fresh (${fresh.length})</button>
       <button class="btn sm" type="button" data-act="selall" data-k="selall">Select all (${ids.length})</button>

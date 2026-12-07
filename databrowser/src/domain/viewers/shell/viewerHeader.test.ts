@@ -18,7 +18,7 @@ import {
 import {
   catalog,
   http,
-  RecordedDistribution,
+  RecordedCatalogDataset,
 } from '../../../pages/__fixtures__/recordedHttp';
 
 // The header of every viewer: which controls it shows, and what they bind.
@@ -79,18 +79,18 @@ vi.mock('../registry', async (importOriginal) => {
     ],
     // The lookup the setup file registered stays the one registered
     viewerLookup: Object.assign(actual.viewerLookup, {
-      resolve: (distribution: Parameters<typeof actual.resolveViewer>[0]) =>
-        distribution.standard.name === 'feed'
+      resolve: (catalogDataset: Parameters<typeof actual.resolveViewer>[0]) =>
+        catalogDataset.standard.name === 'feed'
           ? { kind: 'viewer', viewer: feed }
-          : actual.resolveViewer(distribution),
+          : actual.resolveViewer(catalogDataset),
     }),
   };
 });
 
 vi.setConfig({ testTimeout: 20000 });
 
-const feedDistribution: RecordedDistribution = {
-  ...catalog.distributions[0],
+const feedCatalogDataset: RecordedCatalogDataset = {
+  ...catalog.datasets[0],
   id: 'events.feed',
   standard: { name: 'feed' },
   accessURL: 'https://feed.example.org/events',
@@ -98,7 +98,7 @@ const feedDistribution: RecordedDistribution = {
 
 beforeEach(() => {
   http.reset();
-  http.distributions = [...catalog.distributions, feedDistribution];
+  http.catalogDatasets = [...catalog.datasets, feedCatalogDataset];
   vi.spyOn(console, 'warn').mockImplementation(() => undefined);
   vi.spyOn(console, 'debug').mockImplementation(() => undefined);
   localStorage.clear();
@@ -146,7 +146,7 @@ const download = async (w: Awaited<ReturnType<typeof openPage>>) => {
 describe.each([
   {
     viewer: 'content',
-    distribution: 'accommodation.accommodations',
+    catalogDataset: 'accommodation.accommodations',
     languages: true,
     exports: [
       [
@@ -161,7 +161,7 @@ describe.each([
   },
   {
     viewer: 'timeseries-stations',
-    distribution: 'parking-stations.inventory',
+    catalogDataset: 'parking-stations.inventory',
     languages: false,
     exports: [
       [
@@ -172,9 +172,9 @@ describe.each([
   },
 ])(
   'the header of the $viewer viewer',
-  ({ distribution, languages, exports }) => {
+  ({ catalogDataset, languages, exports }) => {
     it('shows the controls of its capabilities', async () => {
-      const w = await openPage(`/catalog/distributions/${distribution}`);
+      const w = await openPage(`/catalog/datasets/${catalogDataset}`);
       await settle(tableReady);
       expect(headerControls(w)).toEqual({
         search: 'enabled',
@@ -188,7 +188,7 @@ describe.each([
     });
 
     it('binds the search box to the searchfilter key of the table', async () => {
-      const w = await openPage(`/catalog/distributions/${distribution}`);
+      const w = await openPage(`/catalog/datasets/${catalogDataset}`);
       await settle(tableReady);
       await search(w, 'Laurin');
       expect(router.currentRoute.value.query.searchfilter).toBe('Laurin');
@@ -196,19 +196,17 @@ describe.each([
 
     it('marks the filters of the table', async () => {
       const filter =
-        distribution === 'accommodation.accommodations'
+        catalogDataset === 'accommodation.accommodations'
           ? 'rawfilter=eq(Active,true)'
           : 'where=sactive.eq.true';
-      const w = await openPage(
-        `/catalog/distributions/${distribution}?${filter}`
-      );
+      const w = await openPage(`/catalog/datasets/${catalogDataset}?${filter}`);
       await settle(tableReady);
       const filters = headerButton(w, en.datasets.header.filters)!;
       expect(filters.find('span.rounded-full').exists()).toBe(true);
     });
 
     it('exports every record of the table', async () => {
-      const w = await openPage(`/catalog/distributions/${distribution}`);
+      const w = await openPage(`/catalog/datasets/${catalogDataset}`);
       await settle(tableReady);
       expect(await download(w)).toEqual(exports);
     });
@@ -218,7 +216,7 @@ describe.each([
 describe('the header of the timeseries-series viewer', () => {
   const open = async (query = '') => {
     const w = await openPage(
-      `/catalog/distributions/parking-stations.latest${query}`
+      `/catalog/datasets/parking-stations.latest${query}`
     );
     await settle(tableReady);
     return w;
@@ -255,7 +253,7 @@ describe('the header of the timeseries-series viewer', () => {
 
 describe('the header of a viewer without an API family', () => {
   it('shows only the controls of its capabilities', async () => {
-    const w = await openPage('/catalog/distributions/events.feed');
+    const w = await openPage('/catalog/datasets/events.feed');
     await settle((w) => w.find('[data-test="feed"]').exists());
     expect(headerControls(w)).toEqual({
       search: 'enabled',
@@ -269,7 +267,7 @@ describe('the header of a viewer without an API family', () => {
   });
 
   it('binds the search box to the body', async () => {
-    const w = await openPage('/catalog/distributions/events.feed');
+    const w = await openPage('/catalog/datasets/events.feed');
     await settle((w) => w.find('[data-test="feed"]').exists());
     await search(w, 'concert');
     expect(w.find('[data-test="feed"]').text()).toBe('concert');

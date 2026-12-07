@@ -3,17 +3,17 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
 import { describe, expect, it } from 'vitest';
-import { DistributionSummary } from '../catalog/types';
+import { CatalogDatasetSummary } from '../catalog/types';
 import { migrateViews } from './migrateViews';
 import { UserSettingTableViewConfig } from './types';
 
-const distribution = (
+const catalogDataset = (
   id: string,
-  datasetId: string,
+  collectionId: string,
   accessURL: string
-): DistributionSummary => ({
+): CatalogDatasetSummary => ({
   id,
-  datasetId,
+  collectionId,
   title: { en: id },
   standard: { name: 'opendatahub-content', version: 'v1', entity: 'X' },
   mediaType: 'application/json',
@@ -26,24 +26,24 @@ const distribution = (
 });
 
 const base = 'https://tourism.api.opendatahub.com';
-const distributions = [
-  distribution(
+const catalogDatasets = [
+  catalogDataset(
     'accommodation.accommodations',
     'accommodation',
     `${base}/v1/Accommodation`
   ),
-  distribution(
+  catalogDataset(
     'activities-and-pois.pois',
     'activities-and-pois',
     `${base}/v1/ODHActivityPoi`
   ),
-  distribution(
+  catalogDataset(
     'museums.pois',
     'museums',
     `${base}/v1/ODHActivityPoi?tagfilter=museums`
   ),
-  distribution('twin.one', 'twin', `${base}/v1/Twin`),
-  distribution('twin.two', 'twin', `${base}/v1/Twin`),
+  catalogDataset('twin.one', 'twin', `${base}/v1/Twin`),
+  catalogDataset('twin.two', 'twin', `${base}/v1/Twin`),
 ];
 
 const columns = (id: string): UserSettingTableViewConfig => ({
@@ -62,7 +62,7 @@ const migrate = (
   migrateViews({
     views: { tableView, active: {}, unassigned: {} },
     preferredDatasetSource,
-    distributions,
+    catalogDatasets,
     metaData: {
       [lts]: {
         pathSegments: ['v1', 'Accommodation'],
@@ -73,7 +73,7 @@ const migrate = (
         apiFilter: { tagfilter: 'museums' },
       },
     },
-    datasetOfAlias: {
+    collectionOfAlias: {
       [lts]: 'accommodation',
       [museumsId]: 'museums',
       [orphan]: undefined,
@@ -81,24 +81,24 @@ const migrate = (
   }).views;
 
 describe('migrateViews', () => {
-  it('moves a MetaData id to the distribution of its dataset and path', () => {
+  it('moves a MetaData id to the dataset of its collection and path', () => {
     const views = migrate({ [lts]: columns('a') });
     expect(Object.keys(views.tableView)).toEqual([
       'accommodation.accommodations',
     ]);
   });
 
-  it('requires the fixed query of the distribution in the MetaData filter', () => {
+  it('requires the fixed query of the dataset in the MetaData filter', () => {
     const views = migrate({ [museumsId]: columns('m') });
     expect(Object.keys(views.tableView)).toEqual(['museums.pois']);
   });
 
-  it('moves a path key to the distribution without a fixed query', () => {
+  it('moves a path key to the dataset without a fixed query', () => {
     const views = migrate({ 'v1/ODHActivityPoi': columns('p') });
     expect(Object.keys(views.tableView)).toEqual(['activities-and-pois.pois']);
   });
 
-  it('keeps a path key that no distribution has', () => {
+  it('keeps a path key that no dataset has', () => {
     const views = migrate({ 'v1/Article': columns('x') });
     expect(Object.keys(views.tableView)).toEqual(['v1/Article']);
   });
@@ -111,7 +111,7 @@ describe('migrateViews', () => {
     );
   });
 
-  it('concatenates several old keys of one distribution, the first stays active', () => {
+  it('concatenates several old keys of one dataset, the first stays active', () => {
     const views = migrate({
       'v1/Accommodation': columns('first'),
       [lts]: columns('second'),
@@ -121,7 +121,7 @@ describe('migrateViews', () => {
     expect(merged.activeConfigId).toBe('first');
   });
 
-  it('turns the global user preference into a choice per migrated distribution', () => {
+  it('turns the global user preference into a choice per migrated dataset', () => {
     const views = migrate({ [lts]: columns('a') }, 'user');
     expect(views.active).toEqual({
       'accommodation.accommodations': 'custom:a',

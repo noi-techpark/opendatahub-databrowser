@@ -1,0 +1,796 @@
+{
+  "items": [
+    {
+      "accessURL": "https://tourism.api.opendatahub.com/v1/Accommodation",
+      "closed": false,
+      "collectionId": "accommodation",
+      "health": "reachable",
+      "id": "accommodation.accommodations",
+      "lifecycle": "supported",
+      "mediaType": "application/json",
+      "nature": "static",
+      "standard": {
+        "entity": "Accommodation",
+        "name": "opendatahub-content",
+        "version": "v1"
+      },
+      "title": {
+        "en": "Accommodations"
+      }
+    },
+    {
+      "accessURL": "https://tourism.api.opendatahub.com/v1/AccommodationFeatures",
+      "closed": false,
+      "collectionId": "accommodation",
+      "health": "reachable",
+      "id": "accommodation.features",
+      "lifecycle": "deprecated",
+      "mediaType": "application/json",
+      "nature": "static",
+      "standard": {
+        "entity": "AccommodationFeatures",
+        "name": "opendatahub-content",
+        "version": "v1"
+      },
+      "title": {
+        "en": "Accommodation features"
+      }
+    },
+    {
+      "accessURL": "https://tourism.api.opendatahub.com/v1/AccommodationRoom",
+      "closed": false,
+      "collectionId": "accommodation",
+      "health": "reachable",
+      "id": "accommodation.rooms",
+      "lifecycle": "supported",
+      "mediaType": "application/json",
+      "nature": "static",
+      "standard": {
+        "entity": "AccommodationRoom",
+        "name": "opendatahub-content",
+        "version": "v1"
+      },
+      "title": {
+        "en": "Accommodation rooms"
+      }
+    },
+    {
+      "accessURL": "https://tourism.api.opendatahub.com/v1/AccommodationTypes",
+      "closed": false,
+      "collectionId": "accommodation",
+      "health": "reachable",
+      "id": "accommodation.types",
+      "lifecycle": "deprecated",
+      "mediaType": "application/json",
+      "nature": "static",
+      "standard": {
+        "entity": "AccommodationTypes",
+        "name": "opendatahub-content",
+        "version": "v1"
+      },
+      "title": {
+        "en": "Accommodation types"
+      }
+    },
+    {
+      "accessURL": "https://tourism.api.opendatahub.com/v1/ODHActivityPoi",
+      "closed": true,
+      "collectionId": "activities-and-pois",
+      "health": "reachable",
+      "id": "activities-and-pois.pois",
+      "lifecycle": "supported",
+      "mediaType": "application/json",
+      "nature": "static",
+      "standard": {
+        "entity": "ODHActivityPoi",
+        "name": "opendatahub-content",
+        "version": "v1"
+      },
+      "title": {
+        "en": "Activities and points of interest"
+      }
+    },
+    {
+      "accessURL": "https://tourism.api.opendatahub.com/v1/ODHActivityPoi?tagfilter=activity",
+      "closed": false,
+      "collectionId": "activities",
+      "health": "reachable",
+      "id": "activities.pois",
+      "lifecycle": "supported",
+      "mediaType": "application/json",
+      "nature": "static",
+      "standard": {
+        "entity": "ODHActivityPoi",
+        "name": "opendatahub-content",
+        "version": "v1"
+      },
+      "title": {
+        "en": "Activities"
+      }
+    },
+    {
+      "accessURL": "https://mobility.api.opendatahub.com/v2/flat/EnvironmentStation",
+      "closed": false,
+      "collectionId": "air-quality",
+      "health": "reachable",
+      "id": "air-quality.inventory",
+      "lifecycle": "supported",
+      "mediaType": "application/json",
+      "nature": "static",
+      "standard": {
+        "entity": "EnvironmentStation",
+        "name": "opendatahub-timeseries",
+        "version": "v2"
+      },
+      "title": {
+        "en": "Air quality stations, inventory"
+      }
+    },
+    {
+      "accessURL": "https://mobility.api.opendatahub.com/v2/flat/EnvironmentStation/*/latest",
+      "closed": false,
+      "collectionId": "air-quality",
+      "health": "reachable",
+      "id": "air-quality.latest",
+      "lifecycle": "supported",
+      "mediaType": "application/json",
+      "nature": "realtime",
+      "standard": {
+        "entity": "EnvironmentStation",
+        "name": "opendatahub-timeseries",
+        "version": "v2"
+      },
+      "title": {
+        "en": "Air quality, latest measurements"
+      }
+    },
+    {
+      "accessURL": "https://tourism.api.opendatahub.com/v1/ODHActivityPoi?tagfilter=associations",
+      "closed": false,
+      "collectionId": "associations",
+      "health": "reachable",
+      "id": "associations.pois",
+      "lifecycle": "supported",
+      "mediaType": "application/json",
+      "nature": "static",
+      "standard": {
+        "entity": "ODHActivityPoi",
+        "name": "opendatahub-content",
+        "version": "v1"
+      },
+      "title": {
+        "en": "Associations"
+      }
+    },
+    {
+      "accessURL": "https://tourism.api.opendatahub.com/v1/ODHActivityPoi?tagfilter=craft",
+      "closed": false,
+      "collectionId": "craft",
+      "health": "reachable",
+      "id": "craft.pois",
+      "lifecycle": "supported",
+      "mediaType": "application/json",
+      "nature": "static",
+      "standard": {
+        "entity": "ODHActivityPoi",
+        "name": "opendatahub-content",
+        "version": "v1"
+      },
+      "title": {
+        "en": "Craft"
+      }
+    },
+    {
+      "accessURL": "https://tourism.api.opendatahub.com/v1/ODHActivityPoi?rawfilter=in(TagIds.%5B%5D,%27crosscountry%20skitrack%27)",
+      "closed": false,
+      "collectionId": "cross-country-ski-tracks",
+      "health": "reachable",
+      "id": "cross-country-ski-tracks.pois",
+      "lifecycle": "supported",
+      "mediaType": "application/json",
+      "nature": "static",
+      "standard": {
+        "entity": "ODHActivityPoi",
+        "name": "opendatahub-content",
+        "version": "v1"
+      },
+      "title": {
+        "en": "Cross-country ski tracks"
+      }
+    },
+    {
+      "accessURL": "https://tourism.api.opendatahub.com/v1/ODHActivityPoi?tagfilter=culture%20and%20sights",
+      "closed": false,
+      "collectionId": "culture-and-sights",
+      "health": "reachable",
+      "id": "culture-and-sights.pois",
+      "lifecycle": "supported",
+      "mediaType": "application/json",
+      "nature": "static",
+      "standard": {
+        "entity": "ODHActivityPoi",
+        "name": "opendatahub-content",
+        "version": "v1"
+      },
+      "title": {
+        "en": "Culture and sights"
+      }
+    },
+    {
+      "accessURL": "https://tourism.api.opendatahub.com/v1/ODHActivityPoi?tagfilter=cycling",
+      "closed": true,
+      "collectionId": "cycling-routes",
+      "health": "reachable",
+      "id": "cycling-routes.pois",
+      "lifecycle": "supported",
+      "mediaType": "application/json",
+      "nature": "static",
+      "standard": {
+        "entity": "ODHActivityPoi",
+        "name": "opendatahub-content",
+        "version": "v1"
+      },
+      "title": {
+        "en": "Cycling routes"
+      }
+    },
+    {
+      "accessURL": "https://tourism.api.opendatahub.com/v1/ODHActivityPoi?rawfilter=in(TagIds.%5B%5D,%27doctors%20pharmacies%27)",
+      "closed": false,
+      "collectionId": "doctors-and-pharmacies",
+      "health": "reachable",
+      "id": "doctors-and-pharmacies.pois",
+      "lifecycle": "supported",
+      "mediaType": "application/json",
+      "nature": "static",
+      "standard": {
+        "entity": "ODHActivityPoi",
+        "name": "opendatahub-content",
+        "version": "v1"
+      },
+      "title": {
+        "en": "Doctors and pharmacies"
+      }
+    },
+    {
+      "accessURL": "https://tourism.api.opendatahub.com/v1/ODHActivityPoi?tagfilter=electric%20charging%20stations",
+      "closed": false,
+      "collectionId": "e-charging-plug-accessibility",
+      "health": "reachable",
+      "id": "e-charging-plug-accessibility.pois",
+      "lifecycle": "supported",
+      "mediaType": "application/json",
+      "nature": "static",
+      "standard": {
+        "entity": "ODHActivityPoi",
+        "name": "opendatahub-content",
+        "version": "v1"
+      },
+      "title": {
+        "en": "E-charging plug accessibility"
+      }
+    },
+    {
+      "accessURL": "https://mobility.api.opendatahub.com/v2/flat/EChargingStation",
+      "closed": false,
+      "collectionId": "e-charging-stations",
+      "health": "reachable",
+      "id": "e-charging-stations.inventory",
+      "lifecycle": "supported",
+      "mediaType": "application/json",
+      "nature": "static",
+      "standard": {
+        "entity": "EChargingStation",
+        "name": "opendatahub-timeseries",
+        "version": "v2"
+      },
+      "title": {
+        "en": "E-charging stations, inventory"
+      }
+    },
+    {
+      "accessURL": "https://mobility.api.opendatahub.com/v2/flat/EChargingStation/*/latest",
+      "closed": false,
+      "collectionId": "e-charging-stations",
+      "health": "reachable",
+      "id": "e-charging-stations.latest",
+      "lifecycle": "supported",
+      "mediaType": "application/json",
+      "nature": "realtime",
+      "standard": {
+        "entity": "EChargingStation",
+        "name": "opendatahub-timeseries",
+        "version": "v2"
+      },
+      "title": {
+        "en": "E-charging stations, latest availability"
+      }
+    },
+    {
+      "accessURL": "https://tourism.api.opendatahub.com/v1/ODHActivityPoi?tagfilter=eating%20drinking",
+      "closed": false,
+      "collectionId": "eating-and-drinking",
+      "health": "reachable",
+      "id": "eating-and-drinking.pois",
+      "lifecycle": "supported",
+      "mediaType": "application/json",
+      "nature": "static",
+      "standard": {
+        "entity": "ODHActivityPoi",
+        "name": "opendatahub-content",
+        "version": "v1"
+      },
+      "title": {
+        "en": "Eating and drinking"
+      }
+    },
+    {
+      "accessURL": "https://tourism.api.opendatahub.com/v1/ODHActivityPoi?tagfilter=gastronomy",
+      "closed": false,
+      "collectionId": "gastronomy",
+      "health": "reachable",
+      "id": "gastronomy.pois",
+      "lifecycle": "supported",
+      "mediaType": "application/json",
+      "nature": "static",
+      "standard": {
+        "entity": "ODHActivityPoi",
+        "name": "opendatahub-content",
+        "version": "v1"
+      },
+      "title": {
+        "en": "Gastronomy"
+      }
+    },
+    {
+      "accessURL": "https://tourism.api.opendatahub.com/v1/ODHActivityPoi?tagfilter=hiking",
+      "closed": false,
+      "collectionId": "hiking-trails",
+      "health": "reachable",
+      "id": "hiking-trails.pois",
+      "lifecycle": "supported",
+      "mediaType": "application/json",
+      "nature": "static",
+      "standard": {
+        "entity": "ODHActivityPoi",
+        "name": "opendatahub-content",
+        "version": "v1"
+      },
+      "title": {
+        "en": "Hiking trails"
+      }
+    },
+    {
+      "accessURL": "https://tourism.api.opendatahub.com/v1/ODHActivityPoi?tagfilter=horses",
+      "closed": false,
+      "collectionId": "horses",
+      "health": "reachable",
+      "id": "horses.pois",
+      "lifecycle": "supported",
+      "mediaType": "application/json",
+      "nature": "static",
+      "standard": {
+        "entity": "ODHActivityPoi",
+        "name": "opendatahub-content",
+        "version": "v1"
+      },
+      "title": {
+        "en": "Horses"
+      }
+    },
+    {
+      "accessURL": "https://tourism.api.opendatahub.com/v1/ODHActivityPoi?rawfilter=in(TagIds.%5B%5D,%27lifts%27)",
+      "closed": false,
+      "collectionId": "lifts",
+      "health": "reachable",
+      "id": "lifts.pois",
+      "lifecycle": "supported",
+      "mediaType": "application/json",
+      "nature": "static",
+      "standard": {
+        "entity": "ODHActivityPoi",
+        "name": "opendatahub-content",
+        "version": "v1"
+      },
+      "title": {
+        "en": "Lifts"
+      }
+    },
+    {
+      "accessURL": "https://tourism.api.opendatahub.com/v1/ODHActivityPoi?tagfilter=mountain%20bike",
+      "closed": true,
+      "collectionId": "mountain-bike-routes",
+      "health": "reachable",
+      "id": "mountain-bike-routes.pois",
+      "lifecycle": "supported",
+      "mediaType": "application/json",
+      "nature": "static",
+      "standard": {
+        "entity": "ODHActivityPoi",
+        "name": "opendatahub-content",
+        "version": "v1"
+      },
+      "title": {
+        "en": "Mountain bike routes"
+      }
+    },
+    {
+      "accessURL": "https://tourism.api.opendatahub.com/v1/ODHActivityPoi?tagfilter=mountains",
+      "closed": false,
+      "collectionId": "mountains",
+      "health": "reachable",
+      "id": "mountains.pois",
+      "lifecycle": "supported",
+      "mediaType": "application/json",
+      "nature": "static",
+      "standard": {
+        "entity": "ODHActivityPoi",
+        "name": "opendatahub-content",
+        "version": "v1"
+      },
+      "title": {
+        "en": "Mountains"
+      }
+    },
+    {
+      "accessURL": "https://tourism.api.opendatahub.com/v1/ODHActivityPoi?tagfilter=museums",
+      "closed": false,
+      "collectionId": "museums",
+      "health": "reachable",
+      "id": "museums.pois",
+      "lifecycle": "supported",
+      "mediaType": "application/json",
+      "nature": "static",
+      "standard": {
+        "entity": "ODHActivityPoi",
+        "name": "opendatahub-content",
+        "version": "v1"
+      },
+      "title": {
+        "en": "Museums"
+      }
+    },
+    {
+      "accessURL": "https://tourism.api.opendatahub.com/v1/ODHActivityPoi?tagfilter=nightlife%20and%20entertainment",
+      "closed": false,
+      "collectionId": "nightlife-and-entertainment",
+      "health": "reachable",
+      "id": "nightlife-and-entertainment.pois",
+      "lifecycle": "supported",
+      "mediaType": "application/json",
+      "nature": "static",
+      "standard": {
+        "entity": "ODHActivityPoi",
+        "name": "opendatahub-content",
+        "version": "v1"
+      },
+      "title": {
+        "en": "Nightlife and entertainment"
+      }
+    },
+    {
+      "accessURL": "https://mobility.api.opendatahub.com/v2/flat/ParkingSensor",
+      "closed": false,
+      "collectionId": "parking-sensors",
+      "health": "reachable",
+      "id": "parking-sensors.inventory",
+      "lifecycle": "supported",
+      "mediaType": "application/json",
+      "nature": "static",
+      "standard": {
+        "entity": "ParkingSensor",
+        "name": "opendatahub-timeseries",
+        "version": "v2"
+      },
+      "title": {
+        "en": "Parking sensors, inventory"
+      }
+    },
+    {
+      "accessURL": "https://mobility.api.opendatahub.com/v2/flat/ParkingSensor/*/latest",
+      "closed": false,
+      "collectionId": "parking-sensors",
+      "health": "reachable",
+      "id": "parking-sensors.latest",
+      "lifecycle": "supported",
+      "mediaType": "application/json",
+      "nature": "realtime",
+      "standard": {
+        "entity": "ParkingSensor",
+        "name": "opendatahub-timeseries",
+        "version": "v2"
+      },
+      "title": {
+        "en": "Parking sensors, latest occupancy"
+      }
+    },
+    {
+      "accessURL": "https://mobility.api.opendatahub.com/v2/flat/ParkingFacility",
+      "closed": false,
+      "collectionId": "parking-stations",
+      "health": "reachable",
+      "id": "parking-stations.facilities-inventory",
+      "lifecycle": "supported",
+      "mediaType": "application/json",
+      "nature": "static",
+      "standard": {
+        "entity": "ParkingFacility",
+        "name": "opendatahub-timeseries",
+        "version": "v2"
+      },
+      "title": {
+        "en": "Parking facilities, inventory"
+      }
+    },
+    {
+      "accessURL": "https://mobility.api.opendatahub.com/v2/flat/ParkingFacility/*/latest",
+      "closed": false,
+      "collectionId": "parking-stations",
+      "health": "reachable",
+      "id": "parking-stations.facilities-latest",
+      "lifecycle": "supported",
+      "mediaType": "application/json",
+      "nature": "realtime",
+      "standard": {
+        "entity": "ParkingFacility",
+        "name": "opendatahub-timeseries",
+        "version": "v2"
+      },
+      "title": {
+        "en": "Parking facilities, latest occupancy"
+      }
+    },
+    {
+      "accessURL": "https://mobility.api.opendatahub.com/v2/flat/ParkingStation",
+      "closed": false,
+      "collectionId": "parking-stations",
+      "health": "reachable",
+      "id": "parking-stations.inventory",
+      "lifecycle": "supported",
+      "mediaType": "application/json",
+      "nature": "static",
+      "standard": {
+        "entity": "ParkingStation",
+        "name": "opendatahub-timeseries",
+        "version": "v2"
+      },
+      "title": {
+        "en": "Parking stations, inventory"
+      }
+    },
+    {
+      "accessURL": "https://mobility.api.opendatahub.com/v2/flat/ParkingStation/*/latest",
+      "closed": false,
+      "collectionId": "parking-stations",
+      "health": "reachable",
+      "id": "parking-stations.latest",
+      "lifecycle": "supported",
+      "mediaType": "application/json",
+      "nature": "realtime",
+      "standard": {
+        "entity": "ParkingStation",
+        "name": "opendatahub-timeseries",
+        "version": "v2"
+      },
+      "title": {
+        "en": "Parking stations, latest occupancy"
+      }
+    },
+    {
+      "accessURL": "https://tourism.api.opendatahub.com/v1/ODHActivityPoi?tagfilter=poi",
+      "closed": false,
+      "collectionId": "points-of-interest",
+      "health": "reachable",
+      "id": "points-of-interest.pois",
+      "lifecycle": "supported",
+      "mediaType": "application/json",
+      "nature": "static",
+      "standard": {
+        "entity": "ODHActivityPoi",
+        "name": "opendatahub-content",
+        "version": "v1"
+      },
+      "title": {
+        "en": "Points of interest"
+      }
+    },
+    {
+      "accessURL": "https://tourism.api.opendatahub.com/v1/ODHActivityPoi?tagfilter=public%20institutions",
+      "closed": false,
+      "collectionId": "public-institutions",
+      "health": "reachable",
+      "id": "public-institutions.pois",
+      "lifecycle": "supported",
+      "mediaType": "application/json",
+      "nature": "static",
+      "standard": {
+        "entity": "ODHActivityPoi",
+        "name": "opendatahub-content",
+        "version": "v1"
+      },
+      "title": {
+        "en": "Public institutions"
+      }
+    },
+    {
+      "accessURL": "https://tourism.api.opendatahub.com/v1/ODHActivityPoi?tagfilter=running%20fitness",
+      "closed": false,
+      "collectionId": "running-and-fitness",
+      "health": "reachable",
+      "id": "running-and-fitness.pois",
+      "lifecycle": "supported",
+      "mediaType": "application/json",
+      "nature": "static",
+      "standard": {
+        "entity": "ODHActivityPoi",
+        "name": "opendatahub-content",
+        "version": "v1"
+      },
+      "title": {
+        "en": "Running and fitness"
+      }
+    },
+    {
+      "accessURL": "https://tourism.api.opendatahub.com/v1/ODHActivityPoi?tagfilter=service%20providers",
+      "closed": false,
+      "collectionId": "service-providers",
+      "health": "reachable",
+      "id": "service-providers.pois",
+      "lifecycle": "supported",
+      "mediaType": "application/json",
+      "nature": "static",
+      "standard": {
+        "entity": "ODHActivityPoi",
+        "name": "opendatahub-content",
+        "version": "v1"
+      },
+      "title": {
+        "en": "Service providers"
+      }
+    },
+    {
+      "accessURL": "https://tourism.api.opendatahub.com/v1/ODHActivityPoi?tagfilter=shops",
+      "closed": false,
+      "collectionId": "shops",
+      "health": "reachable",
+      "id": "shops.pois",
+      "lifecycle": "supported",
+      "mediaType": "application/json",
+      "nature": "static",
+      "standard": {
+        "entity": "ODHActivityPoi",
+        "name": "opendatahub-content",
+        "version": "v1"
+      },
+      "title": {
+        "en": "Shops"
+      }
+    },
+    {
+      "accessURL": "https://mobility.api.opendatahub.com/v2/flat/Flight",
+      "closed": false,
+      "collectionId": "skyalps-flights",
+      "health": "reachable",
+      "id": "skyalps-flights.flights.inventory",
+      "lifecycle": "supported",
+      "mediaType": "application/json",
+      "nature": "static",
+      "standard": {
+        "entity": "Flight",
+        "name": "opendatahub-timeseries",
+        "version": "v2"
+      },
+      "title": {
+        "en": "SkyAlps flights, inventory"
+      }
+    },
+    {
+      "accessURL": "https://tourism.api.opendatahub.com/v1/ODHActivityPoi?tagfilter=slopes",
+      "closed": false,
+      "collectionId": "slopes",
+      "health": "reachable",
+      "id": "slopes.pois",
+      "lifecycle": "supported",
+      "mediaType": "application/json",
+      "nature": "static",
+      "standard": {
+        "entity": "ODHActivityPoi",
+        "name": "opendatahub-content",
+        "version": "v1"
+      },
+      "title": {
+        "en": "Slopes"
+      }
+    },
+    {
+      "accessURL": "https://tourism.api.opendatahub.com/v1/ODHActivityPoi?rawfilter=in(TagIds.%5B%5D,%27snowpark%27)",
+      "closed": false,
+      "collectionId": "snowparks",
+      "health": "reachable",
+      "id": "snowparks.pois",
+      "lifecycle": "supported",
+      "mediaType": "application/json",
+      "nature": "static",
+      "standard": {
+        "entity": "ODHActivityPoi",
+        "name": "opendatahub-content",
+        "version": "v1"
+      },
+      "title": {
+        "en": "Snowparks"
+      }
+    },
+    {
+      "accessURL": "https://tourism.api.opendatahub.com/v1/ODHActivityPoi?tagfilter=sports%20and%20leisure",
+      "closed": false,
+      "collectionId": "sports-and-leisure",
+      "health": "reachable",
+      "id": "sports-and-leisure.pois",
+      "lifecycle": "supported",
+      "mediaType": "application/json",
+      "nature": "static",
+      "standard": {
+        "entity": "ODHActivityPoi",
+        "name": "opendatahub-content",
+        "version": "v1"
+      },
+      "title": {
+        "en": "Sports and leisure"
+      }
+    },
+    {
+      "accessURL": "https://tourism.api.opendatahub.com/v1/ODHActivityPoi?tagfilter=public%20transport%20ticket%20vending%20points",
+      "closed": false,
+      "collectionId": "ticket-vending-machines",
+      "health": "reachable",
+      "id": "ticket-vending-machines.pois",
+      "lifecycle": "supported",
+      "mediaType": "application/json",
+      "nature": "static",
+      "standard": {
+        "entity": "ODHActivityPoi",
+        "name": "opendatahub-content",
+        "version": "v1"
+      },
+      "title": {
+        "en": "Public transport ticket vending machines"
+      }
+    },
+    {
+      "accessURL": "https://tourism.api.opendatahub.com/v1/ODHActivityPoi?rawfilter=in(TagIds.%5B%5D,%27tobbogan%20run%27)",
+      "closed": false,
+      "collectionId": "toboggan-runs",
+      "health": "reachable",
+      "id": "toboggan-runs.pois",
+      "lifecycle": "supported",
+      "mediaType": "application/json",
+      "nature": "static",
+      "standard": {
+        "entity": "ODHActivityPoi",
+        "name": "opendatahub-content",
+        "version": "v1"
+      },
+      "title": {
+        "en": "Toboggan runs"
+      }
+    },
+    {
+      "accessURL": "https://tourism.api.opendatahub.com/v1/ODHActivityPoi?tagfilter=traffic%20and%20transport",
+      "closed": false,
+      "collectionId": "transport-info-and-providers",
+      "health": "reachable",
+      "id": "transport-info-and-providers.pois",
+      "lifecycle": "supported",
+      "mediaType": "application/json",
+      "nature": "static",
+      "standard": {
+        "entity": "ODHActivityPoi",
+        "name": "opendatahub-content",
+        "version": "v1"
+      },
+      "title": {
+        "en": "Transport information and providers"
+      }
+    }
+  ]
+}

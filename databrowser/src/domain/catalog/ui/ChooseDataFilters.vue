@@ -5,7 +5,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 -->
 
 <!-- The facets of the choose data view, as discovery's search shows them:
-a group per facet, a box per value with the datasets it would list. A long
+a group per facet, a box per value with the collections it would list. A long
 facet shows its first values and the rest on request -->
 <template>
   <FilterGroup
@@ -50,14 +50,14 @@ import {
   type Facet,
   type FacetValue,
 } from '../chooseData';
-import type { DatasetOption } from '../datasetOptions';
+import type { CollectionOption } from '../collectionOptions';
 import { useFacetLabel } from '../useFacetLabel';
 
 // Values a facet shows before the rest is asked for
 const FIRST_VALUES = 8;
 
 const props = defineProps<{
-  options: readonly DatasetOption[];
+  options: readonly CollectionOption[];
   state: ChooseDataState;
 }>();
 

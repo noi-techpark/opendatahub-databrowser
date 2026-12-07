@@ -18,7 +18,7 @@ import type {
 } from './types';
 import { writeWhere } from './where';
 
-// not-found: the distribution has no graph, or the type, entity or lens is
+// not-found: the dataset has no graph, or the type, entity or lens is
 // not in its current version. unavailable: the service is busy or down
 // (503), or did not answer at all
 export type QuerifyFailure = 'not-found' | 'unavailable' | 'failed';

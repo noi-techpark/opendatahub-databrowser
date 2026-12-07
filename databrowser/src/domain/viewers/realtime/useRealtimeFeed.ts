@@ -14,7 +14,7 @@ import { countOf, type RealtimeFeed } from './model';
 import type { RealtimeUrl } from './urlState';
 
 /**
- * The feed of the distribution on the page, read in the format its registry
+ * The feed of the dataset on the page, read in the format its registry
  * row declares, counted by the entity of the body that shows it.
  */
 export const useRealtimeFeed = (
@@ -22,11 +22,11 @@ export const useRealtimeFeed = (
   formatId: RealtimeFormatId,
   url: RealtimeUrl
 ) => {
-  const { distribution } = storeToRefs(useCatalogContextStore());
+  const { catalogDataset } = storeToRefs(useCatalogContextStore());
 
   const format = computed(() => realtimeFormats[formatId]);
 
-  const accessUrl = computed(() => distribution.value?.accessURL ?? '');
+  const accessUrl = computed(() => catalogDataset.value?.accessURL ?? '');
 
   const live = useLiveDocument<RealtimeFeed>({
     source: () =>

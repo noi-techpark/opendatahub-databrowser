@@ -15,7 +15,7 @@ export interface DetailAction {
 // What the detail panel shows; the map component builds it from the feature, the catalog and the tools.
 export interface DetailView {
   mode: 'feature' | 'cluster';
-  dataset?: { title: string; color: string; letter: string };
+  collection?: { title: string; color: string; letter: string };
   title: string;
   titleLang?: Language;
   id?: string;
@@ -25,6 +25,6 @@ export interface DetailView {
   canGoBack: boolean;
   canZoom: boolean;
   recordActions: DetailAction[];
-  datasetActions: DetailAction[];
+  collectionActions: DetailAction[];
   areaActions: DetailAction[];
 }

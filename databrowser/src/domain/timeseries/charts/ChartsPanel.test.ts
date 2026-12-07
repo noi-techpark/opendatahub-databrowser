@@ -22,7 +22,7 @@ vi.mock('@/config/utils', async (importOriginal) => ({
 const NOW = Date.UTC(2026, 10, 26, 12);
 
 const pinnedSeries = (station: string) => ({
-  distribution: 'parking-stations.sbb.timeseries',
+  dataset: 'parking-stations.sbb.timeseries',
   stationType: 'ParkingStation',
   station,
   dataType: 'occupied',

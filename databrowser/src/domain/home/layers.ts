@@ -7,10 +7,10 @@ import { pickLocalized } from '../catalog/localized';
 import { tileSource } from '../catalog/previewLayer';
 import type {
   CatalogPreview,
-  DatasetSummary,
-  DistributionSummary,
+  CollectionSummary,
+  CatalogDatasetSummary,
 } from '../catalog/types';
-import { liveFeed } from '../viewers/distributionLiveFeed';
+import { liveFeed } from '../viewers/catalogDatasetLiveFeed';
 import type { LiveFeedSpec } from '../live/liveFeed';
 
 const colorCount = 8;
@@ -37,24 +37,24 @@ export function singleTileUrl(tiles: string, key: string): string | undefined {
   return `${match[1]}layer/${encodeURIComponent(key)}/${match[2]}${query ? `?${query}` : ''}`;
 }
 
-const distributionTitle = (d: DistributionSummary, lang: string) =>
+const catalogDatasetTitle = (d: CatalogDatasetSummary, lang: string) =>
   pickLocalized(d.title, lang) ?? d.id;
 
-const distributionMeta = (d: DistributionSummary) => ({
-  datasetId: d.datasetId,
-  distributionId: d.id,
+const catalogDatasetMeta = (d: CatalogDatasetSummary) => ({
+  collectionId: d.collectionId,
+  catalogDatasetId: d.id,
 });
 
-function previewDistributions(
-  dataset: DatasetSummary,
+function previewCatalogDatasets(
+  collection: CollectionSummary,
   preview: CatalogPreview,
-  byId: Map<string, DistributionSummary>
-): DistributionSummary[] {
+  byId: Map<string, CatalogDatasetSummary>
+): CatalogDatasetSummary[] {
   return previewKeys(preview.tiles)
     .map((key) => byId.get(key))
     .filter(
-      (d): d is DistributionSummary =>
-        d != null && d.datasetId === dataset.id && d.nature !== 'realtime'
+      (d): d is CatalogDatasetSummary =>
+        d != null && d.collectionId === collection.id && d.nature !== 'realtime'
     );
 }
 
@@ -70,21 +70,21 @@ function mergedTiles(tiles: string, ids: string[]): string {
     .replaceAll('%2C', ',');
 }
 
-function datasetLayer(
-  dataset: DatasetSummary,
+function collectionLayer(
+  collection: CollectionSummary,
   preview: CatalogPreview,
-  members: DistributionSummary[],
+  members: CatalogDatasetSummary[],
   lang: string
 ): MapLayerSpec {
   return {
-    id: dataset.id,
-    title: pickLocalized(dataset.detail, lang)?.title ?? dataset.id,
-    kind: dataset.id,
+    id: collection.id,
+    title: pickLocalized(collection.detail, lang)?.title ?? collection.id,
+    kind: collection.id,
     children: members.map((d) => ({
       id: d.id,
-      title: distributionTitle(d, lang),
+      title: catalogDatasetTitle(d, lang),
       kind: d.id,
-      meta: distributionMeta(d),
+      meta: catalogDatasetMeta(d),
     })),
     source: tileSource(
       preview,
@@ -93,15 +93,15 @@ function datasetLayer(
         members.map((d) => d.id)
       )
     ),
-    meta: { datasetId: dataset.id },
+    meta: { collectionId: collection.id },
   };
 }
 
-// A single layer takes the dataset's union `layers` list: the summary carries
-// no list per distribution, and MapLibre ignores a source-layer a tile lacks
+// A single layer takes the collection's union `layers` list: the summary carries
+// no list per dataset, and MapLibre ignores a source-layer a tile lacks
 function singleLayers(
   preview: CatalogPreview,
-  members: DistributionSummary[],
+  members: CatalogDatasetSummary[],
   lang: string
 ): MapLayerSpec[] {
   return members.flatMap((d) => {
@@ -110,10 +110,10 @@ function singleLayers(
       ? [
           {
             id: d.id,
-            title: distributionTitle(d, lang),
+            title: catalogDatasetTitle(d, lang),
             kind: d.id,
             source: tileSource(preview, url),
-            meta: distributionMeta(d),
+            meta: catalogDatasetMeta(d),
           },
         ]
       : [];
@@ -121,49 +121,52 @@ function singleLayers(
 }
 
 function liveLayers(
-  distributions: DistributionSummary[],
+  catalogDatasets: CatalogDatasetSummary[],
   lang: string
 ): { layers: MapLayerSpec[]; live: LiveFeedSpec[] } {
   const layers: MapLayerSpec[] = [];
   const live: LiveFeedSpec[] = [];
-  for (const d of distributions) {
+  for (const d of catalogDatasets) {
     const feed = liveFeed(d);
     if (!feed) continue;
     layers.push({
       id: d.id,
-      title: distributionTitle(d, lang),
+      title: catalogDatasetTitle(d, lang),
       kind: d.id,
       source: { type: 'live', marker: 'callout', features: [] },
-      meta: distributionMeta(d),
+      meta: catalogDatasetMeta(d),
     });
     live.push({ layerId: d.id, ...feed });
   }
   return { layers, live };
 }
 
-export function distributionLayers(
-  input: { datasets?: DatasetSummary[]; distributions?: DistributionSummary[] },
+export function catalogDatasetLayers(
+  input: {
+    collections?: CollectionSummary[];
+    catalogDatasets?: CatalogDatasetSummary[];
+  },
   lang: string
 ): {
   layers: MapLayerSpec[];
-  datasetLayers: MapLayerSpec[];
+  collectionLayers: MapLayerSpec[];
   live: LiveFeedSpec[];
 } {
-  const distributions = input.distributions ?? [];
-  const byId = new Map(distributions.map((d) => [d.id, d]));
+  const catalogDatasets = input.catalogDatasets ?? [];
+  const byId = new Map(catalogDatasets.map((d) => [d.id, d]));
   const layers: MapLayerSpec[] = [];
-  const datasetLayers: MapLayerSpec[] = [];
-  for (const dataset of input.datasets ?? []) {
-    const preview = dataset.preview;
+  const collectionLayers: MapLayerSpec[] = [];
+  for (const collection of input.collections ?? []) {
+    const preview = collection.preview;
     if (!preview) continue;
-    const members = previewDistributions(dataset, preview, byId);
+    const members = previewCatalogDatasets(collection, preview, byId);
     if (!members.length) continue;
-    datasetLayers.push(datasetLayer(dataset, preview, members, lang));
+    collectionLayers.push(collectionLayer(collection, preview, members, lang));
     layers.push(...singleLayers(preview, members, lang));
   }
-  const realtime = liveLayers(distributions, lang);
+  const realtime = liveLayers(catalogDatasets, lang);
   layers.push(...realtime.layers);
-  return { layers, datasetLayers, live: realtime.live };
+  return { layers, collectionLayers, live: realtime.live };
 }
 
 const initialOf = (title: string) =>
@@ -189,19 +192,19 @@ export function paintLayers(layers: MapLayerSpec[]): MapLayerSpec[] {
 }
 
 /**
- * The layers of the enabled distributions, painted in their order: a
- * dataset's merged layer when all its tiled distributions are on, single
+ * The layers of the enabled datasets, painted in their order: a
+ * collection's merged layer when all its tiled datasets are on, single
  * layers otherwise, and the first enabled live feed.
  */
 export function enabledLayers(
-  all: ReturnType<typeof distributionLayers>,
+  all: ReturnType<typeof catalogDatasetLayers>,
   enabled: ReadonlySet<string>
 ): { layers: MapLayerSpec[]; live?: LiveFeedSpec } {
   const byId = new Map(all.layers.map((layer) => [layer.id, layer]));
   const picked: MapLayerSpec[] = [];
-  for (const dataset of all.datasetLayers) {
-    const ids = dataset.children!.map((child) => child.id);
-    if (ids.every((id) => enabled.has(id))) picked.push(dataset);
+  for (const collection of all.collectionLayers) {
+    const ids = collection.children!.map((child) => child.id);
+    if (ids.every((id) => enabled.has(id))) picked.push(collection);
     else
       picked.push(
         ...ids.filter((id) => enabled.has(id)).map((id) => byId.get(id)!)

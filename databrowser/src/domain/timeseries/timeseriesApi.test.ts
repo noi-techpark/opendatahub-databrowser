@@ -69,7 +69,7 @@ import {
 
 const BASE = 'https://mobility.api.opendatahub.com/v2/flat';
 
-// A distribution of a whole station type, and one cut to an origin (ADR 0042)
+// A dataset of a whole station type, and one cut to an origin (ADR 0042)
 const all = (stype: string): SeriesScope => ({ stype, fixed: {} });
 const parking = all('ParkingStation');
 const sbb: SeriesScope = {

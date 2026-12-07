@@ -3,7 +3,7 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
 import { computeAccessLocation } from '../catalog/accessLocation';
-import { DistributionSummary } from '../catalog/types';
+import { CatalogDatasetSummary } from '../catalog/types';
 import {
   UserSettingTableViewConfig,
   UserSettingsViews,
@@ -26,20 +26,20 @@ export interface MigrationInput {
   views: UserSettingsViews;
   // Value of the old global `preferredDatasetSource`
   preferredDatasetSource: string | undefined;
-  distributions: DistributionSummary[];
+  catalogDatasets: CatalogDatasetSummary[];
   // MetaData id -> its record, absent when MetaData no longer lists it
   metaData: Record<string, LegacyMetaData | undefined>;
-  // MetaData id -> catalog dataset id, resolved through the dataset aliases
-  datasetOfAlias: Record<string, string | undefined>;
+  // MetaData id -> catalog collection id, resolved through the collection aliases
+  collectionOfAlias: Record<string, string | undefined>;
 }
 
 const candidatesForPath = (
-  distributions: DistributionSummary[],
+  catalogDatasets: CatalogDatasetSummary[],
   pathSegments: string[],
   fixedQueryAllowed: (query: Record<string, string | string[]>) => boolean
 ) =>
-  distributions.filter((distribution) => {
-    const access = computeAccessLocation(distribution.accessURL);
+  catalogDatasets.filter((catalogDataset) => {
+    const access = computeAccessLocation(catalogDataset.accessURL);
     return (
       access.pathSegments.join('/') === pathSegments.join('/') &&
       fixedQueryAllowed(access.query)
@@ -47,22 +47,22 @@ const candidatesForPath = (
   });
 
 /**
- * Re-key the old column sets to catalog distributions.
+ * Re-key the old column sets to catalog datasets.
  *
- * - A MetaData id resolves through the dataset alias to a dataset, then to its
- *   distribution with the MetaData record's path whose fixed query is part of
+ * - A MetaData id resolves through the collection alias to a collection, then to its
+ *   dataset with the MetaData record's path whose fixed query is part of
  *   the record's filter.
- * - A path key resolves to the distribution with that path and no fixed query.
- * - Several old keys on one distribution are concatenated, the first key's
+ * - A path key resolves to the dataset with that path and no fixed query.
+ * - Several old keys on one dataset are concatenated, the first key's
  *   active column set stays active.
  * - Keys with several candidates, and MetaData ids with none, move to
- *   `unassigned`. A path key that no distribution has stays as it is: it
+ *   `unassigned`. A path key that no dataset has stays as it is: it
  *   still keys the legacy path routes the catalog does not know.
  */
 export const migrateViews = (
   input: MigrationInput
 ): { views: UserSettingsViews; viewsAssigned: number } => {
-  const { views, distributions } = input;
+  const { views, catalogDatasets } = input;
   const tableView: Record<string, UserSettingTableViewConfig> = {};
   const unassigned: Record<string, UserSettingTableViewConfig> = {
     ...views.unassigned,
@@ -77,16 +77,16 @@ export const migrateViews = (
   };
 
   for (const [oldKey, config] of Object.entries(views.tableView)) {
-    let candidates: DistributionSummary[] | undefined;
+    let candidates: CatalogDatasetSummary[] | undefined;
 
     if (isMetaDataId(oldKey)) {
       const record = input.metaData[oldKey];
-      const datasetId = input.datasetOfAlias[oldKey];
+      const collectionId = input.collectionOfAlias[oldKey];
       candidates =
-        record == null || datasetId == null
+        record == null || collectionId == null
           ? []
           : candidatesForPath(
-              distributions.filter((d) => d.datasetId === datasetId),
+              catalogDatasets.filter((d) => d.collectionId === collectionId),
               record.pathSegments,
               (query) =>
                 Object.entries(query).every(
@@ -99,7 +99,7 @@ export const migrateViews = (
       }
     } else {
       candidates = candidatesForPath(
-        distributions,
+        catalogDatasets,
         oldKey.split('/'),
         (query) => Object.keys(query).length === 0
       );

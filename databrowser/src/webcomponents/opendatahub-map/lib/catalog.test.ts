@@ -10,7 +10,7 @@ function json(body: unknown, status = 200) {
 }
 
 describe('CatalogClient', () => {
-  it('appends /v1 once and reads every page of datasets', async () => {
+  it('appends /v1 once and reads every page of collections', async () => {
     const urls: string[] = [];
     const fetcher = vi.fn(async (url: string) => {
       urls.push(url);
@@ -19,11 +19,11 @@ describe('CatalogClient', () => {
         : json({ items: [{ id: 'a' }], pagenumber: 1, totalPages: 2 });
     });
     const client = new CatalogClient('http://catalog.test/', fetcher);
-    const items = await client.datasets();
+    const items = await client.collections();
     expect(items.map((item) => item.id)).toEqual(['a', 'b']);
     expect(urls).toEqual([
-      'http://catalog.test/v1/datasets?pagenumber=1&pagesize=200',
-      'http://catalog.test/v1/datasets?pagenumber=2&pagesize=200',
+      'http://catalog.test/v1/collections?pagenumber=1&pagesize=200',
+      'http://catalog.test/v1/collections?pagenumber=2&pagesize=200',
     ]);
     expect(new CatalogClient('http://catalog.test/v1', fetcher)['base']).toBe(
       'http://catalog.test/v1'
@@ -37,11 +37,11 @@ describe('CatalogClient', () => {
       return calls === 1 ? json({}, 503) : json({ id: 'museums' });
     };
     const client = new CatalogClient('http://c.test', fetcher);
-    await expect(client.dataset('museums')).rejects.toBeInstanceOf(
+    await expect(client.collection('museums')).rejects.toBeInstanceOf(
       CatalogError
     );
-    await client.dataset('museums');
-    await client.dataset('museums');
+    await client.collection('museums');
+    await client.collection('museums');
     expect(calls).toBe(2);
   });
 
@@ -51,8 +51,8 @@ describe('CatalogClient', () => {
       urls.push(url);
       return json({ items: [{ id: 'databrowser' }] });
     });
-    await client.distribution('a.b/c');
-    expect(urls[0]).toContain('/distributions/a.b%2Fc');
+    await client.dataset('a.b/c');
+    expect(urls[0]).toContain('/datasets/a.b%2Fc');
     expect(await client.tools()).toEqual([{ id: 'databrowser' }]);
   });
 

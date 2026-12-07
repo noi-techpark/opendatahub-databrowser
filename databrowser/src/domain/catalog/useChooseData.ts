@@ -7,18 +7,18 @@ import { useRoute, useRouter } from 'vue-router';
 import {
   emptyChooseData,
   FACETS,
-  narrowDatasets,
+  narrowCollections,
   type ChooseDataState,
   type Facet,
 } from './chooseData';
 import { decodeChooseData, encodeChooseData } from './chooseDataUrlState';
 import { CatalogPage } from './routeNames';
-import { useDatasetOptions } from './useDatasetOptions';
+import { useCollectionOptions } from './useCollectionOptions';
 import { useFacetLabel } from './useFacetLabel';
 
 /**
  * The choose data view: what is searched and chosen, read from and written
- * to the address; the datasets the chosen facets leave to the selector; the
+ * to the address; the collections the chosen facets leave to the selector; the
  * chips of the chosen facets.
  */
 export const useChooseData = () => {
@@ -26,11 +26,11 @@ export const useChooseData = () => {
   const route = useRoute();
   const router = useRouter();
 
-  const { options, isLoading, error } = useDatasetOptions();
+  const { options, isLoading, error } = useCollectionOptions();
 
   const state = computed(() => decodeChooseData(route.query));
-  const datasets = computed(() =>
-    narrowDatasets(options.value, state.value.facets)
+  const collections = computed(() =>
+    narrowCollections(options.value, state.value.facets)
   );
 
   const query = (next: ChooseDataState) => ({
@@ -87,7 +87,7 @@ export const useChooseData = () => {
     isLoading,
     error,
     state,
-    datasets,
+    collections,
     search,
     toggle,
     chips,

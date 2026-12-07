@@ -5,13 +5,13 @@
 import { describe, expect, it } from 'vitest';
 import { DatasetConfig } from '../types';
 import { resolveView } from './resolveView';
-import { ViewDistribution, ViewRegistry } from './types';
+import { ViewCatalogDataset, ViewRegistry } from './types';
 
 const config = (name: string) =>
   ({ source: 'embedded', name }) as unknown as DatasetConfig;
 
 const registry: ViewRegistry = {
-  distributions: { 'museums.pois': config('override') },
+  catalogDatasets: { 'museums.pois': config('override') },
   keys: {
     'opendatahub-content/v1/ODHActivityPoi': config('poi'),
     'opendatahub-timeseries/v2/ParkingStation/realtime': config('parking'),
@@ -22,19 +22,19 @@ const registry: ViewRegistry = {
   },
 };
 
-const distribution = (
+const catalogDataset = (
   id: string,
   name: string,
   version: string,
   entity: string,
   nature: string
-): ViewDistribution => ({ id, standard: { name, version, entity }, nature });
+): ViewCatalogDataset => ({ id, standard: { name, version, entity }, nature });
 
 describe('resolveView', () => {
-  it('prefers a distribution override over everything', () => {
+  it('prefers a dataset override over everything', () => {
     const resolution = resolveView(
       registry,
-      distribution(
+      catalogDataset(
         'museums.pois',
         'opendatahub-content',
         'v1',
@@ -43,15 +43,15 @@ describe('resolveView', () => {
       )
     );
     expect(resolution).toMatchObject({
-      level: 'distribution',
-      key: 'distribution:museums.pois',
+      level: 'dataset',
+      key: 'dataset:museums.pois',
     });
   });
 
   it('matches name, version and entity without nature', () => {
     const resolution = resolveView(
       registry,
-      distribution(
+      catalogDataset(
         'shops.pois',
         'opendatahub-content',
         'v1',
@@ -68,7 +68,7 @@ describe('resolveView', () => {
   it('matches an exact key with nature before a wildcard', () => {
     const resolution = resolveView(
       registry,
-      distribution(
+      catalogDataset(
         'p.latest',
         'opendatahub-timeseries',
         'v2',
@@ -85,7 +85,7 @@ describe('resolveView', () => {
   it('matches an authored wildcard by nature', () => {
     const resolution = resolveView(
       registry,
-      distribution(
+      catalogDataset(
         'p.inventory',
         'opendatahub-timeseries',
         'v2',
@@ -102,7 +102,7 @@ describe('resolveView', () => {
   it('reports the key that has no view instead of guessing', () => {
     const resolution = resolveView(
       registry,
-      distribution(
+      catalogDataset(
         'a.features',
         'opendatahub-content',
         'v1',
@@ -119,7 +119,13 @@ describe('resolveView', () => {
   it('does not match another version', () => {
     const resolution = resolveView(
       registry,
-      distribution('x', 'opendatahub-content', 'v2', 'ODHActivityPoi', 'static')
+      catalogDataset(
+        'x',
+        'opendatahub-content',
+        'v2',
+        'ODHActivityPoi',
+        'static'
+      )
     );
     expect(resolution.level).toBe('none');
   });

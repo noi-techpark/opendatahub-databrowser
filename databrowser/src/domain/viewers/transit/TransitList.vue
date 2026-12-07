@@ -19,7 +19,7 @@ filters only once there is a graph to search -->
 <script setup lang="ts">
 import QuerifyState from './QuerifyState.vue';
 import TransitListBody from './TransitListBody.vue';
-import { useDistributionId, useGraphVersion } from './useTransitContext';
+import { useCatalogDatasetId, useGraphVersion } from './useTransitContext';
 
-const { graph } = useGraphVersion(useDistributionId());
+const { graph } = useGraphVersion(useCatalogDatasetId());
 </script>

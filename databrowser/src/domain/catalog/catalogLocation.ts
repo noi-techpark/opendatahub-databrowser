@@ -7,24 +7,24 @@ import { CatalogPage } from './routeNames';
 type CatalogQuery = Record<string, string | null | (string | null)[]>;
 
 /**
- * Where the table of a distribution lives. The query is the API query state
- * of the table, the fixed query of the distribution is not part of it.
+ * Where the table of a dataset lives. The query is the API query state
+ * of the table, the fixed query of the dataset is not part of it.
  */
 export const computeCatalogTableLocation = (
-  distributionId: string,
+  catalogDatasetId: string,
   query: CatalogQuery = {}
 ) => ({
   name: CatalogPage.TABLE,
-  params: { distributionId },
+  params: { catalogDatasetId },
   query,
 });
 
 export const computeCatalogRecordLocation = (
-  distributionId: string,
+  catalogDatasetId: string,
   recordId: string,
   query: CatalogQuery = {}
 ) => ({
   name: CatalogPage.RECORD,
-  params: { distributionId, recordId },
+  params: { catalogDatasetId, recordId },
   query,
 });

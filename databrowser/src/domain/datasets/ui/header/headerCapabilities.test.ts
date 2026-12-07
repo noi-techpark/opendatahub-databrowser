@@ -9,11 +9,11 @@ import { createMemoryHistory, createRouter } from 'vue-router';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { DatasetPage } from '../../../../routes';
 import { CatalogPage } from '../../../catalog/routeNames';
-import { Distribution } from '../../../catalog/types';
+import { CatalogDataset } from '../../../catalog/types';
 import { useHeaderCapabilities } from './headerCapabilities';
 
 const api = vi.hoisted(() => ({
-  fetchDistribution: vi.fn(),
+  fetchCatalogDataset: vi.fn(),
   fetchDataService: vi.fn(),
   fetchDataset: vi.fn(),
 }));
@@ -23,9 +23,9 @@ vi.mock('../../../catalog/catalogApi', async (importOriginal) => ({
   ...api,
 }));
 
-const series: Distribution = {
+const series: CatalogDataset = {
   id: 'parking-stations.latest',
-  datasetId: 'parking-stations',
+  collectionId: 'parking-stations',
   detail: { en: { title: 'Parking' } },
   hasLanguage: ['en'],
   providers: [],
@@ -47,7 +47,7 @@ const open = async (path: string) => {
     history: createMemoryHistory(),
     routes: [
       {
-        path: '/catalog/distributions/:distributionId',
+        path: '/catalog/datasets/:catalogDatasetId',
         component: page,
         name: CatalogPage.TABLE,
       },
@@ -80,13 +80,13 @@ const tableControls = {
 
 beforeEach(() => {
   vi.resetAllMocks();
-  api.fetchDistribution.mockResolvedValue(series);
+  api.fetchCatalogDataset.mockResolvedValue(series);
 });
 
 describe('useHeaderCapabilities', () => {
-  it('takes the capabilities of the viewer of the distribution', async () => {
+  it('takes the capabilities of the viewer of the dataset', async () => {
     const capabilities = await open(
-      '/catalog/distributions/parking-stations.latest'
+      '/catalog/datasets/parking-stations.latest'
     );
     await vi.waitFor(() => expect(capabilities.value.search).toBe(false));
     expect(capabilities.value).toMatchObject({ filters: true, columns: false });
@@ -108,9 +108,9 @@ describe('useHeaderCapabilities', () => {
   );
 
   it('offers the table controls until the viewer is known', async () => {
-    api.fetchDistribution.mockReturnValue(new Promise(() => undefined));
+    api.fetchCatalogDataset.mockReturnValue(new Promise(() => undefined));
     const capabilities = await open(
-      '/catalog/distributions/parking-stations.latest'
+      '/catalog/datasets/parking-stations.latest'
     );
     expect(capabilities.value).toEqual({ ...tableControls, languages: false });
   });

@@ -3,7 +3,7 @@
     {
       "accessURL": "https://tourism.api.opendatahub.com/v1/Accommodation?source=discoverswiss",
       "closed": false,
-      "datasetId": "accommodation",
+      "collectionId": "accommodation",
       "health": "reachable",
       "id": "accommodation.discoverswiss",
       "lifecycle": "supported",
@@ -21,7 +21,7 @@
     {
       "accessURL": "https://tourism.api.opendatahub.com/v1/AccommodationFeatures",
       "closed": false,
-      "datasetId": "accommodation",
+      "collectionId": "accommodation",
       "health": "reachable",
       "id": "accommodation.features",
       "lifecycle": "deprecated",
@@ -39,7 +39,7 @@
     {
       "accessURL": "https://tourism.api.opendatahub.com/v1/AccommodationRoom?source=hgv",
       "closed": true,
-      "datasetId": "accommodation",
+      "collectionId": "accommodation",
       "health": "reachable",
       "id": "accommodation.hgv.rooms",
       "lifecycle": "supported",
@@ -57,7 +57,7 @@
     {
       "accessURL": "https://tourism.api.opendatahub.com/v1/Accommodation?source=lts",
       "closed": false,
-      "datasetId": "accommodation",
+      "collectionId": "accommodation",
       "health": "reachable",
       "id": "accommodation.lts",
       "lifecycle": "supported",
@@ -75,7 +75,7 @@
     {
       "accessURL": "https://tourism.api.opendatahub.com/v1/AccommodationRoom?source=lts",
       "closed": true,
-      "datasetId": "accommodation",
+      "collectionId": "accommodation",
       "health": "reachable",
       "id": "accommodation.lts.rooms",
       "lifecycle": "supported",
@@ -93,7 +93,7 @@
     {
       "accessURL": "https://tourism.api.opendatahub.com/v1/AccommodationTypes",
       "closed": false,
-      "datasetId": "accommodation",
+      "collectionId": "accommodation",
       "health": "reachable",
       "id": "accommodation.types",
       "lifecycle": "deprecated",
@@ -111,7 +111,7 @@
     {
       "accessURL": "https://tourism.api.opendatahub.com/v1/ODHActivityPoi?source=alperia",
       "closed": false,
-      "datasetId": "activities-and-pois",
+      "collectionId": "activities-and-pois",
       "health": "reachable",
       "id": "activities-and-pois.alperia",
       "lifecycle": "supported",
@@ -129,7 +129,7 @@
     {
       "accessURL": "https://tourism.api.opendatahub.com/v1/ODHActivityPoi?source=archapp",
       "closed": false,
-      "datasetId": "activities-and-pois",
+      "collectionId": "activities-and-pois",
       "health": "reachable",
       "id": "activities-and-pois.archapp",
       "lifecycle": "supported",
@@ -147,7 +147,7 @@
     {
       "accessURL": "https://tourism.api.opendatahub.com/v1/ODHActivityPoi?source=bfe",
       "closed": true,
-      "datasetId": "activities-and-pois",
+      "collectionId": "activities-and-pois",
       "health": "reachable",
       "id": "activities-and-pois.bfe",
       "lifecycle": "supported",
@@ -165,7 +165,7 @@
     {
       "accessURL": "https://tourism.api.opendatahub.com/v1/ODHActivityPoi?source=dss",
       "closed": false,
-      "datasetId": "activities-and-pois",
+      "collectionId": "activities-and-pois",
       "health": "reachable",
       "id": "activities-and-pois.dss",
       "lifecycle": "supported",
@@ -183,7 +183,7 @@
     {
       "accessURL": "https://tourism.api.opendatahub.com/v1/ODHActivityPoi?source=echargingspreadsheet",
       "closed": false,
-      "datasetId": "activities-and-pois",
+      "collectionId": "activities-and-pois",
       "health": "reachable",
       "id": "activities-and-pois.echargingspreadsheet",
       "lifecycle": "supported",
@@ -201,7 +201,7 @@
     {
       "accessURL": "https://tourism.api.opendatahub.com/v1/ODHActivityPoi?source=idm",
       "closed": true,
-      "datasetId": "activities-and-pois",
+      "collectionId": "activities-and-pois",
       "health": "reachable",
       "id": "activities-and-pois.idm",
       "lifecycle": "supported",
@@ -219,7 +219,7 @@
     {
       "accessURL": "https://tourism.api.opendatahub.com/v1/ODHActivityPoi?source=lts",
       "closed": false,
-      "datasetId": "activities-and-pois",
+      "collectionId": "activities-and-pois",
       "health": "reachable",
       "id": "activities-and-pois.lts",
       "lifecycle": "supported",
@@ -237,7 +237,7 @@
     {
       "accessURL": "https://tourism.api.opendatahub.com/v1/ODHActivityPoi?rawfilter=eq(Source,%27neogy%27)",
       "closed": false,
-      "datasetId": "activities-and-pois",
+      "collectionId": "activities-and-pois",
       "health": "reachable",
       "id": "activities-and-pois.neogy",
       "lifecycle": "supported",
@@ -255,7 +255,7 @@
     {
       "accessURL": "https://tourism.api.opendatahub.com/v1/ODHActivityPoi?source=neogy-ampeco",
       "closed": true,
-      "datasetId": "activities-and-pois",
+      "collectionId": "activities-and-pois",
       "health": "reachable",
       "id": "activities-and-pois.neogy-ampeco",
       "lifecycle": "supported",
@@ -273,7 +273,7 @@
     {
       "accessURL": "https://tourism.api.opendatahub.com/v1/ODHActivityPoi?source=route220",
       "closed": false,
-      "datasetId": "activities-and-pois",
+      "collectionId": "activities-and-pois",
       "health": "reachable",
       "id": "activities-and-pois.route220",
       "lifecycle": "supported",
@@ -291,7 +291,7 @@
     {
       "accessURL": "https://tourism.api.opendatahub.com/v1/ODHActivityPoi?source=siag",
       "closed": false,
-      "datasetId": "activities-and-pois",
+      "collectionId": "activities-and-pois",
       "health": "reachable",
       "id": "activities-and-pois.siag",
       "lifecycle": "supported",
@@ -309,7 +309,7 @@
     {
       "accessURL": "https://tourism.api.opendatahub.com/v1/ODHActivityPoi?source=sta",
       "closed": false,
-      "datasetId": "activities-and-pois",
+      "collectionId": "activities-and-pois",
       "health": "reachable",
       "id": "activities-and-pois.sta",
       "lifecycle": "supported",
@@ -327,7 +327,7 @@
     {
       "accessURL": "https://tourism.api.opendatahub.com/v1/ODHActivityPoi?source=suedtirolwein",
       "closed": false,
-      "datasetId": "activities-and-pois",
+      "collectionId": "activities-and-pois",
       "health": "reachable",
       "id": "activities-and-pois.suedtirolwein",
       "lifecycle": "supported",
@@ -345,7 +345,7 @@
     {
       "accessURL": "https://tourism.api.opendatahub.com/v1/ODHActivityPoi?tagfilter=activity&source=dss",
       "closed": false,
-      "datasetId": "activities",
+      "collectionId": "activities",
       "health": "reachable",
       "id": "activities.dss",
       "lifecycle": "supported",
@@ -363,7 +363,7 @@
     {
       "accessURL": "https://tourism.api.opendatahub.com/v1/ODHActivityPoi?tagfilter=activity&source=idm",
       "closed": false,
-      "datasetId": "activities",
+      "collectionId": "activities",
       "health": "reachable",
       "id": "activities.idm",
       "lifecycle": "supported",
@@ -381,7 +381,7 @@
     {
       "accessURL": "https://tourism.api.opendatahub.com/v1/ODHActivityPoi?tagfilter=activity&source=lts",
       "closed": false,
-      "datasetId": "activities",
+      "collectionId": "activities",
       "health": "reachable",
       "id": "activities.lts",
       "lifecycle": "supported",
@@ -399,7 +399,7 @@
     {
       "accessURL": "https://mobility.api.opendatahub.com/v2/flat/EnvironmentStation?where=sorigin.eq.a22-algorab",
       "closed": false,
-      "datasetId": "air-quality",
+      "collectionId": "air-quality",
       "health": "reachable",
       "id": "air-quality.a22.static",
       "lifecycle": "supported",
@@ -417,7 +417,7 @@
     {
       "accessURL": "https://mobility.api.opendatahub.com/v2/flat/EnvironmentStation/*/latest?where=sorigin.eq.a22-algorab",
       "closed": false,
-      "datasetId": "air-quality",
+      "collectionId": "air-quality",
       "health": "reachable",
       "id": "air-quality.a22.timeseries",
       "lifecycle": "supported",
@@ -435,7 +435,7 @@
     {
       "accessURL": "https://mobility.api.opendatahub.com/v2/flat/EnvironmentStation?where=sorigin.eq.FAMAS-traffic",
       "closed": false,
-      "datasetId": "air-quality",
+      "collectionId": "air-quality",
       "health": "reachable",
       "id": "air-quality.bolzano.static",
       "lifecycle": "supported",
@@ -453,7 +453,7 @@
     {
       "accessURL": "https://mobility.api.opendatahub.com/v2/flat/EnvironmentStation/*/latest?where=sorigin.eq.FAMAS-traffic",
       "closed": true,
-      "datasetId": "air-quality",
+      "collectionId": "air-quality",
       "health": "reachable",
       "id": "air-quality.bolzano.timeseries",
       "lifecycle": "supported",
@@ -471,7 +471,7 @@
     {
       "accessURL": "https://mobility.api.opendatahub.com/v2/flat/EnvironmentStation?where=sorigin.eq.APPABZ",
       "closed": false,
-      "datasetId": "air-quality",
+      "collectionId": "air-quality",
       "health": "reachable",
       "id": "air-quality.province-bolzano.static",
       "lifecycle": "supported",
@@ -489,7 +489,7 @@
     {
       "accessURL": "https://mobility.api.opendatahub.com/v2/flat/EnvironmentStation/*/latest?where=sorigin.eq.APPABZ",
       "closed": false,
-      "datasetId": "air-quality",
+      "collectionId": "air-quality",
       "health": "reachable",
       "id": "air-quality.province-bolzano.timeseries",
       "lifecycle": "supported",
@@ -507,7 +507,7 @@
     {
       "accessURL": "https://mobility.api.opendatahub.com/v2/flat/EnvironmentStation?where=sorigin.in.(APPATN-open,APPATN)",
       "closed": false,
-      "datasetId": "air-quality",
+      "collectionId": "air-quality",
       "health": "reachable",
       "id": "air-quality.province-trento.static",
       "lifecycle": "supported",
@@ -525,7 +525,7 @@
     {
       "accessURL": "https://mobility.api.opendatahub.com/v2/flat/EnvironmentStation/*/latest?where=sorigin.in.(APPATN-open,APPATN)",
       "closed": false,
-      "datasetId": "air-quality",
+      "collectionId": "air-quality",
       "health": "reachable",
       "id": "air-quality.province-trento.timeseries",
       "lifecycle": "supported",
@@ -543,7 +543,7 @@
     {
       "accessURL": "https://tourism.api.opendatahub.com/v1/Article?source=idm",
       "closed": true,
-      "datasetId": "articles",
+      "collectionId": "articles",
       "health": "reachable",
       "id": "articles.idm",
       "lifecycle": "supported",
@@ -561,7 +561,7 @@
     {
       "accessURL": "https://tourism.api.opendatahub.com/v1/Article?source=noi",
       "closed": false,
-      "datasetId": "articles",
+      "collectionId": "articles",
       "health": "reachable",
       "id": "articles.noi",
       "lifecycle": "supported",
@@ -579,7 +579,7 @@
     {
       "accessURL": "https://tourism.api.opendatahub.com/v1/ODHActivityPoi?tagfilter=associations&source=lts",
       "closed": false,
-      "datasetId": "associations",
+      "collectionId": "associations",
       "health": "reachable",
       "id": "associations.lts",
       "lifecycle": "supported",
@@ -597,7 +597,7 @@
     {
       "accessURL": "https://mobility.api.opendatahub.com/v2/flat/BIKE_CHARGER_BAY?where=sorigin.eq.ECOSPAZIO",
       "closed": false,
-      "datasetId": "bike-chargers",
+      "collectionId": "bike-chargers",
       "health": "reachable",
       "id": "bike-chargers.ecospazio.bays-static",
       "lifecycle": "supported",
@@ -615,7 +615,7 @@
     {
       "accessURL": "https://mobility.api.opendatahub.com/v2/flat/BIKE_CHARGER_BAY/*/latest?where=sorigin.eq.ECOSPAZIO",
       "closed": false,
-      "datasetId": "bike-chargers",
+      "collectionId": "bike-chargers",
       "health": "reachable",
       "id": "bike-chargers.ecospazio.bays-timeseries",
       "lifecycle": "supported",
@@ -633,7 +633,7 @@
     {
       "accessURL": "https://mobility.api.opendatahub.com/v2/flat/BIKE_CHARGER?where=sorigin.eq.ECOSPAZIO",
       "closed": false,
-      "datasetId": "bike-chargers",
+      "collectionId": "bike-chargers",
       "health": "reachable",
       "id": "bike-chargers.ecospazio.static",
       "lifecycle": "supported",
@@ -651,7 +651,7 @@
     {
       "accessURL": "https://mobility.api.opendatahub.com/v2/flat/BIKE_CHARGER/*/latest?where=sorigin.eq.ECOSPAZIO",
       "closed": false,
-      "datasetId": "bike-chargers",
+      "collectionId": "bike-chargers",
       "health": "reachable",
       "id": "bike-chargers.ecospazio.timeseries",
       "lifecycle": "supported",
@@ -669,7 +669,7 @@
     {
       "accessURL": "https://mobility.api.opendatahub.com/v2/flat/BikeCounter?where=sorigin.eq.FAMAS",
       "closed": false,
-      "datasetId": "bike-counters",
+      "collectionId": "bike-counters",
       "health": "reachable",
       "id": "bike-counters.bolzano.static",
       "lifecycle": "deprecated",
@@ -687,7 +687,7 @@
     {
       "accessURL": "https://mobility.api.opendatahub.com/v2/flat/BikeCounter/*/latest?where=sorigin.eq.FAMAS",
       "closed": false,
-      "datasetId": "bike-counters",
+      "collectionId": "bike-counters",
       "health": "reachable",
       "id": "bike-counters.bolzano.timeseries",
       "lifecycle": "deprecated",
@@ -705,7 +705,7 @@
     {
       "accessURL": "https://mobility.api.opendatahub.com/v2/flat/BikeCounter?where=sorigin.eq.Ecocounter",
       "closed": false,
-      "datasetId": "bike-counters",
+      "collectionId": "bike-counters",
       "health": "reachable",
       "id": "bike-counters.ecocounter.static",
       "lifecycle": "supported",
@@ -723,7 +723,7 @@
     {
       "accessURL": "https://mobility.api.opendatahub.com/v2/flat/BikeCounter/*/latest?where=sorigin.eq.Ecocounter",
       "closed": false,
-      "datasetId": "bike-counters",
+      "collectionId": "bike-counters",
       "health": "reachable",
       "id": "bike-counters.ecocounter.timeseries",
       "lifecycle": "supported",
@@ -741,7 +741,7 @@
     {
       "accessURL": "https://mobility.api.opendatahub.com/v2/flat/BikeParking?where=sorigin.eq.SBB",
       "closed": false,
-      "datasetId": "bike-parking",
+      "collectionId": "bike-parking",
       "health": "reachable",
       "id": "bike-parking.sbb.static",
       "lifecycle": "supported",
@@ -759,7 +759,7 @@
     {
       "accessURL": "https://mobility.api.opendatahub.com/v2/flat/BikeParkingBay?where=sorigin.in.(bicincitta,loewenbytes)",
       "closed": false,
-      "datasetId": "bike-parking",
+      "collectionId": "bike-parking",
       "health": "reachable",
       "id": "bike-parking.sta.bays-static",
       "lifecycle": "supported",
@@ -777,7 +777,7 @@
     {
       "accessURL": "https://mobility.api.opendatahub.com/v2/flat/BikeParkingBay/*/latest?where=sorigin.in.(bicincitta,loewenbytes)",
       "closed": false,
-      "datasetId": "bike-parking",
+      "collectionId": "bike-parking",
       "health": "reachable",
       "id": "bike-parking.sta.bays-timeseries",
       "lifecycle": "supported",
@@ -795,7 +795,7 @@
     {
       "accessURL": "https://mobility.api.opendatahub.com/v2/flat/BikeParkingLocation?where=sorigin.in.(bicincitta,loewenbytes)",
       "closed": false,
-      "datasetId": "bike-parking",
+      "collectionId": "bike-parking",
       "health": "reachable",
       "id": "bike-parking.sta.locations-static",
       "lifecycle": "supported",
@@ -813,7 +813,7 @@
     {
       "accessURL": "https://mobility.api.opendatahub.com/v2/flat/BikeParkingLocation/*/latest?where=sorigin.in.(bicincitta,loewenbytes)",
       "closed": false,
-      "datasetId": "bike-parking",
+      "collectionId": "bike-parking",
       "health": "reachable",
       "id": "bike-parking.sta.locations-timeseries",
       "lifecycle": "supported",
@@ -831,7 +831,7 @@
     {
       "accessURL": "https://mobility.api.opendatahub.com/v2/flat/BikeParking?where=sorigin.in.(bicincitta,loewenbytes)",
       "closed": false,
-      "datasetId": "bike-parking",
+      "collectionId": "bike-parking",
       "health": "reachable",
       "id": "bike-parking.sta.static",
       "lifecycle": "supported",
@@ -849,7 +849,7 @@
     {
       "accessURL": "https://mobility.api.opendatahub.com/v2/flat/BikeParking/*/latest?where=sorigin.in.(bicincitta,loewenbytes)",
       "closed": false,
-      "datasetId": "bike-parking",
+      "collectionId": "bike-parking",
       "health": "reachable",
       "id": "bike-parking.sta.timeseries",
       "lifecycle": "supported",
@@ -867,7 +867,7 @@
     {
       "accessURL": "https://mobility.api.opendatahub.com/v2/flat/BikeSharingService?where=sorigin.eq.sharedmobility-ch",
       "closed": false,
-      "datasetId": "bike-sharing",
+      "collectionId": "bike-sharing",
       "health": "reachable",
       "id": "bike-sharing.bfe.services-static",
       "lifecycle": "supported",
@@ -885,7 +885,7 @@
     {
       "accessURL": "https://mobility.api.opendatahub.com/v2/flat/BikeSharingService/*/latest?where=sorigin.eq.sharedmobility-ch",
       "closed": false,
-      "datasetId": "bike-sharing",
+      "collectionId": "bike-sharing",
       "health": "reachable",
       "id": "bike-sharing.bfe.services-timeseries",
       "lifecycle": "supported",
@@ -903,7 +903,7 @@
     {
       "accessURL": "https://mobility.api.opendatahub.com/v2/flat/BikesharingStation?where=sorigin.eq.sharedmobility-ch",
       "closed": false,
-      "datasetId": "bike-sharing",
+      "collectionId": "bike-sharing",
       "health": "reachable",
       "id": "bike-sharing.bfe.static",
       "lifecycle": "supported",
@@ -921,7 +921,7 @@
     {
       "accessURL": "https://mobility.api.opendatahub.com/v2/flat/BikesharingStation/*/latest?where=sorigin.eq.sharedmobility-ch",
       "closed": false,
-      "datasetId": "bike-sharing",
+      "collectionId": "bike-sharing",
       "health": "reachable",
       "id": "bike-sharing.bfe.timeseries",
       "lifecycle": "supported",
@@ -939,7 +939,7 @@
     {
       "accessURL": "https://mobility.api.opendatahub.com/v2/flat/Bicyclestationbay?where=sorigin.eq.BIKE_SHARING_BOLZANO",
       "closed": false,
-      "datasetId": "bike-sharing",
+      "collectionId": "bike-sharing",
       "health": "reachable",
       "id": "bike-sharing.bolzano.bays-static",
       "lifecycle": "supported",
@@ -957,7 +957,7 @@
     {
       "accessURL": "https://mobility.api.opendatahub.com/v2/flat/Bicyclestationbay/*/latest?where=sorigin.eq.BIKE_SHARING_BOLZANO",
       "closed": false,
-      "datasetId": "bike-sharing",
+      "collectionId": "bike-sharing",
       "health": "reachable",
       "id": "bike-sharing.bolzano.bays-timeseries",
       "lifecycle": "supported",
@@ -975,7 +975,7 @@
     {
       "accessURL": "https://mobility.api.opendatahub.com/v2/flat/Bicycle?where=sorigin.eq.BIKE_SHARING_BOLZANO",
       "closed": false,
-      "datasetId": "bike-sharing",
+      "collectionId": "bike-sharing",
       "health": "reachable",
       "id": "bike-sharing.bolzano.bicycles-static",
       "lifecycle": "supported",
@@ -993,7 +993,7 @@
     {
       "accessURL": "https://mobility.api.opendatahub.com/v2/flat/Bicycle/*/latest?where=sorigin.eq.BIKE_SHARING_BOLZANO",
       "closed": false,
-      "datasetId": "bike-sharing",
+      "collectionId": "bike-sharing",
       "health": "reachable",
       "id": "bike-sharing.bolzano.bicycles-timeseries",
       "lifecycle": "supported",
@@ -1011,7 +1011,7 @@
     {
       "accessURL": "https://mobility.api.opendatahub.com/v2/flat/BikesharingStation?where=sorigin.eq.BIKE_SHARING_BOLZANO",
       "closed": false,
-      "datasetId": "bike-sharing",
+      "collectionId": "bike-sharing",
       "health": "reachable",
       "id": "bike-sharing.bolzano.static",
       "lifecycle": "supported",
@@ -1029,7 +1029,7 @@
     {
       "accessURL": "https://mobility.api.opendatahub.com/v2/flat/BikesharingStation/*/latest?where=sorigin.eq.BIKE_SHARING_BOLZANO",
       "closed": false,
-      "datasetId": "bike-sharing",
+      "collectionId": "bike-sharing",
       "health": "reachable",
       "id": "bike-sharing.bolzano.timeseries",
       "lifecycle": "supported",
@@ -1047,7 +1047,7 @@
     {
       "accessURL": "https://mobility.api.opendatahub.com/v2/flat/Bicycle?where=sorigin.in.(BIKE_SHARING_MERANO,ALGORAB)",
       "closed": false,
-      "datasetId": "bike-sharing",
+      "collectionId": "bike-sharing",
       "health": "reachable",
       "id": "bike-sharing.merano.bicycles-static",
       "lifecycle": "deprecated",
@@ -1065,7 +1065,7 @@
     {
       "accessURL": "https://mobility.api.opendatahub.com/v2/flat/Bicycle/*/latest?where=sorigin.in.(BIKE_SHARING_MERANO,ALGORAB)",
       "closed": false,
-      "datasetId": "bike-sharing",
+      "collectionId": "bike-sharing",
       "health": "reachable",
       "id": "bike-sharing.merano.bicycles-timeseries",
       "lifecycle": "deprecated",
@@ -1083,7 +1083,7 @@
     {
       "accessURL": "https://mobility.api.opendatahub.com/v2/flat/BikesharingStation?where=sorigin.eq.ALGORAB",
       "closed": false,
-      "datasetId": "bike-sharing",
+      "collectionId": "bike-sharing",
       "health": "reachable",
       "id": "bike-sharing.merano.static",
       "lifecycle": "deprecated",
@@ -1101,7 +1101,7 @@
     {
       "accessURL": "https://mobility.api.opendatahub.com/v2/flat/BikesharingStation/*/latest?where=sorigin.eq.ALGORAB",
       "closed": false,
-      "datasetId": "bike-sharing",
+      "collectionId": "bike-sharing",
       "health": "reachable",
       "id": "bike-sharing.merano.timeseries",
       "lifecycle": "deprecated",
@@ -1119,7 +1119,7 @@
     {
       "accessURL": "https://mobility.api.opendatahub.com/v2/flat/BikesharingStation?where=sorigin.eq.BIKE_SHARING_PAPIN",
       "closed": false,
-      "datasetId": "bike-sharing",
+      "collectionId": "bike-sharing",
       "health": "reachable",
       "id": "bike-sharing.papin.static",
       "lifecycle": "supported",
@@ -1137,7 +1137,7 @@
     {
       "accessURL": "https://mobility.api.opendatahub.com/v2/flat/BikesharingStation/*/latest?where=sorigin.eq.BIKE_SHARING_PAPIN",
       "closed": false,
-      "datasetId": "bike-sharing",
+      "collectionId": "bike-sharing",
       "health": "reachable",
       "id": "bike-sharing.papin.timeseries",
       "lifecycle": "supported",
@@ -1155,7 +1155,7 @@
     {
       "accessURL": "https://mobility.api.opendatahub.com/v2/flat/CarsharingCar?where=sorigin.eq.AlpsGo",
       "closed": false,
-      "datasetId": "car-sharing",
+      "collectionId": "car-sharing",
       "health": "reachable",
       "id": "car-sharing.alpsgo.cars-static",
       "lifecycle": "supported",
@@ -1173,7 +1173,7 @@
     {
       "accessURL": "https://mobility.api.opendatahub.com/v2/flat/CarsharingCar/*/latest?where=sorigin.eq.AlpsGo",
       "closed": false,
-      "datasetId": "car-sharing",
+      "collectionId": "car-sharing",
       "health": "reachable",
       "id": "car-sharing.alpsgo.cars-timeseries",
       "lifecycle": "supported",
@@ -1191,7 +1191,7 @@
     {
       "accessURL": "https://mobility.api.opendatahub.com/v2/flat/CarsharingStation?where=sorigin.eq.AlpsGo",
       "closed": false,
-      "datasetId": "car-sharing",
+      "collectionId": "car-sharing",
       "health": "reachable",
       "id": "car-sharing.alpsgo.static",
       "lifecycle": "supported",
@@ -1209,7 +1209,7 @@
     {
       "accessURL": "https://mobility.api.opendatahub.com/v2/flat/CarsharingStation/*/latest?where=sorigin.eq.AlpsGo",
       "closed": false,
-      "datasetId": "car-sharing",
+      "collectionId": "car-sharing",
       "health": "reachable",
       "id": "car-sharing.alpsgo.timeseries",
       "lifecycle": "supported",
@@ -1227,7 +1227,7 @@
     {
       "accessURL": "https://mobility.api.opendatahub.com/v2/flat/CarSharingService?where=sorigin.eq.sharedmobility-ch",
       "closed": false,
-      "datasetId": "car-sharing",
+      "collectionId": "car-sharing",
       "health": "reachable",
       "id": "car-sharing.bfe.services-static",
       "lifecycle": "supported",
@@ -1245,7 +1245,7 @@
     {
       "accessURL": "https://mobility.api.opendatahub.com/v2/flat/CarSharingService/*/latest?where=sorigin.eq.sharedmobility-ch",
       "closed": false,
-      "datasetId": "car-sharing",
+      "collectionId": "car-sharing",
       "health": "reachable",
       "id": "car-sharing.bfe.services-timeseries",
       "lifecycle": "supported",
@@ -1263,7 +1263,7 @@
     {
       "accessURL": "https://mobility.api.opendatahub.com/v2/flat/CarsharingStation?where=sorigin.eq.sharedmobility-ch",
       "closed": false,
-      "datasetId": "car-sharing",
+      "collectionId": "car-sharing",
       "health": "reachable",
       "id": "car-sharing.bfe.static",
       "lifecycle": "supported",
@@ -1281,7 +1281,7 @@
     {
       "accessURL": "https://mobility.api.opendatahub.com/v2/flat/CarsharingStation/*/latest?where=sorigin.eq.sharedmobility-ch",
       "closed": false,
-      "datasetId": "car-sharing",
+      "collectionId": "car-sharing",
       "health": "reachable",
       "id": "car-sharing.bfe.timeseries",
       "lifecycle": "supported",
@@ -1299,7 +1299,7 @@
     {
       "accessURL": "https://mobility.api.opendatahub.com/v2/flat/CarsharingCar?where=sorigin.eq.HAL-API",
       "closed": false,
-      "datasetId": "car-sharing",
+      "collectionId": "car-sharing",
       "health": "reachable",
       "id": "car-sharing.carsharing-suedtirol.cars-static",
       "lifecycle": "deprecated",
@@ -1317,7 +1317,7 @@
     {
       "accessURL": "https://mobility.api.opendatahub.com/v2/flat/CarsharingCar/*/latest?where=sorigin.eq.HAL-API",
       "closed": false,
-      "datasetId": "car-sharing",
+      "collectionId": "car-sharing",
       "health": "reachable",
       "id": "car-sharing.carsharing-suedtirol.cars-timeseries",
       "lifecycle": "deprecated",
@@ -1335,7 +1335,7 @@
     {
       "accessURL": "https://mobility.api.opendatahub.com/v2/flat/CarsharingStation?where=sorigin.in.(HAL-API,CARSHARINGBZ)",
       "closed": false,
-      "datasetId": "car-sharing",
+      "collectionId": "car-sharing",
       "health": "reachable",
       "id": "car-sharing.carsharing-suedtirol.static",
       "lifecycle": "deprecated",
@@ -1353,7 +1353,7 @@
     {
       "accessURL": "https://mobility.api.opendatahub.com/v2/flat/CarsharingStation/*/latest?where=sorigin.in.(HAL-API,CARSHARINGBZ)",
       "closed": false,
-      "datasetId": "car-sharing",
+      "collectionId": "car-sharing",
       "health": "reachable",
       "id": "car-sharing.carsharing-suedtirol.timeseries",
       "lifecycle": "deprecated",
@@ -1371,7 +1371,7 @@
     {
       "accessURL": "https://mobility.api.opendatahub.com/v2/flat/CarpoolingHub?where=sorigin.eq.FLOOTA",
       "closed": false,
-      "datasetId": "carpooling",
+      "collectionId": "carpooling",
       "health": "reachable",
       "id": "carpooling.floota.hubs-static",
       "lifecycle": "deprecated",
@@ -1389,7 +1389,7 @@
     {
       "accessURL": "https://mobility.api.opendatahub.com/v2/flat/CarpoolingService?where=sorigin.eq.FLOOTA",
       "closed": false,
-      "datasetId": "carpooling",
+      "collectionId": "carpooling",
       "health": "reachable",
       "id": "carpooling.floota.services-static",
       "lifecycle": "deprecated",
@@ -1407,7 +1407,7 @@
     {
       "accessURL": "https://mobility.api.opendatahub.com/v2/flat/CarpoolingService/*/latest?where=sorigin.eq.FLOOTA",
       "closed": false,
-      "datasetId": "carpooling",
+      "collectionId": "carpooling",
       "health": "reachable",
       "id": "carpooling.floota.services-timeseries",
       "lifecycle": "deprecated",
@@ -1425,7 +1425,7 @@
     {
       "accessURL": "https://tourism.api.opendatahub.com/v1/ODHActivityPoi?tagfilter=craft&source=lts",
       "closed": false,
-      "datasetId": "craft",
+      "collectionId": "craft",
       "health": "reachable",
       "id": "craft.lts",
       "lifecycle": "supported",
@@ -1443,7 +1443,7 @@
     {
       "accessURL": "https://mobility.api.opendatahub.com/v2/flat/Culture?where=sorigin.eq.1aJW6sEGo40hWeL_B2yK4N7CIGwRlmwVpAkwqxjF1ruA",
       "closed": false,
-      "datasetId": "creative-industries",
+      "collectionId": "creative-industries",
       "health": "reachable",
       "id": "creative-industries.noi.culture-static",
       "lifecycle": "supported",
@@ -1461,7 +1461,7 @@
     {
       "accessURL": "https://mobility.api.opendatahub.com/v2/flat/Culture/*/latest?where=sorigin.eq.1aJW6sEGo40hWeL_B2yK4N7CIGwRlmwVpAkwqxjF1ruA",
       "closed": false,
-      "datasetId": "creative-industries",
+      "collectionId": "creative-industries",
       "health": "reachable",
       "id": "creative-industries.noi.culture-timeseries",
       "lifecycle": "supported",
@@ -1479,7 +1479,7 @@
     {
       "accessURL": "https://mobility.api.opendatahub.com/v2/flat/CreativeIndustry?where=sorigin.in.(1I5Zj7JHprwLhzl9ktXJO-7v7x3rh1ysGbiblZgZYCXU,1aJW6sEGo40hWeL_B2yK4N7CIGwRlmwVpAkwqxjF1ruA)",
       "closed": false,
-      "datasetId": "creative-industries",
+      "collectionId": "creative-industries",
       "health": "reachable",
       "id": "creative-industries.noi.static",
       "lifecycle": "supported",
@@ -1497,7 +1497,7 @@
     {
       "accessURL": "https://tourism.api.opendatahub.com/v1/ODHActivityPoi?rawfilter=in(TagIds.%5B%5D,%27crosscountry%20skitrack%27)&source=lts",
       "closed": false,
-      "datasetId": "cross-country-ski-tracks",
+      "collectionId": "cross-country-ski-tracks",
       "health": "reachable",
       "id": "cross-country-ski-tracks.lts",
       "lifecycle": "supported",
@@ -1515,7 +1515,7 @@
     {
       "accessURL": "https://tourism.api.opendatahub.com/v1/ODHActivityPoi?tagfilter=culture%20and%20sights&source=lts",
       "closed": false,
-      "datasetId": "culture-and-sights",
+      "collectionId": "culture-and-sights",
       "health": "reachable",
       "id": "culture-and-sights.lts",
       "lifecycle": "supported",
@@ -1533,7 +1533,7 @@
     {
       "accessURL": "https://tourism.api.opendatahub.com/v1/SpatialData?tagfilter=cycling&source=dservices3.arcgis.com",
       "closed": false,
-      "datasetId": "cycling-routes",
+      "collectionId": "cycling-routes",
       "health": "reachable",
       "id": "cycling-routes.land-tirol",
       "lifecycle": "supported",
@@ -1551,7 +1551,7 @@
     {
       "accessURL": "https://tourism.api.opendatahub.com/v1/ODHActivityPoi?tagfilter=cycling&source=lts",
       "closed": false,
-      "datasetId": "cycling-routes",
+      "collectionId": "cycling-routes",
       "health": "reachable",
       "id": "cycling-routes.lts",
       "lifecycle": "supported",
@@ -1569,7 +1569,7 @@
     {
       "accessURL": "https://tourism.api.opendatahub.com/v1/SpatialData?tagfilter=cycling&source=civis.geoserver",
       "closed": false,
-      "datasetId": "cycling-routes",
+      "collectionId": "cycling-routes",
       "health": "reachable",
       "id": "cycling-routes.province-bolzano",
       "lifecycle": "supported",
@@ -1587,7 +1587,7 @@
     {
       "accessURL": "https://tourism.api.opendatahub.com/v1/SpatialData?tagfilter=cycling&source=siat.provincia.tn.it",
       "closed": false,
-      "datasetId": "cycling-routes",
+      "collectionId": "cycling-routes",
       "health": "reachable",
       "id": "cycling-routes.province-trento",
       "lifecycle": "supported",
@@ -1605,7 +1605,7 @@
     {
       "accessURL": "https://tourism.api.opendatahub.com/v1/ODHActivityPoi?rawfilter=in(TagIds.%5B%5D,%27doctors%20pharmacies%27)&source=lts",
       "closed": false,
-      "datasetId": "doctors-and-pharmacies",
+      "collectionId": "doctors-and-pharmacies",
       "health": "reachable",
       "id": "doctors-and-pharmacies.lts",
       "lifecycle": "supported",
@@ -1623,7 +1623,7 @@
     {
       "accessURL": "https://tourism.api.opendatahub.com/v1/ODHActivityPoi?tagfilter=electric%20charging%20stations&source=alperia",
       "closed": false,
-      "datasetId": "e-charging-plug-accessibility",
+      "collectionId": "e-charging-plug-accessibility",
       "health": "reachable",
       "id": "e-charging-plug-accessibility.alperia",
       "lifecycle": "supported",
@@ -1641,7 +1641,7 @@
     {
       "accessURL": "https://tourism.api.opendatahub.com/v1/ODHActivityPoi?tagfilter=electric%20charging%20stations&source=echargingspreadsheet",
       "closed": false,
-      "datasetId": "e-charging-plug-accessibility",
+      "collectionId": "e-charging-plug-accessibility",
       "health": "reachable",
       "id": "e-charging-plug-accessibility.echargingspreadsheet",
       "lifecycle": "supported",
@@ -1659,7 +1659,7 @@
     {
       "accessURL": "https://tourism.api.opendatahub.com/v1/ODHActivityPoi?tagfilter=electric%20charging%20stations&source=lts",
       "closed": false,
-      "datasetId": "e-charging-plug-accessibility",
+      "collectionId": "e-charging-plug-accessibility",
       "health": "reachable",
       "id": "e-charging-plug-accessibility.lts",
       "lifecycle": "supported",
@@ -1677,7 +1677,7 @@
     {
       "accessURL": "https://tourism.api.opendatahub.com/v1/ODHActivityPoi?tagfilter=electric%20charging%20stations&rawfilter=eq(Source,%27neogy%27)",
       "closed": false,
-      "datasetId": "e-charging-plug-accessibility",
+      "collectionId": "e-charging-plug-accessibility",
       "health": "reachable",
       "id": "e-charging-plug-accessibility.neogy",
       "lifecycle": "supported",
@@ -1695,7 +1695,7 @@
     {
       "accessURL": "https://tourism.api.opendatahub.com/v1/ODHActivityPoi?tagfilter=electric%20charging%20stations&source=route220",
       "closed": false,
-      "datasetId": "e-charging-plug-accessibility",
+      "collectionId": "e-charging-plug-accessibility",
       "health": "reachable",
       "id": "e-charging-plug-accessibility.route220",
       "lifecycle": "supported",
@@ -1713,7 +1713,7 @@
     {
       "accessURL": "https://mobility.api.opendatahub.com/v2/flat/EChargingPlug?where=sorigin.eq.ALPERIA",
       "closed": false,
-      "datasetId": "e-charging-stations",
+      "collectionId": "e-charging-stations",
       "health": "reachable",
       "id": "e-charging-stations.alperia.plugs-static",
       "lifecycle": "deprecated",
@@ -1731,7 +1731,7 @@
     {
       "accessURL": "https://mobility.api.opendatahub.com/v2/flat/EChargingPlug/*/latest?where=sorigin.eq.ALPERIA",
       "closed": false,
-      "datasetId": "e-charging-stations",
+      "collectionId": "e-charging-stations",
       "health": "reachable",
       "id": "e-charging-stations.alperia.plugs-timeseries",
       "lifecycle": "deprecated",
@@ -1749,7 +1749,7 @@
     {
       "accessURL": "https://mobility.api.opendatahub.com/v2/flat/EChargingStation?where=sorigin.eq.ALPERIA",
       "closed": false,
-      "datasetId": "e-charging-stations",
+      "collectionId": "e-charging-stations",
       "health": "reachable",
       "id": "e-charging-stations.alperia.static",
       "lifecycle": "deprecated",
@@ -1767,7 +1767,7 @@
     {
       "accessURL": "https://mobility.api.opendatahub.com/v2/flat/EChargingStation/*/latest?where=sorigin.eq.ALPERIA",
       "closed": false,
-      "datasetId": "e-charging-stations",
+      "collectionId": "e-charging-stations",
       "health": "reachable",
       "id": "e-charging-stations.alperia.timeseries",
       "lifecycle": "deprecated",
@@ -1785,7 +1785,7 @@
     {
       "accessURL": "https://mobility.api.opendatahub.com/v2/flat/EChargingPlug?where=sorigin.eq.BFE",
       "closed": false,
-      "datasetId": "e-charging-stations",
+      "collectionId": "e-charging-stations",
       "health": "reachable",
       "id": "e-charging-stations.bfe.plugs-static",
       "lifecycle": "supported",
@@ -1803,7 +1803,7 @@
     {
       "accessURL": "https://mobility.api.opendatahub.com/v2/flat/EChargingPlug/*/latest?where=sorigin.eq.BFE",
       "closed": false,
-      "datasetId": "e-charging-stations",
+      "collectionId": "e-charging-stations",
       "health": "reachable",
       "id": "e-charging-stations.bfe.plugs-timeseries",
       "lifecycle": "supported",
@@ -1821,7 +1821,7 @@
     {
       "accessURL": "https://mobility.api.opendatahub.com/v2/flat/EChargingStation?where=sorigin.eq.BFE",
       "closed": false,
-      "datasetId": "e-charging-stations",
+      "collectionId": "e-charging-stations",
       "health": "reachable",
       "id": "e-charging-stations.bfe.static",
       "lifecycle": "supported",
@@ -1839,7 +1839,7 @@
     {
       "accessURL": "https://mobility.api.opendatahub.com/v2/flat/EChargingStation/*/latest?where=sorigin.eq.BFE",
       "closed": false,
-      "datasetId": "e-charging-stations",
+      "collectionId": "e-charging-stations",
       "health": "reachable",
       "id": "e-charging-stations.bfe.timeseries",
       "lifecycle": "supported",
@@ -1857,7 +1857,7 @@
     {
       "accessURL": "https://mobility.api.opendatahub.com/v2/flat/EChargingPlug?where=sorigin.in.(DRIWE,DRIWE-OCPI)",
       "closed": false,
-      "datasetId": "e-charging-stations",
+      "collectionId": "e-charging-stations",
       "health": "reachable",
       "id": "e-charging-stations.driwe.plugs-static",
       "lifecycle": "supported",
@@ -1875,7 +1875,7 @@
     {
       "accessURL": "https://mobility.api.opendatahub.com/v2/flat/EChargingPlug/*/latest?where=sorigin.in.(DRIWE,DRIWE-OCPI)",
       "closed": false,
-      "datasetId": "e-charging-stations",
+      "collectionId": "e-charging-stations",
       "health": "reachable",
       "id": "e-charging-stations.driwe.plugs-timeseries",
       "lifecycle": "supported",
@@ -1893,7 +1893,7 @@
     {
       "accessURL": "https://mobility.api.opendatahub.com/v2/flat/EChargingStation?where=sorigin.in.(DRIWE,DRIWE-OCPI)",
       "closed": false,
-      "datasetId": "e-charging-stations",
+      "collectionId": "e-charging-stations",
       "health": "reachable",
       "id": "e-charging-stations.driwe.static",
       "lifecycle": "supported",
@@ -1911,7 +1911,7 @@
     {
       "accessURL": "https://mobility.api.opendatahub.com/v2/flat/EChargingStation/*/latest?where=sorigin.in.(DRIWE,DRIWE-OCPI)",
       "closed": false,
-      "datasetId": "e-charging-stations",
+      "collectionId": "e-charging-stations",
       "health": "reachable",
       "id": "e-charging-stations.driwe.timeseries",
       "lifecycle": "supported",
@@ -1929,7 +1929,7 @@
     {
       "accessURL": "https://mobility.api.opendatahub.com/v2/flat/EChargingPlug?where=sorigin.eq.IIT",
       "closed": false,
-      "datasetId": "e-charging-stations",
+      "collectionId": "e-charging-stations",
       "health": "reachable",
       "id": "e-charging-stations.iit.plugs-static",
       "lifecycle": "supported",
@@ -1947,7 +1947,7 @@
     {
       "accessURL": "https://mobility.api.opendatahub.com/v2/flat/EChargingPlug/*/latest?where=sorigin.eq.IIT",
       "closed": false,
-      "datasetId": "e-charging-stations",
+      "collectionId": "e-charging-stations",
       "health": "reachable",
       "id": "e-charging-stations.iit.plugs-timeseries",
       "lifecycle": "supported",
@@ -1965,7 +1965,7 @@
     {
       "accessURL": "https://mobility.api.opendatahub.com/v2/flat/EChargingStation?where=sorigin.eq.IIT",
       "closed": false,
-      "datasetId": "e-charging-stations",
+      "collectionId": "e-charging-stations",
       "health": "reachable",
       "id": "e-charging-stations.iit.static",
       "lifecycle": "supported",
@@ -1983,7 +1983,7 @@
     {
       "accessURL": "https://mobility.api.opendatahub.com/v2/flat/EChargingStation/*/latest?where=sorigin.eq.IIT",
       "closed": false,
-      "datasetId": "e-charging-stations",
+      "collectionId": "e-charging-stations",
       "health": "reachable",
       "id": "e-charging-stations.iit.timeseries",
       "lifecycle": "supported",
@@ -2001,7 +2001,7 @@
     {
       "accessURL": "https://mobility.api.opendatahub.com/v2/flat/EChargingPlug?where=sorigin.eq.Neogy-AMPECO",
       "closed": false,
-      "datasetId": "e-charging-stations",
+      "collectionId": "e-charging-stations",
       "health": "reachable",
       "id": "e-charging-stations.neogy-ampeco.plugs-static",
       "lifecycle": "supported",
@@ -2019,7 +2019,7 @@
     {
       "accessURL": "https://mobility.api.opendatahub.com/v2/flat/EChargingPlug/*/latest?where=sorigin.eq.Neogy-AMPECO",
       "closed": false,
-      "datasetId": "e-charging-stations",
+      "collectionId": "e-charging-stations",
       "health": "reachable",
       "id": "e-charging-stations.neogy-ampeco.plugs-timeseries",
       "lifecycle": "supported",
@@ -2037,7 +2037,7 @@
     {
       "accessURL": "https://mobility.api.opendatahub.com/v2/flat/EChargingStation?where=sorigin.eq.Neogy-AMPECO",
       "closed": false,
-      "datasetId": "e-charging-stations",
+      "collectionId": "e-charging-stations",
       "health": "reachable",
       "id": "e-charging-stations.neogy-ampeco.static",
       "lifecycle": "supported",
@@ -2055,7 +2055,7 @@
     {
       "accessURL": "https://mobility.api.opendatahub.com/v2/flat/EChargingStation/*/latest?where=sorigin.eq.Neogy-AMPECO",
       "closed": false,
-      "datasetId": "e-charging-stations",
+      "collectionId": "e-charging-stations",
       "health": "reachable",
       "id": "e-charging-stations.neogy-ampeco.timeseries",
       "lifecycle": "supported",
@@ -2073,7 +2073,7 @@
     {
       "accessURL": "https://mobility.api.opendatahub.com/v2/flat/EChargingPlug?where=sorigin.eq.Neogy",
       "closed": false,
-      "datasetId": "e-charging-stations",
+      "collectionId": "e-charging-stations",
       "health": "reachable",
       "id": "e-charging-stations.neogy.plugs-static",
       "lifecycle": "deprecated",
@@ -2091,7 +2091,7 @@
     {
       "accessURL": "https://mobility.api.opendatahub.com/v2/flat/EChargingPlug/*/latest?where=sorigin.eq.Neogy",
       "closed": false,
-      "datasetId": "e-charging-stations",
+      "collectionId": "e-charging-stations",
       "health": "reachable",
       "id": "e-charging-stations.neogy.plugs-timeseries",
       "lifecycle": "deprecated",
@@ -2109,7 +2109,7 @@
     {
       "accessURL": "https://mobility.api.opendatahub.com/v2/flat/EChargingStation?where=sorigin.eq.Neogy",
       "closed": false,
-      "datasetId": "e-charging-stations",
+      "collectionId": "e-charging-stations",
       "health": "reachable",
       "id": "e-charging-stations.neogy.static",
       "lifecycle": "deprecated",
@@ -2127,7 +2127,7 @@
     {
       "accessURL": "https://mobility.api.opendatahub.com/v2/flat/EChargingStation/*/latest?where=sorigin.eq.Neogy",
       "closed": false,
-      "datasetId": "e-charging-stations",
+      "collectionId": "e-charging-stations",
       "health": "reachable",
       "id": "e-charging-stations.neogy.timeseries",
       "lifecycle": "deprecated",
@@ -2145,7 +2145,7 @@
     {
       "accessURL": "https://mobility.api.opendatahub.com/v2/flat/EChargingPlug?where=sorigin.eq.Nevicam",
       "closed": false,
-      "datasetId": "e-charging-stations",
+      "collectionId": "e-charging-stations",
       "health": "reachable",
       "id": "e-charging-stations.nevicam.plugs-static",
       "lifecycle": "deprecated",
@@ -2163,7 +2163,7 @@
     {
       "accessURL": "https://mobility.api.opendatahub.com/v2/flat/EChargingPlug/*/latest?where=sorigin.eq.Nevicam",
       "closed": false,
-      "datasetId": "e-charging-stations",
+      "collectionId": "e-charging-stations",
       "health": "reachable",
       "id": "e-charging-stations.nevicam.plugs-timeseries",
       "lifecycle": "deprecated",
@@ -2181,7 +2181,7 @@
     {
       "accessURL": "https://mobility.api.opendatahub.com/v2/flat/EChargingStation?where=sorigin.eq.Nevicam",
       "closed": false,
-      "datasetId": "e-charging-stations",
+      "collectionId": "e-charging-stations",
       "health": "reachable",
       "id": "e-charging-stations.nevicam.static",
       "lifecycle": "deprecated",
@@ -2199,7 +2199,7 @@
     {
       "accessURL": "https://mobility.api.opendatahub.com/v2/flat/EChargingStation/*/latest?where=sorigin.eq.Nevicam",
       "closed": false,
-      "datasetId": "e-charging-stations",
+      "collectionId": "e-charging-stations",
       "health": "reachable",
       "id": "e-charging-stations.nevicam.timeseries",
       "lifecycle": "deprecated",
@@ -2217,7 +2217,7 @@
     {
       "accessURL": "https://mobility.api.opendatahub.com/v2/flat/EChargingPlug?where=sorigin.eq.route220",
       "closed": false,
-      "datasetId": "e-charging-stations",
+      "collectionId": "e-charging-stations",
       "health": "reachable",
       "id": "e-charging-stations.route220.plugs-static",
       "lifecycle": "supported",
@@ -2235,7 +2235,7 @@
     {
       "accessURL": "https://mobility.api.opendatahub.com/v2/flat/EChargingPlug/*/latest?where=sorigin.eq.route220",
       "closed": false,
-      "datasetId": "e-charging-stations",
+      "collectionId": "e-charging-stations",
       "health": "reachable",
       "id": "e-charging-stations.route220.plugs-timeseries",
       "lifecycle": "supported",
@@ -2253,7 +2253,7 @@
     {
       "accessURL": "https://mobility.api.opendatahub.com/v2/flat/EChargingStation?where=sorigin.eq.route220",
       "closed": false,
-      "datasetId": "e-charging-stations",
+      "collectionId": "e-charging-stations",
       "health": "reachable",
       "id": "e-charging-stations.route220.static",
       "lifecycle": "supported",
@@ -2271,7 +2271,7 @@
     {
       "accessURL": "https://mobility.api.opendatahub.com/v2/flat/EChargingStation/*/latest?where=sorigin.eq.route220",
       "closed": false,
-      "datasetId": "e-charging-stations",
+      "collectionId": "e-charging-stations",
       "health": "reachable",
       "id": "e-charging-stations.route220.timeseries",
       "lifecycle": "supported",
@@ -2289,7 +2289,7 @@
     {
       "accessURL": "https://mobility.api.opendatahub.com/v2/flat/EChargingPlug?where=sorigin.eq.1ucCQzAVGmvyRpeq-lIPffALQaWcG4LfPakc2mjt79fY",
       "closed": false,
-      "datasetId": "e-charging-stations",
+      "collectionId": "e-charging-stations",
       "health": "reachable",
       "id": "e-charging-stations.various-operators.plugs-static",
       "lifecycle": "supported",
@@ -2307,7 +2307,7 @@
     {
       "accessURL": "https://mobility.api.opendatahub.com/v2/flat/EChargingStation?where=sorigin.eq.1ucCQzAVGmvyRpeq-lIPffALQaWcG4LfPakc2mjt79fY",
       "closed": false,
-      "datasetId": "e-charging-stations",
+      "collectionId": "e-charging-stations",
       "health": "reachable",
       "id": "e-charging-stations.various-operators.static",
       "lifecycle": "supported",
@@ -2325,7 +2325,7 @@
     {
       "accessURL": "https://tourism.api.opendatahub.com/v1/ODHActivityPoi?tagfilter=eating%20drinking&source=idm",
       "closed": true,
-      "datasetId": "eating-and-drinking",
+      "collectionId": "eating-and-drinking",
       "health": "reachable",
       "id": "eating-and-drinking.idm",
       "lifecycle": "supported",
@@ -2343,7 +2343,7 @@
     {
       "accessURL": "https://tourism.api.opendatahub.com/v1/ODHActivityPoi?tagfilter=eating%20drinking&source=lts",
       "closed": false,
-      "datasetId": "eating-and-drinking",
+      "collectionId": "eating-and-drinking",
       "health": "reachable",
       "id": "eating-and-drinking.lts",
       "lifecycle": "supported",
@@ -2361,7 +2361,7 @@
     {
       "accessURL": "https://tourism.api.opendatahub.com/v1/ODHActivityPoi?tagfilter=eating%20drinking&source=suedtirolwein",
       "closed": false,
-      "datasetId": "eating-and-drinking",
+      "collectionId": "eating-and-drinking",
       "health": "reachable",
       "id": "eating-and-drinking.suedtirolwein",
       "lifecycle": "supported",
@@ -2379,7 +2379,7 @@
     {
       "accessURL": "https://tourism.api.opendatahub.com/v1/Event?source=drin",
       "closed": false,
-      "datasetId": "events",
+      "collectionId": "events",
       "health": "reachable",
       "id": "events.drin",
       "lifecycle": "supported",
@@ -2397,7 +2397,7 @@
     {
       "accessURL": "https://tourism.api.opendatahub.com/v1/Event?source=ebms",
       "closed": false,
-      "datasetId": "events",
+      "collectionId": "events",
       "health": "reachable",
       "id": "events.ebms",
       "lifecycle": "supported",
@@ -2415,7 +2415,7 @@
     {
       "accessURL": "https://tourism.api.opendatahub.com/v1/EventShort?source=eurac",
       "closed": false,
-      "datasetId": "events",
+      "collectionId": "events",
       "health": "reachable",
       "id": "events.eurac.short",
       "lifecycle": "deprecated",
@@ -2433,7 +2433,7 @@
     {
       "accessURL": "https://tourism.api.opendatahub.com/v1/Event?source=lts",
       "closed": false,
-      "datasetId": "events",
+      "collectionId": "events",
       "health": "reachable",
       "id": "events.lts",
       "lifecycle": "supported",
@@ -2451,7 +2451,7 @@
     {
       "accessURL": "https://tourism.api.opendatahub.com/v1/Event?source=momentus",
       "closed": false,
-      "datasetId": "events",
+      "collectionId": "events",
       "health": "reachable",
       "id": "events.momentus",
       "lifecycle": "supported",
@@ -2469,7 +2469,7 @@
     {
       "accessURL": "https://tourism.api.opendatahub.com/v1/Event?source=nobis",
       "closed": false,
-      "datasetId": "events",
+      "collectionId": "events",
       "health": "reachable",
       "id": "events.nobis",
       "lifecycle": "supported",
@@ -2487,7 +2487,7 @@
     {
       "accessURL": "https://tourism.api.opendatahub.com/v1/EventShort?source=nobis",
       "closed": false,
-      "datasetId": "events",
+      "collectionId": "events",
       "health": "reachable",
       "id": "events.nobis.short",
       "lifecycle": "deprecated",
@@ -2505,7 +2505,7 @@
     {
       "accessURL": "https://tourism.api.opendatahub.com/v1/Event?source=noi",
       "closed": false,
-      "datasetId": "events",
+      "collectionId": "events",
       "health": "reachable",
       "id": "events.noi",
       "lifecycle": "supported",
@@ -2523,7 +2523,7 @@
     {
       "accessURL": "https://tourism.api.opendatahub.com/v1/EventShort?source=noi",
       "closed": false,
-      "datasetId": "events",
+      "collectionId": "events",
       "health": "reachable",
       "id": "events.noi.short",
       "lifecycle": "deprecated",
@@ -2541,7 +2541,7 @@
     {
       "accessURL": "https://tourism.api.opendatahub.com/v1/Event?source=peer",
       "closed": false,
-      "datasetId": "events",
+      "collectionId": "events",
       "health": "reachable",
       "id": "events.peer",
       "lifecycle": "supported",
@@ -2559,7 +2559,7 @@
     {
       "accessURL": "https://tourism.api.opendatahub.com/v1/Event?source=trevilab",
       "closed": false,
-      "datasetId": "events",
+      "collectionId": "events",
       "health": "reachable",
       "id": "events.trevilab",
       "lifecycle": "supported",
@@ -2577,7 +2577,7 @@
     {
       "accessURL": "https://tourism.api.opendatahub.com/v1/Event?source=unibz",
       "closed": false,
-      "datasetId": "events",
+      "collectionId": "events",
       "health": "reachable",
       "id": "events.unibz",
       "lifecycle": "supported",
@@ -2595,7 +2595,7 @@
     {
       "accessURL": "https://tourism.api.opendatahub.com/v1/EventShort?source=unibz",
       "closed": false,
-      "datasetId": "events",
+      "collectionId": "events",
       "health": "reachable",
       "id": "events.unibz.short",
       "lifecycle": "deprecated",
@@ -2613,7 +2613,7 @@
     {
       "accessURL": "https://tourism.api.opendatahub.com/v1/ODHActivityPoi?tagfilter=gastronomy&source=lts",
       "closed": false,
-      "datasetId": "gastronomy",
+      "collectionId": "gastronomy",
       "health": "reachable",
       "id": "gastronomy.lts",
       "lifecycle": "supported",
@@ -2631,7 +2631,7 @@
     {
       "accessURL": "https://tourism.api.opendatahub.com/v1/ODHActivityPoi?tagfilter=gastronomy&source=suedtirolwein",
       "closed": false,
-      "datasetId": "gastronomy",
+      "collectionId": "gastronomy",
       "health": "reachable",
       "id": "gastronomy.suedtirolwein",
       "lifecycle": "supported",
@@ -2649,7 +2649,7 @@
     {
       "accessURL": "https://tourism.api.opendatahub.com/v1/ODHActivityPoi?tagfilter=hiking&source=idm",
       "closed": true,
-      "datasetId": "hiking-trails",
+      "collectionId": "hiking-trails",
       "health": "reachable",
       "id": "hiking-trails.idm",
       "lifecycle": "supported",
@@ -2667,7 +2667,7 @@
     {
       "accessURL": "https://tourism.api.opendatahub.com/v1/ODHActivityPoi?tagfilter=hiking&source=lts",
       "closed": false,
-      "datasetId": "hiking-trails",
+      "collectionId": "hiking-trails",
       "health": "reachable",
       "id": "hiking-trails.lts",
       "lifecycle": "supported",
@@ -2685,7 +2685,7 @@
     {
       "accessURL": "https://tourism.api.opendatahub.com/v1/SpatialData?tagfilter=hiking&source=civis.geoserver",
       "closed": false,
-      "datasetId": "hiking-trails",
+      "collectionId": "hiking-trails",
       "health": "reachable",
       "id": "hiking-trails.province-bolzano",
       "lifecycle": "supported",
@@ -2703,7 +2703,7 @@
     {
       "accessURL": "https://tourism.api.opendatahub.com/v1/SpatialData?tagfilter=hiking&source=siat.provincia.tn.it",
       "closed": false,
-      "datasetId": "hiking-trails",
+      "collectionId": "hiking-trails",
       "health": "reachable",
       "id": "hiking-trails.province-trento",
       "lifecycle": "supported",
@@ -2721,7 +2721,7 @@
     {
       "accessURL": "https://tourism.api.opendatahub.com/v1/ODHActivityPoi?tagfilter=horses&source=lts",
       "closed": false,
-      "datasetId": "horses",
+      "collectionId": "horses",
       "health": "reachable",
       "id": "horses.lts",
       "lifecycle": "supported",
@@ -2739,7 +2739,7 @@
     {
       "accessURL": "https://tourism.api.opendatahub.com/v1/ODHActivityPoi?rawfilter=in(TagIds.%5B%5D,%27lifts%27)&source=dss",
       "closed": false,
-      "datasetId": "lifts",
+      "collectionId": "lifts",
       "health": "reachable",
       "id": "lifts.dss",
       "lifecycle": "supported",
@@ -2757,7 +2757,7 @@
     {
       "accessURL": "https://tourism.api.opendatahub.com/v1/ODHActivityPoi?rawfilter=in(TagIds.%5B%5D,%27lifts%27)&source=lts",
       "closed": false,
-      "datasetId": "lifts",
+      "collectionId": "lifts",
       "health": "reachable",
       "id": "lifts.lts",
       "lifecycle": "supported",
@@ -2775,7 +2775,7 @@
     {
       "accessURL": "https://tourism.api.opendatahub.com/v1/SpatialData?tagfilter=mountain%20bike&source=dservices3.arcgis.com",
       "closed": false,
-      "datasetId": "mountain-bike-routes",
+      "collectionId": "mountain-bike-routes",
       "health": "reachable",
       "id": "mountain-bike-routes.land-tirol",
       "lifecycle": "supported",
@@ -2793,7 +2793,7 @@
     {
       "accessURL": "https://tourism.api.opendatahub.com/v1/ODHActivityPoi?tagfilter=mountain%20bike&source=lts",
       "closed": false,
-      "datasetId": "mountain-bike-routes",
+      "collectionId": "mountain-bike-routes",
       "health": "reachable",
       "id": "mountain-bike-routes.lts",
       "lifecycle": "supported",
@@ -2811,7 +2811,7 @@
     {
       "accessURL": "https://tourism.api.opendatahub.com/v1/SpatialData?tagfilter=mountain%20bike&source=civis.geoserver",
       "closed": false,
-      "datasetId": "mountain-bike-routes",
+      "collectionId": "mountain-bike-routes",
       "health": "reachable",
       "id": "mountain-bike-routes.province-bolzano",
       "lifecycle": "supported",
@@ -2829,7 +2829,7 @@
     {
       "accessURL": "https://tourism.api.opendatahub.com/v1/SpatialData?tagfilter=mountain%20bike&source=siat.provincia.tn.it",
       "closed": false,
-      "datasetId": "mountain-bike-routes",
+      "collectionId": "mountain-bike-routes",
       "health": "reachable",
       "id": "mountain-bike-routes.province-trento",
       "lifecycle": "supported",
@@ -2847,7 +2847,7 @@
     {
       "accessURL": "https://tourism.api.opendatahub.com/v1/ODHActivityPoi?tagfilter=mountains&source=lts",
       "closed": false,
-      "datasetId": "mountains",
+      "collectionId": "mountains",
       "health": "reachable",
       "id": "mountains.lts",
       "lifecycle": "supported",
@@ -2865,7 +2865,7 @@
     {
       "accessURL": "https://tourism.api.opendatahub.com/v1/Municipality",
       "closed": false,
-      "datasetId": "municipalities",
+      "collectionId": "municipalities",
       "health": "reachable",
       "id": "municipalities.idm",
       "lifecycle": "supported",
@@ -2883,7 +2883,7 @@
     {
       "accessURL": "https://tourism.api.opendatahub.com/v1/District",
       "closed": false,
-      "datasetId": "municipalities",
+      "collectionId": "municipalities",
       "health": "reachable",
       "id": "municipalities.idm.districts",
       "lifecycle": "supported",
@@ -2901,7 +2901,7 @@
     {
       "accessURL": "https://tourism.api.opendatahub.com/v1/ODHActivityPoi?tagfilter=museums&source=lts",
       "closed": false,
-      "datasetId": "museums",
+      "collectionId": "museums",
       "health": "reachable",
       "id": "museums.lts",
       "lifecycle": "supported",
@@ -2919,7 +2919,7 @@
     {
       "accessURL": "https://tourism.api.opendatahub.com/v1/ODHActivityPoi?tagfilter=museums&source=siag",
       "closed": false,
-      "datasetId": "museums",
+      "collectionId": "museums",
       "health": "reachable",
       "id": "museums.siag",
       "lifecycle": "supported",
@@ -2937,7 +2937,7 @@
     {
       "accessURL": "https://tourism.api.opendatahub.com/v1/ODHActivityPoi?tagfilter=nightlife%20and%20entertainment&source=lts",
       "closed": false,
-      "datasetId": "nightlife-and-entertainment",
+      "collectionId": "nightlife-and-entertainment",
       "health": "reachable",
       "id": "nightlife-and-entertainment.lts",
       "lifecycle": "supported",
@@ -2955,7 +2955,7 @@
     {
       "accessURL": "https://mobility.api.opendatahub.com/v2/flat/IndoorStation?where=sorigin.eq.NOI",
       "closed": false,
-      "datasetId": "noi-places",
+      "collectionId": "noi-places",
       "health": "reachable",
       "id": "noi-places.noi.indoor-static",
       "lifecycle": "supported",
@@ -2973,7 +2973,7 @@
     {
       "accessURL": "https://mobility.api.opendatahub.com/v2/flat/IndoorStation/*/latest?where=sorigin.eq.NOI",
       "closed": false,
-      "datasetId": "noi-places",
+      "collectionId": "noi-places",
       "health": "reachable",
       "id": "noi-places.noi.indoor-timeseries",
       "lifecycle": "supported",
@@ -2991,7 +2991,7 @@
     {
       "accessURL": "https://mobility.api.opendatahub.com/v2/flat/NOI-Place?where=sorigin.eq.office365",
       "closed": false,
-      "datasetId": "noi-places",
+      "collectionId": "noi-places",
       "health": "reachable",
       "id": "noi-places.noi.static",
       "lifecycle": "supported",
@@ -3009,7 +3009,7 @@
     {
       "accessURL": "https://mobility.api.opendatahub.com/v2/flat/NOI-Place/*/latest?where=sorigin.eq.office365",
       "closed": false,
-      "datasetId": "noi-places",
+      "collectionId": "noi-places",
       "health": "reachable",
       "id": "noi-places.noi.timeseries",
       "lifecycle": "supported",
@@ -3027,7 +3027,7 @@
     {
       "accessURL": "https://mobility.api.opendatahub.com/v2/flat/ON_DEMAND_ITINERARY?where=sorigin.eq.ON_DEMAND_BADIA",
       "closed": false,
-      "datasetId": "on-demand-transport",
+      "collectionId": "on-demand-transport",
       "health": "reachable",
       "id": "on-demand-transport.alta-badia.itineraries-static",
       "lifecycle": "deprecated",
@@ -3045,7 +3045,7 @@
     {
       "accessURL": "https://mobility.api.opendatahub.com/v2/flat/ON_DEMAND_ITINERARY/*/latest?where=sorigin.eq.ON_DEMAND_BADIA",
       "closed": false,
-      "datasetId": "on-demand-transport",
+      "collectionId": "on-demand-transport",
       "health": "reachable",
       "id": "on-demand-transport.alta-badia.itineraries-timeseries",
       "lifecycle": "deprecated",
@@ -3063,7 +3063,7 @@
     {
       "accessURL": "https://mobility.api.opendatahub.com/v2/flat/ON_DEMAND_VEHICLE?where=sorigin.eq.ON_DEMAND_BADIA",
       "closed": false,
-      "datasetId": "on-demand-transport",
+      "collectionId": "on-demand-transport",
       "health": "reachable",
       "id": "on-demand-transport.alta-badia.static",
       "lifecycle": "deprecated",
@@ -3081,7 +3081,7 @@
     {
       "accessURL": "https://mobility.api.opendatahub.com/v2/flat/ON_DEMAND_STOP?where=sorigin.eq.ON_DEMAND_BADIA",
       "closed": false,
-      "datasetId": "on-demand-transport",
+      "collectionId": "on-demand-transport",
       "health": "reachable",
       "id": "on-demand-transport.alta-badia.stops-static",
       "lifecycle": "deprecated",
@@ -3099,7 +3099,7 @@
     {
       "accessURL": "https://mobility.api.opendatahub.com/v2/flat/ON_DEMAND_VEHICLE/*/latest?where=sorigin.eq.ON_DEMAND_BADIA",
       "closed": false,
-      "datasetId": "on-demand-transport",
+      "collectionId": "on-demand-transport",
       "health": "reachable",
       "id": "on-demand-transport.alta-badia.timeseries",
       "lifecycle": "deprecated",
@@ -3117,7 +3117,7 @@
     {
       "accessURL": "https://mobility.api.opendatahub.com/v2/flat/ON_DEMAND_ITINERARY?where=sorigin.eq.ON_DEMAND_MERANO",
       "closed": false,
-      "datasetId": "on-demand-transport",
+      "collectionId": "on-demand-transport",
       "health": "reachable",
       "id": "on-demand-transport.easymobil.itineraries-static",
       "lifecycle": "deprecated",
@@ -3135,7 +3135,7 @@
     {
       "accessURL": "https://mobility.api.opendatahub.com/v2/flat/ON_DEMAND_ITINERARY/*/latest?where=sorigin.eq.ON_DEMAND_MERANO",
       "closed": false,
-      "datasetId": "on-demand-transport",
+      "collectionId": "on-demand-transport",
       "health": "reachable",
       "id": "on-demand-transport.easymobil.itineraries-timeseries",
       "lifecycle": "deprecated",
@@ -3153,7 +3153,7 @@
     {
       "accessURL": "https://mobility.api.opendatahub.com/v2/flat/ON_DEMAND_VEHICLE?where=sorigin.eq.ON_DEMAND_MERANO",
       "closed": false,
-      "datasetId": "on-demand-transport",
+      "collectionId": "on-demand-transport",
       "health": "reachable",
       "id": "on-demand-transport.easymobil.static",
       "lifecycle": "deprecated",
@@ -3171,7 +3171,7 @@
     {
       "accessURL": "https://mobility.api.opendatahub.com/v2/flat/ON_DEMAND_STOP?where=sorigin.eq.ON_DEMAND_MERANO",
       "closed": false,
-      "datasetId": "on-demand-transport",
+      "collectionId": "on-demand-transport",
       "health": "reachable",
       "id": "on-demand-transport.easymobil.stops-static",
       "lifecycle": "deprecated",
@@ -3189,7 +3189,7 @@
     {
       "accessURL": "https://mobility.api.opendatahub.com/v2/flat/ON_DEMAND_VEHICLE/*/latest?where=sorigin.eq.ON_DEMAND_MERANO",
       "closed": false,
-      "datasetId": "on-demand-transport",
+      "collectionId": "on-demand-transport",
       "health": "reachable",
       "id": "on-demand-transport.easymobil.timeseries",
       "lifecycle": "deprecated",
@@ -3207,7 +3207,7 @@
     {
       "accessURL": "https://mobility.api.opendatahub.com/v2/flat/ON_DEMAND_VEHICLE?where=sorigin.eq.smart-taxi-merano",
       "closed": false,
-      "datasetId": "on-demand-transport",
+      "collectionId": "on-demand-transport",
       "health": "reachable",
       "id": "on-demand-transport.smart-taxi-merano.static",
       "lifecycle": "supported",
@@ -3225,7 +3225,7 @@
     {
       "accessURL": "https://mobility.api.opendatahub.com/v2/flat/ON_DEMAND_VEHICLE/*/latest?where=sorigin.eq.smart-taxi-merano",
       "closed": false,
-      "datasetId": "on-demand-transport",
+      "collectionId": "on-demand-transport",
       "health": "reachable",
       "id": "on-demand-transport.smart-taxi-merano.timeseries",
       "lifecycle": "supported",
@@ -3243,7 +3243,7 @@
     {
       "accessURL": "https://mobility.api.opendatahub.com/v2/flat/ParkingSensor?where=sorigin.eq.AXIANS",
       "closed": false,
-      "datasetId": "parking-sensors",
+      "collectionId": "parking-sensors",
       "health": "reachable",
       "id": "parking-sensors.axians.static",
       "lifecycle": "supported",
@@ -3261,7 +3261,7 @@
     {
       "accessURL": "https://mobility.api.opendatahub.com/v2/flat/ParkingSensor/*/latest?where=sorigin.eq.AXIANS",
       "closed": false,
-      "datasetId": "parking-sensors",
+      "collectionId": "parking-sensors",
       "health": "reachable",
       "id": "parking-sensors.axians.timeseries",
       "lifecycle": "supported",
@@ -3279,7 +3279,7 @@
     {
       "accessURL": "https://mobility.api.opendatahub.com/v2/flat/ParkingSensor?where=sorigin.eq.systems",
       "closed": false,
-      "datasetId": "parking-sensors",
+      "collectionId": "parking-sensors",
       "health": "reachable",
       "id": "parking-sensors.systems.static",
       "lifecycle": "deprecated",
@@ -3297,7 +3297,7 @@
     {
       "accessURL": "https://mobility.api.opendatahub.com/v2/flat/ParkingSensor/*/latest?where=sorigin.eq.systems",
       "closed": false,
-      "datasetId": "parking-sensors",
+      "collectionId": "parking-sensors",
       "health": "reachable",
       "id": "parking-sensors.systems.timeseries",
       "lifecycle": "deprecated",
@@ -3315,7 +3315,7 @@
     {
       "accessURL": "https://mobility.api.opendatahub.com/v2/flat/ParkingStation?where=sorigin.eq.A22",
       "closed": false,
-      "datasetId": "parking-stations",
+      "collectionId": "parking-stations",
       "health": "reachable",
       "id": "parking-stations.a22.static",
       "lifecycle": "supported",
@@ -3333,7 +3333,7 @@
     {
       "accessURL": "https://mobility.api.opendatahub.com/v2/flat/ParkingStation/*/latest?where=sorigin.eq.A22",
       "closed": true,
-      "datasetId": "parking-stations",
+      "collectionId": "parking-stations",
       "health": "reachable",
       "id": "parking-stations.a22.timeseries",
       "lifecycle": "supported",
@@ -3351,7 +3351,7 @@
     {
       "accessURL": "https://mobility.api.opendatahub.com/v2/flat/ParkingStation?where=sorigin.eq.Affluences",
       "closed": false,
-      "datasetId": "parking-stations",
+      "collectionId": "parking-stations",
       "health": "reachable",
       "id": "parking-stations.affluences.static",
       "lifecycle": "supported",
@@ -3369,7 +3369,7 @@
     {
       "accessURL": "https://mobility.api.opendatahub.com/v2/flat/ParkingStation/*/latest?where=sorigin.eq.Affluences",
       "closed": false,
-      "datasetId": "parking-stations",
+      "collectionId": "parking-stations",
       "health": "reachable",
       "id": "parking-stations.affluences.timeseries",
       "lifecycle": "supported",
@@ -3387,7 +3387,7 @@
     {
       "accessURL": "https://mobility.api.opendatahub.com/v2/flat/ParkingStation?where=sorigin.in.(FAMAS,%22Municipality%20Bolzano%22)",
       "closed": false,
-      "datasetId": "parking-stations",
+      "collectionId": "parking-stations",
       "health": "reachable",
       "id": "parking-stations.bolzano.static",
       "lifecycle": "supported",
@@ -3405,7 +3405,7 @@
     {
       "accessURL": "https://mobility.api.opendatahub.com/v2/flat/ParkingStation/*/latest?where=sorigin.in.(FAMAS,%22Municipality%20Bolzano%22)",
       "closed": false,
-      "datasetId": "parking-stations",
+      "collectionId": "parking-stations",
       "health": "reachable",
       "id": "parking-stations.bolzano.timeseries",
       "lifecycle": "supported",
@@ -3423,7 +3423,7 @@
     {
       "accessURL": "https://mobility.api.opendatahub.com/v2/flat/ParkingStation?where=sorigin.eq.GARDENA",
       "closed": false,
-      "datasetId": "parking-stations",
+      "collectionId": "parking-stations",
       "health": "reachable",
       "id": "parking-stations.gardena.static",
       "lifecycle": "supported",
@@ -3441,7 +3441,7 @@
     {
       "accessURL": "https://mobility.api.opendatahub.com/v2/flat/ParkingStation/*/latest?where=sorigin.eq.GARDENA",
       "closed": false,
-      "datasetId": "parking-stations",
+      "collectionId": "parking-stations",
       "health": "reachable",
       "id": "parking-stations.gardena.timeseries",
       "lifecycle": "supported",
@@ -3459,7 +3459,7 @@
     {
       "accessURL": "https://mobility.api.opendatahub.com/v2/flat/ParkingStation?where=sorigin.eq.%22Municipality%20Merano%22",
       "closed": false,
-      "datasetId": "parking-stations",
+      "collectionId": "parking-stations",
       "health": "reachable",
       "id": "parking-stations.merano.static",
       "lifecycle": "supported",
@@ -3477,7 +3477,7 @@
     {
       "accessURL": "https://mobility.api.opendatahub.com/v2/flat/ParkingStation/*/latest?where=sorigin.eq.%22Municipality%20Merano%22",
       "closed": false,
-      "datasetId": "parking-stations",
+      "collectionId": "parking-stations",
       "health": "reachable",
       "id": "parking-stations.merano.timeseries",
       "lifecycle": "supported",
@@ -3495,7 +3495,7 @@
     {
       "accessURL": "https://mobility.api.opendatahub.com/v2/flat/ParkingStation?where=sorigin.eq.SBB",
       "closed": false,
-      "datasetId": "parking-stations",
+      "collectionId": "parking-stations",
       "health": "reachable",
       "id": "parking-stations.sbb.static",
       "lifecycle": "supported",
@@ -3513,7 +3513,7 @@
     {
       "accessURL": "https://mobility.api.opendatahub.com/v2/flat/ParkingStation/*/latest?where=sorigin.eq.SBB",
       "closed": false,
-      "datasetId": "parking-stations",
+      "collectionId": "parking-stations",
       "health": "reachable",
       "id": "parking-stations.sbb.timeseries",
       "lifecycle": "supported",
@@ -3531,7 +3531,7 @@
     {
       "accessURL": "https://mobility.api.opendatahub.com/v2/flat/ParkingFacility?where=sorigin.in.(skidata,skidata_dynamicdata)",
       "closed": false,
-      "datasetId": "parking-stations",
+      "collectionId": "parking-stations",
       "health": "reachable",
       "id": "parking-stations.sta.facilities-static",
       "lifecycle": "supported",
@@ -3549,7 +3549,7 @@
     {
       "accessURL": "https://mobility.api.opendatahub.com/v2/flat/ParkingFacility/*/latest?where=sorigin.in.(skidata,skidata_dynamicdata)",
       "closed": false,
-      "datasetId": "parking-stations",
+      "collectionId": "parking-stations",
       "health": "reachable",
       "id": "parking-stations.sta.facilities-timeseries",
       "lifecycle": "supported",
@@ -3567,7 +3567,7 @@
     {
       "accessURL": "https://mobility.api.opendatahub.com/v2/flat/ParkingStation?where=sorigin.in.(skidata,skidata_dynamicdata,STA)",
       "closed": false,
-      "datasetId": "parking-stations",
+      "collectionId": "parking-stations",
       "health": "reachable",
       "id": "parking-stations.sta.static",
       "lifecycle": "supported",
@@ -3585,7 +3585,7 @@
     {
       "accessURL": "https://mobility.api.opendatahub.com/v2/flat/ParkingStation/*/latest?where=sorigin.in.(skidata,skidata_dynamicdata,STA)",
       "closed": false,
-      "datasetId": "parking-stations",
+      "collectionId": "parking-stations",
       "health": "reachable",
       "id": "parking-stations.sta.timeseries",
       "lifecycle": "supported",
@@ -3603,7 +3603,7 @@
     {
       "accessURL": "https://mobility.api.opendatahub.com/v2/flat/ParkingStation?where=sorigin.eq.Swarco",
       "closed": false,
-      "datasetId": "parking-stations",
+      "collectionId": "parking-stations",
       "health": "reachable",
       "id": "parking-stations.swarco.static",
       "lifecycle": "supported",
@@ -3621,7 +3621,7 @@
     {
       "accessURL": "https://mobility.api.opendatahub.com/v2/flat/ParkingStation/*/latest?where=sorigin.eq.Swarco",
       "closed": false,
-      "datasetId": "parking-stations",
+      "collectionId": "parking-stations",
       "health": "reachable",
       "id": "parking-stations.swarco.timeseries",
       "lifecycle": "supported",
@@ -3639,7 +3639,7 @@
     {
       "accessURL": "https://mobility.api.opendatahub.com/v2/flat/ParkingStation?where=sorigin.eq.FBK",
       "closed": false,
-      "datasetId": "parking-stations",
+      "collectionId": "parking-stations",
       "health": "reachable",
       "id": "parking-stations.trento-rovereto.static",
       "lifecycle": "deprecated",
@@ -3657,7 +3657,7 @@
     {
       "accessURL": "https://mobility.api.opendatahub.com/v2/flat/ParkingStation/*/latest?where=sorigin.eq.FBK",
       "closed": false,
-      "datasetId": "parking-stations",
+      "collectionId": "parking-stations",
       "health": "reachable",
       "id": "parking-stations.trento-rovereto.timeseries",
       "lifecycle": "deprecated",
@@ -3675,7 +3675,7 @@
     {
       "accessURL": "https://mobility.api.opendatahub.com/v2/flat/PeopleCounter?where=sorigin.eq.systems-merano",
       "closed": false,
-      "datasetId": "people-counters",
+      "collectionId": "people-counters",
       "health": "reachable",
       "id": "people-counters.merano.static",
       "lifecycle": "deprecated",
@@ -3693,7 +3693,7 @@
     {
       "accessURL": "https://mobility.api.opendatahub.com/v2/flat/PeopleCounter/*/latest?where=sorigin.eq.systems-merano",
       "closed": false,
-      "datasetId": "people-counters",
+      "collectionId": "people-counters",
       "health": "reachable",
       "id": "people-counters.merano.timeseries",
       "lifecycle": "deprecated",
@@ -3711,7 +3711,7 @@
     {
       "accessURL": "https://tourism.api.opendatahub.com/v1/ODHActivityPoi?tagfilter=poi&source=alperia",
       "closed": false,
-      "datasetId": "points-of-interest",
+      "collectionId": "points-of-interest",
       "health": "reachable",
       "id": "points-of-interest.alperia",
       "lifecycle": "supported",
@@ -3729,7 +3729,7 @@
     {
       "accessURL": "https://tourism.api.opendatahub.com/v1/ODHActivityPoi?tagfilter=poi&source=archapp",
       "closed": false,
-      "datasetId": "points-of-interest",
+      "collectionId": "points-of-interest",
       "health": "reachable",
       "id": "points-of-interest.archapp",
       "lifecycle": "supported",
@@ -3747,7 +3747,7 @@
     {
       "accessURL": "https://tourism.api.opendatahub.com/v1/ODHActivityPoi?tagfilter=poi&source=echargingspreadsheet",
       "closed": false,
-      "datasetId": "points-of-interest",
+      "collectionId": "points-of-interest",
       "health": "reachable",
       "id": "points-of-interest.echargingspreadsheet",
       "lifecycle": "supported",
@@ -3765,7 +3765,7 @@
     {
       "accessURL": "https://tourism.api.opendatahub.com/v1/ODHActivityPoi?tagfilter=poi&source=idm",
       "closed": true,
-      "datasetId": "points-of-interest",
+      "collectionId": "points-of-interest",
       "health": "reachable",
       "id": "points-of-interest.idm",
       "lifecycle": "supported",
@@ -3783,7 +3783,7 @@
     {
       "accessURL": "https://tourism.api.opendatahub.com/v1/ODHActivityPoi?tagfilter=poi&source=lts",
       "closed": false,
-      "datasetId": "points-of-interest",
+      "collectionId": "points-of-interest",
       "health": "reachable",
       "id": "points-of-interest.lts",
       "lifecycle": "supported",
@@ -3801,7 +3801,7 @@
     {
       "accessURL": "https://tourism.api.opendatahub.com/v1/ODHActivityPoi?tagfilter=poi&rawfilter=eq(Source,%27neogy%27)",
       "closed": false,
-      "datasetId": "points-of-interest",
+      "collectionId": "points-of-interest",
       "health": "reachable",
       "id": "points-of-interest.neogy",
       "lifecycle": "supported",
@@ -3819,7 +3819,7 @@
     {
       "accessURL": "https://tourism.api.opendatahub.com/v1/ODHActivityPoi?tagfilter=poi&source=route220",
       "closed": false,
-      "datasetId": "points-of-interest",
+      "collectionId": "points-of-interest",
       "health": "reachable",
       "id": "points-of-interest.route220",
       "lifecycle": "supported",
@@ -3837,7 +3837,7 @@
     {
       "accessURL": "https://tourism.api.opendatahub.com/v1/ODHActivityPoi?tagfilter=poi&source=siag",
       "closed": false,
-      "datasetId": "points-of-interest",
+      "collectionId": "points-of-interest",
       "health": "reachable",
       "id": "points-of-interest.siag",
       "lifecycle": "supported",
@@ -3855,7 +3855,7 @@
     {
       "accessURL": "https://tourism.api.opendatahub.com/v1/ODHActivityPoi?tagfilter=poi&source=sta",
       "closed": false,
-      "datasetId": "points-of-interest",
+      "collectionId": "points-of-interest",
       "health": "reachable",
       "id": "points-of-interest.sta",
       "lifecycle": "supported",
@@ -3873,7 +3873,7 @@
     {
       "accessURL": "https://tourism.api.opendatahub.com/v1/Event?rawfilter=and(like(Tags,%27public%20holiday%27))&source=peer",
       "closed": false,
-      "datasetId": "public-holidays",
+      "collectionId": "public-holidays",
       "health": "reachable",
       "id": "public-holidays.peer",
       "lifecycle": "supported",
@@ -3891,7 +3891,7 @@
     {
       "accessURL": "https://tourism.api.opendatahub.com/v1/ODHActivityPoi?tagfilter=public%20institutions&source=lts",
       "closed": false,
-      "datasetId": "public-institutions",
+      "collectionId": "public-institutions",
       "health": "reachable",
       "id": "public-institutions.lts",
       "lifecycle": "supported",
@@ -3909,7 +3909,7 @@
     {
       "accessURL": "https://tourism.api.opendatahub.com/v1/Article?rawfilter=eq(Type,%27rezeptartikel%27)&source=idm",
       "closed": false,
-      "datasetId": "recipes",
+      "collectionId": "recipes",
       "health": "reachable",
       "id": "recipes.idm",
       "lifecycle": "supported",
@@ -3927,7 +3927,7 @@
     {
       "accessURL": "https://mobility.api.opendatahub.com/v2/flat/RWISstation?where=sorigin.eq.A22",
       "closed": false,
-      "datasetId": "road-weather",
+      "collectionId": "road-weather",
       "health": "reachable",
       "id": "road-weather.a22.static",
       "lifecycle": "supported",
@@ -3945,7 +3945,7 @@
     {
       "accessURL": "https://mobility.api.opendatahub.com/v2/flat/RWISstation/*/latest?where=sorigin.eq.A22",
       "closed": true,
-      "datasetId": "road-weather",
+      "collectionId": "road-weather",
       "health": "reachable",
       "id": "road-weather.a22.timeseries",
       "lifecycle": "supported",
@@ -3963,7 +3963,7 @@
     {
       "accessURL": "https://mobility.api.opendatahub.com/v2/flat/RWISstation?where=sorigin.eq.InfoMobility",
       "closed": false,
-      "datasetId": "road-weather",
+      "collectionId": "road-weather",
       "health": "reachable",
       "id": "road-weather.province-trento.static",
       "lifecycle": "deprecated",
@@ -3981,7 +3981,7 @@
     {
       "accessURL": "https://mobility.api.opendatahub.com/v2/flat/RWISstation/*/latest?where=sorigin.eq.InfoMobility",
       "closed": false,
-      "datasetId": "road-weather",
+      "collectionId": "road-weather",
       "health": "reachable",
       "id": "road-weather.province-trento.timeseries",
       "lifecycle": "deprecated",
@@ -3999,7 +3999,7 @@
     {
       "accessURL": "https://tourism.api.opendatahub.com/v1/ODHActivityPoi?tagfilter=running%20fitness&source=idm",
       "closed": true,
-      "datasetId": "running-and-fitness",
+      "collectionId": "running-and-fitness",
       "health": "reachable",
       "id": "running-and-fitness.idm",
       "lifecycle": "supported",
@@ -4017,7 +4017,7 @@
     {
       "accessURL": "https://tourism.api.opendatahub.com/v1/ODHActivityPoi?tagfilter=running%20fitness&source=lts",
       "closed": false,
-      "datasetId": "running-and-fitness",
+      "collectionId": "running-and-fitness",
       "health": "reachable",
       "id": "running-and-fitness.lts",
       "lifecycle": "supported",
@@ -4035,7 +4035,7 @@
     {
       "accessURL": "https://tourism.api.opendatahub.com/v1/Event?rawfilter=and(like(Tags,%27school%20holiday%27))&source=peer",
       "closed": false,
-      "datasetId": "school-holidays",
+      "collectionId": "school-holidays",
       "health": "reachable",
       "id": "school-holidays.peer",
       "lifecycle": "supported",
@@ -4053,7 +4053,7 @@
     {
       "accessURL": "https://mobility.api.opendatahub.com/v2/flat/ScooterSharingService?where=sorigin.eq.sharedmobility-ch",
       "closed": false,
-      "datasetId": "scooter-sharing",
+      "collectionId": "scooter-sharing",
       "health": "reachable",
       "id": "scooter-sharing.bfe.services-static",
       "lifecycle": "supported",
@@ -4071,7 +4071,7 @@
     {
       "accessURL": "https://mobility.api.opendatahub.com/v2/flat/ScooterSharingService/*/latest?where=sorigin.eq.sharedmobility-ch",
       "closed": false,
-      "datasetId": "scooter-sharing",
+      "collectionId": "scooter-sharing",
       "health": "reachable",
       "id": "scooter-sharing.bfe.services-timeseries",
       "lifecycle": "supported",
@@ -4089,7 +4089,7 @@
     {
       "accessURL": "https://mobility.api.opendatahub.com/v2/flat/ScooterSharingStation?where=sorigin.eq.sharedmobility-ch",
       "closed": false,
-      "datasetId": "scooter-sharing",
+      "collectionId": "scooter-sharing",
       "health": "reachable",
       "id": "scooter-sharing.bfe.static",
       "lifecycle": "supported",
@@ -4107,7 +4107,7 @@
     {
       "accessURL": "https://mobility.api.opendatahub.com/v2/flat/ScooterSharingStation/*/latest?where=sorigin.eq.sharedmobility-ch",
       "closed": false,
-      "datasetId": "scooter-sharing",
+      "collectionId": "scooter-sharing",
       "health": "reachable",
       "id": "scooter-sharing.bfe.timeseries",
       "lifecycle": "supported",
@@ -4125,7 +4125,7 @@
     {
       "accessURL": "https://tourism.api.opendatahub.com/v1/ODHActivityPoi?tagfilter=service%20providers&source=lts",
       "closed": false,
-      "datasetId": "service-providers",
+      "collectionId": "service-providers",
       "health": "reachable",
       "id": "service-providers.lts",
       "lifecycle": "supported",
@@ -4143,7 +4143,7 @@
     {
       "accessURL": "https://mobility.api.opendatahub.com/v2/flat/SharingMobilityStation?where=sorigin.eq.sharedmobility-ch",
       "closed": false,
-      "datasetId": "shared-mobility",
+      "collectionId": "shared-mobility",
       "health": "reachable",
       "id": "shared-mobility.bfe.static",
       "lifecycle": "supported",
@@ -4161,7 +4161,7 @@
     {
       "accessURL": "https://mobility.api.opendatahub.com/v2/flat/SharingMobilityStation/*/latest?where=sorigin.eq.sharedmobility-ch",
       "closed": false,
-      "datasetId": "shared-mobility",
+      "collectionId": "shared-mobility",
       "health": "reachable",
       "id": "shared-mobility.bfe.timeseries",
       "lifecycle": "supported",
@@ -4179,7 +4179,7 @@
     {
       "accessURL": "https://tourism.api.opendatahub.com/v1/ODHActivityPoi?tagfilter=shops&source=lts",
       "closed": false,
-      "datasetId": "shops",
+      "collectionId": "shops",
       "health": "reachable",
       "id": "shops.lts",
       "lifecycle": "supported",
@@ -4197,7 +4197,7 @@
     {
       "accessURL": "https://tourism.api.opendatahub.com/v1/SkiArea?source=idm",
       "closed": false,
-      "datasetId": "ski-areas",
+      "collectionId": "ski-areas",
       "health": "reachable",
       "id": "ski-areas.idm",
       "lifecycle": "supported",
@@ -4215,7 +4215,7 @@
     {
       "accessURL": "https://tourism.api.opendatahub.com/v1/Trip",
       "closed": false,
-      "datasetId": "skyalps-flights",
+      "collectionId": "skyalps-flights",
       "health": "reachable",
       "id": "skyalps-flights.skyalps",
       "lifecycle": "supported",
@@ -4233,7 +4233,7 @@
     {
       "accessURL": "https://mobility.api.opendatahub.com/v2/flat/Flight?where=sorigin.eq.SKYALPS",
       "closed": false,
-      "datasetId": "skyalps-flights",
+      "collectionId": "skyalps-flights",
       "health": "reachable",
       "id": "skyalps-flights.skyalps.static",
       "lifecycle": "deprecated",
@@ -4251,7 +4251,7 @@
     {
       "accessURL": "https://mobility.api.opendatahub.com/v2/flat/Flight/*/latest?where=sorigin.eq.SKYALPS",
       "closed": false,
-      "datasetId": "skyalps-flights",
+      "collectionId": "skyalps-flights",
       "health": "reachable",
       "id": "skyalps-flights.skyalps.timeseries",
       "lifecycle": "deprecated",
@@ -4269,7 +4269,7 @@
     {
       "accessURL": "https://tourism.api.opendatahub.com/v1/ODHActivityPoi?tagfilter=slopes&source=dss",
       "closed": false,
-      "datasetId": "slopes",
+      "collectionId": "slopes",
       "health": "reachable",
       "id": "slopes.dss",
       "lifecycle": "supported",
@@ -4287,7 +4287,7 @@
     {
       "accessURL": "https://tourism.api.opendatahub.com/v1/ODHActivityPoi?tagfilter=slopes&source=lts",
       "closed": false,
-      "datasetId": "slopes",
+      "collectionId": "slopes",
       "health": "reachable",
       "id": "slopes.lts",
       "lifecycle": "supported",
@@ -4305,7 +4305,7 @@
     {
       "accessURL": "https://tourism.api.opendatahub.com/v1/Weather/Measuringpoint",
       "closed": false,
-      "datasetId": "snow-measuring-points",
+      "collectionId": "snow-measuring-points",
       "health": "reachable",
       "id": "snow-measuring-points.lts",
       "lifecycle": "supported",
@@ -4323,7 +4323,7 @@
     {
       "accessURL": "https://tourism.api.opendatahub.com/v1/ODHActivityPoi?rawfilter=in(TagIds.%5B%5D,%27snowpark%27)&source=dss",
       "closed": false,
-      "datasetId": "snowparks",
+      "collectionId": "snowparks",
       "health": "reachable",
       "id": "snowparks.dss",
       "lifecycle": "supported",
@@ -4341,7 +4341,7 @@
     {
       "accessURL": "https://tourism.api.opendatahub.com/v1/ODHActivityPoi?rawfilter=in(TagIds.%5B%5D,%27snowpark%27)&source=lts",
       "closed": false,
-      "datasetId": "snowparks",
+      "collectionId": "snowparks",
       "health": "reachable",
       "id": "snowparks.lts",
       "lifecycle": "supported",
@@ -4359,7 +4359,7 @@
     {
       "accessURL": "https://tourism.api.opendatahub.com/v1/ODHActivityPoi?tagfilter=sports%20and%20leisure&source=lts",
       "closed": false,
-      "datasetId": "sports-and-leisure",
+      "collectionId": "sports-and-leisure",
       "health": "reachable",
       "id": "sports-and-leisure.lts",
       "lifecycle": "supported",
@@ -4377,7 +4377,7 @@
     {
       "accessURL": "https://mobility.api.opendatahub.com/v2/flat/CompanyGamificationAction?where=sorigin.eq.SuedtirolRadelt_AltoAdigePedala",
       "closed": false,
-      "datasetId": "suedtirol-radelt",
+      "collectionId": "suedtirol-radelt",
       "health": "reachable",
       "id": "suedtirol-radelt.sta.companies-static",
       "lifecycle": "supported",
@@ -4395,7 +4395,7 @@
     {
       "accessURL": "https://mobility.api.opendatahub.com/v2/flat/CompanyGamificationAction/*/latest?where=sorigin.eq.SuedtirolRadelt_AltoAdigePedala",
       "closed": false,
-      "datasetId": "suedtirol-radelt",
+      "collectionId": "suedtirol-radelt",
       "health": "reachable",
       "id": "suedtirol-radelt.sta.companies-timeseries",
       "lifecycle": "supported",
@@ -4413,7 +4413,7 @@
     {
       "accessURL": "https://mobility.api.opendatahub.com/v2/flat/GamificationAction?where=sorigin.eq.SuedtirolRadelt_AltoAdigePedala",
       "closed": false,
-      "datasetId": "suedtirol-radelt",
+      "collectionId": "suedtirol-radelt",
       "health": "reachable",
       "id": "suedtirol-radelt.sta.static",
       "lifecycle": "supported",
@@ -4431,7 +4431,7 @@
     {
       "accessURL": "https://mobility.api.opendatahub.com/v2/flat/GamificationAction/*/latest?where=sorigin.eq.SuedtirolRadelt_AltoAdigePedala",
       "closed": false,
-      "datasetId": "suedtirol-radelt",
+      "collectionId": "suedtirol-radelt",
       "health": "reachable",
       "id": "suedtirol-radelt.sta.timeseries",
       "lifecycle": "supported",
@@ -4449,7 +4449,7 @@
     {
       "accessURL": "https://tourism.api.opendatahub.com/v1/ODHActivityPoi?tagfilter=public%20transport%20ticket%20vending%20points&source=sta",
       "closed": false,
-      "datasetId": "ticket-vending-machines",
+      "collectionId": "ticket-vending-machines",
       "health": "reachable",
       "id": "ticket-vending-machines.sta",
       "lifecycle": "supported",
@@ -4467,7 +4467,7 @@
     {
       "accessURL": "https://tourism.api.opendatahub.com/v1/ODHActivityPoi?rawfilter=in(TagIds.%5B%5D,%27tobbogan%20run%27)&source=lts",
       "closed": false,
-      "datasetId": "toboggan-runs",
+      "collectionId": "toboggan-runs",
       "health": "reachable",
       "id": "toboggan-runs.lts",
       "lifecycle": "supported",
@@ -4485,7 +4485,7 @@
     {
       "accessURL": "https://tourism.api.opendatahub.com/v1/ExperienceArea",
       "closed": false,
-      "datasetId": "tourism-areas",
+      "collectionId": "tourism-areas",
       "health": "reachable",
       "id": "tourism-areas.idm.experience-areas",
       "lifecycle": "supported",
@@ -4503,7 +4503,7 @@
     {
       "accessURL": "https://tourism.api.opendatahub.com/v1/Region",
       "closed": false,
-      "datasetId": "tourism-areas",
+      "collectionId": "tourism-areas",
       "health": "reachable",
       "id": "tourism-areas.idm.regions",
       "lifecycle": "supported",
@@ -4521,7 +4521,7 @@
     {
       "accessURL": "https://tourism.api.opendatahub.com/v1/TourismAssociation",
       "closed": false,
-      "datasetId": "tourism-areas",
+      "collectionId": "tourism-areas",
       "health": "reachable",
       "id": "tourism-areas.idm.tourism-associations",
       "lifecycle": "supported",
@@ -4539,7 +4539,7 @@
     {
       "accessURL": "https://tourism.api.opendatahub.com/v1/Announcement?rawfilter=in(TagIds.%5B*%5D,%27announcement:traffic-event%27)&source=a22",
       "closed": false,
-      "datasetId": "traffic-events",
+      "collectionId": "traffic-events",
       "health": "reachable",
       "id": "traffic-events.a22",
       "lifecycle": "supported",
@@ -4557,7 +4557,7 @@
     {
       "accessURL": "https://tourism.api.opendatahub.com/v1/Announcement?rawfilter=in(TagIds.%5B*%5D,%27announcement:traffic-event%27)&source=PROVINCE_BZ",
       "closed": false,
-      "datasetId": "traffic-events",
+      "collectionId": "traffic-events",
       "health": "reachable",
       "id": "traffic-events.province-bolzano",
       "lifecycle": "supported",
@@ -4575,7 +4575,7 @@
     {
       "accessURL": "https://mobility.api.opendatahub.com/v2/flat/TrafficForecast?where=sorigin.eq.a22-web-site",
       "closed": false,
-      "datasetId": "traffic-forecast",
+      "collectionId": "traffic-forecast",
       "health": "reachable",
       "id": "traffic-forecast.a22.static",
       "lifecycle": "supported",
@@ -4593,7 +4593,7 @@
     {
       "accessURL": "https://mobility.api.opendatahub.com/v2/flat/TrafficForecast/*/latest?where=sorigin.eq.a22-web-site",
       "closed": false,
-      "datasetId": "traffic-forecast",
+      "collectionId": "traffic-forecast",
       "health": "reachable",
       "id": "traffic-forecast.a22.timeseries",
       "lifecycle": "supported",
@@ -4611,7 +4611,7 @@
     {
       "accessURL": "https://mobility.api.opendatahub.com/v2/flat/TrafficDirection?where=sorigin.eq.A22",
       "closed": false,
-      "datasetId": "traffic",
+      "collectionId": "traffic",
       "health": "reachable",
       "id": "traffic.a22.directions-static",
       "lifecycle": "supported",
@@ -4629,7 +4629,7 @@
     {
       "accessURL": "https://mobility.api.opendatahub.com/v2/flat/TrafficDirection/*/latest?where=sorigin.eq.A22",
       "closed": true,
-      "datasetId": "traffic",
+      "collectionId": "traffic",
       "health": "reachable",
       "id": "traffic.a22.directions-timeseries",
       "lifecycle": "supported",
@@ -4647,7 +4647,7 @@
     {
       "accessURL": "https://mobility.api.opendatahub.com/v2/flat/TrafficSensor?where=sorigin.eq.A22",
       "closed": false,
-      "datasetId": "traffic",
+      "collectionId": "traffic",
       "health": "reachable",
       "id": "traffic.a22.static",
       "lifecycle": "supported",
@@ -4665,7 +4665,7 @@
     {
       "accessURL": "https://mobility.api.opendatahub.com/v2/flat/TrafficSensor/*/latest?where=sorigin.eq.A22",
       "closed": false,
-      "datasetId": "traffic",
+      "collectionId": "traffic",
       "health": "reachable",
       "id": "traffic.a22.timeseries",
       "lifecycle": "supported",
@@ -4683,7 +4683,7 @@
     {
       "accessURL": "https://mobility.api.opendatahub.com/v2/flat/TrafficSensor?where=sorigin.eq.FAMAS-traffic",
       "closed": false,
-      "datasetId": "traffic",
+      "collectionId": "traffic",
       "health": "reachable",
       "id": "traffic.bolzano.static",
       "lifecycle": "supported",
@@ -4701,7 +4701,7 @@
     {
       "accessURL": "https://mobility.api.opendatahub.com/v2/flat/TrafficSensor/*/latest?where=sorigin.eq.FAMAS-traffic",
       "closed": true,
-      "datasetId": "traffic",
+      "collectionId": "traffic",
       "health": "reachable",
       "id": "traffic.bolzano.timeseries",
       "lifecycle": "supported",
@@ -4719,7 +4719,7 @@
     {
       "accessURL": "https://mobility.api.opendatahub.com/v2/flat/TrafficSensor?where=sorigin.eq.%22Municipality%20of%20Merano%22",
       "closed": false,
-      "datasetId": "traffic",
+      "collectionId": "traffic",
       "health": "reachable",
       "id": "traffic.merano.static",
       "lifecycle": "supported",
@@ -4737,7 +4737,7 @@
     {
       "accessURL": "https://mobility.api.opendatahub.com/v2/flat/TrafficSensor/*/latest?where=sorigin.eq.%22Municipality%20of%20Merano%22",
       "closed": true,
-      "datasetId": "traffic",
+      "collectionId": "traffic",
       "health": "reachable",
       "id": "traffic.merano.timeseries",
       "lifecycle": "supported",
@@ -4755,7 +4755,7 @@
     {
       "accessURL": "https://mobility.api.opendatahub.com/v2/flat/TrafficSensor?where=sorigin.eq.FAMAS-traffic-provinceBZ",
       "closed": false,
-      "datasetId": "traffic",
+      "collectionId": "traffic",
       "health": "reachable",
       "id": "traffic.province-bolzano.static",
       "lifecycle": "supported",
@@ -4773,7 +4773,7 @@
     {
       "accessURL": "https://mobility.api.opendatahub.com/v2/flat/TrafficSensor/*/latest?where=sorigin.eq.FAMAS-traffic-provinceBZ",
       "closed": true,
-      "datasetId": "traffic",
+      "collectionId": "traffic",
       "health": "reachable",
       "id": "traffic.province-bolzano.timeseries",
       "lifecycle": "supported",
@@ -4791,7 +4791,7 @@
     {
       "accessURL": "https://tourism.api.opendatahub.com/v1/Announcement?rawfilter=in(TagIds.%5B*%5D,%27announcement:trail-closure%27)&source=tirol.mapservices.eu",
       "closed": false,
-      "datasetId": "trail-closures",
+      "collectionId": "trail-closures",
       "health": "reachable",
       "id": "trail-closures.tirol",
       "lifecycle": "supported",
@@ -4809,7 +4809,7 @@
     {
       "accessURL": "https://tourism.api.opendatahub.com/v1/ODHActivityPoi?tagfilter=traffic%20and%20transport&source=lts",
       "closed": false,
-      "datasetId": "transport-info-and-providers",
+      "collectionId": "transport-info-and-providers",
       "health": "reachable",
       "id": "transport-info-and-providers.lts",
       "lifecycle": "supported",
@@ -4827,7 +4827,7 @@
     {
       "accessURL": "https://mobility.api.opendatahub.com/v2/flat/LinkStation?where=sorigin.eq.A22",
       "closed": false,
-      "datasetId": "travel-times",
+      "collectionId": "travel-times",
       "health": "reachable",
       "id": "travel-times.a22.static",
       "lifecycle": "supported",
@@ -4845,7 +4845,7 @@
     {
       "accessURL": "https://mobility.api.opendatahub.com/v2/flat/LinkStation/*/latest?where=sorigin.eq.A22",
       "closed": false,
-      "datasetId": "travel-times",
+      "collectionId": "travel-times",
       "health": "reachable",
       "id": "travel-times.a22.timeseries",
       "lifecycle": "supported",
@@ -4863,7 +4863,7 @@
     {
       "accessURL": "https://mobility.api.opendatahub.com/v2/flat/BluetoothStation?where=sorigin.eq.bluetoothbox",
       "closed": false,
-      "datasetId": "travel-times",
+      "collectionId": "travel-times",
       "health": "reachable",
       "id": "travel-times.cisma.bluetooth-static",
       "lifecycle": "supported",
@@ -4881,7 +4881,7 @@
     {
       "accessURL": "https://mobility.api.opendatahub.com/v2/flat/BluetoothStation/*/latest?where=sorigin.eq.bluetoothbox",
       "closed": false,
-      "datasetId": "travel-times",
+      "collectionId": "travel-times",
       "health": "reachable",
       "id": "travel-times.cisma.bluetooth-timeseries",
       "lifecycle": "supported",
@@ -4899,7 +4899,7 @@
     {
       "accessURL": "https://mobility.api.opendatahub.com/v2/flat/LinkStation?where=sorigin.eq.NOI",
       "closed": false,
-      "datasetId": "travel-times",
+      "collectionId": "travel-times",
       "health": "reachable",
       "id": "travel-times.noi.static",
       "lifecycle": "supported",
@@ -4917,7 +4917,7 @@
     {
       "accessURL": "https://mobility.api.opendatahub.com/v2/flat/LinkStation/*/latest?where=sorigin.eq.NOI",
       "closed": false,
-      "datasetId": "travel-times",
+      "collectionId": "travel-times",
       "health": "reachable",
       "id": "travel-times.noi.timeseries",
       "lifecycle": "supported",
@@ -4935,7 +4935,7 @@
     {
       "accessURL": "https://mobility.api.opendatahub.com/v2/flat/BluetoothStation?where=sorigin.eq.FAMAS-traffic-provinceBZ",
       "closed": false,
-      "datasetId": "travel-times",
+      "collectionId": "travel-times",
       "health": "reachable",
       "id": "travel-times.province-bolzano.bluetooth-static",
       "lifecycle": "supported",
@@ -4953,7 +4953,7 @@
     {
       "accessURL": "https://mobility.api.opendatahub.com/v2/flat/BluetoothStation/*/latest?where=sorigin.eq.FAMAS-traffic-provinceBZ",
       "closed": true,
-      "datasetId": "travel-times",
+      "collectionId": "travel-times",
       "health": "reachable",
       "id": "travel-times.province-bolzano.bluetooth-timeseries",
       "lifecycle": "supported",
@@ -4971,7 +4971,7 @@
     {
       "accessURL": "https://mobility.api.opendatahub.com/v2/flat/VMS?where=sorigin.eq.A22",
       "closed": false,
-      "datasetId": "variable-message-signs",
+      "collectionId": "variable-message-signs",
       "health": "reachable",
       "id": "variable-message-signs.a22.static",
       "lifecycle": "supported",
@@ -4989,7 +4989,7 @@
     {
       "accessURL": "https://mobility.api.opendatahub.com/v2/flat/VMS/*/latest?where=sorigin.eq.A22",
       "closed": true,
-      "datasetId": "variable-message-signs",
+      "collectionId": "variable-message-signs",
       "health": "reachable",
       "id": "variable-message-signs.a22.timeseries",
       "lifecycle": "supported",
@@ -5007,7 +5007,7 @@
     {
       "accessURL": "https://tourism.api.opendatahub.com/v1/Venue?source=lts",
       "closed": false,
-      "datasetId": "venues",
+      "collectionId": "venues",
       "health": "reachable",
       "id": "venues.lts",
       "lifecycle": "supported",
@@ -5025,7 +5025,7 @@
     {
       "accessURL": "https://mobility.api.opendatahub.com/v2/flat/WeatherForecast?where=sorigin.eq.EUREGIO",
       "closed": false,
-      "datasetId": "weather-forecasts",
+      "collectionId": "weather-forecasts",
       "health": "reachable",
       "id": "weather-forecasts.euregio.static",
       "lifecycle": "supported",
@@ -5043,7 +5043,7 @@
     {
       "accessURL": "https://mobility.api.opendatahub.com/v2/flat/WeatherForecastService?where=sorigin.eq.province-bolzano",
       "closed": false,
-      "datasetId": "weather-forecasts",
+      "collectionId": "weather-forecasts",
       "health": "reachable",
       "id": "weather-forecasts.province-bolzano.services-static",
       "lifecycle": "supported",
@@ -5061,7 +5061,7 @@
     {
       "accessURL": "https://mobility.api.opendatahub.com/v2/flat/WeatherForecastService/*/latest?where=sorigin.eq.province-bolzano",
       "closed": false,
-      "datasetId": "weather-forecasts",
+      "collectionId": "weather-forecasts",
       "health": "reachable",
       "id": "weather-forecasts.province-bolzano.services-timeseries",
       "lifecycle": "supported",
@@ -5079,7 +5079,7 @@
     {
       "accessURL": "https://mobility.api.opendatahub.com/v2/flat/WeatherForecast?where=sorigin.eq.province-bolzano",
       "closed": false,
-      "datasetId": "weather-forecasts",
+      "collectionId": "weather-forecasts",
       "health": "reachable",
       "id": "weather-forecasts.province-bolzano.static",
       "lifecycle": "supported",
@@ -5097,7 +5097,7 @@
     {
       "accessURL": "https://mobility.api.opendatahub.com/v2/flat/WeatherForecast/*/latest?where=sorigin.eq.province-bolzano",
       "closed": false,
-      "datasetId": "weather-forecasts",
+      "collectionId": "weather-forecasts",
       "health": "reachable",
       "id": "weather-forecasts.province-bolzano.timeseries",
       "lifecycle": "supported",
@@ -5115,7 +5115,7 @@
     {
       "accessURL": "https://tourism.api.opendatahub.com/v1/Weather",
       "closed": false,
-      "datasetId": "weather-forecasts",
+      "collectionId": "weather-forecasts",
       "health": "reachable",
       "id": "weather-forecasts.siag.bulletin",
       "lifecycle": "supported",
@@ -5133,7 +5133,7 @@
     {
       "accessURL": "https://tourism.api.opendatahub.com/v1/Weather/District",
       "closed": false,
-      "datasetId": "weather-forecasts",
+      "collectionId": "weather-forecasts",
       "health": "reachable",
       "id": "weather-forecasts.siag.districts",
       "lifecycle": "supported",
@@ -5151,7 +5151,7 @@
     {
       "accessURL": "https://tourism.api.opendatahub.com/v1/WeatherHistory",
       "closed": false,
-      "datasetId": "weather-forecasts",
+      "collectionId": "weather-forecasts",
       "health": "reachable",
       "id": "weather-forecasts.siag.history",
       "lifecycle": "supported",
@@ -5169,7 +5169,7 @@
     {
       "accessURL": "https://mobility.api.opendatahub.com/v2/flat/MeteoStation?where=sorigin.eq.FAMAS-traffic",
       "closed": false,
-      "datasetId": "weather-stations",
+      "collectionId": "weather-stations",
       "health": "reachable",
       "id": "weather-stations.bolzano.static",
       "lifecycle": "supported",
@@ -5187,7 +5187,7 @@
     {
       "accessURL": "https://mobility.api.opendatahub.com/v2/flat/MeteoStation/*/latest?where=sorigin.eq.FAMAS-traffic",
       "closed": true,
-      "datasetId": "weather-stations",
+      "collectionId": "weather-stations",
       "health": "reachable",
       "id": "weather-stations.bolzano.timeseries",
       "lifecycle": "supported",
@@ -5205,7 +5205,7 @@
     {
       "accessURL": "https://mobility.api.opendatahub.com/v2/flat/MeteoStation?where=sorigin.eq.EURAC",
       "closed": false,
-      "datasetId": "weather-stations",
+      "collectionId": "weather-stations",
       "health": "reachable",
       "id": "weather-stations.eurac.static",
       "lifecycle": "deprecated",
@@ -5223,7 +5223,7 @@
     {
       "accessURL": "https://mobility.api.opendatahub.com/v2/flat/MeteoStation/*/latest?where=sorigin.eq.EURAC",
       "closed": false,
-      "datasetId": "weather-stations",
+      "collectionId": "weather-stations",
       "health": "reachable",
       "id": "weather-stations.eurac.timeseries",
       "lifecycle": "deprecated",
@@ -5241,7 +5241,7 @@
     {
       "accessURL": "https://mobility.api.opendatahub.com/v2/flat/MeteoStation?where=sorigin.eq.SIAG",
       "closed": false,
-      "datasetId": "weather-stations",
+      "collectionId": "weather-stations",
       "health": "reachable",
       "id": "weather-stations.province-bolzano.static",
       "lifecycle": "supported",
@@ -5259,7 +5259,7 @@
     {
       "accessURL": "https://mobility.api.opendatahub.com/v2/flat/MeteoStation/*/latest?where=sorigin.eq.SIAG",
       "closed": false,
-      "datasetId": "weather-stations",
+      "collectionId": "weather-stations",
       "health": "reachable",
       "id": "weather-stations.province-bolzano.timeseries",
       "lifecycle": "supported",
@@ -5277,7 +5277,7 @@
     {
       "accessURL": "https://mobility.api.opendatahub.com/v2/flat/MeteoStation?where=sorigin.eq.meteotrentino",
       "closed": false,
-      "datasetId": "weather-stations",
+      "collectionId": "weather-stations",
       "health": "reachable",
       "id": "weather-stations.province-trento.static",
       "lifecycle": "supported",
@@ -5295,7 +5295,7 @@
     {
       "accessURL": "https://mobility.api.opendatahub.com/v2/flat/MeteoStation/*/latest?where=sorigin.eq.meteotrentino",
       "closed": false,
-      "datasetId": "weather-stations",
+      "collectionId": "weather-stations",
       "health": "reachable",
       "id": "weather-stations.province-trento.timeseries",
       "lifecycle": "supported",
@@ -5313,7 +5313,7 @@
     {
       "accessURL": "https://mobility.api.opendatahub.com/v2/flat/WebStatistics?where=sorigin.in.(noibzit,matomo)",
       "closed": false,
-      "datasetId": "web-statistics",
+      "collectionId": "web-statistics",
       "health": "reachable",
       "id": "web-statistics.noi.static",
       "lifecycle": "supported",
@@ -5331,7 +5331,7 @@
     {
       "accessURL": "https://mobility.api.opendatahub.com/v2/flat/WebStatistics/*/latest?where=sorigin.in.(noibzit,matomo)",
       "closed": false,
-      "datasetId": "web-statistics",
+      "collectionId": "web-statistics",
       "health": "reachable",
       "id": "web-statistics.noi.timeseries",
       "lifecycle": "supported",
@@ -5349,7 +5349,7 @@
     {
       "accessURL": "https://tourism.api.opendatahub.com/v1/WebcamInfo?source=a22",
       "closed": false,
-      "datasetId": "webcams",
+      "collectionId": "webcams",
       "health": "reachable",
       "id": "webcams.a22",
       "lifecycle": "supported",
@@ -5367,7 +5367,7 @@
     {
       "accessURL": "https://tourism.api.opendatahub.com/v1/WebcamInfo?source=dss",
       "closed": false,
-      "datasetId": "webcams",
+      "collectionId": "webcams",
       "health": "reachable",
       "id": "webcams.dss",
       "lifecycle": "supported",
@@ -5385,7 +5385,7 @@
     {
       "accessURL": "https://tourism.api.opendatahub.com/v1/WebcamInfo?source=feratel",
       "closed": false,
-      "datasetId": "webcams",
+      "collectionId": "webcams",
       "health": "reachable",
       "id": "webcams.feratel",
       "lifecycle": "supported",
@@ -5403,7 +5403,7 @@
     {
       "accessURL": "https://tourism.api.opendatahub.com/v1/WebcamInfo?source=idm",
       "closed": false,
-      "datasetId": "webcams",
+      "collectionId": "webcams",
       "health": "reachable",
       "id": "webcams.idm",
       "lifecycle": "supported",
@@ -5421,7 +5421,7 @@
     {
       "accessURL": "https://tourism.api.opendatahub.com/v1/WebcamInfo?source=lts",
       "closed": false,
-      "datasetId": "webcams",
+      "collectionId": "webcams",
       "health": "reachable",
       "id": "webcams.lts",
       "lifecycle": "supported",
@@ -5439,7 +5439,7 @@
     {
       "accessURL": "https://tourism.api.opendatahub.com/v1/WineAward",
       "closed": false,
-      "datasetId": "wine-awards",
+      "collectionId": "wine-awards",
       "health": "reachable",
       "id": "wine-awards.suedtirolwein",
       "lifecycle": "supported",

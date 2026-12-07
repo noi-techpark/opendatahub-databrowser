@@ -82,7 +82,7 @@ describe('withBearer', () => {
       'https://tourism.api.opendatahub.com/v1/Accommodation',
       'https://mobility.api.opendatahub.com.example.org/v2/flat',
       'http://mobility.api.opendatahub.com/v2/flat',
-      'https://catalog.opendatahub.com/v1/datasets',
+      'https://catalog.opendatahub.com/v1/collections',
     ]) {
       await client.get(url);
     }

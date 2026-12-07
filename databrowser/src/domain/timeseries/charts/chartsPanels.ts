@@ -15,8 +15,8 @@ import { TimeseriesRequestError } from '../timeseriesErrors';
 export interface RailCard {
   // The chart key on the page
   key: string;
-  // The distribution that holds the series, once known
-  distribution?: string;
+  // The dataset that holds the series, once known
+  catalogDataset?: string;
   info: SeriesInfo;
   panelId: string;
   panelIndex: number;
@@ -63,10 +63,10 @@ export interface ChartsModel {
   // Each chart key's place in the order of the page, which gives its style
   styleOf: Map<string, number>;
   infos: Map<string, SeriesInfo>;
-  // Keys no distribution of the catalog holds
+  // Keys no dataset of the catalog holds
   homeless: Set<string>;
   historyOf: Map<string, SeriesHistory | undefined>;
-  distributionOf: (key: string) => string | undefined;
+  catalogDatasetOf: (key: string) => string | undefined;
   errorText: (error: unknown) => string;
 }
 
@@ -135,7 +135,7 @@ const panelView = (
   for (const key of panel.keys) {
     const info = model.infos.get(key);
     if (info == null) continue;
-    const pinned = pinSeries(info, model.distributionOf(key));
+    const pinned = pinSeries(info, model.catalogDatasetOf(key));
     if (pinned != null) {
       view.pinned.series.push(pinned);
       if (!view.pinned.labels.includes(info.dataType)) {
@@ -143,7 +143,7 @@ const panelView = (
       }
     }
     if (model.homeless.has(key)) {
-      lastError = new TimeseriesRequestError('no-distribution');
+      lastError = new TimeseriesRequestError('no-dataset');
       fail(info, lastError);
       continue;
     }
@@ -204,7 +204,7 @@ export const railCards = (model: ChartsModel): RailCard[] =>
         : [
             {
               key,
-              distribution: model.distributionOf(key),
+              catalogDataset: model.catalogDatasetOf(key),
               info,
               panelId: panel.id,
               panelIndex,

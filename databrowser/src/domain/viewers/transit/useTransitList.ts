@@ -14,7 +14,7 @@ import { minSearchLength, querifyApi } from './api/querifyApi';
 import type { Filter, ListQuery } from './api/types';
 import { draftFilter, isApplied, operatorLabel } from './operators';
 import { displayOf, type Translate } from './present';
-import { useDistributionId, useGraphVersion } from './useTransitContext';
+import { useCatalogDatasetId, useGraphVersion } from './useTransitContext';
 import { useTransitListUrl, type TransitListState } from './urlState';
 
 // What a new view of the list starts from: the first page, unsorted
@@ -26,8 +26,8 @@ const firstPage: Partial<TransitListState> = {
 export const useTransitList = (t: Translate) => {
   const url = useTransitListUrl();
   const state = url.state;
-  const distribution = useDistributionId();
-  const { graph, present, titleOf } = useGraphVersion(distribution);
+  const catalogDataset = useCatalogDatasetId();
+  const { graph, present, titleOf } = useGraphVersion(catalogDataset);
 
   const type = computed(
     () =>
@@ -77,11 +77,11 @@ export const useTransitList = (t: Translate) => {
     const current = type.value;
     const query = listQuery.value;
     return {
-      queryKey: ['querify', distribution.value, 'list', current?.name, query],
+      queryKey: ['querify', catalogDataset.value, 'list', current?.name, query],
       queryFn:
         current == null || searchBlocked.value != null
           ? skipToken
-          : () => querifyApi.list(distribution.value, current.name, query),
+          : () => querifyApi.list(catalogDataset.value, current.name, query),
       placeholderData: keepPreviousData,
       retry: false,
     };
@@ -96,12 +96,12 @@ export const useTransitList = (t: Translate) => {
   const search = useQuery({
     queryKey: computed(() => [
       'querify',
-      distribution.value,
+      catalogDataset.value,
       'search',
       state.value.q,
     ]),
     // Only the counts per type are shown, so one hit per type is enough
-    queryFn: () => querifyApi.search(distribution.value, state.value.q, 1),
+    queryFn: () => querifyApi.search(catalogDataset.value, state.value.q, 1),
     enabled: computed(() => searchable.value && graph.data.value != null),
     retry: false,
   });

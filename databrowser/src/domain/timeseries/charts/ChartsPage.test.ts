@@ -111,12 +111,10 @@ afterEach(() => {
 // The page harness stubs teleports, so the picker's popover never shows here;
 // RangePicker.test.ts drives it, this applies what it would
 const pickPreset = (w: VueWrapper, id: string) =>
-  w
-    .findComponent(DateRangePicker)
-    .vm.$emit('apply', {
-      range: { from: new Date(), to: new Date() },
-      preset: id,
-    });
+  w.findComponent(DateRangePicker).vm.$emit('apply', {
+    range: { from: new Date(), to: new Date() },
+    preset: id,
+  });
 
 describe('the /charts route', () => {
   it('resolves an address with charts to the charts page', () => {
@@ -131,11 +129,11 @@ describe('the /charts route', () => {
     });
   });
 
-  it('is reached by name with the series the other pages hand it, each with its distribution', () => {
-    const distribution = 'parking-stations.sbb.timeseries';
+  it('is reached by name with the series the other pages hand it, each with its dataset', () => {
+    const catalogDataset = 'parking-stations.sbb.timeseries';
     const placed = (tname: string, unit: string) => ({
-      key: chartKey(distribution, ref(tname)),
-      distribution,
+      key: chartKey(catalogDataset, ref(tname)),
+      catalogDataset,
       kind: 'number' as const,
       unit,
     });
@@ -147,15 +145,15 @@ describe('the /charts route', () => {
     );
     expect(resolved.path).toBe('/charts');
     expect(decodeChartsState(resolved.query).panels).toEqual([
-      { id: 'a', keys: [`${distribution}@${occupied}`] },
-      { id: 'b', keys: [`${distribution}@${rmse}`] },
+      { id: 'a', keys: [`${catalogDataset}@${occupied}`] },
+      { id: 'b', keys: [`${catalogDataset}@${rmse}`] },
     ]);
   });
 
   it('places every series it is handed, however many', () => {
     const many = Array.from({ length: 99 }, (_, i) => ({
       key: seriesKey(ref(`t${i}`)),
-      distribution: 'parking-stations.sbb.timeseries',
+      catalogDataset: 'parking-stations.sbb.timeseries',
       kind: 'number' as const,
       unit: '',
     }));
@@ -300,7 +298,7 @@ describe('the charts page', () => {
       ...emptyAddSeries(),
       filters: {
         ...emptyAddSeries().filters,
-        distributions: ['parking-stations.latest'],
+        catalogDatasets: ['parking-stations.latest'],
       },
       target: 'new',
     });
@@ -345,12 +343,12 @@ describe('the charts page', () => {
     );
     // The recorded series carry no unit, so they share one chart, in the
     // order of the list: by data type label
-    const distribution = 'parking-stations.latest';
+    const catalogDataset = 'parking-stations.latest';
     expect(decodeChartsState(router.currentRoute.value.query).panels).toEqual([
       {
         id: 'a',
         keys: ['free', 'parking-forecast-rmse-30', 'occupied'].map((tname) =>
-          chartKey(distribution, ref(tname))
+          chartKey(catalogDataset, ref(tname))
         ),
       },
     ]);

@@ -9,12 +9,12 @@ import { ChartsState } from '../chartsUrlState';
 import { TimeRange } from '../ranges';
 import { SeriesSummary } from '../rows';
 import { seriesInfo } from '../seriesInfo';
-import { findSeriesDistribution } from '../seriesDistributions';
+import { findSeriesCatalogDataset } from '../seriesCatalogDatasets';
 import { baseRef, SeriesRef, seriesKey } from '../seriesKey';
 import { SeriesScope } from '../seriesScope';
 import { createLimiter } from '../requestBatches';
 import { useBatchedHistories, useBatchedLatest } from './useBatchedSeries';
-import { useSeriesDistributions } from './useSeriesDistributions';
+import { useSeriesCatalogDatasets } from './useSeriesCatalogDatasets';
 
 // Requests of the charts page in flight at once
 const CONCURRENT_REQUESTS = 4;
@@ -23,21 +23,21 @@ interface Entry extends ChartEntry {
   key: string;
 }
 
-// An entry within the scope of the distribution that holds it
+// An entry within the scope of the dataset that holds it
 export interface ScopedEntry extends Entry {
-  distribution: string;
+  catalogDataset: string;
   scope: SeriesScope;
 }
 
 const stationKey = (ref: SeriesRef) => `${ref.stype}~${ref.scode}`;
 
-const stationOf = (e: ScopedEntry) => `${e.distribution}~${e.ref.scode}`;
+const stationOf = (e: ScopedEntry) => `${e.catalogDataset}~${e.ref.scode}`;
 
 const unique = <T>(items: readonly T[], keyOf: (item: T) => string) => [
   ...new Map(items.map((item) => [keyOf(item), item])).values(),
 ];
 
-/** The entries of the chart keys, each with the distribution that holds it once that is known. */
+/** The entries of the chart keys, each with the dataset that holds it once that is known. */
 const useScopedEntries = (keys: Ref<string[]>) => {
   const entries = computed<Entry[]>(() =>
     keys.value.flatMap((key) => {
@@ -46,28 +46,28 @@ const useScopedEntries = (keys: Ref<string[]>) => {
     })
   );
 
-  const distributions = useSeriesDistributions();
-  // A link made before series named their distribution: the distribution
+  const catalogDatasets = useSeriesCatalogDatasets();
+  // A link made before series named their dataset: the dataset
   // that holds each of its stations is asked once
   const unnamed = computed(() =>
     unique(
-      entries.value.filter((e) => e.distribution == null).map((e) => e.ref),
+      entries.value.filter((e) => e.catalogDataset == null).map((e) => e.ref),
       stationKey
     )
   );
   const found = useQueries({
     queries: computed(() =>
       unnamed.value.map(({ stype, scode }) => ({
-        queryKey: ['timeseries', 'series-distribution', stype, scode],
+        queryKey: ['timeseries', 'series-catalog-dataset', stype, scode],
         queryFn: async ({ signal }: { signal: AbortSignal }) =>
           (
-            await findSeriesDistribution(
-              distributions.value,
+            await findSeriesCatalogDataset(
+              catalogDatasets.value,
               { stype, scode },
               signal
             )
           )?.id ?? null,
-        enabled: distributions.value.length > 0,
+        enabled: catalogDatasets.value.length > 0,
         staleTime: Infinity,
       }))
     ),
@@ -76,35 +76,35 @@ const useScopedEntries = (keys: Ref<string[]>) => {
     () =>
       new Map(unnamed.value.map((ref, i) => [stationKey(ref), found.value[i]]))
   );
-  const distributionOf = (entry: Entry) =>
-    entry.distribution ??
+  const catalogDatasetOf = (entry: Entry) =>
+    entry.catalogDataset ??
     foundOf.value.get(stationKey(entry.ref))?.data ??
     undefined;
 
   const scopeOf = computed(
-    () => new Map(distributions.value.map((d) => [d.id, d.scope]))
+    () => new Map(catalogDatasets.value.map((d) => [d.id, d.scope]))
   );
   const scoped = computed<ScopedEntry[]>(() =>
     entries.value.flatMap((entry) => {
-      const distribution = distributionOf(entry);
+      const catalogDataset = catalogDatasetOf(entry);
       const scope =
-        distribution == null ? undefined : scopeOf.value.get(distribution);
-      return distribution == null || scope == null
+        catalogDataset == null ? undefined : scopeOf.value.get(catalogDataset);
+      return catalogDataset == null || scope == null
         ? []
-        : [{ ...entry, distribution, scope }];
+        : [{ ...entry, catalogDataset, scope }];
     })
   );
 
-  // No distribution of the catalog holds it, as far as the catalog is read
+  // No dataset of the catalog holds it, as far as the catalog is read
   const homeless = computed(() => {
-    if (distributions.value.length === 0) return new Set<string>();
+    if (catalogDatasets.value.length === 0) return new Set<string>();
     const placed = new Set(scoped.value.map((e) => e.key));
     return new Set(
       entries.value
         .filter(
           (e) =>
             !placed.has(e.key) &&
-            (e.distribution != null ||
+            (e.catalogDataset != null ||
               foundOf.value.get(stationKey(e.ref))?.isSuccess === true)
         )
         .map((e) => e.key)
@@ -115,7 +115,7 @@ const useScopedEntries = (keys: Ref<string[]>) => {
 };
 
 /**
- * The series of the charts page: the distribution that holds each, the
+ * The series of the charts page: the dataset that holds each, the
  * latest values of their stations, which describe them, and the history of
  * every series drawn in the range.
  */
@@ -189,7 +189,7 @@ export const useChartsSeries = (
     infos,
     homeless,
     historyOf,
-    distributionOf: (key: string) => scopedOf.value.get(key)?.distribution,
+    catalogDatasetOf: (key: string) => scopedOf.value.get(key)?.catalogDataset,
   };
 };
 

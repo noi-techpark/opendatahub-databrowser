@@ -2,7 +2,7 @@
 //
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
-// Writes the distributions of the standards the databrowser claims from the
+// Writes the datasets of the standards the databrowser claims from the
 // catalog API to a JSON file, the input of the view registry coverage test.
 //
 //   node scripts/catalog-snapshot.mjs [output file]
@@ -14,13 +14,13 @@ import { dirname, resolve } from 'node:path';
 
 export const defaultSnapshotPath = resolve(
   import.meta.dirname,
-  '../src/domain/datasets/config/registry/__fixtures__/catalog-distributions.json'
+  '../src/domain/datasets/config/registry/__fixtures__/catalog-datasets.json'
 );
 
 const standards = ['opendatahub-content', 'opendatahub-timeseries'];
 const lifecycles = ['beta', 'supported', 'deprecated'];
 
-export const fetchDistributions = async (
+export const fetchCatalogDatasets = async (
   catalogApiUrl = process.env.CATALOG_API_URL ||
     process.env.VITE_APP_CATALOG_API_URL ||
     'https://catalog.opendatahub.com/v1'
@@ -37,7 +37,7 @@ export const fetchDistributions = async (
     });
     standards.forEach((standard) => params.append('standard', standard));
     lifecycles.forEach((lifecycle) => params.append('lifecycle', lifecycle));
-    const response = await fetch(`${base}/distributions?${params}`);
+    const response = await fetch(`${base}/datasets?${params}`);
     if (!response.ok) {
       throw new Error(`${response.url} answered ${response.status}`);
     }
@@ -51,7 +51,7 @@ export const fetchDistributions = async (
 };
 
 export const writeSnapshot = async (output = defaultSnapshotPath) => {
-  const items = await fetchDistributions();
+  const items = await fetchCatalogDatasets();
   mkdirSync(dirname(output), { recursive: true });
   writeFileSync(output, `${JSON.stringify({ items }, null, 2)}\n`);
   return { output, count: items.length };
@@ -59,5 +59,5 @@ export const writeSnapshot = async (output = defaultSnapshotPath) => {
 
 if (import.meta.filename === process.argv[1]) {
   const { output, count } = await writeSnapshot(process.argv[2]);
-  console.log(`Wrote ${count} distributions to ${output}`);
+  console.log(`Wrote ${count} datasets to ${output}`);
 }

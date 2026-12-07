@@ -44,12 +44,12 @@ export interface MapItem {
   detail: FeatureDetail;
   color: string;
   letter: string;
-  datasetId: string;
+  collectionId: string;
 }
 
 export interface ActiveItem {
   sourceId: string;
-  datasetId: string;
+  collectionId: string;
   kind: GeometryKind;
   tileId: string;
 }
@@ -59,14 +59,14 @@ interface AddedSource {
   ids: SourceLayerIds;
   color: string;
   letter: string;
-  datasetId: string;
+  collectionId: string;
 }
 
 export interface MapViewOptions {
   container: Ref<HTMLElement | undefined>;
   sources: Ref<SourceSpec[]>;
   look: (source: SourceSpec) => {
-    datasetId: string;
+    collectionId: string;
     color: string;
     letter: string;
   };
@@ -139,7 +139,7 @@ export function useMapView(options: MapViewOptions) {
       detail,
       color: source.color,
       letter: source.letter,
-      datasetId: source.datasetId,
+      collectionId: source.collectionId,
     };
   }
 
@@ -168,13 +168,13 @@ export function useMapView(options: MapViewOptions) {
     return items;
   }
 
-  // Pins of the other datasets turn grey, the active dataset goes on top, the active pin above all.
+  // Pins of the other collections turn grey, the active collection goes on top, the active pin above all.
   function refreshLooks() {
     const target = map.value;
     if (!target || !styleReady) return;
     const active = options.active.value;
     for (const entry of added.values()) {
-      const state = pinState(active?.datasetId, entry.datasetId);
+      const state = pinState(active?.collectionId, entry.collectionId);
       for (const id of entry.ids.points)
         target.setLayoutProperty(
           id,
@@ -191,7 +191,7 @@ export function useMapView(options: MapViewOptions) {
     }
     if (active)
       for (const entry of added.values())
-        if (entry.datasetId === active.datasetId)
+        if (entry.collectionId === active.collectionId)
           for (const id of entry.ids.points) target.moveLayer(id);
     for (const entry of added.values())
       for (const id of entry.ids.actives) target.moveLayer(id);
@@ -259,7 +259,7 @@ export function useMapView(options: MapViewOptions) {
     for (const [id, entry] of added)
       if (
         wanted.get(id)?.preview !== entry.spec.preview ||
-        wanted.get(id)?.datasetId !== entry.spec.datasetId
+        wanted.get(id)?.collectionId !== entry.spec.collectionId
       )
         removeSource(target, id);
     for (const spec of wanted.values())

@@ -40,7 +40,7 @@ export const historyQueryKey = (
   range: TimeRange
 ) => ['timeseries', 'history', scope, seriesKey(ref), range.from, range.to];
 
-/** One series within the scope of the distribution that holds it. */
+/** One series within the scope of the dataset that holds it. */
 export interface ScopedSeries {
   scope: SeriesScope;
   ref: SeriesRef;

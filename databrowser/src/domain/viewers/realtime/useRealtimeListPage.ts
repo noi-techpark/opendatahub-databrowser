@@ -47,9 +47,9 @@ export const useRealtimeListPage = (
     ];
   });
 
-  const { distributionId } = storeToRefs(useCatalogContextStore());
+  const { catalogDatasetId } = storeToRefs(useCatalogContextStore());
   const recordLocation = computed(() => {
-    const id = distributionId.value;
+    const id = catalogDatasetId.value;
     return id == null
       ? undefined
       : (key: string) => computeCatalogRecordLocation(id, key);

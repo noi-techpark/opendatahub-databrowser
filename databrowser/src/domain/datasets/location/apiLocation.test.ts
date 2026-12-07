@@ -22,12 +22,12 @@ const afterHost = (url: string | undefined) =>
   decodeURIComponent(url ?? '').replace(/^https?:\/\/[^/]+/, '');
 
 describe('computeApiFullUrl with catalog parameters', () => {
-  it('never sends the distribution id', () => {
+  it('never sends the dataset id', () => {
     const url = computeApiFullUrl(
       'tourism',
       ['v1', 'ODHActivityPoi'],
       undefined,
-      query({ tagfilter: 'museums', distributionId: 'museums.pois' })
+      query({ tagfilter: 'museums', catalogDatasetId: 'museums.pois' })
     );
     expect(afterHost(url)).toBe('/v1/ODHActivityPoi?tagfilter=museums');
   });
@@ -72,7 +72,7 @@ describe('computeApiFullUrl with catalog parameters', () => {
       'mobility',
       ['v2', 'flat', 'ParkingStation'],
       undefined,
-      query({ bbox: '11.2,46.4,11.4,46.6', distributionId: 'p.inventory' })
+      query({ bbox: '11.2,46.4,11.4,46.6', catalogDatasetId: 'p.inventory' })
     );
     expect(decodeURIComponent(url!)).toBe(
       'https://mobility.api.opendatahub.com/v2/flat/ParkingStation?where=scoordinate.bbi.(11.2,46.4,11.4,46.6)'
@@ -100,7 +100,7 @@ describe('computeApiFullUrl with catalog parameters', () => {
   });
 });
 
-describe('computeApiFullUrl with the fixed query of a distribution', () => {
+describe('computeApiFullUrl with the fixed query of a dataset', () => {
   const tourism = (raw: DatasetQuery['raw'], id?: string) =>
     afterHost(
       computeApiFullUrl(

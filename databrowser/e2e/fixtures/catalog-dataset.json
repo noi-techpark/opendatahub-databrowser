@@ -1,781 +1,105 @@
 {
-  "aliases": [
-    "178ea911-cc54-418e-b42e-52cad18f1ec1",
-    "b43e6251-98b3-420d-b9c8-eba39c5fbcc4",
-    "b6eb966a-87bd-4b58-ae58-37d948c51923",
-    "c0478591-b78e-4213-8fed-fb6ab4786575",
-    "532d74ad-aea2-45c4-8c9a-a0c4acc5272b",
-    "34b6bbc1-3883-46f4-9f19-c71be692c611",
-    "fdd7e5e7-003e-453c-8c8b-d75d4c1c6733",
-    "8eb5fe75-f6e0-4ee1-9f0f-9f9b40b5f578"
-  ],
-  "bbox": [5.99910961, 44.70297866, 11.9276220059167, 47.70217093],
-  "categories": ["mobility"],
-  "closed": true,
-  "dataServices": [
-    {
-      "authentication": "optional",
-      "documentation": "https://docs.opendatahub.com/use-data/time-series-api/reference/",
-      "endpointDescription": "https://mobility.api.opendatahub.testingmachine.eu/v2/apispec",
-      "endpointURL": "https://mobility.api.opendatahub.testingmachine.eu",
-      "id": "opendatahub-timeseries-api",
-      "title": {
-        "de": "Open Data Hub Zeitreihen-API",
-        "en": "Open Data Hub timeseries API",
-        "it": "API serie temporali Open Data Hub"
-      }
-    }
-  ],
+  "accessService": "opendatahub-timeseries-api",
+  "accessURL": "https://mobility.api.opendatahub.testingmachine.eu/v2/flat/ParkingFacility/*/latest?where=sorigin.in.(skidata,skidata_dynamicdata)",
+  "collectionId": "parking-stations",
   "detail": {
-    "de": {
-      "description": "Parkhäuser und Parkplätze in Südtirol, im Trentino und in der Schweiz mit Kapazität und aktueller Belegung sowie die Parkanlagen, die mehrere Parkplätze zusammenfassen.",
-      "title": "Parkplätze"
-    },
     "en": {
-      "description": "Car parks and parking areas in South Tyrol, Trentino and Switzerland with their capacity and current occupancy, and the parking facilities that group several car parks.",
-      "title": "Parking stations"
-    },
-    "it": {
-      "description": "Parcheggi in Alto Adige, Trentino e Svizzera con capacità e occupazione attuale, e le strutture di parcheggio che raggruppano più parcheggi.",
-      "title": "Parcheggi"
+      "description": "The measurements of the ParkingFacility stations of origins skidata, skidata_dynamicdata.",
+      "title": "Parking facilities by STA, timeseries"
     }
   },
-  "distributions": [
-    {
-      "accessURL": "https://mobility.api.opendatahub.testingmachine.eu/v2/flat/ParkingStation?where=sorigin.eq.A22",
-      "closed": false,
-      "datasetId": "parking-stations",
-      "health": "reachable",
-      "id": "parking-stations.a22.static",
-      "lifecycle": "supported",
-      "mediaType": "application/json",
-      "modified": "2026-12-01T19:51:39Z",
-      "nature": "static",
-      "providers": [
-        {
-          "closed": false,
-          "license": "CC0-1.0",
-          "provider": {
-            "name": "A22"
-          },
-          "technicalProvider": {
-            "name": "NOI Techpark"
-          }
-        }
-      ],
-      "standard": {
-        "entity": "ParkingStation",
-        "name": "opendatahub-timeseries",
-        "version": "v2"
-      },
-      "title": {
-        "en": "Parking stations by A22, static"
-      }
-    },
-    {
-      "accessRequest": "https://opendatahub.com/contact/",
-      "accessURL": "https://mobility.api.opendatahub.testingmachine.eu/v2/flat/ParkingStation/*/latest?where=sorigin.eq.A22",
-      "closed": true,
-      "datasetId": "parking-stations",
-      "health": "reachable",
-      "id": "parking-stations.a22.timeseries",
-      "lifecycle": "supported",
-      "mediaType": "application/json",
-      "modified": "2026-12-01T18:01:42Z",
-      "nature": "realtime",
-      "providers": [
-        {
-          "accessRequest": "https://opendatahub.com/contact/",
-          "closed": true,
-          "provider": {
-            "name": "A22"
-          },
-          "technicalProvider": {
-            "name": "NOI Techpark"
-          }
-        }
-      ],
-      "standard": {
-        "entity": "ParkingStation",
-        "name": "opendatahub-timeseries",
-        "version": "v2"
-      },
-      "title": {
-        "en": "Parking stations by A22, timeseries"
-      }
-    },
-    {
-      "accessURL": "https://mobility.api.opendatahub.testingmachine.eu/v2/flat/ParkingStation?where=sorigin.eq.Affluences",
-      "closed": false,
-      "datasetId": "parking-stations",
-      "health": "reachable",
-      "id": "parking-stations.affluences.static",
-      "lifecycle": "supported",
-      "mediaType": "application/json",
-      "modified": "2026-12-01T19:51:58Z",
-      "nature": "static",
-      "providers": [
-        {
-          "closed": false,
-          "provider": {
-            "name": "Affluences"
-          },
-          "technicalProvider": {
-            "name": "NOI Techpark"
-          }
-        }
-      ],
-      "standard": {
-        "entity": "ParkingStation",
-        "name": "opendatahub-timeseries",
-        "version": "v2"
-      },
-      "title": {
-        "en": "Parking stations by Affluences, static"
-      }
-    },
-    {
-      "accessURL": "https://mobility.api.opendatahub.testingmachine.eu/v2/flat/ParkingStation/*/latest?where=sorigin.eq.Affluences",
-      "closed": false,
-      "datasetId": "parking-stations",
-      "health": "reachable",
-      "id": "parking-stations.affluences.timeseries",
-      "lifecycle": "supported",
-      "mediaType": "application/json",
-      "modified": "2026-12-02T10:42:33Z",
-      "nature": "realtime",
-      "providers": [
-        {
-          "closed": false,
-          "provider": {
-            "name": "Affluences"
-          },
-          "technicalProvider": {
-            "name": "NOI Techpark"
-          }
-        }
-      ],
-      "standard": {
-        "entity": "ParkingStation",
-        "name": "opendatahub-timeseries",
-        "version": "v2"
-      },
-      "title": {
-        "en": "Parking stations by Affluences, timeseries"
-      }
-    },
-    {
-      "accessURL": "https://mobility.api.opendatahub.testingmachine.eu/v2/flat/ParkingStation?where=sorigin.in.(FAMAS,%22Municipality%20Bolzano%22)",
-      "closed": false,
-      "datasetId": "parking-stations",
-      "health": "reachable",
-      "id": "parking-stations.bolzano.static",
-      "lifecycle": "supported",
-      "mediaType": "application/json",
-      "modified": "2026-12-01T19:53:03Z",
-      "nature": "static",
-      "providers": [
-        {
-          "closed": false,
-          "license": "CC0-1.0",
-          "provider": {
-            "name": "Municipality of Bolzano"
-          },
-          "technicalProvider": {
-            "name": "FAMAS"
-          }
-        }
-      ],
-      "standard": {
-        "entity": "ParkingStation",
-        "name": "opendatahub-timeseries",
-        "version": "v2"
-      },
-      "title": {
-        "en": "Parking stations by the Municipality of Bolzano, static"
-      }
-    },
-    {
-      "accessURL": "https://mobility.api.opendatahub.testingmachine.eu/v2/flat/ParkingStation/*/latest?where=sorigin.in.(FAMAS,%22Municipality%20Bolzano%22)",
-      "closed": false,
-      "datasetId": "parking-stations",
-      "health": "reachable",
-      "id": "parking-stations.bolzano.timeseries",
-      "lifecycle": "supported",
-      "mediaType": "application/json",
-      "modified": "2026-12-02T10:08:34Z",
-      "nature": "realtime",
-      "providers": [
-        {
-          "closed": false,
-          "license": "CC0-1.0",
-          "provider": {
-            "name": "Municipality of Bolzano"
-          },
-          "technicalProvider": {
-            "name": "FAMAS"
-          }
-        }
-      ],
-      "standard": {
-        "entity": "ParkingStation",
-        "name": "opendatahub-timeseries",
-        "version": "v2"
-      },
-      "title": {
-        "en": "Parking stations by the Municipality of Bolzano, timeseries"
-      }
-    },
-    {
-      "accessURL": "https://mobility.api.opendatahub.testingmachine.eu/v2/flat/ParkingStation?where=sorigin.eq.GARDENA",
-      "closed": false,
-      "datasetId": "parking-stations",
-      "health": "reachable",
-      "id": "parking-stations.gardena.static",
-      "lifecycle": "supported",
-      "mediaType": "application/json",
-      "modified": "2026-12-01T19:10:26Z",
-      "nature": "static",
-      "providers": [
-        {
-          "closed": false,
-          "license": "CC0-1.0",
-          "provider": {
-            "name": "DOLOMITES Val Gardena"
-          },
-          "technicalProvider": {
-            "name": "NOI Techpark"
-          }
-        }
-      ],
-      "standard": {
-        "entity": "ParkingStation",
-        "name": "opendatahub-timeseries",
-        "version": "v2"
-      },
-      "title": {
-        "en": "Parking stations by DOLOMITES Val Gardena, static"
-      }
-    },
-    {
-      "accessURL": "https://mobility.api.opendatahub.testingmachine.eu/v2/flat/ParkingStation/*/latest?where=sorigin.eq.GARDENA",
-      "closed": false,
-      "datasetId": "parking-stations",
-      "health": "reachable",
-      "id": "parking-stations.gardena.timeseries",
-      "lifecycle": "supported",
-      "mediaType": "application/json",
-      "modified": "2026-12-02T10:20:33Z",
-      "nature": "realtime",
-      "providers": [
-        {
-          "closed": false,
-          "license": "CC0-1.0",
-          "provider": {
-            "name": "DOLOMITES Val Gardena"
-          },
-          "technicalProvider": {
-            "name": "NOI Techpark"
-          }
-        }
-      ],
-      "standard": {
-        "entity": "ParkingStation",
-        "name": "opendatahub-timeseries",
-        "version": "v2"
-      },
-      "title": {
-        "en": "Parking stations by DOLOMITES Val Gardena, timeseries"
-      }
-    },
-    {
-      "accessURL": "https://mobility.api.opendatahub.testingmachine.eu/v2/flat/ParkingStation?where=sorigin.eq.%22Municipality%20Merano%22",
-      "closed": false,
-      "datasetId": "parking-stations",
-      "health": "reachable",
-      "id": "parking-stations.merano.static",
-      "lifecycle": "supported",
-      "mediaType": "application/json",
-      "modified": "2026-12-01T19:53:06Z",
-      "nature": "static",
-      "providers": [
-        {
-          "closed": false,
-          "license": "CC0-1.0",
-          "provider": {
-            "name": "Municipality of Merano"
-          },
-          "technicalProvider": {
-            "name": "NOI Techpark"
-          }
-        }
-      ],
-      "standard": {
-        "entity": "ParkingStation",
-        "name": "opendatahub-timeseries",
-        "version": "v2"
-      },
-      "title": {
-        "en": "Parking stations by the Municipality of Merano, static"
-      }
-    },
-    {
-      "accessURL": "https://mobility.api.opendatahub.testingmachine.eu/v2/flat/ParkingStation/*/latest?where=sorigin.eq.%22Municipality%20Merano%22",
-      "closed": false,
-      "datasetId": "parking-stations",
-      "health": "reachable",
-      "id": "parking-stations.merano.timeseries",
-      "lifecycle": "supported",
-      "mediaType": "application/json",
-      "modified": "2026-12-02T10:14:33Z",
-      "nature": "realtime",
-      "providers": [
-        {
-          "closed": false,
-          "license": "CC0-1.0",
-          "provider": {
-            "name": "Municipality of Merano"
-          },
-          "technicalProvider": {
-            "name": "NOI Techpark"
-          }
-        }
-      ],
-      "standard": {
-        "entity": "ParkingStation",
-        "name": "opendatahub-timeseries",
-        "version": "v2"
-      },
-      "title": {
-        "en": "Parking stations by the Municipality of Merano, timeseries"
-      }
-    },
-    {
-      "accessURL": "https://mobility.api.opendatahub.testingmachine.eu/v2/flat/ParkingStation?where=sorigin.eq.SBB",
-      "closed": false,
-      "datasetId": "parking-stations",
-      "health": "reachable",
-      "id": "parking-stations.sbb.static",
-      "lifecycle": "supported",
-      "mediaType": "application/json",
-      "modified": "2026-12-02T04:42:27Z",
-      "nature": "static",
-      "providers": [
-        {
-          "closed": false,
-          "license": "CC-BY-4.0",
-          "provider": {
-            "name": "Swiss Federal Railways (SBB)"
-          },
-          "technicalProvider": {
-            "name": "NOI Techpark"
-          }
-        }
-      ],
-      "standard": {
-        "entity": "ParkingStation",
-        "name": "opendatahub-timeseries",
-        "version": "v2"
-      },
-      "title": {
-        "en": "Parking stations by SBB, static"
-      }
-    },
-    {
-      "accessURL": "https://mobility.api.opendatahub.testingmachine.eu/v2/flat/ParkingStation/*/latest?where=sorigin.eq.SBB",
-      "closed": false,
-      "datasetId": "parking-stations",
-      "health": "reachable",
-      "id": "parking-stations.sbb.timeseries",
-      "lifecycle": "supported",
-      "mediaType": "application/json",
-      "modified": "2026-12-02T10:28:32Z",
-      "nature": "realtime",
-      "providers": [
-        {
-          "closed": false,
-          "license": "CC-BY-4.0",
-          "provider": {
-            "name": "Swiss Federal Railways (SBB)"
-          },
-          "technicalProvider": {
-            "name": "NOI Techpark"
-          }
-        }
-      ],
-      "standard": {
-        "entity": "ParkingStation",
-        "name": "opendatahub-timeseries",
-        "version": "v2"
-      },
-      "title": {
-        "en": "Parking stations by SBB, timeseries"
-      }
-    },
-    {
-      "accessURL": "https://mobility.api.opendatahub.testingmachine.eu/v2/flat/ParkingFacility?where=sorigin.in.(skidata,skidata_dynamicdata)",
-      "closed": false,
-      "datasetId": "parking-stations",
-      "health": "reachable",
-      "id": "parking-stations.sta.facilities-static",
-      "lifecycle": "supported",
-      "mediaType": "application/json",
-      "modified": "2026-12-01T17:52:04Z",
-      "nature": "static",
-      "providers": [
-        {
-          "closed": false,
-          "license": "CC0-1.0",
-          "provider": {
-            "name": "STA"
-          },
-          "technicalProvider": {
-            "name": "NOI Techpark"
-          }
-        }
-      ],
-      "standard": {
-        "entity": "ParkingFacility",
-        "name": "opendatahub-timeseries",
-        "version": "v2"
-      },
-      "title": {
-        "en": "Parking facilities by STA, static"
-      }
-    },
-    {
-      "accessURL": "https://mobility.api.opendatahub.testingmachine.eu/v2/flat/ParkingFacility/*/latest?where=sorigin.in.(skidata,skidata_dynamicdata)",
-      "closed": false,
-      "datasetId": "parking-stations",
-      "health": "reachable",
-      "id": "parking-stations.sta.facilities-timeseries",
-      "lifecycle": "supported",
-      "mediaType": "application/json",
-      "modified": "2026-12-02T10:30:31Z",
-      "nature": "realtime",
-      "providers": [
-        {
-          "closed": false,
-          "license": "CC0-1.0",
-          "provider": {
-            "name": "STA"
-          },
-          "technicalProvider": {
-            "name": "NOI Techpark"
-          }
-        }
-      ],
-      "standard": {
-        "entity": "ParkingFacility",
-        "name": "opendatahub-timeseries",
-        "version": "v2"
-      },
-      "title": {
-        "en": "Parking facilities by STA, timeseries"
-      }
-    },
-    {
-      "accessURL": "https://mobility.api.opendatahub.testingmachine.eu/v2/flat/ParkingStation?where=sorigin.in.(skidata,skidata_dynamicdata,STA)",
-      "closed": false,
-      "datasetId": "parking-stations",
-      "health": "reachable",
-      "id": "parking-stations.sta.static",
-      "lifecycle": "supported",
-      "mediaType": "application/json",
-      "modified": "2026-12-01T18:59:33Z",
-      "nature": "static",
-      "providers": [
-        {
-          "closed": false,
-          "license": "CC0-1.0",
-          "provider": {
-            "name": "STA"
-          },
-          "technicalProvider": {
-            "name": "NOI Techpark"
-          }
-        }
-      ],
-      "standard": {
-        "entity": "ParkingStation",
-        "name": "opendatahub-timeseries",
-        "version": "v2"
-      },
-      "title": {
-        "en": "Parking stations by STA, static"
-      }
-    },
-    {
-      "accessURL": "https://mobility.api.opendatahub.testingmachine.eu/v2/flat/ParkingStation/*/latest?where=sorigin.in.(skidata,skidata_dynamicdata,STA)",
-      "closed": false,
-      "datasetId": "parking-stations",
-      "health": "reachable",
-      "id": "parking-stations.sta.timeseries",
-      "lifecycle": "supported",
-      "mediaType": "application/json",
-      "modified": "2026-12-02T10:14:34Z",
-      "nature": "realtime",
-      "providers": [
-        {
-          "closed": false,
-          "license": "CC0-1.0",
-          "provider": {
-            "name": "STA"
-          },
-          "technicalProvider": {
-            "name": "NOI Techpark"
-          }
-        }
-      ],
-      "standard": {
-        "entity": "ParkingStation",
-        "name": "opendatahub-timeseries",
-        "version": "v2"
-      },
-      "title": {
-        "en": "Parking stations by STA, timeseries"
-      }
-    },
-    {
-      "accessURL": "https://mobility.api.opendatahub.testingmachine.eu/v2/flat/ParkingStation?where=sorigin.eq.Swarco",
-      "closed": false,
-      "datasetId": "parking-stations",
-      "health": "reachable",
-      "id": "parking-stations.swarco.static",
-      "lifecycle": "supported",
-      "mediaType": "application/json",
-      "modified": "2026-12-01T18:59:33Z",
-      "nature": "static",
-      "providers": [
-        {
-          "closed": false,
-          "license": "CC0-1.0",
-          "provider": {
-            "name": "SWARCO"
-          },
-          "technicalProvider": {
-            "name": "NOI Techpark"
-          }
-        }
-      ],
-      "standard": {
-        "entity": "ParkingStation",
-        "name": "opendatahub-timeseries",
-        "version": "v2"
-      },
-      "title": {
-        "en": "Parking stations by SWARCO, static"
-      }
-    },
-    {
-      "accessURL": "https://mobility.api.opendatahub.testingmachine.eu/v2/flat/ParkingStation/*/latest?where=sorigin.eq.Swarco",
-      "closed": false,
-      "datasetId": "parking-stations",
-      "health": "reachable",
-      "id": "parking-stations.swarco.timeseries",
-      "lifecycle": "supported",
-      "mediaType": "application/json",
-      "modified": "2026-12-02T10:37:31Z",
-      "nature": "realtime",
-      "providers": [
-        {
-          "closed": false,
-          "license": "CC0-1.0",
-          "provider": {
-            "name": "SWARCO"
-          },
-          "technicalProvider": {
-            "name": "NOI Techpark"
-          }
-        }
-      ],
-      "standard": {
-        "entity": "ParkingStation",
-        "name": "opendatahub-timeseries",
-        "version": "v2"
-      },
-      "title": {
-        "en": "Parking stations by SWARCO, timeseries"
-      }
-    },
-    {
-      "accessURL": "https://mobility.api.opendatahub.testingmachine.eu/v2/flat/ParkingStation?where=sorigin.eq.FBK",
-      "closed": false,
-      "datasetId": "parking-stations",
-      "health": "reachable",
-      "id": "parking-stations.trento-rovereto.static",
-      "lifecycle": "deprecated",
-      "mediaType": "application/json",
-      "modified": "2026-12-01T19:00:02Z",
-      "nature": "static",
-      "providers": [
-        {
-          "closed": false,
-          "license": "CC0-1.0",
-          "provider": {
-            "name": "Municipality of Trento"
-          },
-          "technicalProvider": {
-            "name": "Fondazione Bruno Kessler"
-          }
+  "enhancement": {
+    "bbox": [11.33982, 46.49067, 11.9276220059167, 46.7928154562203],
+    "facts": [
+      {
+        "key": "stations",
+        "label": {
+          "de": "Stationen",
+          "en": "Stations",
+          "it": "Stazioni"
         },
-        {
-          "closed": false,
-          "license": "CC0-1.0",
-          "provider": {
-            "name": "Municipality of Rovereto"
-          },
-          "technicalProvider": {
-            "name": "Fondazione Bruno Kessler"
-          }
-        }
-      ],
-      "standard": {
-        "entity": "ParkingStation",
-        "name": "opendatahub-timeseries",
-        "version": "v2"
-      },
-      "title": {
-        "en": "Parking stations by the Municipalities of Trento and Rovereto, static"
+        "value": 6
       }
-    },
-    {
-      "accessURL": "https://mobility.api.opendatahub.testingmachine.eu/v2/flat/ParkingStation/*/latest?where=sorigin.eq.FBK",
-      "closed": false,
-      "datasetId": "parking-stations",
-      "health": "reachable",
-      "id": "parking-stations.trento-rovereto.timeseries",
-      "lifecycle": "deprecated",
-      "mediaType": "application/json",
-      "modified": "2026-12-01T18:12:05Z",
-      "nature": "realtime",
-      "providers": [
-        {
-          "closed": false,
-          "license": "CC0-1.0",
-          "provider": {
-            "name": "Municipality of Trento"
-          },
-          "technicalProvider": {
-            "name": "Fondazione Bruno Kessler"
-          }
-        },
-        {
-          "closed": false,
-          "license": "CC0-1.0",
-          "provider": {
-            "name": "Municipality of Rovereto"
-          },
-          "technicalProvider": {
-            "name": "Fondazione Bruno Kessler"
-          }
-        }
-      ],
-      "standard": {
-        "entity": "ParkingStation",
-        "name": "opendatahub-timeseries",
-        "version": "v2"
+    ],
+    "modified": "2026-12-02T10:30:31Z",
+    "recordCount": 36,
+    "timeseries": [
+      {
+        "description": "free",
+        "name": "free",
+        "period": 600,
+        "type": "Instantaneous",
+        "unit": "",
+        "url": "https://mobility.api.opendatahub.testingmachine.eu/v2/flat/ParkingFacility/free/latest?where=sorigin.in.(skidata,skidata_dynamicdata)"
       },
-      "title": {
-        "en": "Parking stations by the Municipalities of Trento and Rovereto, timeseries"
+      {
+        "description": "Amount of free 'short stay' parking slots",
+        "name": "free_short_stay",
+        "period": 600,
+        "type": "Instantaneous",
+        "unit": "",
+        "url": "https://mobility.api.opendatahub.testingmachine.eu/v2/flat/ParkingFacility/free_short_stay/latest?where=sorigin.in.(skidata,skidata_dynamicdata)"
+      },
+      {
+        "description": "Amount of free 'subscribed' parking slots",
+        "name": "free_subscribers",
+        "period": 600,
+        "type": "Instantaneous",
+        "unit": "",
+        "url": "https://mobility.api.opendatahub.testingmachine.eu/v2/flat/ParkingFacility/free_subscribers/latest?where=sorigin.in.(skidata,skidata_dynamicdata)"
+      },
+      {
+        "description": "occupied",
+        "name": "occupied",
+        "period": 600,
+        "type": "Instantaneous",
+        "unit": "",
+        "url": "https://mobility.api.opendatahub.testingmachine.eu/v2/flat/ParkingFacility/occupied/latest?where=sorigin.in.(skidata,skidata_dynamicdata)"
+      },
+      {
+        "description": "Amount of occupied 'short stay' parking slots",
+        "name": "occupied_short_stay",
+        "period": 600,
+        "type": "Instantaneous",
+        "unit": "",
+        "url": "https://mobility.api.opendatahub.testingmachine.eu/v2/flat/ParkingFacility/occupied_short_stay/latest?where=sorigin.in.(skidata,skidata_dynamicdata)"
+      },
+      {
+        "description": "Amount of occupied 'subscribed' parking slots",
+        "name": "occupied_subscribers",
+        "period": 600,
+        "type": "Instantaneous",
+        "unit": "",
+        "url": "https://mobility.api.opendatahub.testingmachine.eu/v2/flat/ParkingFacility/occupied_subscribers/latest?where=sorigin.in.(skidata,skidata_dynamicdata)"
       }
-    }
-  ],
-  "hasLanguage": ["en", "it", "de"],
-  "id": "parking-stations",
-  "licenses": ["CC-BY-4.0", "CC0-1.0"],
+    ]
+  },
+  "hasLanguage": ["en"],
+  "health": "reachable",
+  "id": "parking-stations.sta.facilities-timeseries",
+  "latestProbe": {
+    "at": "2026-12-02T11:04:55.549308Z",
+    "latencyMs": 168,
+    "statusCode": 200
+  },
   "lifecycle": "supported",
-  "mediaTypes": ["application/json"],
-  "modified": "2026-12-02T10:42:33Z",
-  "natures": ["realtime", "static"],
-  "owners": [
+  "mediaType": "application/json",
+  "nature": "realtime",
+  "providers": [
     {
-      "name": "A22"
-    },
-    {
-      "name": "Affluences"
-    },
-    {
-      "name": "DOLOMITES Val Gardena"
-    },
-    {
-      "name": "Municipality of Bolzano"
-    },
-    {
-      "name": "Municipality of Merano"
-    },
-    {
-      "name": "Municipality of Rovereto"
-    },
-    {
-      "name": "Municipality of Trento"
-    },
-    {
-      "name": "STA"
-    },
-    {
-      "name": "SWARCO"
-    },
-    {
-      "name": "Swiss Federal Railways (SBB)"
+      "closed": false,
+      "license": "CC0-1.0",
+      "provider": {
+        "name": "STA"
+      },
+      "technicalProvider": {
+        "name": "NOI Techpark"
+      }
     }
   ],
-  "preview": {
-    "layers": ["stations"],
-    "maxzoom": 20,
-    "minzoom": 5,
-    "tiles": "https://catalog.opendatahub.testingmachine.eu/tiles/layers/{z}/{x}/{y}.pbf?keys=parking-stations.a22.static,parking-stations.affluences.static,parking-stations.bolzano.static,parking-stations.gardena.static,parking-stations.merano.static,parking-stations.sbb.static,parking-stations.sta.facilities-static,parking-stations.sta.static,parking-stations.swarco.static,parking-stations.trento-rovereto.static&operationmode=pointsandtracks&displaytracksonzoomlevel=0&enableclustering=true&jsonselector=active,href,id,kind,origin,parent,title"
-  },
-  "standards": ["opendatahub-timeseries"],
-  "tags": ["transport", "mobility", "parking"],
-  "temporal": {},
-  "timeseries": [
-    "currentEstimatedOccupancy",
-    "currentEstimatedOccupancyLevel",
-    "entering-vehicles-today",
-    "exiting-vehicles-today",
-    "free",
-    "free_short_stay",
-    "free_short_term",
-    "free_subscribers",
-    "occupancy",
-    "occupied",
-    "occupied_short_stay",
-    "occupied_short_term",
-    "occupied_subscribers",
-    "open",
-    "parking-forecast-120",
-    "parking-forecast-150",
-    "parking-forecast-180",
-    "parking-forecast-210",
-    "parking-forecast-240",
-    "parking-forecast-30",
-    "parking-forecast-60",
-    "parking-forecast-90",
-    "parking-forecast-high-120",
-    "parking-forecast-high-150",
-    "parking-forecast-high-180",
-    "parking-forecast-high-210",
-    "parking-forecast-high-240",
-    "parking-forecast-high-30",
-    "parking-forecast-high-60",
-    "parking-forecast-high-90",
-    "parking-forecast-low-120",
-    "parking-forecast-low-150",
-    "parking-forecast-low-180",
-    "parking-forecast-low-210",
-    "parking-forecast-low-240",
-    "parking-forecast-low-30",
-    "parking-forecast-low-60",
-    "parking-forecast-low-90",
-    "parking-forecast-rmse-120",
-    "parking-forecast-rmse-150",
-    "parking-forecast-rmse-180",
-    "parking-forecast-rmse-210",
-    "parking-forecast-rmse-240",
-    "parking-forecast-rmse-30",
-    "parking-forecast-rmse-60",
-    "parking-forecast-rmse-90",
-    "predictedForecastedOccupancy"
-  ]
+  "standard": {
+    "entity": "ParkingFacility",
+    "name": "opendatahub-timeseries",
+    "version": "v2"
+  }
 }

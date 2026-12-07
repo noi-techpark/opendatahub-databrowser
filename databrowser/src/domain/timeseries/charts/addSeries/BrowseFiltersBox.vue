@@ -4,7 +4,7 @@ SPDX-FileCopyrightText: NOI Techpark <digital@noi.bz.it>
 SPDX-License-Identifier: AGPL-3.0-or-later
 -->
 
-<!-- The optional filters behind a disclosure: station type, distributions,
+<!-- The optional filters behind a disclosure: station type, datasets,
 fresh only and not active stations, with a chip to remove each one set -->
 <template>
   <div class="flex flex-col gap-2" data-test="browse-filters">
@@ -46,10 +46,10 @@ fresh only and not active stations, with a chip to remove each one set -->
           @update:model-value="setStype(String($event))"
         />
       </label>
-      <DistributionFilter
-        :sources="distributionOptions"
-        :chosen="filters.distributions"
-        @update="emit('update', { ...filters, distributions: $event })"
+      <CatalogDatasetFilter
+        :sources="catalogDatasetOptions"
+        :chosen="filters.catalogDatasets"
+        @update="emit('update', { ...filters, catalogDatasets: $event })"
       />
       <CheckboxCustom
         :model-value="filters.freshOnly"
@@ -99,7 +99,7 @@ import SelectCustom from '@/components/select/SelectCustom.vue';
 import ChevronRight from '@/components/svg/ChevronRight.vue';
 import IconClose from '@/components/svg/IconClose.vue';
 import type { BrowseFilters } from './addSeriesUrlState';
-import DistributionFilter from './DistributionFilter.vue';
+import CatalogDatasetFilter from './CatalogDatasetFilter.vue';
 import { stationTypesOf, type SeriesSource } from './seriesSources';
 import { useFilterChips } from './useFilterChips';
 
@@ -125,20 +125,20 @@ const stationTypeOptions = computed(() => [
   })),
 ]);
 
-// With a station type, only its distributions are offered
-const distributionOptions = computed(() =>
+// With a station type, only its datasets are offered
+const catalogDatasetOptions = computed(() =>
   props.filters.stype == null
     ? props.sources
     : props.sources.filter((s) => s.stype === props.filters.stype)
 );
 
-// A distribution of another station type would contradict the new one
+// A dataset of another station type would contradict the new one
 const setStype = (value: string) => {
   const stype = value === '' ? undefined : value;
   emit('update', {
     ...props.filters,
     stype,
-    distributions: props.filters.distributions.filter(
+    catalogDatasets: props.filters.catalogDatasets.filter(
       (id) =>
         stype == null || props.sources.find((s) => s.id === id)?.stype === stype
     ),

@@ -29,8 +29,8 @@ const mountSelect = (modelValue?: string) =>
     props: {
       modelValue,
       options,
-      label: 'Distribution',
-      noResults: 'No distribution matches.',
+      label: 'Dataset',
+      noResults: 'No dataset matches.',
     },
   });
 
@@ -66,7 +66,7 @@ it('says when nothing matches', async () => {
   wrapper = mountSelect();
   await type('zzz');
   expect(shown()).toEqual([]);
-  expect(wrapper.text()).toContain('No distribution matches.');
+  expect(wrapper.text()).toContain('No dataset matches.');
 });
 
 it('chooses an option', async () => {

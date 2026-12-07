@@ -21,16 +21,16 @@ SPDX-License-Identifier: AGPL-3.0-or-later
         <MapHeader
           v-model:language="language"
           v-model:show-filter="showFilter"
-          :selected-dataset-count="list.selectedDatasetCount.value"
+          :selected-collection-count="list.selectedCollectionCount.value"
           :record-count="list.recordCount.value"
-          :dataset-count="list.datasetCount.value"
+          :collection-count="list.collectionCount.value"
           :closable="closable"
           @close="emitEvent('close', {})"
         />
         <div
           class="flex h-full gap-4 overflow-x-hidden overflow-y-auto @3xl:px-6 @3xl:pb-6"
         >
-          <DatasetFilter
+          <CollectionFilter
             :class="
               showFilter
                 ? 'basis-11/12 @3xl:basis-1/4'
@@ -39,8 +39,8 @@ SPDX-License-Identifier: AGPL-3.0-or-later
             :items="list.items.value"
             :loading="list.loading.value"
             :language="language"
+            @toggle-collection="list.toggleCollection"
             @toggle-dataset="list.toggleDataset"
-            @toggle-distribution="list.toggleDistribution"
             @expand="list.loadChildren"
           />
           <div
@@ -53,8 +53,8 @@ SPDX-License-Identifier: AGPL-3.0-or-later
               class="block h-full w-full"
               :catalogUrl="catalogUrl"
               :catalogSite="catalogSite"
+              :collections="list.mapSelection.value.collections"
               :datasets="list.mapSelection.value.datasets"
-              :distributions="list.mapSelection.value.distributions"
               :language="language"
               :styleLight="styleLight"
               :center="center"
@@ -81,20 +81,20 @@ import {
   trimUrl,
 } from '../lib/options';
 import type { Language } from '../lib/types';
-import { useDatasetList } from '../lib/useDatasetList';
+import { useCollectionList } from '../lib/useCollectionList';
 import styleCss from '../style.css?inline';
 import MapHeader from './MapHeader.vue';
-import DatasetFilter from './rail/DatasetFilter.vue';
+import CollectionFilter from './rail/CollectionFilter.vue';
 
 defineOptions({ inheritAttrs: false });
 
 const props = defineProps({
   catalogUrl: { type: null, default: '' },
   catalogSite: { type: null, default: '' },
+  collection: { type: null, default: '' },
+  collections: { type: null, default: '' },
   datasetId: { type: null, default: '' },
   datasets: { type: null, default: '' },
-  distribution: { type: null, default: '' },
-  distributions: { type: null, default: '' },
   selected: { type: null, default: '' },
   language: { type: null, default: 'en' },
   styleLight: { type: null, default: '' },
@@ -110,7 +110,7 @@ const props = defineProps({
 });
 
 interface InnerMap extends HTMLElement {
-  select(distributionId: string, recordId: string): boolean;
+  select(datasetId: string, recordId: string): boolean;
   clearSelection(): void;
   fitTo(bbox: number[]): void;
 }
@@ -139,17 +139,17 @@ function emitEvent(name: string, detail: object) {
 }
 
 function reportList(id: string | undefined, message: string) {
-  emitEvent('error', { distributionId: id, message });
+  emitEvent('error', { datasetId: id, message });
 }
 
-const list = useDatasetList({
+const list = useCollectionList({
   catalogUrl: computed(() => trimUrl(props.catalogUrl)),
   language,
-  datasets: computed(() =>
-    [props.datasetId, props.datasets].flatMap((value) => parseList(value))
+  collections: computed(() =>
+    [props.collection, props.collections].flatMap((value) => parseList(value))
   ),
-  distributions: computed(() =>
-    [props.distribution, props.distributions, props.selected].flatMap((value) =>
+  datasets: computed(() =>
+    [props.datasetId, props.datasets, props.selected].flatMap((value) =>
       parseList(value)
     )
   ),
@@ -157,8 +157,8 @@ const list = useDatasetList({
 });
 
 defineExpose({
-  select: (distributionId: string, recordId: string) =>
-    inner.value?.select(distributionId, recordId) ?? false,
+  select: (datasetId: string, recordId: string) =>
+    inner.value?.select(datasetId, recordId) ?? false,
   clearSelection: () => inner.value?.clearSelection(),
   fitTo: (bbox: number[]) => inner.value?.fitTo(bbox),
 });

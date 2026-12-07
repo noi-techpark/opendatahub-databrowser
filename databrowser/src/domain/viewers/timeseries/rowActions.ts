@@ -6,7 +6,7 @@ import { RowAction } from '../../datasets/ui/tableView/types';
 import { chartKey } from '../../timeseries/chartKey';
 import { chartsLocation } from '../../timeseries/chartsRoute';
 import { PlacedSeries } from '../../timeseries/placement';
-import { loadSeriesDistribution } from '../../timeseries/seriesDistributions';
+import { loadSeriesCatalogDataset } from '../../timeseries/seriesCatalogDatasets';
 import { seriesInfo, toPlaced } from '../../timeseries/seriesInfo';
 import { parseSeriesKey } from '../../timeseries/seriesKey';
 import { fetchStationLatest } from '../../timeseries/timeseriesApi';
@@ -28,15 +28,15 @@ const stationOf = (row: unknown): { stype: string; scode: string } => {
 
 /**
  * The series of a station the charts can draw, its number and text series,
- * as series of the distribution that holds the station; none when no series
- * distribution (of the dataset, when given) holds it.
+ * as series of the dataset that holds the station; none when no series
+ * dataset (of the collection, when given) holds it.
  */
 export const stationChartSeries = async (station: {
   stype: string;
   scode: string;
-  datasetId?: string;
+  collectionId?: string;
 }): Promise<PlacedSeries[]> => {
-  const holder = await loadSeriesDistribution(station);
+  const holder = await loadSeriesCatalogDataset(station);
   if (holder == null) return [];
   return (await fetchStationLatest(holder.scope, station.scode)).flatMap(
     (summary) => toPlaced(seriesInfo(summary.ref, summary), holder.id) ?? []
@@ -66,7 +66,7 @@ export const goToTimeseries: RowAction = {
 
 /**
  * A series of the series table, sent to the charts as a series of the
- * distribution that holds its station; a JSON series is drawn by its leaves.
+ * dataset that holds its station; a JSON series is drawn by its leaves.
  */
 export const showSeriesInCharts = (
   holder: (scode: string) => Promise<string | undefined>
@@ -75,17 +75,17 @@ export const showSeriesInCharts = (
   async run(row) {
     const { key, kind, value, unit, stationCode } = row as SeriesRow;
     const ref = parseSeriesKey(key);
-    const distribution = await holder(stationCode);
-    if (ref == null || distribution == null) {
-      throw new Error(`No distribution holds the series ${key}`);
+    const catalogDataset = await holder(stationCode);
+    if (ref == null || catalogDataset == null) {
+      throw new Error(`No dataset holds the series ${key}`);
     }
     const placed = (
       leafRef: typeof ref,
       leafKind: PlacedSeries['kind'],
       leafUnit: string
     ): PlacedSeries => ({
-      key: chartKey(distribution, leafRef),
-      distribution,
+      key: chartKey(catalogDataset, leafRef),
+      catalogDataset,
       kind: leafKind,
       unit: leafUnit,
     });

@@ -8,8 +8,8 @@ import { createPinia, setActivePinia, type Pinia } from 'pinia';
 import { createApp, nextTick, ref, type ComputedRef } from 'vue';
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 import { useAuth } from '../auth/store/auth';
-import type { DistributionSummary } from '../catalog/types';
-import map from './__fixtures__/map-distributions.json';
+import type { CatalogDatasetSummary } from '../catalog/types';
+import map from './__fixtures__/map-datasets.json';
 import { resolvePastedUrl } from './resolveUrl';
 
 const get = vi.hoisted(() => vi.fn());
@@ -26,7 +26,7 @@ import {
   entrySearchKey,
   groupedResults,
   searchEntries,
-  useDatasetSearch,
+  useCollectionSearch,
   useEntrySearch,
 } from './search';
 
@@ -102,10 +102,10 @@ it('sends the bearer with an entry search', async () => {
   );
 });
 
-it('searches the entries of one distribution', async () => {
+it('searches the entries of one dataset', async () => {
   await searchEntries('103', 'en', {
     pagesize: 5,
-    distributionId: 'parking-stations.inventory',
+    catalogDatasetId: 'parking-stations.inventory',
   });
   expect(get).toHaveBeenCalledWith(
     '/entries',
@@ -113,7 +113,7 @@ it('searches the entries of one distribution', async () => {
       q: '103',
       lang: 'en',
       pagesize: 5,
-      distributionId: 'parking-stations.inventory',
+      datasetId: 'parking-stations.inventory',
     },
     { signal: undefined, token: undefined }
   );
@@ -152,13 +152,15 @@ it('reports busy and other entry errors', () => {
 it('combines results with a resolved pasted URL', () => {
   const pasted = resolvePastedUrl(
     'https://siri.api.opendatahub.com/v1/rest/vm?datasetId=SAD-trains',
-    map.items as DistributionSummary[]
+    map.items as CatalogDatasetSummary[]
   );
   const entries = [{ id: '103' }] as Parameters<typeof groupedResults>[0];
-  const datasets = [{ id: 'parking' }] as Parameters<typeof groupedResults>[1];
-  expect(groupedResults(entries, datasets, pasted)).toMatchObject({
+  const collections = [{ id: 'parking' }] as Parameters<
+    typeof groupedResults
+  >[1];
+  expect(groupedResults(entries, collections, pasted)).toMatchObject({
     entries,
-    datasets,
+    collections,
     pastedUrl: { kind: 'live' },
   });
 });
@@ -240,31 +242,31 @@ it('caches the anonymous answer after a refused token under the anonymous key on
   expect(client.getQueryData(signedIn)).toBeUndefined();
 });
 
-it('enables the dataset search only when asked', () => {
+it('enables the collection search only when asked', () => {
   const enabled = ref(false);
-  mount(() => useDatasetSearch('parking', 'it', enabled));
+  mount(() => useCollectionSearch('parking', 'it', enabled));
   const opts = options();
   expect(opts.enabled.value).toBe(false);
   enabled.value = true;
   expect(opts.enabled.value).toBe(true);
   expect(opts.queryKey.value).toEqual([
     'catalog',
-    'dataset-search',
+    'collection-search',
     'parking',
     'it',
     20,
   ]);
 });
 
-it('searches datasets at the catalog', async () => {
-  mount(() => useDatasetSearch('parking', 'it', true));
+it('searches collections at the catalog', async () => {
+  mount(() => useCollectionSearch('parking', 'it', true));
   await vi.waitFor(() => expect(get).toHaveBeenCalledTimes(1));
-  expect(get.mock.lastCall?.[0]).toBe('/datasets');
+  expect(get.mock.lastCall?.[0]).toBe('/collections');
 });
 
-it('does not send a pasted URL as a dataset query', async () => {
+it('does not send a pasted URL as a collection query', async () => {
   mount(() =>
-    useDatasetSearch(
+    useCollectionSearch(
       'https://tourism.api.opendatahub.com/v1/Accommodation',
       'en',
       true
@@ -275,9 +277,9 @@ it('does not send a pasted URL as a dataset query', async () => {
   expect(get).not.toHaveBeenCalled();
 });
 
-it('does not send a dataset query over 200 characters', async () => {
+it('does not send a collection query over 200 characters', async () => {
   const q = ref('x'.repeat(200));
-  mount(() => useDatasetSearch(q, 'en', true));
+  mount(() => useCollectionSearch(q, 'en', true));
   expect(options().enabled.value).toBe(true);
   q.value = 'x'.repeat(201);
   expect(options().enabled.value).toBe(false);

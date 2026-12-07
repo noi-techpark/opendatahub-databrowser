@@ -2,15 +2,15 @@
 //
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
-// Cuts a recorded catalog list of distributions down to the browser tests'
-// fixture, e2e/fixtures/catalog-distributions.json: the real records, fewer.
+// Cuts a recorded catalog list of datasets down to the browser tests'
+// fixture, e2e/fixtures/catalog-datasets.json: the real records, fewer.
 //
-//   curl -s "$CATALOG_API_URL/distributions?pagesize=1000&lifecycle=beta&lifecycle=supported&lifecycle=deprecated" > full.json
+//   curl -s "$CATALOG_API_URL/datasets?pagesize=1000&lifecycle=beta&lifecycle=supported&lifecycle=deprecated" > full.json
 //   node scripts/e2e-catalog-fixture.mjs full.json
 //
-// Kept are the distributions the tests name, so "sta" still finds parking,
+// Kept are the datasets the tests name, so "sta" still finds parking,
 // public transport and weather and a parking table opens, then one supported
-// distribution of each of the first datasets by id, so the list of Choose
+// dataset of each of the first collections by id, so the list of Choose
 // data overflows its panel even at 1790×900.
 
 import { readFileSync, writeFileSync } from 'node:fs';
@@ -18,7 +18,7 @@ import { resolve } from 'node:path';
 
 const output = resolve(
   import.meta.dirname,
-  '../e2e/fixtures/catalog-distributions.json'
+  '../e2e/fixtures/catalog-datasets.json'
 );
 
 const named = [
@@ -30,7 +30,7 @@ const named = [
   'sta-public-transport.netex',
   'weather-stations.bolzano.timeseries',
 ];
-const datasetCount = 24;
+const collectionCount = 24;
 
 const [input] = process.argv.slice(2);
 if (input == null) {
@@ -48,11 +48,12 @@ if (missing.length > 0) {
 }
 
 const kept = items.filter(({ id }) => named.includes(id));
-const datasets = new Set(kept.map(({ datasetId }) => datasetId));
+const collections = new Set(kept.map(({ collectionId }) => collectionId));
 for (const item of [...items].sort(byId)) {
-  if (datasets.size >= datasetCount) break;
-  if (datasets.has(item.datasetId) || item.lifecycle !== 'supported') continue;
-  datasets.add(item.datasetId);
+  if (collections.size >= collectionCount) break;
+  if (collections.has(item.collectionId) || item.lifecycle !== 'supported')
+    continue;
+  collections.add(item.collectionId);
   kept.push(item);
 }
 kept.sort(byId);
@@ -71,4 +72,4 @@ writeFileSync(
     2
   )}\n`
 );
-console.log(`${kept.length} distributions of ${datasets.size} datasets`);
+console.log(`${kept.length} datasets of ${collections.size} collections`);

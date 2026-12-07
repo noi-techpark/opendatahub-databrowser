@@ -7,21 +7,21 @@ import { AxiosError } from 'axios';
 import { computed, ref, toValue, type MaybeRef } from 'vue';
 import { useAuth } from '../auth/store/auth';
 import { catalogGet } from '../catalog/catalogApi';
-import type { CatalogPage, DatasetSummary } from '../catalog/types';
+import type { CatalogPage, CollectionSummary } from '../catalog/types';
 import { isPastedUrl, type resolvePastedUrl } from './resolveUrl';
 
 export const maxEntryQuery = 100;
 
-export const maxDatasetQuery = 200;
+export const maxCollectionQuery = 200;
 
 export interface Entry {
   id: string;
   code?: string;
   title: string;
   kind?: string;
-  distributionId: string;
   datasetId: string;
-  distributionIds: string[];
+  collectionId: string;
+  datasetIds: string[];
   url?: string;
   point?: [number, number];
   match: 'code' | 'codePrefix' | 'title';
@@ -45,16 +45,16 @@ export function entriesProblem(
 const isUnauthorized = (error: unknown) =>
   error instanceof AxiosError && error.response?.status === 401;
 
-/** How many entries to ask for, and the one distribution to search in. */
+/** How many entries to ask for, and the one dataset to search in. */
 export interface EntryScope {
   pagesize?: number;
-  distributionId?: string;
+  catalogDatasetId?: string;
 }
 
 export const searchEntries = async (
   q: string,
   lang: string,
-  { pagesize = 20, distributionId }: EntryScope = {},
+  { pagesize = 20, catalogDatasetId }: EntryScope = {},
   signal?: AbortSignal,
   token?: string
 ) => {
@@ -62,19 +62,24 @@ export const searchEntries = async (
     throw new RangeError('Entry search queries cannot exceed 100 characters');
   return catalogGet<CatalogPage<Entry>>(
     '/entries',
-    { q, lang, pagesize, ...(distributionId && { distributionId }) },
+    {
+      q,
+      lang,
+      pagesize,
+      ...(catalogDatasetId && { datasetId: catalogDatasetId }),
+    },
     { signal, token }
   );
 };
 
-export const searchDatasets = (
+export const searchCollections = (
   q: string,
   lang: string,
   pagesize = 20,
   signal?: AbortSignal
 ) =>
-  catalogGet<CatalogPage<DatasetSummary>>(
-    '/datasets',
+  catalogGet<CatalogPage<CollectionSummary>>(
+    '/collections',
     { q, lang, pagesize },
     { signal }
   );
@@ -91,7 +96,7 @@ export const entrySearchKey = (
   q,
   lang,
   scope.pagesize ?? 20,
-  scope.distributionId ?? null,
+  scope.catalogDatasetId ?? null,
   authenticated,
   subject,
 ];
@@ -145,7 +150,7 @@ export function useEntrySearch(
   });
 }
 
-export function useDatasetSearch(
+export function useCollectionSearch(
   q: MaybeRef<string>,
   lang: MaybeRef<string>,
   enabled: MaybeRef<boolean>,
@@ -154,17 +159,19 @@ export function useDatasetSearch(
   return useQuery({
     queryKey: computed(() => [
       'catalog',
-      'dataset-search',
+      'collection-search',
       toValue(q),
       toValue(lang),
       pagesize,
     ]),
     queryFn: ({ signal }) =>
-      searchDatasets(toValue(q), toValue(lang), pagesize, signal),
+      searchCollections(toValue(q), toValue(lang), pagesize, signal),
     enabled: computed(() => {
       const text = toValue(q);
       return (
-        toValue(enabled) && text.length <= maxDatasetQuery && !isPastedUrl(text)
+        toValue(enabled) &&
+        text.length <= maxCollectionQuery &&
+        !isPastedUrl(text)
       );
     }),
     retry: 1,
@@ -173,7 +180,7 @@ export function useDatasetSearch(
 
 export function groupedResults(
   entries: Entry[] | undefined,
-  datasets: DatasetSummary[],
+  collections: CollectionSummary[],
   pastedUrl: ReturnType<typeof resolvePastedUrl>,
   error?: unknown
 ) {
@@ -184,7 +191,7 @@ export function groupedResults(
       error && entriesProblem(error) !== 'entries-unavailable'
         ? error
         : undefined,
-    datasets,
+    collections,
     pastedUrl,
   };
 }

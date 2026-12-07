@@ -57,7 +57,7 @@ const props = defineProps<{
   record: TransitRecord;
   // The record's type, once the record route names one of the graph
   type: TypeDescriptor;
-  distribution: string;
+  catalogDataset: string;
   // Every type of the graph, those a reference may lead to among them
   types: TypeDescriptor[];
   titleOf: (type: string) => string;
@@ -93,7 +93,7 @@ const data = computed(() => {
     : recordData({
         t,
         locale: locale.value,
-        distribution: props.distribution,
+        catalogDataset: props.catalogDataset,
         type: props.type,
         entity: current,
         refs: references.list.value,

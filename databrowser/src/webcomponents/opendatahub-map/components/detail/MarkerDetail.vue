@@ -21,7 +21,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
     <RecordDetailLinks
       :language="language"
       :actions="view.recordActions"
-      :dataset-actions="view.datasetActions"
+      :collection-actions="view.collectionActions"
       @action="emit('action', $event)"
     />
   </div>

@@ -9,9 +9,11 @@ SPDX-License-Identifier: AGPL-3.0-or-later
     <header class="flex items-center justify-between gap-2">
       <div>
         <span class="text-xl">
-          {{ t('headerBig', { selectedDatasetCount, recordCount: formatted }) }}
+          {{
+            t('headerBig', { selectedCollectionCount, recordCount: formatted })
+          }}
         </span>
-        <span>{{ t('headerSmall', { datasetCount }) }}</span>
+        <span>{{ t('headerSmall', { collectionCount }) }}</span>
       </div>
       <div class="relative flex items-center gap-2">
         <LanguagePicker
@@ -42,8 +44,8 @@ SPDX-License-Identifier: AGPL-3.0-or-later
           v-if="showFilter"
           class="absolute top-2 right-2 h-1.5 w-1.5 rounded-sm bg-green-500"
         ></div>
-        <MapIcon name="dataset" />
-        {{ t('datasets') }}
+        <MapIcon name="collection" />
+        {{ t('collections') }}
       </button>
       <button
         type="button"
@@ -76,9 +78,9 @@ const language = defineModel<Language>('language', { required: true });
 const showFilter = defineModel<boolean>('showFilter', { default: false });
 
 const props = defineProps<{
-  selectedDatasetCount: number;
+  selectedCollectionCount: number;
   recordCount: number;
-  datasetCount: number;
+  collectionCount: number;
   closable: boolean;
 }>();
 

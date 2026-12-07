@@ -16,9 +16,9 @@ import { writeSnapshot } from './catalog-snapshot.mjs';
 
 const directory = mkdtempSync(join(tmpdir(), 'catalog-snapshot-'));
 const { output, count } = await writeSnapshot(
-  join(directory, 'catalog-distributions.json')
+  join(directory, 'catalog-datasets.json')
 );
-console.log(`Checking ${count} live distributions`);
+console.log(`Checking ${count} live datasets`);
 
 const result = spawnSync(
   'npx',

@@ -21,6 +21,6 @@ it('has no route at the old home preview address', () => {
   );
 });
 
-it('opens the table with no distribution chosen at an address of its own', () => {
-  expect(router.resolve('/catalog/distributions').name).toBe(CatalogPage.PICK);
+it('opens the table with no dataset chosen at an address of its own', () => {
+  expect(router.resolve('/catalog/datasets').name).toBe(CatalogPage.PICK);
 });

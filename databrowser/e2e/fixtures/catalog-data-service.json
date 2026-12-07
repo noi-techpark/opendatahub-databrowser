@@ -19,7 +19,7 @@
   "endpointURL": "https://mobility.api.opendatahub.testingmachine.eu",
   "hasLanguage": ["en", "it", "de"],
   "id": "opendatahub-timeseries-api",
-  "servesDatasets": [
+  "servesCollections": [
     "parking-stations",
     "parking-sensors",
     "e-charging-stations",

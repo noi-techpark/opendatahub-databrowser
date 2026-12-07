@@ -31,7 +31,7 @@ export const querifyUrl = (
   `${catalogApiUrl.replace(/\/v\d+$/, '')}/public-transport-querify`
 ).replace(/\/+$/, '');
 
-// The dataset and distribution pages are the discovery app's, on its own origin
+// The collection and dataset pages are the discovery app's, on its own origin
 export const discoveryUrl = environmentUrl(
   'VITE_APP_DISCOVERY_URL',
   import.meta.env.VITE_APP_DISCOVERY_URL

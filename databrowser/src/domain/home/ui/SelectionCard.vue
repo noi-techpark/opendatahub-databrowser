@@ -44,15 +44,15 @@ SPDX-License-Identifier: AGPL-3.0-or-later
         class="mt-3 divide-y divide-gray-200 border-y border-gray-200 text-sm"
       >
         <div class="flex justify-between gap-3 py-2">
-          <dt class="text-gray-600">{{ t('home.selection.distribution') }}</dt>
-          <dd class="text-right" data-test="selection-distribution">
+          <dt class="text-gray-600">{{ t('home.selection.dataset') }}</dt>
+          <dd class="text-right" data-test="selection-catalog-dataset">
             {{ pickLocalized(summary.title, language) ?? summary.id }}
           </dd>
         </div>
         <div class="flex justify-between gap-3 py-2">
-          <dt class="text-gray-600">{{ t('home.selection.dataset') }}</dt>
-          <dd class="text-right" data-test="selection-dataset">
-            {{ datasetTitle }}
+          <dt class="text-gray-600">{{ t('home.selection.collection') }}</dt>
+          <dd class="text-right" data-test="selection-collection">
+            {{ collectionTitle }}
           </dd>
         </div>
       </dl>
@@ -106,10 +106,10 @@ import { Size, Variant } from '@/components/button/types';
 import TagCustom from '@/components/tag/TagCustom.vue';
 import { useUserSettings } from '@/domain/user/userSettings';
 import { pickLocalized } from '../../catalog/localized';
-import { useDataset } from '../../catalog/useCatalog';
+import { useCollection } from '../../catalog/useCatalog';
 import { chartsLocation } from '../../timeseries/chartsRoute';
 import { stationChartSeries } from '../../viewers/timeseries/rowActions';
-import { useAllDistributionSummaries } from '../catalog';
+import { useAllCatalogDatasetSummaries } from '../catalog';
 import type { HomeSelection } from '../selection';
 import { selectionActions } from '../selectionActions';
 
@@ -129,18 +129,18 @@ const language = useUserSettings().getUserSettingRef(
   'preferredDatasetLanguage'
 );
 
-const summaries = useAllDistributionSummaries();
+const summaries = useAllCatalogDatasetSummaries();
 
 const summary = computed(() =>
-  summaries.data.value?.find((d) => d.id === props.selection.distributionId)
+  summaries.data.value?.find((d) => d.id === props.selection.catalogDatasetId)
 );
 
-const dataset = useDataset(computed(() => summary.value?.datasetId));
+const collection = useCollection(computed(() => summary.value?.collectionId));
 
-const datasetTitle = computed(
+const collectionTitle = computed(
   () =>
-    pickLocalized(dataset.data.value?.detail, language.value)?.title ??
-    summary.value?.datasetId
+    pickLocalized(collection.data.value?.detail, language.value)?.title ??
+    summary.value?.collectionId
 );
 
 const actions = computed(() =>
@@ -160,7 +160,7 @@ const showInCharts = async (station: { stype: string; scode: string }) => {
   try {
     const series = await stationChartSeries({
       ...station,
-      datasetId: summary.value?.datasetId,
+      collectionId: summary.value?.collectionId,
     });
     if (props.selection !== asked) return;
     if (series.length === 0) {

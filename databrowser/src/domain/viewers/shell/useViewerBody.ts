@@ -8,7 +8,7 @@ import { useCatalogContextStore } from '../../catalog/catalogContextStore';
 import { Viewer } from '../../catalog/viewerContract';
 
 /**
- * The body the viewer of the current distribution renders on a page, with
+ * The body the viewer of the current dataset renders on a page, with
  * the props the viewer declares; one async component per viewer so a route
  * change within it keeps the body.
  */

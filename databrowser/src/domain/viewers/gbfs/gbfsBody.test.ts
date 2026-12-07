@@ -16,7 +16,7 @@ import {
 } from '../../../pages/__fixtures__/catalogPages';
 import {
   http,
-  type RecordedDistribution,
+  type RecordedCatalogDataset,
 } from '../../../pages/__fixtures__/recordedHttp';
 
 // The GBFS body mounted through the real routes, every feed of the system
@@ -42,10 +42,10 @@ vi.setConfig({ testTimeout: 20000 });
 
 const base = 'https://gbfs.otp.opendatahub.com';
 
-const system = (code: string): RecordedDistribution =>
+const system = (code: string): RecordedCatalogDataset =>
   ({
     id: `bike-sharing.${code}`,
-    datasetId: 'bike-sharing',
+    collectionId: 'bike-sharing',
     detail: { en: { title: code } },
     hasLanguage: ['en'],
     standard: { name: 'gbfs', version: '2.1' },
@@ -54,7 +54,7 @@ const system = (code: string): RecordedDistribution =>
     lifecycle: 'supported',
     accessURL: `${base}/${code}/2.1/gbfs.json`,
     providers: [],
-  }) as RecordedDistribution;
+  }) as RecordedCatalogDataset;
 
 const folders: Record<string, string> = { me: 'merano', bz: 'bolzano' };
 
@@ -77,8 +77,8 @@ beforeEach(() => {
   vi.useFakeTimers({ toFake: ['Date'] });
   vi.setSystemTime(Date.UTC(2026, 10, 27, 9, 35));
   http.reset();
-  http.distributions = [...http.distributions, system('me'), system('bz')];
-  http.answers['/v1/datasets/bike-sharing'] = {
+  http.catalogDatasets = [...http.catalogDatasets, system('me'), system('bz')];
+  http.answers['/v1/collections/bike-sharing'] = {
     id: 'bike-sharing',
     detail: { en: { title: 'Bike sharing' } },
     hasLanguage: ['en'],
@@ -98,7 +98,7 @@ afterEach(() => {
 });
 
 it('lists the stations with what they have and what they report', async () => {
-  const w = await openPage('/catalog/distributions/bike-sharing.me');
+  const w = await openPage('/catalog/datasets/bike-sharing.me');
   await settle(() => rows(w).length > 0);
   expect(text(w, 'thead th')).toEqual([
     'Station',
@@ -111,7 +111,7 @@ it('lists the stations with what they have and what they report', async () => {
 });
 
 it('ticks the ages without rebuilding the rows or the map layers', async () => {
-  const w = await openPage('/catalog/distributions/bike-sharing.me');
+  const w = await openPage('/catalog/datasets/bike-sharing.me');
   await settle(() => rows(w).length > 0);
   const table = w.findComponent(TableContent);
   const map = w.findComponent({ name: 'MapView' });
@@ -125,7 +125,7 @@ it('ticks the ages without rebuilding the rows or the map layers', async () => {
 });
 
 it('keeps the parts of the system as tabs of the one page', async () => {
-  const w = await openPage('/catalog/distributions/bike-sharing.me');
+  const w = await openPage('/catalog/datasets/bike-sharing.me');
   await settle(() => rows(w).length > 0);
   expect(
     text(w, '[data-test^="live-tab-"]').map((tab) => tab.split(' ')[0])
@@ -134,7 +134,7 @@ it('keeps the parts of the system as tabs of the one page', async () => {
 
 it('shows the answer of the feed chosen in the Feeds part', async () => {
   const w = await openPage(
-    '/catalog/distributions/bike-sharing.me?tab=feed#station_status'
+    '/catalog/datasets/bike-sharing.me?tab=feed#station_status'
   );
   await settle(() => w.find('[data-test="feed-tree"]').exists());
   expect(w.find('[data-test="feed-request"]').text()).toBe(
@@ -143,14 +143,14 @@ it('shows the answer of the feed chosen in the Feeds part', async () => {
 });
 
 it('opens the Feeds part on the overview of the discovery file', async () => {
-  const w = await openPage('/catalog/distributions/bike-sharing.me?tab=feed');
+  const w = await openPage('/catalog/datasets/bike-sharing.me?tab=feed');
   await settle(() => w.find('[data-test="gbfs-feeds"]').exists());
   expect(w.find('[data-test="feed-tree"]').exists()).toBe(false);
   expect(w.find('[data-test="gbfs-feeds"]').text()).toContain('GBFS version');
 });
 
 it('draws the System part as categories of the content detail', async () => {
-  const w = await openPage('/catalog/distributions/bike-sharing.me?tab=system');
+  const w = await openPage('/catalog/datasets/bike-sharing.me?tab=system');
   await settle(() => w.find('[data-test="gbfs-system"]').exists());
   expect(
     ['system', 'vehicle-types', 'pricing', 'hours', 'regions'].every((slug) =>
@@ -160,7 +160,7 @@ it('draws the System part as categories of the content detail', async () => {
 });
 
 it('says a system lists no stations and leaves its other parts open', async () => {
-  const w = await openPage('/catalog/distributions/bike-sharing.bz');
+  const w = await openPage('/catalog/datasets/bike-sharing.bz');
   await settle(() => w.find('[data-test="gbfs-no-stations"]').exists());
   expect(w.find('[data-test="gbfs-no-stations"]').text()).toContain(
     'station_information: read'
@@ -168,14 +168,14 @@ it('says a system lists no stations and leaves its other parts open', async () =
 });
 
 it('keeps the empty table of a system with no stations to its own size', async () => {
-  const w = await openPage('/catalog/distributions/bike-sharing.bz');
+  const w = await openPage('/catalog/datasets/bike-sharing.bz');
   await settle(() => w.find('[data-test="dataset-table-no-results"]').exists());
   expect(w.findComponent(TableDataEmpty).exists()).toBe(false);
   expect(w.find('[data-test="gbfs-no-match"]').exists()).toBe(false);
 });
 
 it('says the filters leave no station of those the system lists', async () => {
-  const w = await openPage('/catalog/distributions/bike-sharing.me?renting=1');
+  const w = await openPage('/catalog/datasets/bike-sharing.me?renting=1');
   await settle(() => w.find('[data-test="gbfs-no-match"]').exists());
   expect(w.find('[data-test="gbfs-no-match"]').text()).toBe(
     'No station matches the filters; the system lists 6.'
@@ -185,14 +185,14 @@ it('says the filters leave no station of those the system lists', async () => {
 
 describe('the map of a system that places nothing', () => {
   const map = async () => {
-    const w = await openPage('/catalog/distributions/bike-sharing.bz');
+    const w = await openPage('/catalog/datasets/bike-sharing.bz');
     await settle(() => w.find('[data-test="gbfs-no-stations"]').exists());
     return w.findComponent({ name: 'MapView' });
   };
 
-  it('frames the area of the distribution in the catalog', async () => {
+  it('frames the area of the dataset in the catalog', async () => {
     const area = [11.3, 46.47, 11.39, 46.52];
-    http.distributions = http.distributions.map((d) =>
+    http.catalogDatasets = http.catalogDatasets.map((d) =>
       d.id === 'bike-sharing.bz' ? { ...d, enhancement: { bbox: area } } : d
     );
     expect((await map()).props('bounds')).toEqual(area);
@@ -210,7 +210,7 @@ describe('the map of a system that places nothing', () => {
 });
 
 it('lists every feed with its state in the overview of the Feeds part', async () => {
-  const w = await openPage('/catalog/distributions/bike-sharing.bz?tab=feed');
+  const w = await openPage('/catalog/datasets/bike-sharing.bz?tab=feed');
   await settle(() => w.find('[data-test="gbfs-feeds"]').exists());
   const overview = w.find('[data-test="gbfs-feeds"]').text();
   expect(overview).toContain('Feeds');
@@ -222,7 +222,7 @@ it('lists every feed with its state in the overview of the Feeds part', async ()
 
 it('leaves a hash of the System part behind when the Feeds tab opens', async () => {
   const w = await openPage(
-    '/catalog/distributions/bike-sharing.me?tab=system#pricing'
+    '/catalog/datasets/bike-sharing.me?tab=system#pricing'
   );
   await settle(() => w.find('[data-test="gbfs-system"]').exists());
   expect(router.currentRoute.value.hash).toBe('#pricing');
@@ -235,21 +235,21 @@ it('leaves a hash of the System part behind when the Feeds tab opens', async () 
 it('drops a hash that names no feed once, as the Feeds part opens', async () => {
   const replace = vi.spyOn(router, 'replace');
   const w = await openPage(
-    '/catalog/distributions/bike-sharing.me?tab=feed#pricing'
+    '/catalog/datasets/bike-sharing.me?tab=feed#pricing'
   );
   await settle(() => w.find('[data-test="gbfs-feeds"]').exists());
   expect(router.currentRoute.value.fullPath).toBe(
-    '/catalog/distributions/bike-sharing.me?tab=feed'
+    '/catalog/datasets/bike-sharing.me?tab=feed'
   );
   expect(replace).toHaveBeenCalledTimes(1);
 });
 
 it('keeps the tab links free of the hash and of its absorption by a value', async () => {
   const w = await openPage(
-    '/catalog/distributions/bike-sharing.me?tab=feed&region=me#station_status'
+    '/catalog/datasets/bike-sharing.me?tab=feed&region=me#station_status'
   );
   await settle(() => w.find('[data-test="live-tab-system"]').exists());
   expect(w.find('[data-test="live-tab-system"]').attributes('href')).toBe(
-    '/catalog/distributions/bike-sharing.me?tab=system&region=me'
+    '/catalog/datasets/bike-sharing.me?tab=system&region=me'
   );
 });

@@ -52,14 +52,14 @@ export interface BatchState<T> {
   retry?: BatchRetry;
 }
 
-/** One series of one station within the scope of its distribution. */
+/** One series of one station within the scope of its dataset. */
 export interface StationSeries {
   key: string;
   scope: SeriesScope;
   ref: SeriesRef;
 }
 
-/** A station within the scope of its distribution. */
+/** A station within the scope of its dataset. */
 export interface ScopedStation {
   key: string;
   scope: SeriesScope;

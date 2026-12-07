@@ -14,7 +14,7 @@ export interface ComputeDatasetPermission {
 }
 
 export interface ComputeDatasetPermissionParams {
-  // The viewer of the distribution edits its records
+  // The viewer of the dataset edits its records
   canEdit: boolean;
   hasEditView: boolean;
   hasNewView: boolean;

@@ -14,10 +14,10 @@ import {
 // a long list, must not stretch the frame, which would scroll the whole page
 // and the header with it
 
-const distribution = 'parking-stations.sta.facilities-timeseries';
+const catalogDataset = 'parking-stations.sta.facilities-timeseries';
 
 const chartsUrl = () => {
-  const series = `a:${distribution}@ParkingFacility~${stationCodes(100).join('!')}~free~600`;
+  const series = `a:${catalogDataset}@ParkingFacility~${stationCodes(100).join('!')}~free~600`;
   return `/charts?v=2&p=${encodeURIComponent(series)}&tb=add&a.tab=ts&a.tq=free&a.t=free`;
 };
 
@@ -55,7 +55,7 @@ for (const viewport of viewports) {
     });
 
     test('a table view scrolls only its panels', async ({ page }) => {
-      await page.goto(`/catalog/distributions/${distribution}`);
+      await page.goto(`/catalog/datasets/${catalogDataset}`);
       await expect(page.locator('table tbody tr')).not.toHaveCount(0);
 
       await assertOnlyPanelsScroll(page, ['[data-test="table-panel"]']);
@@ -63,7 +63,7 @@ for (const viewport of viewports) {
 
     test('a detail view scrolls only its panels', async ({ page }) => {
       await page.goto(
-        `/catalog/distributions/${distribution}/records/ParkingFacility~S001~free~600`
+        `/catalog/datasets/${catalogDataset}/records/ParkingFacility~S001~free~600`
       );
       await expect(page.getByText('Parking S001').first()).toBeVisible();
 
@@ -93,20 +93,20 @@ for (const viewport of chooseViewports) {
     test('scrolls only the rail and the list, and nothing overflows sideways', async ({
       page,
     }) => {
-      await page.goto('/catalog/distributions');
-      const list = page.locator('[data-test="dataset-picker-list"]');
+      await page.goto('/catalog/datasets');
+      const list = page.locator('[data-test="collection-picker-list"]');
       await expect(list.locator('[role=treeitem]')).not.toHaveCount(0);
       await expect
         .poll(
           () =>
             list.evaluate((panel) => panel.scrollHeight > panel.clientHeight),
-          { message: 'the list holds more datasets than it can show' }
+          { message: 'the list holds more collections than it can show' }
         )
         .toBe(true);
 
       await assertOnlyPanelsScroll(page, [
         '[data-test="choose-data"] > aside',
-        '[data-test="dataset-picker-list"]',
+        '[data-test="collection-picker-list"]',
       ]);
       await assertNothingOverflowsSideways(page);
     });

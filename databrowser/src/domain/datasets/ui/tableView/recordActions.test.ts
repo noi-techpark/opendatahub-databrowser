@@ -90,7 +90,7 @@ afterEach(closePage);
 
 const openTable = async () => {
   const w = await openPage(
-    '/catalog/distributions/accommodation.accommodations#contact',
+    '/catalog/datasets/accommodation.accommodations#contact',
     { token: signedInToken(['DataWriter']) }
   );
   await settle(tableReady);
@@ -141,7 +141,7 @@ describe('the row actions of the content table', () => {
         pathSegments: ['v1', 'Accommodation'],
         id: recordId,
       },
-      query: { distributionId: 'accommodation.accommodations' },
+      query: { catalogDatasetId: 'accommodation.accommodations' },
       hash: '#contact',
     });
   });

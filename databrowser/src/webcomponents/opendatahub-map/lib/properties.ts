@@ -149,7 +149,7 @@ export function geometryKind(
   return 'polygon';
 }
 
-// A cluster key lists its members' keys; one source holds one dataset's features.
+// A cluster key lists its members' keys; one source holds one collection's features.
 export function firstKey(key: string | undefined) {
   return key?.split(',')[0]?.trim() || undefined;
 }

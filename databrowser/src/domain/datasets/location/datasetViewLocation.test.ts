@@ -10,17 +10,17 @@ import {
 
 const path = ['v1', 'ODHActivityPoi'];
 
-describe('locations of a catalog distribution', () => {
+describe('locations of a catalog dataset', () => {
   it('links the table to the catalog route and keeps the user query', () => {
     expect(
       computeTableLocation('tourism', path, {
-        distributionId: 'museums.pois',
+        catalogDatasetId: 'museums.pois',
         pagenumber: '2',
         bbox: '11.2,46.4,11.4,46.6',
       })
     ).toEqual({
-      name: 'CatalogDistributionPage',
-      params: { distributionId: 'museums.pois' },
+      name: 'CatalogDatasetPage',
+      params: { catalogDatasetId: 'museums.pois' },
       query: { pagenumber: '2', bbox: '11.2,46.4,11.4,46.6' },
     });
   });
@@ -30,7 +30,7 @@ describe('locations of a catalog distribution', () => {
       'tourism',
       path,
       {
-        distributionId: 'museums.pois',
+        catalogDatasetId: 'museums.pois',
         pagenumber: '2',
         rawfilter: 'x',
         bbox: '1,2,3,4',
@@ -40,13 +40,13 @@ describe('locations of a catalog distribution', () => {
     );
     expect(detailLocation).toEqual({
       name: 'CatalogRecordPage',
-      params: { distributionId: 'museums.pois', recordId: 'abc' },
+      params: { catalogDatasetId: 'museums.pois', recordId: 'abc' },
       query: { language: 'de' },
     });
     expect(editLocation).toMatchObject({
       name: 'DatasetEditPage',
       params: { domain: 'tourism', id: 'abc' },
-      query: { distributionId: 'museums.pois', language: 'de' },
+      query: { catalogDatasetId: 'museums.pois', language: 'de' },
     });
   });
 
@@ -54,12 +54,12 @@ describe('locations of a catalog distribution', () => {
     const { detailLocation } = computeSingleRecordLocations(
       'mobility',
       ['v2', 'flat', 'ParkingStation', '*', 'latest'],
-      { distributionId: 'parking-stations.latest', where: 'a.eq.1' },
+      { catalogDatasetId: 'parking-stations.latest', where: 'a.eq.1' },
       '102'
     );
     expect(detailLocation).toEqual({
       name: 'CatalogRecordPage',
-      params: { distributionId: 'parking-stations.latest', recordId: '102' },
+      params: { catalogDatasetId: 'parking-stations.latest', recordId: '102' },
       query: {},
     });
   });

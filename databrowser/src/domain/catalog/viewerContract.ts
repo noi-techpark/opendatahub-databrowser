@@ -3,14 +3,14 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
 import type { Component } from 'vue';
-import type { DistributionAdapter } from './adapters';
-import type { CatalogNature, Distribution } from './types';
+import type { CatalogDatasetAdapter } from './adapters';
+import type { CatalogNature, CatalogDataset } from './types';
 
 export type Lazy = () => Promise<Component>;
 
 /** The catalog facts a registry row is keyed by. */
-export type ViewerDistribution = Pick<Distribution, 'standard' | 'nature'> &
-  Partial<Pick<Distribution, 'mediaType'>>;
+export type ViewerCatalogDataset = Pick<CatalogDataset, 'standard' | 'nature'> &
+  Partial<Pick<CatalogDataset, 'mediaType'>>;
 
 /** The controls of the header a body offers; a viewer declares them. */
 export interface HeaderCapabilities {
@@ -27,7 +27,7 @@ export interface Capabilities extends HeaderCapabilities {
   // series of the record as a station, or nothing
   charts: 'series' | 'stations' | 'none';
   // The body reads the access URL in the browser as one feed, so a pasted
-  // copy of that URL opens its distribution
+  // copy of that URL opens its dataset
   feed: boolean;
 }
 
@@ -35,7 +35,7 @@ export interface Viewer {
   // unique among the viewers
   id: string;
   // set for the configured bodies (TableView, DetailView)
-  family?: DistributionAdapter['id'];
+  family?: CatalogDatasetAdapter['id'];
   body: { list: Lazy; record?: Lazy };
   // What both bodies receive as props; defineViewer checks them against
   // the props the bodies declare

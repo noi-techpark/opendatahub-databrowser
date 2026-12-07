@@ -6,14 +6,14 @@ import { computed, ref, watch, type Ref } from 'vue';
 import type { HomeSelection } from './selection';
 
 export interface SelectionLayers {
-  /** Ids of the distributions drawn now, those of a merged layer included. */
+  /** Ids of the datasets drawn now, those of a merged layer included. */
   drawn: ReadonlySet<string>;
   live: ReadonlySet<string>;
-  /** The merged layer each distribution drawn in one belongs to. */
+  /** The merged layer each dataset drawn in one belongs to. */
   merged: ReadonlyMap<string, string>;
 }
 
-/** The link's record: the layer of its distribution and its id. */
+/** The link's record: the layer of its dataset and its id. */
 export type LinkedRecord = { layer: string; id: string } | undefined;
 
 /** Whether a remembered selection is the record the link names. */
@@ -22,7 +22,7 @@ export const matchesLink = (
   selection: HomeSelection | undefined
 ) =>
   selection != null &&
-  selection.distributionId === link?.layer &&
+  selection.catalogDatasetId === link?.layer &&
   selection.featureId === link.id;
 
 /**
@@ -54,9 +54,9 @@ export function useSelectionMapKeys(
     }
   );
 
-  // A merged layer keys a record by the distribution its tile names, or by
+  // A merged layer keys a record by the dataset its tile names, or by
   // the merged layer when the tile names none. A record several of its
-  // distributions hold has an empty layer and is keyed by its id alone; the
+  // datasets hold has an empty layer and is keyed by its id alone; the
   // map finds that key only for the record just picked, so a link to it
   // ends as a pin
   const keys = computed(() => {

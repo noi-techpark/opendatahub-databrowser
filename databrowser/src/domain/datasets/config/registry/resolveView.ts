@@ -2,12 +2,12 @@
 //
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
-import { ViewDistribution, ViewRegistry, ViewResolution } from './types';
+import { ViewCatalogDataset, ViewRegistry, ViewResolution } from './types';
 
-export const distributionKey = (id: string) => `distribution:${id}`;
+export const catalogDatasetKey = (id: string) => `dataset:${id}`;
 
 const standardKey = (
-  { standard }: ViewDistribution,
+  { standard }: ViewCatalogDataset,
   entity: string | undefined = standard.entity
 ) => [standard.name, standard.version, entity].join('/');
 
@@ -28,34 +28,34 @@ const lookup = (
 };
 
 /**
- * Pick the authored view of a distribution. The precedence is fixed and every
+ * Pick the authored view of a dataset. The precedence is fixed and every
  * step is an exact string lookup:
  *
- * 1. `distribution:<id>`
+ * 1. `dataset:<id>`
  * 2. `name/version/entity[/nature]`
  * 3. `name/version/*` + `/nature`, authored explicitly
  * 4. none, which is an explicit state and never falls back to a guess
  */
 export const resolveView = (
   registry: ViewRegistry,
-  distribution: ViewDistribution
+  catalogDataset: ViewCatalogDataset
 ): ViewResolution => {
-  const key = distributionKey(distribution.id);
-  const override = registry.distributions[distribution.id];
+  const key = catalogDatasetKey(catalogDataset.id);
+  const override = registry.catalogDatasets[catalogDataset.id];
   if (override != null) {
-    return { level: 'distribution', key, config: override };
+    return { level: 'dataset', key, config: override };
   }
 
-  const { nature } = distribution;
+  const { nature } = catalogDataset;
 
-  const exact = lookup(registry.keys, standardKey(distribution), nature);
+  const exact = lookup(registry.keys, standardKey(catalogDataset), nature);
   if (exact != null) {
     return { level: 'exact', ...exact };
   }
 
   const wildcard = lookup(
     registry.wildcards,
-    standardKey(distribution, '*'),
+    standardKey(catalogDataset, '*'),
     nature
   );
   if (wildcard != null) {
@@ -64,6 +64,6 @@ export const resolveView = (
 
   return {
     level: 'none',
-    key: [standardKey(distribution), nature].join('/'),
+    key: [standardKey(catalogDataset), nature].join('/'),
   };
 };

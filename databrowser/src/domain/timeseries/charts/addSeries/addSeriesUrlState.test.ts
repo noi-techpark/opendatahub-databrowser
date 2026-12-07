@@ -28,7 +28,7 @@ describe('Add series URL state', () => {
       stationFilter: 'bozen',
       filters: {
         stype: 'MeteoStation',
-        distributions: ['a.timeseries', 'b.timeseries'],
+        catalogDatasets: ['a.timeseries', 'b.timeseries'],
         freshOnly: true,
         showInactive: true,
       },
@@ -43,7 +43,7 @@ describe('Add series URL state', () => {
     expect(encodeAddSeries(emptyAddSeries())).toEqual({ tb: 'add' });
   });
 
-  it('reads an older link: its distribution becomes a filter, the rest is dropped', () => {
+  it('reads an older link: its dataset becomes a filter, the rest is dropped', () => {
     expect(
       decodeAddSeries({
         tb: ['add', 'x'],
@@ -57,7 +57,7 @@ describe('Add series URL state', () => {
       stationQuery: 'Laurin',
       filters: {
         ...emptyAddSeries().filters,
-        distributions: ['parking-stations.sbb.timeseries'],
+        catalogDatasets: ['parking-stations.sbb.timeseries'],
       },
     });
   });

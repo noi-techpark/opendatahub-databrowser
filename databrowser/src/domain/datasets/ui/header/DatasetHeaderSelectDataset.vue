@@ -13,10 +13,10 @@ SPDX-License-Identifier: AGPL-3.0-or-later
       >
         <span class="flex min-w-0 flex-col leading-tight">
           <span class="truncate text-xs font-normal text-dialog">
-            {{ datasetTitle ?? t('catalog.picker.button') }}
+            {{ collectionTitle ?? t('catalog.picker.button') }}
           </span>
           <span class="truncate font-bold text-black">
-            {{ distributionTitle ?? t('catalog.picker.title') }}
+            {{ catalogDatasetTitle ?? t('catalog.picker.title') }}
           </span>
         </span>
         <IconArrowDown class="size-3 shrink-0" />
@@ -25,10 +25,10 @@ SPDX-License-Identifier: AGPL-3.0-or-later
     <template #container>
       <PopoverCustomPanel :has-close-button="false" v-slot="{ close }">
         <PopoverContent class="w-[min(32rem,90vw)]">
-          <DatasetPicker
+          <CollectionPicker
             class="max-h-[29rem]"
-            :current-dataset-id="distribution?.datasetId"
-            :current-distribution-id="distribution?.id"
+            :current-collection-id="catalogDataset?.collectionId"
+            :current-catalog-dataset-id="catalogDataset?.id"
             @opened="close()"
           />
         </PopoverContent>
@@ -49,7 +49,7 @@ import IconArrowDown from '@/components/svg/IconArrowDown.vue';
 import { useCatalogContextStore } from '@/domain/catalog/catalogContextStore';
 import { pickLocalized } from '@/domain/catalog/localized';
 import { useNarrowScreen } from '@/components/utils/useNarrowScreen';
-import DatasetPicker from '@/domain/catalog/ui/DatasetPicker.vue';
+import CollectionPicker from '@/domain/catalog/ui/CollectionPicker.vue';
 import { useUserSettings } from '@/domain/user/userSettings';
 import { useDatasetBaseInfoStore } from '../../config/store/datasetBaseInfoStore';
 
@@ -59,21 +59,21 @@ const { t } = useI18n();
 // min-w-0 a long title widens it and pushes the info button off screen
 const narrow = useNarrowScreen();
 
-const { distribution, dataset } = storeToRefs(useCatalogContextStore());
+const { catalogDataset, collection } = storeToRefs(useCatalogContextStore());
 const { description } = storeToRefs(useDatasetBaseInfoStore());
 
 const language = useUserSettings().getUserSettingRef(
   'preferredDatasetLanguage'
 );
 
-const datasetTitle = computed(
-  () => pickLocalized(dataset.value?.detail, language.value)?.title
+const collectionTitle = computed(
+  () => pickLocalized(collection.value?.detail, language.value)?.title
 );
 
-// A legacy route without a catalog distribution falls back to the config's title
-const distributionTitle = computed(
+// A legacy route without a catalog dataset falls back to the config's title
+const catalogDatasetTitle = computed(
   () =>
-    pickLocalized(distribution.value?.detail, language.value)?.title ??
+    pickLocalized(catalogDataset.value?.detail, language.value)?.title ??
     description.value?.title
 );
 </script>

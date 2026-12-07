@@ -128,7 +128,7 @@ const shown = ref(STEP);
 const { entries, isPending, error, refetch } = useDataTypeEntries();
 
 // The station types the filters leave: the chosen one, or those of the
-// chosen distributions
+// chosen datasets
 const stypes = computed(() => {
   const chosen = chosenSources(props.filters, props.sources);
   if (chosen.length > 0) return new Set(chosen.map((s) => s.stype));
@@ -150,7 +150,7 @@ watch(
   [
     () => props.text,
     () => props.filters.stype,
-    () => props.filters.distributions.join(','),
+    () => props.filters.catalogDatasets.join(','),
   ],
   () => {
     shown.value = STEP;

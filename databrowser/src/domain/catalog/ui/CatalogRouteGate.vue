@@ -10,7 +10,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
       <section class="mx-auto my-10 flex max-w-2xl flex-col gap-4">
         <AlertError
           v-if="problem.kind === 'not-found'"
-          :title="t('catalog.page.notFound', { id: distributionId })"
+          :title="t('catalog.page.notFound', { id: catalogDatasetId })"
         >
         </AlertError>
 
@@ -28,7 +28,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
           </AlertError>
           <a
             class="underline"
-            :href="catalogDistributionUrl(distributionId ?? '')"
+            :href="catalogDatasetUrl(catalogDatasetId ?? '')"
             data-test="open-in-catalog"
           >
             {{ t('catalog.picker.openInCatalog') }}
@@ -36,7 +36,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
         </template>
 
         <InternalLink to="/">{{
-          t('catalog.page.backToDatasets')
+          t('catalog.page.backToCollections')
         }}</InternalLink>
       </section>
     </ContentAlignmentX>
@@ -53,29 +53,29 @@ import AlertError from '../../../components/alert/AlertError.vue';
 import ContentAlignmentX from '../../../components/content/ContentAlignmentX.vue';
 import InternalLink from '../../../components/link/InternalLink.vue';
 import AppLayout from '../../../layouts/AppLayout.vue';
-import { catalogDistributionUrl } from '../catalogApi';
+import { catalogDatasetUrl } from '../catalogApi';
 import { useCatalogContextStore } from '../catalogContextStore';
 import {
-  UnsupportedDistributionError,
+  UnsupportedCatalogDatasetError,
   UnsupportedResolution,
-} from '../distributionRoute';
+} from '../catalogDatasetRoute';
 
 type Problem = { kind: 'not-found' } | UnsupportedResolution;
 
 const { t } = useI18n();
 
-const { distributionId, distributionError, targetError } = storeToRefs(
+const { catalogDatasetId, catalogDatasetError, targetError } = storeToRefs(
   useCatalogContextStore()
 );
 
 // Everything else, including a catalog that cannot be reached, is shown by the
 // dataset layout around the slot
 const problem = computed<Problem | undefined>(() => {
-  const error = distributionError.value;
+  const error = catalogDatasetError.value;
   if (error instanceof AxiosError && error.response?.status === 404) {
     return { kind: 'not-found' };
   }
-  if (targetError.value instanceof UnsupportedDistributionError) {
+  if (targetError.value instanceof UnsupportedCatalogDatasetError) {
     return targetError.value.resolution;
   }
   return undefined;

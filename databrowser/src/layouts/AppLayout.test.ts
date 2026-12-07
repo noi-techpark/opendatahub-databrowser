@@ -49,7 +49,7 @@ const render = async ({
     history: createMemoryHistory(),
     routes: [{ path: '/:pathMatch(.*)*', component: { render: () => null } }],
   });
-  await router.push('/catalog/distributions/parking-stations.inventory');
+  await router.push('/catalog/datasets/parking-stations.inventory');
   const pinia = createPinia();
   setActivePinia(pinia);
   const auth = useAuth();
@@ -100,10 +100,10 @@ describe('the site header', () => {
     }
   );
 
-  it('leads to the datasets in discovery and to the databrowser pages', async () => {
+  it('leads to the collections in discovery and to the databrowser pages', async () => {
     const nav = (await render()).get('header nav');
     expect(linkTexts(nav.element)).toEqual([
-      ['Datasets', discoveryUrl],
+      ['Collections', discoveryUrl],
       ['About', '/about'],
       ['How To', howToUrl],
     ]);
@@ -157,7 +157,7 @@ describe('the site header', () => {
     const menu = await openMenu(await render({ signedIn: true }));
     expect(linkTexts(menu)).toEqual(
       expect.arrayContaining([
-        ['Datasets', discoveryUrl],
+        ['Collections', discoveryUrl],
         ['Console', 'https://console.example.org'],
         ['Send a request', expect.stringMatching(/^mailto:/)],
       ])

@@ -11,23 +11,23 @@ import { createI18n } from 'vue-i18n';
 import en from '@/locales/en.json';
 import legacy from '../../catalog/__fixtures__/legacyUrls.catalog.json';
 import { CatalogPage } from '../../catalog/routeNames';
-import datasetsParking from '../__fixtures__/datasets-parking.json';
+import collectionsParking from '../__fixtures__/collections-parking.json';
 import entries103 from '../__fixtures__/entries-103.json';
 import entriesParking from '../__fixtures__/entries-parking.json';
-import map from '../__fixtures__/map-distributions.json';
+import map from '../__fixtures__/map-datasets.json';
 import HomeSearch from './HomeSearch.vue';
 
 const api = vi.hoisted(() => ({
   entries: vi.fn(),
-  datasets: vi.fn(),
+  collections: vi.fn(),
   summaries: vi.fn(),
 }));
 
 vi.mock('../../catalog/catalogApi', () => ({
   catalogGet: (path: string, params: { q: string }) =>
-    path === '/entries' ? api.entries(params.q) : api.datasets(params.q),
-  fetchAllDistributionSummaries: () => api.summaries(),
-  fetchAllDatasetSummaries: async () => [],
+    path === '/entries' ? api.entries(params.q) : api.collections(params.q),
+  fetchAllCatalogDatasetSummaries: () => api.summaries(),
+  fetchAllCollectionSummaries: async () => [],
 }));
 
 const recorded: Record<string, unknown> = {
@@ -59,9 +59,9 @@ beforeEach(() => {
   vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] });
   api.entries.mockReset();
   api.entries.mockImplementation(async (q: string) => recorded[q] ?? empty);
-  api.datasets.mockReset();
-  api.datasets.mockImplementation(async (q: string) =>
-    q === 'parking' ? datasetsParking : empty
+  api.collections.mockReset();
+  api.collections.mockImplementation(async (q: string) =>
+    q === 'parking' ? collectionsParking : empty
   );
   api.summaries.mockReset();
   api.summaries.mockResolvedValue([...legacy.items, ...map.items]);
@@ -162,50 +162,50 @@ describe('the debounce', () => {
 });
 
 describe('the grouping', () => {
-  it('lists datasets before entries, each group labelled', async () => {
+  it('lists collections before entries, each group labelled', async () => {
     render();
     await type('parking');
-    expect(groupTitles()).toEqual(['Datasets', 'Distributions', 'Entries']);
+    expect(groupTitles()).toEqual(['Collections', 'Datasets', 'Entries']);
     expect(optionTitles('entries')).toEqual([
       'BRENNERO NORD',
       'PAGANELLA OVEST',
     ]);
-    expect(optionTitles('datasets')).toEqual([
+    expect(optionTitles('collections')).toEqual([
       'Parking stations',
       'Parking sensors',
     ]);
     const group = wrapper.get('[role="group"]');
     expect(wrapper.get(`#${group.attributes('aria-labelledby')}`).text()).toBe(
-      'Datasets'
+      'Collections'
     );
   });
 
-  it('finds distributions by a part of their title or id', async () => {
+  it('finds datasets by a part of their title or id', async () => {
     render();
     await type('netex');
-    expect(optionTitles('distributions')).toEqual([
+    expect(optionTitles('datasets')).toEqual([
       'STA timetables (NeTEx Italian profile)',
     ]);
     await type('sta-public-transport.siri');
-    expect(optionTitles('distributions')).toEqual([
+    expect(optionTitles('datasets')).toEqual([
       'STA estimated timetables (SIRI ET)',
       'STA situation exchange (SIRI SX)',
       'STA vehicle monitoring (SIRI VM)',
     ]);
   });
 
-  it('tells the page which distribution was chosen', async () => {
+  it('tells the page which dataset was chosen', async () => {
     render();
     await type('netex');
     await wrapper
-      .get('[data-test="home-search-option-distributions"]')
+      .get('[data-test="home-search-option-datasets"]')
       .trigger('click');
-    expect(wrapper.emitted('open-distribution')).toEqual([
+    expect(wrapper.emitted('open-catalog-dataset')).toEqual([
       ['sta-public-transport.netex'],
     ]);
   });
 
-  it('describes an entry by its code, kind and distribution', async () => {
+  it('describes an entry by its code, kind and dataset', async () => {
     render();
     await type('103');
     const option = wrapper.get('[data-test="home-search-option-entries"]');
@@ -338,7 +338,7 @@ describe('the entry index states', () => {
     api.entries.mockRejectedValue(unavailable);
     render();
     await type('parking');
-    expect(groupTitles()).toEqual(['Datasets', 'Distributions']);
+    expect(groupTitles()).toEqual(['Collections', 'Datasets']);
     expect(wrapper.find('.text-hint-error').exists()).toBe(false);
     expect(
       wrapper.find('[data-test="home-search-entries-busy"]').exists()
@@ -387,16 +387,16 @@ describe('the entry index states', () => {
   });
 });
 
-describe('the dataset search', () => {
+describe('the collection search', () => {
   it('says so when it fails', async () => {
-    api.datasets.mockRejectedValue(problem(500));
+    api.collections.mockRejectedValue(problem(500));
     render();
-    // The dataset search retries once
+    // The collection search retries once
     await type('parking');
     await vi.advanceTimersByTimeAsync(5000);
     await flushPromises();
     expect(
-      wrapper.find('[data-test="home-search-datasets-failed"]').exists()
+      wrapper.find('[data-test="home-search-collections-failed"]').exists()
     ).toBe(true);
     expect(wrapper.find('[data-test="home-search-empty"]').exists()).toBe(
       false
@@ -406,7 +406,7 @@ describe('the dataset search', () => {
   it('says a text over 200 characters is too long to search', async () => {
     render();
     await type('a'.repeat(201));
-    expect(api.datasets).not.toHaveBeenCalled();
+    expect(api.collections).not.toHaveBeenCalled();
     expect(wrapper.find('[data-test="home-search-too-long"]').exists()).toBe(
       true
     );
@@ -426,7 +426,7 @@ describe('the announcement', () => {
   it('puts the notes in a live region', async () => {
     render();
     await type('zzz');
-    expect(status().text()).toContain('No entries or datasets match');
+    expect(status().text()).toContain('No entries or collections match');
   });
 });
 
@@ -456,17 +456,17 @@ describe('a pasted URL', () => {
     );
   });
 
-  it('opens a record of the distribution serving it', async () => {
+  it('opens a record of the dataset serving it', async () => {
     render();
     await type(
       'https://tourism.api.opendatahub.com/v1/Accommodation/abc?source=lts'
     );
     expect(groupTitles()).toEqual(['Pasted URL']);
     expect(wrapper.get('[data-test="home-search-url-hint"]').text()).toBe(
-      'Opens the record in its distribution.'
+      'Opens the record in its dataset.'
     );
     expect(api.entries).not.toHaveBeenCalled();
-    expect(api.datasets).not.toHaveBeenCalled();
+    expect(api.collections).not.toHaveBeenCalled();
     await key('ArrowDown');
     await key('Enter');
     expect(wrapper.emitted('open-location')).toEqual([
@@ -474,7 +474,7 @@ describe('a pasted URL', () => {
         {
           name: CatalogPage.RECORD,
           params: {
-            distributionId: 'accommodation.lts',
+            catalogDatasetId: 'accommodation.lts',
             recordId: 'abc',
           },
           query: {},
@@ -483,13 +483,13 @@ describe('a pasted URL', () => {
     ]);
   });
 
-  it('lets the user choose among the distributions serving it', async () => {
+  it('lets the user choose among the datasets serving it', async () => {
     render();
     await type(
       'https://gtfs.api.opendatahub.com/v1/realtime/sta-time-tables/trip-updates'
     );
     expect(wrapper.get('[data-test="home-search-url-hint"]').text()).toBe(
-      'More than one distribution serves this URL: choose one.'
+      'More than one dataset serves this URL: choose one.'
     );
     const options = wrapper.findAll('[data-test="home-search-option-url"]');
     expect(options.map((o) => o.findAll('span')[1].text())).toEqual([
@@ -502,7 +502,7 @@ describe('a pasted URL', () => {
         {
           name: CatalogPage.TABLE,
           params: {
-            distributionId:
+            catalogDatasetId:
               'sta-public-transport.gtfs-rt-trip-updates-protobuf',
           },
           query: {},
@@ -525,11 +525,11 @@ describe('a pasted URL', () => {
     ]);
   });
 
-  it('says when no distribution serves it', async () => {
+  it('says when no dataset serves it', async () => {
     render();
     await type('https://unknown.example/v1/things');
     expect(wrapper.get('[data-test="home-search-url-state"]').text()).toBe(
-      'No distribution of the catalog serves this URL.'
+      'No dataset of the catalog serves this URL.'
     );
     expect(wrapper.find('[data-test="home-search-empty"]').exists()).toBe(
       false
@@ -537,13 +537,13 @@ describe('a pasted URL', () => {
   });
 });
 
-it('opens a dataset', async () => {
+it('opens a collection', async () => {
   render();
   await type('parking');
   await wrapper
-    .findAll('[data-test="home-search-option-datasets"]')[1]
+    .findAll('[data-test="home-search-option-collections"]')[1]
     .trigger('click');
-  expect(wrapper.emitted('open-dataset')).toEqual([['parking-sensors']]);
+  expect(wrapper.emitted('open-collection')).toEqual([['parking-sensors']]);
 });
 
 it('keeps what is typed when its own query comes back', async () => {

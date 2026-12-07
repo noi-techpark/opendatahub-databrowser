@@ -8,18 +8,18 @@ import { ref } from 'vue';
 import { createI18n } from 'vue-i18n';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import en from '@/locales/en.json';
-import { UnsupportedDistributionError } from '../distributionRoute';
+import { UnsupportedCatalogDatasetError } from '../catalogDatasetRoute';
 import CatalogRouteGate from './CatalogRouteGate.vue';
 
 const state = vi.hoisted(() => ({
-  distributionError: undefined as Error | undefined,
+  catalogDatasetError: undefined as Error | undefined,
   targetError: undefined as Error | undefined,
 }));
 
 vi.mock('../catalogContextStore', () => ({
   useCatalogContextStore: () => ({
-    distributionId: ref('parking-stations.history'),
-    distributionError: ref(state.distributionError),
+    catalogDatasetId: ref('parking-stations.history'),
+    catalogDatasetError: ref(state.catalogDatasetError),
     targetError: ref(state.targetError),
   }),
 }));
@@ -51,47 +51,47 @@ const render = () =>
 
 describe('CatalogRouteGate', () => {
   beforeEach(() => {
-    state.distributionError = undefined;
+    state.catalogDatasetError = undefined;
     state.targetError = undefined;
   });
 
-  it('renders the page of a distribution it can show', () => {
+  it('renders the page of a dataset it can show', () => {
     const wrapper = render();
     expect(wrapper.find('[data-test="page"]').exists()).toBe(true);
     expect(wrapper.find('[data-test="gate"]').exists()).toBe(false);
   });
 
-  it('says when the catalog has no such distribution', () => {
-    state.distributionError = notFound();
+  it('says when the catalog has no such dataset', () => {
+    state.catalogDatasetError = notFound();
     const wrapper = render();
     expect(wrapper.find('[data-test="page"]').exists()).toBe(false);
     expect(wrapper.text()).toContain(
-      'The catalog has no distribution parking-stations.history'
+      'The catalog has no dataset parking-stations.history'
     );
     expect(wrapper.find('[data-test="open-in-catalog"]').exists()).toBe(false);
   });
 
   it('says when the databrowser does not show the standard', () => {
-    state.targetError = new UnsupportedDistributionError({
+    state.targetError = new UnsupportedCatalogDatasetError({
       kind: 'unsupported-standard',
       standard: 'gtfs',
     });
     const wrapper = render();
     expect(wrapper.text()).toContain(
-      'The databrowser does not show gtfs distributions'
+      'The databrowser does not show gtfs datasets'
     );
     expect(wrapper.find('[data-test="open-in-catalog"]').exists()).toBe(true);
   });
 
   it('says when the databrowser does not show the nature yet', () => {
-    state.targetError = new UnsupportedDistributionError({
+    state.targetError = new UnsupportedCatalogDatasetError({
       kind: 'unsupported-nature',
       standard: 'opendatahub-timeseries',
       nature: 'archive',
     });
     const wrapper = render();
     expect(wrapper.text()).toContain(
-      'The databrowser does not show archive opendatahub-timeseries distributions yet'
+      'The databrowser does not show archive opendatahub-timeseries datasets yet'
     );
     expect(wrapper.find('[data-test="open-in-catalog"]').exists()).toBe(true);
   });

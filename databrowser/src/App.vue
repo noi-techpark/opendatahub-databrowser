@@ -22,7 +22,7 @@ provideLinkComponent(RouterLink);
 // Head injection: set canonical URL
 useCanonicalHead();
 
-// Saved column sets move from MetaData ids and API paths to catalog distributions
+// Saved column sets move from MetaData ids and API paths to catalog datasets
 onMounted(runViewMigration);
 </script>
 

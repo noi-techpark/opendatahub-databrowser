@@ -25,7 +25,7 @@ const pointOf = (feature: MapLayerFeature): [number, number] | undefined =>
 const zoomToEntry = 16;
 
 /**
- * The selected record. The link holds its distribution and record id, and
+ * The selected record. The link holds its dataset and record id, and
  * the map keys a drawn record by them. A record the map does not draw, its
  * layer off or not found there, is a pin of its own at the place the click,
  * the search or the entry index gave, or else a notice.
@@ -86,10 +86,10 @@ export function useHomeSelection(
   }
 
   // A record of a merged layer comes with an empty layer when several of its
-  // distributions hold it, and with the merged layer itself when its tile
-  // names none: it keeps the distribution of the link, or else the first of
+  // datasets hold it, and with the merged layer itself when its tile
+  // names none: it keeps the dataset of the link, or else the first of
   // the merged layer's
-  function distributionOf(feature: MapLayerFeature) {
+  function catalogDatasetOf(feature: MapLayerFeature) {
     const merged = layers.value.merged;
     const children = [...merged.keys()];
     const isMerged = [...merged.values()].includes(feature.layerId);
@@ -106,7 +106,7 @@ export function useHomeSelection(
     announced.value = undefined;
     if (feature.layerId === selectionLayerId) return;
     picked.value = {
-      distributionId: distributionOf(feature),
+      catalogDatasetId: catalogDatasetOf(feature),
       featureId: feature.id,
       title: feature.title,
       kind:
@@ -118,7 +118,7 @@ export function useHomeSelection(
     pickedKey.value = feature.layerId
       ? `${feature.layerId}:${feature.id}`
       : feature.id;
-    url.set({ sel: { layer: picked.value.distributionId, id: feature.id } });
+    url.set({ sel: { layer: picked.value.catalogDatasetId, id: feature.id } });
   }
 
   function selectEntry(entry: Entry) {
@@ -126,7 +126,7 @@ export function useHomeSelection(
     const selection = entrySelection(entry);
     chosen.value = selection;
     url.set({
-      sel: { layer: selection.distributionId, id: selection.featureId },
+      sel: { layer: selection.catalogDatasetId, id: selection.featureId },
       ...(selection.point && {
         map: {
           center: selection.point,

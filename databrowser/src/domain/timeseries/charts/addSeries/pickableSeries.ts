@@ -13,12 +13,12 @@ import { resolveSource, type SeriesSource } from './seriesSources';
 
 /** A series as the panel lists it, with what decides whether it can be added. */
 export interface PickableSeries {
-  // The chart key once its distribution is known, else the series key
+  // The chart key once its dataset is known, else the series key
   key: string;
   info: SeriesInfo;
   stationName: string;
   source?: SeriesSource;
-  // Missing when the series cannot go on a chart: no distribution of the
+  // Missing when the series cannot go on a chart: no dataset of the
   // catalog holds it, or it is JSON, which is drawn by its leaves
   placed?: PlacedSeries;
   // The station's own flag; it says nothing about freshness
@@ -57,7 +57,7 @@ const sourceOf = (sources: readonly SeriesSource[], summary: SeriesSummary) =>
   });
 
 /**
- * The series of latest rows, each with the distribution that holds it,
+ * The series of latest rows, each with the dataset that holds it,
  * resolved from its station type and origin. A JSON series is listed by its
  * leaves, the parts a chart draws.
  */
@@ -102,7 +102,7 @@ export const wholeJsonSeriesOf = (
     partsInStation: true,
   }));
 
-/** Whether a series is on the charts already, named with or without its distribution. */
+/** Whether a series is on the charts already, named with or without its dataset. */
 export const isShown = (
   series: PickableSeries,
   shownSeriesKeys: ReadonlySet<string>

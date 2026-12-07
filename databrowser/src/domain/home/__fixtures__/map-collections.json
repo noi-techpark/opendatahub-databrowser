@@ -1,0 +1,115 @@
+{
+  "items": [
+    {
+      "bbox": [0, 44.70297866, 11.9382457801183, 47.70217093],
+      "categories": ["mobility"],
+      "closed": false,
+      "detail": {
+        "de": {
+          "description": "Parkhäuser und Parkplätze in Südtirol, im Trentino und in der Schweiz mit Kapazität und aktueller Belegung sowie die Parkanlagen, die mehrere Parkplätze zusammenfassen.",
+          "title": "Parkplätze"
+        },
+        "en": {
+          "description": "Car parks and parking areas in South Tyrol, Trentino and Switzerland with their capacity and current occupancy, and the parking facilities that group several car parks.",
+          "title": "Parking stations"
+        },
+        "it": {
+          "description": "Parcheggi in Alto Adige, Trentino e Svizzera con capacità e occupazione attuale, e le strutture di parcheggio che raggruppano più parcheggi.",
+          "title": "Parcheggi"
+        }
+      },
+      "datasetCount": 4,
+      "hasLanguage": ["en", "it", "de"],
+      "id": "parking-stations",
+      "licenses": ["CC-BY-4.0", "CC0-1.0"],
+      "lifecycle": "supported",
+      "modified": "2026-11-26T23:36:36Z",
+      "natures": ["realtime", "static"],
+      "owners": [
+        {
+          "name": "A22"
+        },
+        {
+          "name": "Affluences"
+        },
+        {
+          "name": "DOLOMITES Val Gardena"
+        },
+        {
+          "name": "Municipality of Bolzano"
+        },
+        {
+          "name": "Municipality of Merano"
+        },
+        {
+          "name": "Municipality of Rovereto"
+        },
+        {
+          "name": "Municipality of Trento"
+        },
+        {
+          "name": "NOI Techpark"
+        },
+        {
+          "name": "STA"
+        },
+        {
+          "name": "SWARCO"
+        },
+        {
+          "name": "Swiss Federal Railways (SBB)"
+        }
+      ],
+      "preview": {
+        "layers": ["stations"],
+        "maxzoom": 16,
+        "minzoom": 3,
+        "tiles": "http://catalog.localhost:8800/tiles/layers/{z}/{x}/{y}.pbf?keys=parking-stations.facilities-inventory,parking-stations.inventory&operationmode=pointsandtracks&displaytracksonzoomlevel=0&enableclustering=true&jsonselector=active,href,id,kind,origin,parent,title"
+      },
+      "standards": ["opendatahub-timeseries"],
+      "tags": ["transport", "mobility", "parking"]
+    },
+    {
+      "bbox": [9.18029627, 39.35948761, 18.16581769, 48.29082489],
+      "categories": ["mobility"],
+      "closed": false,
+      "detail": {
+        "de": {
+          "description": "Fahrpläne und Echtzeitdaten des öffentlichen Verkehrs in Südtirol (Bus, Zug, Seilbahn) von STA, als GTFS, GTFS-RT, NeTEx italienisches Profil und SIRI.",
+          "title": "Öffentlicher Verkehr STA"
+        },
+        "en": {
+          "description": "Timetables and realtime data of public transport in South Tyrol (bus, train, cable car) from STA, as GTFS, GTFS-RT, NeTEx Italian profile and SIRI.",
+          "title": "STA public transport"
+        },
+        "it": {
+          "description": "Orari e dati in tempo reale del trasporto pubblico in Alto Adige (autobus, treno, funivia) di STA, in GTFS, GTFS-RT, NeTEx profilo italiano e SIRI.",
+          "title": "Trasporto pubblico STA"
+        }
+      },
+      "datasetCount": 11,
+      "hasLanguage": ["en", "it", "de"],
+      "id": "sta-public-transport",
+      "licenses": ["CC0-1.0"],
+      "lifecycle": "supported",
+      "modified": "2026-11-26T23:54:52Z",
+      "natures": ["realtime", "static"],
+      "owners": [
+        {
+          "name": "STA"
+        }
+      ],
+      "preview": {
+        "layers": ["service_links", "shapes", "stop_places", "stops"],
+        "maxzoom": 16,
+        "minzoom": 4,
+        "tiles": "http://catalog.localhost:8800/tiles/layers/{z}/{x}/{y}.pbf?keys=sta-public-transport.gtfs-static,sta-public-transport.netex&operationmode=pointsandtracks&displaytracksonzoomlevel=0&enableclustering=true&jsonselector=distance,from_point_ref,id,kind,parent_station,route_id,route_short_name,title,to_point_ref,transport_mode"
+      },
+      "standards": ["gtfs", "gtfs-rt", "netex", "siri"],
+      "tags": ["transport", "mobility", "public-transport"],
+      "temporal": {
+        "start": "2025-12-14T00:00:00Z"
+      }
+    }
+  ]
+}

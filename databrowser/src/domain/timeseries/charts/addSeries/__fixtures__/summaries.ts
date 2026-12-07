@@ -4,12 +4,12 @@
 
 import type {
   CatalogLifecycle,
-  DistributionSummary,
+  CatalogDatasetSummary,
 } from '../../../../catalog/types';
 
 const FLAT = 'https://mobility.api.opendatahub.com/v2/flat';
 
-// A timeseries distribution summary as the catalog lists it, for tests
+// A timeseries dataset summary as the catalog lists it, for tests
 export const summary = (
   id: string,
   stype: string,
@@ -19,13 +19,13 @@ export const summary = (
     lifecycle?: CatalogLifecycle;
     nature?: 'static' | 'realtime';
   } = {}
-): DistributionSummary => {
+): CatalogDatasetSummary => {
   const nature = options.nature ?? 'realtime';
   const path =
     nature === 'realtime' ? `${FLAT}/${stype}/*/latest` : `${FLAT}/${stype}`;
   return {
     id,
-    datasetId: id.split('.')[0],
+    collectionId: id.split('.')[0],
     title: { en: `${id} title` },
     standard: { name: 'opendatahub-timeseries', version: 'v2', entity: stype },
     mediaType: 'application/json',

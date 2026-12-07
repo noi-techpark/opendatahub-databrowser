@@ -20,18 +20,18 @@ describe('a referrer', () => {
   it.each([
     [
       recorded<ReferrerList>('route-referrers').referrers[0],
-      '/catalog/distributions/d.archive?tab=trips&f=route_id.eq.1-110-26a-1',
+      '/catalog/datasets/d.archive?tab=trips&f=route_id.eq.1-110-26a-1',
     ],
     [
       recorded<ReferrerList>('netex-notice-referrers').referrers[0],
-      '/catalog/distributions/d.archive?tab=notice_assignment&f=refs.has.notice~it:apb:Notice:TZL-O:',
+      '/catalog/datasets/d.archive?tab=notice_assignment&f=refs.has.notice~it:apb:Notice:TZL-O:',
     ],
     [
       {
         ...recorded<ReferrerList>('station-referrers').referrers[0],
         where: 'stop_name.eq."a,b"',
       },
-      '/catalog/distributions/d.archive?tab=stops&f=stop_name.eq."a,b"',
+      '/catalog/datasets/d.archive?tab=stops&f=stop_name.eq."a,b"',
     ],
   ])('opens with the condition the service names: %j', (referrer, url) => {
     expect(href(locations.referrerLocation(referrer)!)).toBe(url);
@@ -51,7 +51,7 @@ describe('a referrer', () => {
 
 describe('the target of a reference', () => {
   const record = (type: string, id: string) =>
-    `/catalog/distributions/d.archive/records/${type}:${id}`;
+    `/catalog/datasets/d.archive/records/${type}:${id}`;
 
   it('is the entity of a key of one column, its value as it is', () => {
     expect(
@@ -64,12 +64,12 @@ describe('the target of a reference', () => {
     expect(
       href(locations.valueLocation(gtfs.types, 'calendar_dates', 'T0~20'))
     ).toBe(
-      '/catalog/distributions/d.archive?tab=calendar_dates&f=service_id.eq.T0~20'
+      '/catalog/datasets/d.archive?tab=calendar_dates&f=service_id.eq.T0~20'
     );
     expect(
       href(locations.entityLocation(gtfs.types, 'calendar_dates', 'T0~20'))
     ).toBe(
-      '/catalog/distributions/d.archive?tab=calendar_dates&f=service_id.eq.T0~20'
+      '/catalog/datasets/d.archive?tab=calendar_dates&f=service_id.eq.T0~20'
     );
   });
 

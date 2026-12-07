@@ -13,21 +13,21 @@
         },
         "series": [
           {
-            "distribution": "bike-parking.sta.timeseries",
+            "dataset": "bike-parking.sta.timeseries",
             "stationType": "BikeParking",
             "station": "1930",
             "dataType": "free",
             "period": 600
           },
           {
-            "distribution": "parking-stations.bolzano.inventory",
+            "dataset": "parking-stations.bolzano.inventory",
             "stationType": "ParkingStation",
             "station": "105",
             "dataType": "occupied"
           }
         ]
       },
-      "link": "https://console.example.org/pin#v=1&tool=databrowser&kind=chart&payload=eyJ0aXRsZSI6ImZyZWUsIEZyZWllIFBsw6R0emU6IHBpw7kiLCJyYW5nZSI6eyJwcmVzZXQiOiIzZCJ9LCJzZXJpZXMiOlt7ImRpc3RyaWJ1dGlvbiI6ImJpa2UtcGFya2luZy5zdGEudGltZXNlcmllcyIsInN0YXRpb25UeXBlIjoiQmlrZVBhcmtpbmciLCJzdGF0aW9uIjoiMTkzMCIsImRhdGFUeXBlIjoiZnJlZSIsInBlcmlvZCI6NjAwfSx7ImRpc3RyaWJ1dGlvbiI6InBhcmtpbmctc3RhdGlvbnMuYm9semFuby5pbnZlbnRvcnkiLCJzdGF0aW9uVHlwZSI6IlBhcmtpbmdTdGF0aW9uIiwic3RhdGlvbiI6IjEwNSIsImRhdGFUeXBlIjoib2NjdXBpZWQifV19"
+      "link": "https://console.example.org/pin#v=1&tool=databrowser&kind=chart&payload=eyJ0aXRsZSI6ImZyZWUsIEZyZWllIFBsw6R0emU6IHBpw7kiLCJyYW5nZSI6eyJwcmVzZXQiOiIzZCJ9LCJzZXJpZXMiOlt7ImRhdGFzZXQiOiJiaWtlLXBhcmtpbmcuc3RhLnRpbWVzZXJpZXMiLCJzdGF0aW9uVHlwZSI6IkJpa2VQYXJraW5nIiwic3RhdGlvbiI6IjE5MzAiLCJkYXRhVHlwZSI6ImZyZWUiLCJwZXJpb2QiOjYwMH0seyJkYXRhc2V0IjoicGFya2luZy1zdGF0aW9ucy5ib2x6YW5vLmludmVudG9yeSIsInN0YXRpb25UeXBlIjoiUGFya2luZ1N0YXRpb24iLCJzdGF0aW9uIjoiMTA1IiwiZGF0YVR5cGUiOiJvY2N1cGllZCJ9XX0"
     },
     {
       "tool": "databrowser",
@@ -39,7 +39,7 @@
         },
         "series": [
           {
-            "distribution": "bike-parking.sta.timeseries",
+            "dataset": "bike-parking.sta.timeseries",
             "stationType": "BikeParking",
             "station": "1930",
             "dataType": "free",
@@ -47,7 +47,7 @@
           }
         ]
       },
-      "link": "https://console.example.org/pin#v=1&tool=databrowser&kind=chart&payload=eyJyYW5nZSI6eyJmcm9tIjoiMjAyNi0xMS0yNFQxMDowMDowMC4wMDBaIiwidG8iOiIyMDI2LTExLTI2VDEwOjAwOjAwLjAwMFoifSwic2VyaWVzIjpbeyJkaXN0cmlidXRpb24iOiJiaWtlLXBhcmtpbmcuc3RhLnRpbWVzZXJpZXMiLCJzdGF0aW9uVHlwZSI6IkJpa2VQYXJraW5nIiwic3RhdGlvbiI6IjE5MzAiLCJkYXRhVHlwZSI6ImZyZWUiLCJwZXJpb2QiOjYwMH1dfQ"
+      "link": "https://console.example.org/pin#v=1&tool=databrowser&kind=chart&payload=eyJyYW5nZSI6eyJmcm9tIjoiMjAyNi0xMS0yNFQxMDowMDowMC4wMDBaIiwidG8iOiIyMDI2LTExLTI2VDEwOjAwOjAwLjAwMFoifSwic2VyaWVzIjpbeyJkYXRhc2V0IjoiYmlrZS1wYXJraW5nLnN0YS50aW1lc2VyaWVzIiwic3RhdGlvblR5cGUiOiJCaWtlUGFya2luZyIsInN0YXRpb24iOiIxOTMwIiwiZGF0YVR5cGUiOiJmcmVlIiwicGVyaW9kIjo2MDB9XX0"
     },
     {
       "tool": "databrowser",

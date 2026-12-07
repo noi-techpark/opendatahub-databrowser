@@ -29,7 +29,7 @@ beforeEach(() => {
         component: { template: '<div />' },
       },
       {
-        path: '/catalog/distributions',
+        path: '/catalog/datasets',
         name: CatalogPage.PICK,
         component: { template: '<div />' },
       },
@@ -121,7 +121,7 @@ it('stays on the current view when it is pressed again', async () => {
   expect(router.currentRoute.value.fullPath).toBe('/?q=103');
 });
 
-it('offers the table beside the map and the charts, opening it with no distribution chosen', async () => {
+it('offers the table beside the map and the charts, opening it with no dataset chosen', async () => {
   const wrapper = await mountAt('/', 'map');
   expect(wrapper.findAll('nav a').map((a) => a.text())).toEqual([
     'Map',
@@ -129,5 +129,5 @@ it('offers the table beside the map and the charts, opening it with no distribut
     'Table',
   ]);
   await press(wrapper, 'table');
-  expect(router.currentRoute.value.fullPath).toBe('/catalog/distributions');
+  expect(router.currentRoute.value.fullPath).toBe('/catalog/datasets');
 });

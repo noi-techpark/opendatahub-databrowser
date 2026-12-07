@@ -6,26 +6,26 @@ import { useQuery } from '@tanstack/vue-query';
 import { MaybeRef, computed, toValue } from 'vue';
 import {
   fetchDataService,
-  fetchDataset,
-  fetchDatasetSummaries,
-  fetchDistribution,
-  loadDistributionSummaries,
+  fetchCollection,
+  fetchCollectionSummaries,
+  fetchCatalogDataset,
+  loadCatalogDatasetSummaries,
   fetchTools,
 } from './catalogApi';
 
 // The catalog changes rarely, a short cache keeps the pages responsive
 export const staleTime = 10 * 60 * 1000;
 
-export const distributionQueryKey = (id: string | undefined) => [
+export const catalogDatasetQueryKey = (id: string | undefined) => [
   'catalog',
-  'distribution',
+  'catalogDataset',
   id,
 ];
 
-export const useDistribution = (id: MaybeRef<string | undefined>) =>
+export const useCatalogDataset = (id: MaybeRef<string | undefined>) =>
   useQuery({
-    queryKey: computed(() => distributionQueryKey(toValue(id))),
-    queryFn: () => fetchDistribution(toValue(id) as string),
+    queryKey: computed(() => catalogDatasetQueryKey(toValue(id))),
+    queryFn: () => fetchCatalogDataset(toValue(id) as string),
     enabled: computed(() => toValue(id) != null),
     staleTime,
     retry: 1,
@@ -40,27 +40,27 @@ export const useDataService = (id: MaybeRef<string | undefined>) =>
     retry: 1,
   });
 
-export const useDistributionSummaries = () =>
+export const useCatalogDatasetSummaries = () =>
   useQuery({
-    queryKey: ['catalog', 'distribution-summaries'],
-    queryFn: loadDistributionSummaries,
+    queryKey: ['catalog', 'catalog-dataset-summaries'],
+    queryFn: loadCatalogDatasetSummaries,
     staleTime,
     retry: 1,
   });
 
-export const useDataset = (id: MaybeRef<string | undefined>) =>
+export const useCollection = (id: MaybeRef<string | undefined>) =>
   useQuery({
-    queryKey: computed(() => ['catalog', 'dataset', toValue(id)]),
-    queryFn: () => fetchDataset(toValue(id) as string),
+    queryKey: computed(() => ['catalog', 'collection', toValue(id)]),
+    queryFn: () => fetchCollection(toValue(id) as string),
     enabled: computed(() => toValue(id) != null),
     staleTime,
     retry: 1,
   });
 
-export const useDatasetSummaries = () =>
+export const useCollectionSummaries = () =>
   useQuery({
-    queryKey: ['catalog', 'dataset-summaries'],
-    queryFn: fetchDatasetSummaries,
+    queryKey: ['catalog', 'collection-summaries'],
+    queryFn: fetchCollectionSummaries,
     staleTime,
     retry: 1,
   });

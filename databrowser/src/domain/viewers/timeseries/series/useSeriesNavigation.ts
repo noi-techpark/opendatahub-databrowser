@@ -32,17 +32,17 @@ export const useSeriesNavigation = (
 ) => {
   const { t } = useI18n();
   const router = useRouter();
-  const { distributionId } = storeToRefs(useCatalogContextStore());
+  const { catalogDatasetId } = storeToRefs(useCatalogContextStore());
   const { routeQuery } = storeToRefs(useTableViewRouteQueryStore());
 
   const listLocation = computed(() =>
-    distributionId.value == null
+    catalogDatasetId.value == null
       ? undefined
-      : computeCatalogTableLocation(distributionId.value, routeQuery.value)
+      : computeCatalogTableLocation(catalogDatasetId.value, routeQuery.value)
   );
 
   const recordLocation = computed(() => {
-    const id = distributionId.value;
+    const id = catalogDatasetId.value;
     return id == null
       ? undefined
       : (key: string) => computeCatalogRecordLocation(id, key);
@@ -63,10 +63,10 @@ export const useSeriesNavigation = (
     }))
   );
 
-  // A series of this distribution; a JSON one goes to the charts by its
+  // A series of this dataset; a JSON one goes to the charts by its
   // ticked leaves
   const toChart = computed(() => {
-    const id = distributionId.value;
+    const id = catalogDatasetId.value;
     if (id == null) return [];
     const infos =
       info.value.kind !== 'json'

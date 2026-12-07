@@ -26,7 +26,7 @@ export interface RecordData extends RowModel {
   row: Entity['row'];
   refs: Record<string, CellValue>;
   referrers: Record<string, CellValue>;
-  lens: { distribution: string; type: string; id: string };
+  lens: { catalogDataset: string; type: string; id: string };
   none: { refs: string; referrers: string };
   notes: { truncated?: string };
 }
@@ -149,7 +149,7 @@ const lensCategories = (text: Translate, type: TypeDescriptor) =>
           title: '',
           component: transitCell.TransitLensCell,
           objectMapping: {
-            distribution: 'lens.distribution',
+            catalogDataset: 'lens.catalogDataset',
             type: 'lens.type',
             id: 'lens.id',
           },
@@ -208,7 +208,7 @@ export const detailConfig = (
 export interface RecordInput {
   t: Translate;
   locale: string;
-  distribution: string;
+  catalogDataset: string;
   type: TypeDescriptor;
   entity: Entity;
   refs: Reference[];
@@ -268,7 +268,7 @@ export const recordData = (input: RecordInput): RecordData => {
       ])
     ),
     lens: {
-      distribution: input.distribution,
+      catalogDataset: input.catalogDataset,
       type: input.type.name,
       id: lensId,
     },

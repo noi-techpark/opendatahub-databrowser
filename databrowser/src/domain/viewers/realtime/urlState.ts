@@ -18,7 +18,7 @@ import { useRouter } from 'vue-router';
 import { largeFeedChoices } from '../../live/liveFeed';
 
 // The keys of the realtime bodies (GTFS-RT and SIRI):
-//   tab       view | feed, the Feed view of the same distribution
+//   tab       view | feed, the Feed view of the same dataset
 //   mode      list | map, which half a phone shows; a desktop shows both
 //   pause     1 stops reading; the page shows the last read
 //   refresh   live | once | manual, how a large feed is refreshed

@@ -30,13 +30,13 @@ type RecordLocation = ReturnType<typeof useTransitLocations>['recordLocation'];
  * is a bare key, as a feature of the map names it, is resolved first.
  */
 export const useTransitRecord = (options: {
-  distribution: Ref<string>;
+  catalogDataset: Ref<string>;
   // The types the graph has entities of, once it is read
   types: Ref<TypeDescriptor[] | undefined>;
   url: TransitRecordUrl;
   recordLocation: RecordLocation;
 }) => {
-  const { distribution, types, url } = options;
+  const { catalogDataset, types, url } = options;
   const { recordId } = storeToRefs(useCatalogContextStore());
 
   const entityRef = computed(() =>
@@ -57,28 +57,28 @@ export const useTransitRecord = (options: {
   const entity = useQuery(() => {
     const current = node.value;
     return {
-      queryKey: ['querify', distribution.value, 'entity', current],
+      queryKey: ['querify', catalogDataset.value, 'entity', current],
       queryFn:
         current == null
           ? skipToken
           : () =>
-              querifyApi.entity(distribution.value, current.type, current.id),
+              querifyApi.entity(catalogDataset.value, current.type, current.id),
       retry: false,
     };
   });
 
-  const references = useReferencePages(distribution, node, url);
+  const references = useReferencePages(catalogDataset, node, url);
 
   const referrers = useQuery(() => {
     const current = node.value;
     return {
-      queryKey: ['querify', distribution.value, 'referrers', current],
+      queryKey: ['querify', catalogDataset.value, 'referrers', current],
       queryFn:
         current == null
           ? skipToken
           : () =>
               querifyApi.referrers(
-                distribution.value,
+                catalogDataset.value,
                 current.type,
                 current.id
               ),
@@ -110,7 +110,7 @@ export const useTransitRecord = (options: {
         ? ''
         : requestUrl(
             paths.entity(
-              distribution.value,
+              catalogDataset.value,
               entityRef.value.type,
               entityRef.value.id
             )
@@ -122,7 +122,7 @@ export const useTransitRecord = (options: {
 /** Finds a bare key through the service's search and replaces the route with the entity it names. */
 const useBareKey = (
   options: {
-    distribution: Ref<string>;
+    catalogDataset: Ref<string>;
     types: Ref<TypeDescriptor[] | undefined>;
     recordLocation: RecordLocation;
   },
@@ -131,7 +131,7 @@ const useBareKey = (
 ) => {
   const route = useRoute();
   const router = useRouter();
-  const { distribution, types, recordLocation } = options;
+  const { catalogDataset, types, recordLocation } = options;
 
   const bareKey = computed(() =>
     types.value != null &&
@@ -145,11 +145,11 @@ const useBareKey = (
   const resolve = useQuery(() => {
     const key = bareKey.value;
     return {
-      queryKey: ['querify', distribution.value, 'key', key],
+      queryKey: ['querify', catalogDataset.value, 'key', key],
       queryFn:
         key == null
           ? skipToken
-          : () => querifyApi.search(distribution.value, key, resolveLimit),
+          : () => querifyApi.search(catalogDataset.value, key, resolveLimit),
       retry: false,
     };
   });
@@ -180,20 +180,20 @@ const useBareKey = (
  * link or Back shows exactly those; a failed page waits for Retry.
  */
 const useReferencePages = (
-  distribution: Ref<string>,
+  catalogDataset: Ref<string>,
   node: Ref<{ type: string; id: string } | undefined>,
   url: TransitRecordUrl
 ) => {
   const query = useInfiniteQuery(() => {
     const current = node.value;
     return {
-      queryKey: ['querify', distribution.value, 'refs', current],
+      queryKey: ['querify', catalogDataset.value, 'refs', current],
       queryFn:
         current == null
           ? skipToken
           : ({ pageParam }: { pageParam: string | undefined }) =>
               querifyApi.refs(
-                distribution.value,
+                catalogDataset.value,
                 current.type,
                 current.id,
                 pageParam

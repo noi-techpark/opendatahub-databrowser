@@ -5,10 +5,10 @@
 import { ChartPanel, nextPanelId } from './chartsUrlState';
 
 // A series sent to the charts: `key` is its chart key, the series key with
-// the distribution that holds it
+// the dataset that holds it
 export interface PlacedSeries {
   key: string;
-  distribution: string;
+  catalogDataset: string;
   kind: 'number' | 'string';
   // An empty unit is a unit of its own, as for a leaf of a JSON series
   unit: string;

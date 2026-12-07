@@ -10,12 +10,12 @@ import { ref } from 'vue';
 import { createI18n } from 'vue-i18n';
 import { createMemoryHistory, createRouter } from 'vue-router';
 import en from '@/locales/en.json';
-import DatasetPicker from '@/domain/catalog/ui/DatasetPicker.vue';
-import DatasetTree from '@/domain/catalog/ui/DatasetTree.vue';
+import CollectionPicker from '@/domain/catalog/ui/CollectionPicker.vue';
+import CollectionTree from '@/domain/catalog/ui/CollectionTree.vue';
 import DatasetHeaderSelectDataset from './DatasetHeaderSelectDataset.vue';
 
-vi.mock('@/domain/catalog/useDatasetOptions', () => ({
-  useDatasetOptions: () => ({
+vi.mock('@/domain/catalog/useCollectionOptions', () => ({
+  useCollectionOptions: () => ({
     options: ref([]),
     isLoading: ref(false),
     error: ref(undefined),
@@ -30,7 +30,9 @@ const onScreen = (matches: boolean) =>
     )
   );
 
-const mountTitle = (stubs: Record<string, boolean> = { DatasetPicker: true }) =>
+const mountTitle = (
+  stubs: Record<string, boolean> = { CollectionPicker: true }
+) =>
   mount(DatasetHeaderSelectDataset, {
     global: {
       plugins: [
@@ -65,8 +67,8 @@ it('opens the selector the page that chooses data shows, its tree in a popover',
   const title = mountTitle({});
   await title.get('[data-test="dataset-selector"]').trigger('click');
   await flushPromises();
-  const picker = title.findComponent(DatasetPicker);
+  const picker = title.findComponent(CollectionPicker);
   expect(picker.exists()).toBe(true);
   expect(picker.classes()).toContain('max-h-[29rem]');
-  expect(picker.findComponent(DatasetTree).exists()).toBe(true);
+  expect(picker.findComponent(CollectionTree).exists()).toBe(true);
 });

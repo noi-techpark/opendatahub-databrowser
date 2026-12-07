@@ -5,9 +5,12 @@
 import { computed, type Ref } from 'vue';
 import { pickLocalized } from '../catalog/localized';
 import { CatalogPage } from '../catalog/routeNames';
-import type { DistributionSummary } from '../catalog/types';
-import { useAllDatasetSummaries, useAllDistributionSummaries } from './catalog';
-import { searchDistributions } from './distributionSearch';
+import type { CatalogDatasetSummary } from '../catalog/types';
+import {
+  useAllCollectionSummaries,
+  useAllCatalogDatasetSummaries,
+} from './catalog';
+import { searchCatalogDatasets } from './catalogDatasetSearch';
 import {
   isPastedUrl,
   resolvePastedUrl,
@@ -16,18 +19,18 @@ import {
 import {
   entriesProblem,
   groupedResults,
-  maxDatasetQuery,
-  useDatasetSearch,
+  maxCollectionQuery,
+  useCollectionSearch,
   useEntrySearch,
   type Entry,
 } from './search';
 
 export type SearchAction =
   | { kind: 'entry'; entry: Entry }
-  | { kind: 'dataset'; datasetId: string }
-  | { kind: 'distribution'; distributionId: string }
+  | { kind: 'collection'; collectionId: string }
+  | { kind: 'catalogDataset'; catalogDatasetId: string }
   | { kind: 'location'; location: PastedUrlTarget['location'] }
-  | { kind: 'live'; distributionId: string };
+  | { kind: 'live'; catalogDatasetId: string };
 
 export interface SearchOption {
   key: string;
@@ -36,7 +39,7 @@ export interface SearchOption {
   action: SearchAction;
 }
 
-export type SearchGroupKey = 'entries' | 'datasets' | 'distributions' | 'url';
+export type SearchGroupKey = 'entries' | 'collections' | 'datasets' | 'url';
 
 export interface SearchGroup {
   key: SearchGroupKey;
@@ -54,16 +57,16 @@ export function useHomeSearch(query: Ref<string>, language: Ref<string>) {
   const pasted = computed(() => isPastedUrl(query.value));
   const typed = computed(() => query.value !== '' && !pasted.value);
   const entries = useEntrySearch(query, language, typed);
-  const datasets = useDatasetSearch(query, language, typed);
-  const summaries = useAllDistributionSummaries();
-  const datasetSummaries = useAllDatasetSummaries();
+  const collections = useCollectionSearch(query, language, typed);
+  const summaries = useAllCatalogDatasetSummaries();
+  const collectionSummaries = useAllCollectionSummaries();
 
-  const distributionTitle = (d: DistributionSummary) =>
+  const catalogDatasetTitle = (d: CatalogDatasetSummary) =>
     pickLocalized(d.title, language.value) ?? d.id;
 
   const titleOfId = (id: string) => {
     const summary = summaries.data.value?.find((d) => d.id === id);
-    return summary == null ? id : distributionTitle(summary);
+    return summary == null ? id : catalogDatasetTitle(summary);
   };
 
   const resolved = computed(() =>
@@ -75,7 +78,7 @@ export function useHomeSearch(query: Ref<string>, language: Ref<string>) {
   const results = computed(() =>
     groupedResults(
       entries.data.value?.items,
-      datasets.data.value?.items ?? [],
+      collections.data.value?.items ?? [],
       resolved.value,
       entries.error.value
     )
@@ -87,17 +90,17 @@ export function useHomeSearch(query: Ref<string>, language: Ref<string>) {
     if (url.kind === 'live')
       return [
         {
-          key: `live:${url.distribution.id}`,
-          title: distributionTitle(url.distribution),
-          detail: url.distribution.id,
-          action: { kind: 'live', distributionId: url.distribution.id },
+          key: `live:${url.catalogDataset.id}`,
+          title: catalogDatasetTitle(url.catalogDataset),
+          detail: url.catalogDataset.id,
+          action: { kind: 'live', catalogDatasetId: url.catalogDataset.id },
         },
       ];
     const targets = url.kind === 'match' ? [url] : url.targets;
-    return targets.map(({ distribution, location }) => ({
-      key: `url:${distribution.id}`,
-      title: distributionTitle(distribution),
-      detail: distribution.id,
+    return targets.map(({ catalogDataset, location }) => ({
+      key: `url:${catalogDataset.id}`,
+      title: catalogDatasetTitle(catalogDataset),
+      detail: catalogDataset.id,
       action: { kind: 'location', location },
     }));
   });
@@ -111,48 +114,49 @@ export function useHomeSearch(query: Ref<string>, language: Ref<string>) {
 
   const groups = computed((): SearchGroup[] => {
     const entryOptions = (results.value.entries ?? []).map((entry) => ({
-      key: `entry:${entry.distributionId}:${entry.id}`,
+      key: `entry:${entry.datasetId}:${entry.id}`,
       title: entry.title || entry.code || entry.id,
-      detail: [
-        entry.code ?? entry.id,
-        entry.kind,
-        titleOfId(entry.distributionId),
-      ]
+      detail: [entry.code ?? entry.id, entry.kind, titleOfId(entry.datasetId)]
         .filter((part) => part)
         .join(' · '),
       action: { kind: 'entry' as const, entry },
     }));
-    const datasetOptions = results.value.datasets.map((dataset) => ({
-      key: `dataset:${dataset.id}`,
-      title: pickLocalized(dataset.detail, language.value)?.title ?? dataset.id,
-      detail: pickLocalized(dataset.detail, language.value)?.description ?? '',
-      action: { kind: 'dataset' as const, datasetId: dataset.id },
+    const collectionOptions = results.value.collections.map((collection) => ({
+      key: `collection:${collection.id}`,
+      title:
+        pickLocalized(collection.detail, language.value)?.title ??
+        collection.id,
+      detail:
+        pickLocalized(collection.detail, language.value)?.description ?? '',
+      action: { kind: 'collection' as const, collectionId: collection.id },
     }));
-    const datasetTitle = (id: string) => {
-      const dataset = datasetSummaries.data.value?.find((d) => d.id === id);
-      return dataset == null
+    const collectionTitle = (id: string) => {
+      const collection = collectionSummaries.data.value?.find(
+        (d) => d.id === id
+      );
+      return collection == null
         ? id
-        : (pickLocalized(dataset.detail, language.value)?.title ?? id);
+        : (pickLocalized(collection.detail, language.value)?.title ?? id);
     };
-    const distributionOptions = typed.value
-      ? searchDistributions(
+    const catalogDatasetOptions = typed.value
+      ? searchCatalogDatasets(
           summaries.data.value ?? [],
           query.value,
           language.value
-        ).map((distribution) => ({
-          key: `distribution:${distribution.id}`,
-          title: distributionTitle(distribution),
-          detail: `${distribution.id} · ${datasetTitle(distribution.datasetId)}`,
+        ).map((catalogDataset) => ({
+          key: `catalogDataset:${catalogDataset.id}`,
+          title: catalogDatasetTitle(catalogDataset),
+          detail: `${catalogDataset.id} · ${collectionTitle(catalogDataset.collectionId)}`,
           action: {
-            kind: 'distribution' as const,
-            distributionId: distribution.id,
+            kind: 'catalogDataset' as const,
+            catalogDatasetId: catalogDataset.id,
           },
         }))
       : [];
     return [
       { key: 'url' as const, options: urlOptions.value },
-      { key: 'datasets' as const, options: datasetOptions },
-      { key: 'distributions' as const, options: distributionOptions },
+      { key: 'collections' as const, options: collectionOptions },
+      { key: 'datasets' as const, options: catalogDatasetOptions },
       { key: 'entries' as const, options: entryOptions },
     ].filter((group) => group.options.length > 0);
   });
@@ -171,18 +175,18 @@ export function useHomeSearch(query: Ref<string>, language: Ref<string>) {
   });
 
   const loading = computed(
-    () => entries.isLoading.value || datasets.isLoading.value
+    () => entries.isLoading.value || collections.isLoading.value
   );
 
   return {
     groups,
     urlResolution,
     entriesState,
-    datasetsFailed: datasets.isError,
+    collectionsFailed: collections.isError,
     urlState,
     loading,
     tooLong: computed(
-      () => typed.value && query.value.length > maxDatasetQuery
+      () => typed.value && query.value.length > maxCollectionQuery
     ),
     retryEntries: () => entries.refetch(),
   };

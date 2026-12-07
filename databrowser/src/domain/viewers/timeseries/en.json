@@ -66,7 +66,7 @@
     "open": "Open",
     "response": "Response",
     "rows": "{count} row | {count} rows",
-    "unknown": "{id} is not a series of this distribution",
+    "unknown": "{id} is not a series of this dataset",
     "unknownHint": "A series is named by its station type {type}, station code, data type and period, as the series list links them."
   },
   "rowActions": {

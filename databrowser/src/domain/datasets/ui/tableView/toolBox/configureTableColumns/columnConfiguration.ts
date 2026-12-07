@@ -41,7 +41,7 @@ export const useColumnConfiguration = () => {
   );
   const debouncedCommit = useDebounceFn(() => commit(), 500);
 
-  // The view settings are saved per distribution, or per path for a legacy
+  // The view settings are saved per dataset, or per path for a legacy
   // route without one
   const {
     source,
@@ -51,10 +51,11 @@ export const useColumnConfiguration = () => {
     baseFingerprint,
   } = storeToRefs(useDatasetBaseInfoStore());
 
-  const { distribution } = storeToRefs(useCatalogContextStore());
+  const { catalogDataset } = storeToRefs(useCatalogContextStore());
   const datasetName = computed(
     () =>
-      pickLocalized(distribution.value?.detail, 'en')?.title ?? datasetId.value
+      pickLocalized(catalogDataset.value?.detail, 'en')?.title ??
+      datasetId.value
   );
 
   // Watch for changes in datasetId, source, or deprecated setting to update columns

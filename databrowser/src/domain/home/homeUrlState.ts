@@ -27,7 +27,7 @@ const untrimmedText: Codec<string> = {
   format: (value) => [value],
 };
 
-// Absent is no distribution on: the home opens empty, unlike the shared
+// Absent is no dataset on: the home opens empty, unlike the shared
 // `layerIds()`, where absent means every layer
 export const homeUrl = defineUrlSchema({
   layers: list(catalogId, { history: 'replace' }),

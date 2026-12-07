@@ -8,7 +8,7 @@ import {
   fixture,
   http,
   recordedAdapter,
-  type RecordedDistribution,
+  type RecordedCatalogDataset,
 } from '../../../../pages/__fixtures__/recordedHttp';
 
 // One station type cut to two origins, as the catalog seeds it (ADR 0042):
@@ -17,37 +17,37 @@ import {
 
 const FLAT = 'https://mobility.api.opendatahub.com/v2/flat/ParkingStation';
 
-const distribution = (
+const catalogDataset = (
   id: string,
   base: string,
   path: string,
   origin: string
-): RecordedDistribution => ({
-  ...catalog.distributions.find((d) => d.id === base)!,
+): RecordedCatalogDataset => ({
+  ...catalog.datasets.find((d) => d.id === base)!,
   id,
   accessURL: `${FLAT}${path}?where=sorigin.eq.${origin}`,
 });
 
-export const originDistributions = [
-  distribution(
+export const originCatalogDatasets = [
+  catalogDataset(
     'parking-stations.a.static',
     'parking-stations.inventory',
     '',
     'A'
   ),
-  distribution(
+  catalogDataset(
     'parking-stations.a.timeseries',
     'parking-stations.latest',
     '/*/latest',
     'A'
   ),
-  distribution(
+  catalogDataset(
     'parking-stations.b.static',
     'parking-stations.inventory',
     '',
     'B'
   ),
-  distribution(
+  catalogDataset(
     'parking-stations.b.timeseries',
     'parking-stations.latest',
     '/*/latest',

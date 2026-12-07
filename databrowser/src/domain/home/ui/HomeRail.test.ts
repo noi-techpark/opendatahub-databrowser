@@ -8,23 +8,26 @@ import { createI18n } from 'vue-i18n';
 import { createMemoryHistory, createRouter } from 'vue-router';
 import en from '@/locales/en.json';
 import { CatalogPage } from '../../catalog/routeNames';
-import type { DatasetSummary, DistributionSummary } from '../../catalog/types';
-import datasets from '../__fixtures__/datasets.json';
-import distributions from '../__fixtures__/distributions.json';
-import mapDatasets from '../__fixtures__/map-datasets.json';
-import mapDistributions from '../__fixtures__/map-distributions.json';
+import type {
+  CollectionSummary,
+  CatalogDatasetSummary,
+} from '../../catalog/types';
+import collections from '../__fixtures__/collections.json';
+import catalogDatasets from '../__fixtures__/datasets.json';
+import mapCollections from '../__fixtures__/map-collections.json';
+import mapCatalogDatasets from '../__fixtures__/map-datasets.json';
 import HomeRail from './HomeRail.vue';
 
-const allDatasets = [
-  ...datasets.items,
-  ...mapDatasets.items,
-  { ...datasets.items[0], id: 'no-map', preview: undefined },
-] as DatasetSummary[];
+const allCollections = [
+  ...collections.items,
+  ...mapCollections.items,
+  { ...collections.items[0], id: 'no-map', preview: undefined },
+] as CollectionSummary[];
 
-const allDistributions = [
-  ...distributions.items,
-  ...mapDistributions.items,
-] as DistributionSummary[];
+const allCatalogDatasets = [
+  ...catalogDatasets.items,
+  ...mapCatalogDatasets.items,
+] as CatalogDatasetSummary[];
 
 enableAutoUnmount(afterEach);
 
@@ -40,7 +43,7 @@ function mountRail(
     history: createMemoryHistory(),
     routes: [
       {
-        path: '/catalog/distributions/:distributionId',
+        path: '/catalog/datasets/:catalogDatasetId',
         name: CatalogPage.TABLE,
         component: { render: () => null },
       },
@@ -49,8 +52,8 @@ function mountRail(
   return mount(HomeRail, {
     attachTo: document.body,
     props: {
-      datasets: allDatasets,
-      distributions: allDistributions,
+      collections: allCollections,
+      catalogDatasets: allCatalogDatasets,
       enabled: new Set(props.enabled ?? []),
       liveIds: new Set(['sta-public-transport.siri-vm']),
       colors: {},
@@ -68,22 +71,24 @@ function mountRail(
   });
 }
 
-const datasetIds = (wrapper: ReturnType<typeof mountRail>) =>
+const collectionIds = (wrapper: ReturnType<typeof mountRail>) =>
   wrapper
-    .findAll('[data-test^="home-dataset-"]')
-    .map((node) => node.attributes('data-test')!.replace('home-dataset-', ''));
+    .findAll('[data-test^="home-collection-"]')
+    .map((node) =>
+      node.attributes('data-test')!.replace('home-collection-', '')
+    );
 
-it('lists only the datasets that have something to map', () => {
-  expect(datasetIds(mountRail())).not.toContain('no-map');
-  expect(datasetIds(mountRail())).toContain('parking-stations');
+it('lists only the collections that have something to map', () => {
+  expect(collectionIds(mountRail())).not.toContain('no-map');
+  expect(collectionIds(mountRail())).toContain('parking-stations');
 });
 
 it('narrows the list to the chosen category', () => {
-  const ids = datasetIds(mountRail({ category: 'mobility' }));
+  const ids = collectionIds(mountRail({ category: 'mobility' }));
   expect(ids).toEqual(['parking-stations', 'sta-public-transport']);
 });
 
-it('offers every category of the listed datasets', async () => {
+it('offers every category of the listed collections', async () => {
   const rail = mountRail();
   await rail.find('button[id]').trigger('click');
   await flushPromises();
@@ -109,63 +114,63 @@ it('chooses a category from the select', async () => {
   expect(rail.emitted('update:category')).toEqual([['mobility']]);
 });
 
-it('shows a partly enabled dataset as on, with how many are on the map', () => {
+it('shows a partly enabled collection as on, with how many are on the map', () => {
   const rail = mountRail({ enabled: [parking[1]] });
   const toggle = rail.find(
-    '[data-test="home-toggle-dataset-parking-stations"]'
+    '[data-test="home-toggle-collection-parking-stations"]'
   );
   expect(toggle.attributes('aria-checked')).toBe('true');
   expect(
-    rail.find('[data-test="home-dataset-parking-stations"]').text()
+    rail.find('[data-test="home-collection-parking-stations"]').text()
   ).toContain('1 on the map');
 });
 
-it('turns a partly enabled dataset off with its switch', async () => {
+it('turns a partly enabled collection off with its switch', async () => {
   const rail = mountRail({ enabled: [parking[1], 'other'] });
   await rail
-    .find('[data-test="home-toggle-dataset-parking-stations"]')
+    .find('[data-test="home-toggle-collection-parking-stations"]')
     .trigger('click');
   expect(rail.emitted('update:enabled')).toEqual([[new Set(['other'])]]);
 });
 
-it('turns every mappable distribution of a dataset on with its switch', async () => {
+it('turns every mappable dataset of a collection on with its switch', async () => {
   const rail = mountRail();
   await rail
-    .find('[data-test="home-toggle-dataset-parking-stations"]')
+    .find('[data-test="home-toggle-collection-parking-stations"]')
     .trigger('click');
   expect(rail.emitted('update:enabled')).toEqual([[new Set(parking)]]);
 });
 
-it('opens a dataset to list its distributions', async () => {
+it('opens a collection to list its datasets', async () => {
   const rail = mountRail({ open: ['parking-stations'] });
   const expand = rail.find('[data-test="home-expand-parking-stations"]');
   expect(expand.attributes('aria-expanded')).toBe('true');
   expect(
     rail
-      .find('[data-test="home-distribution-parking-stations.inventory"]')
+      .find('[data-test="home-catalog-dataset-parking-stations.inventory"]')
       .isVisible()
   ).toBe(true);
   await expand.trigger('click');
   expect(rail.emitted('update:open')).toEqual([[[]]]);
 });
 
-it('keeps a closed dataset folded', async () => {
+it('keeps a closed collection folded', async () => {
   const rail = mountRail();
   const expand = rail.find('[data-test="home-expand-parking-stations"]');
   expect(expand.attributes('aria-expanded')).toBe('false');
   expect(
     rail
-      .find('[data-test="home-distribution-parking-stations.inventory"]')
+      .find('[data-test="home-catalog-dataset-parking-stations.inventory"]')
       .isVisible()
   ).toBe(false);
   await expand.trigger('click');
   expect(rail.emitted('update:open')).toEqual([[['parking-stations']]]);
 });
 
-it('switches one distribution on and tags a live feed', async () => {
+it('switches one dataset on and tags a live feed', async () => {
   const rail = mountRail({ open: ['sta-public-transport'] });
   const row = rail.find(
-    '[data-test="home-distribution-sta-public-transport.siri-vm"]'
+    '[data-test="home-catalog-dataset-sta-public-transport.siri-vm"]'
   );
   expect(row.text()).toContain('Live');
   await row.find('[role="switch"]').trigger('click');
@@ -174,77 +179,77 @@ it('switches one distribution on and tags a live feed', async () => {
   ]);
 });
 
-it('links each distribution to its page', () => {
+it('links each dataset to its page', () => {
   const rail = mountRail({ open: ['parking-stations'] });
   const link = rail
-    .find('[data-test="home-distribution-parking-stations.inventory"]')
+    .find('[data-test="home-catalog-dataset-parking-stations.inventory"]')
     .find('a');
   expect(link.attributes('href')).toBe(
-    '/catalog/distributions/parking-stations.inventory'
+    '/catalog/datasets/parking-stations.inventory'
   );
 });
 
-const staIds = mapDistributions.items
-  .filter((d) => d.datasetId === 'sta-public-transport')
+const staIds = mapCatalogDatasets.items
+  .filter((d) => d.collectionId === 'sta-public-transport')
   .map((d) => d.id);
 
-it('lists every distribution of a dataset, with and without a switch', () => {
+it('lists every dataset of a collection, with and without a switch', () => {
   const rail = mountRail({ open: ['sta-public-transport'] });
   const rows = rail
-    .findAll('[data-test^="home-distribution-sta-public-transport."]')
+    .findAll('[data-test^="home-catalog-dataset-sta-public-transport."]')
     .map((row) =>
-      row.attributes('data-test')!.replace('home-distribution-', '')
+      row.attributes('data-test')!.replace('home-catalog-dataset-', '')
     );
   expect(rows.sort()).toEqual([...staIds].sort());
 
   const notDrawn = rail.get(
-    '[data-test="home-distribution-sta-public-transport.siri-et"]'
+    '[data-test="home-catalog-dataset-sta-public-transport.siri-et"]'
   );
   expect(notDrawn.find('[role="switch"]').exists()).toBe(false);
   expect(notDrawn.get('[data-test="home-not-on-map"]').text()).toBe(
     'Not on the map'
   );
   expect(notDrawn.get('a').attributes('href')).toBe(
-    '/catalog/distributions/sta-public-transport.siri-et'
+    '/catalog/datasets/sta-public-transport.siri-et'
   );
 
   const live = rail.get(
-    '[data-test="home-distribution-sta-public-transport.siri-vm"]'
+    '[data-test="home-catalog-dataset-sta-public-transport.siri-vm"]'
   );
   expect(live.find('[role="switch"]').exists()).toBe(true);
   expect(live.find('[data-test="home-not-on-map"]').exists()).toBe(false);
 });
 
-it('counts all distributions and those on the map', () => {
+it('counts all datasets and those on the map', () => {
   const count = (enabled: string[]) =>
     mountRail({ enabled })
-      .get('[data-test="home-dataset-sta-public-transport"]')
+      .get('[data-test="home-collection-sta-public-transport"]')
       .text();
-  expect(count([])).toContain(`${staIds.length} distributions · 0 on the map`);
+  expect(count([])).toContain(`${staIds.length} datasets · 0 on the map`);
   expect(count(['sta-public-transport.siri-vm'])).toContain(
-    `${staIds.length} distributions · 1 on the map`
+    `${staIds.length} datasets · 1 on the map`
   );
 });
 
-it('lets the dataset switch turn on only what the map draws', async () => {
+it('lets the collection switch turn on only what the map draws', async () => {
   const rail = mountRail();
   await rail
-    .find('[data-test="home-toggle-dataset-sta-public-transport"]')
+    .find('[data-test="home-toggle-collection-sta-public-transport"]')
     .trigger('click');
   const [[next]] = rail.emitted('update:enabled') as [[Set<string>]];
   expect(next.has('sta-public-transport.siri-et')).toBe(false);
   expect(next.has('sta-public-transport.siri-vm')).toBe(true);
 });
 
-it('scrolls to a revealed dataset, opens it and marks it', async () => {
+it('scrolls to a revealed collection, opens it and marks it', async () => {
   const rail = mountRail();
   const list = rail.get<HTMLElement>('[data-test="home-rail"] > ul');
   const row = rail.get<HTMLElement>(
-    '[data-test="home-dataset-sta-public-transport"]'
+    '[data-test="home-collection-sta-public-transport"]'
   );
   row.element.getBoundingClientRect = () =>
     ({ top: 700, height: 60, bottom: 760 }) as DOMRect;
-  await rail.setProps({ reveal: { datasetId: 'sta-public-transport' } });
+  await rail.setProps({ reveal: { collectionId: 'sta-public-transport' } });
   await flushPromises();
 
   expect(rail.emitted('update:open')).toEqual([[['sta-public-transport']]]);
@@ -252,19 +257,19 @@ it('scrolls to a revealed dataset, opens it and marks it', async () => {
   expect(row.find('[data-revealed]').exists()).toBe(true);
 });
 
-it('marks a revealed distribution and scrolls it to the middle', async () => {
+it('marks a revealed dataset and scrolls it to the middle', async () => {
   const rail = mountRail({ open: ['sta-public-transport'] });
   const list = rail.get<HTMLElement>('[data-test="home-rail"] > ul');
   vi.spyOn(HTMLElement.prototype, 'clientHeight', 'get').mockReturnValue(200);
   const row = rail.get<HTMLElement>(
-    '[data-test="home-distribution-sta-public-transport.siri-et"]'
+    '[data-test="home-catalog-dataset-sta-public-transport.siri-et"]'
   );
   row.element.getBoundingClientRect = () =>
     ({ top: 900, height: 80, bottom: 980 }) as DOMRect;
   await rail.setProps({
     reveal: {
-      datasetId: 'sta-public-transport',
-      distributionId: 'sta-public-transport.siri-et',
+      collectionId: 'sta-public-transport',
+      catalogDatasetId: 'sta-public-transport.siri-et',
     },
   });
   await flushPromises();

@@ -86,14 +86,14 @@ SPDX-License-Identifier: AGPL-3.0-or-later
       import './main.ts';
 
       // ?component=raw|composite (default composite)
-      //   &catalog=http://localhost:8000/v1 &dataset=<id> | &distribution=<id> | &selected=a,b
+      //   &catalog=http://localhost:8000/v1 &collection=<id> | &dataset=<id> | &selected=a,b
       // Optional: language, site, tools, record, center, zoom, detail, tiles, layers, minzoom, maxzoom,
       // style-light, cluster-radius, cluster-max-zoom
       const query = new URLSearchParams(location.search);
       const catalog = query.get('catalog') || `${location.origin}/v1`;
       const passthrough = [
+        'collection',
         'dataset',
-        'distribution',
         'selected',
         'language',
         'tools',
@@ -149,11 +149,11 @@ SPDX-License-Identifier: AGPL-3.0-or-later
         const nav = document.getElementById('nav');
         for (const [label, href] of [
           ['composite', '?component=composite'],
-          ['parking-stations', '?component=raw&dataset=parking-stations'],
-          ['museums', '?component=raw&dataset=museums'],
+          ['parking-stations', '?component=raw&collection=parking-stations'],
+          ['museums', '?component=raw&collection=museums'],
           [
             'parking-stations.inventory',
-            '?component=raw&distribution=parking-stations.inventory',
+            '?component=raw&dataset=parking-stations.inventory',
           ],
         ]) {
           const link = document.createElement('a');
@@ -181,22 +181,22 @@ SPDX-License-Identifier: AGPL-3.0-or-later
           [
             'Composite, parking-stations selected',
             'opendatahub-databrowser-map',
-            { dataset: 'parking-stations' },
+            { collection: 'parking-stations' },
           ],
           [
             'Raw, parking-stations',
             'opendatahub-map',
-            { dataset: 'parking-stations' },
+            { collection: 'parking-stations' },
           ],
           [
             'Raw, museums in German, no panel',
             'opendatahub-map',
-            { dataset: 'museums', language: 'de', detail: 'none' },
+            { collection: 'museums', language: 'de', detail: 'none' },
           ],
           [
             'Raw, parking-stations.inventory',
             'opendatahub-map',
-            { distribution: 'parking-stations.inventory' },
+            { dataset: 'parking-stations.inventory' },
           ],
         ];
         for (const [title, tag, attributes] of showcase) {

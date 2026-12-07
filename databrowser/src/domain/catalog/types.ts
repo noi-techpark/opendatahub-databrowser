@@ -46,9 +46,9 @@ export interface CatalogDetail {
   description?: string;
 }
 
-export interface DistributionSummary {
+export interface CatalogDatasetSummary {
   id: string;
-  datasetId: string;
+  collectionId: string;
   title: Localized<string>;
   standard: CatalogStandard;
   mediaType: string;
@@ -60,9 +60,9 @@ export interface DistributionSummary {
   health: string;
 }
 
-export interface Distribution {
+export interface CatalogDataset {
   id: string;
-  datasetId: string;
+  collectionId: string;
   detail: Localized<CatalogDetail>;
   hasLanguage: string[];
   providers: CatalogProvider[];
@@ -75,12 +75,12 @@ export interface Distribution {
   enhancement?: {
     recordCount?: number;
     preview?: CatalogPreview;
-    // West, south, east and north of the distribution's geometry
+    // West, south, east and north of the dataset's geometry
     bbox?: [number, number, number, number];
   };
 }
 
-// Vector tiles of the distribution's geometry; realtime distributions have none
+// Vector tiles of the dataset's geometry; realtime datasets have none
 export interface CatalogPreview {
   tiles: string;
   layers: string[];
@@ -88,7 +88,7 @@ export interface CatalogPreview {
   maxzoom: number;
 }
 
-export interface Dataset {
+export interface Collection {
   id: string;
   detail: Localized<CatalogDetail>;
   hasLanguage: string[];
@@ -98,7 +98,7 @@ export interface Dataset {
   preview?: CatalogPreview;
 }
 
-export interface DatasetSummary {
+export interface CollectionSummary {
   id: string;
   detail: Localized<CatalogDetail>;
   hasLanguage: string[];

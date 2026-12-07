@@ -47,14 +47,14 @@ describe('attribute parsing', () => {
 
   it('splits a record at the first slash', () => {
     expect(parseRecord('parking-stations.inventory/me:parkhuber')).toEqual({
-      distributionId: 'parking-stations.inventory',
+      datasetId: 'parking-stations.inventory',
       recordId: 'me:parkhuber',
     });
     expect(parseRecord('a.b/x/y')).toEqual({
-      distributionId: 'a.b',
+      datasetId: 'a.b',
       recordId: 'x/y',
     });
-    expect(parseRecord('nodistribution')).toBeUndefined();
+    expect(parseRecord('nodataset')).toBeUndefined();
     expect(parseRecord('a.b/')).toBeUndefined();
     expect(parseRecord('/x')).toBeUndefined();
     expect(formatRecord(parseRecord('a.b/x/y'))).toBe('a.b/x/y');

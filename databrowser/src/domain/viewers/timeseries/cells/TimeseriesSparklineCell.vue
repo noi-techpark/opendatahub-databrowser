@@ -65,7 +65,7 @@ const { stop } = useIntersectionObserver(cell, ([entry]) => {
   }
 });
 
-// Read within the scope of the distribution on the page
+// Read within the scope of the dataset on the page
 const { scope } = useSeriesSource();
 
 const query = computed(() =>

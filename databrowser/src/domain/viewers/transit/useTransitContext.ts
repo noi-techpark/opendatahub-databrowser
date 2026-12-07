@@ -21,16 +21,16 @@ import {
   type TransitListState,
 } from './urlState';
 
-export const useDistributionId = () => {
-  const { distributionId } = storeToRefs(useCatalogContextStore());
-  return computed(() => distributionId.value ?? '');
+export const useCatalogDatasetId = () => {
+  const { catalogDatasetId } = storeToRefs(useCatalogContextStore());
+  return computed(() => catalogDatasetId.value ?? '');
 };
 
-export const useGraphVersion = (distribution: Ref<string>) => {
+export const useGraphVersion = (catalogDataset: Ref<string>) => {
   const graph = useQuery({
-    queryKey: computed(() => ['querify', distribution.value, 'graph']),
-    queryFn: () => querifyApi.graph(distribution.value),
-    enabled: computed(() => distribution.value !== ''),
+    queryKey: computed(() => ['querify', catalogDataset.value, 'graph']),
+    queryFn: () => querifyApi.graph(catalogDataset.value),
+    enabled: computed(() => catalogDataset.value !== ''),
     retry: false,
     staleTime: 5 * 60_000,
   });
@@ -63,15 +63,15 @@ export const isNodeType = (type: TypeDescriptor) =>
 const nodeId = (value: string) =>
   value.replaceAll('%', '%25').replaceAll('@', '%40');
 
-export const useTransitLocations = (distribution: Ref<string>) => {
+export const useTransitLocations = (catalogDataset: Ref<string>) => {
   const listLocation = (state: Partial<TransitListState>) =>
     computeCatalogTableLocation(
-      distribution.value,
+      catalogDataset.value,
       toQueryRecord(transitListSchema.write(state))
     );
 
   const recordLocation = (type: string, id: string) =>
-    computeCatalogRecordLocation(distribution.value, recordIdOf(type, id));
+    computeCatalogRecordLocation(catalogDataset.value, recordIdOf(type, id));
 
   // The service names the condition that lists a referrer's entities
   const referrerLocation = (referrer: Referrer) => {

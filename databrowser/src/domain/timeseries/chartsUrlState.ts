@@ -16,7 +16,7 @@ import { baseRef, parseSeriesKey, sameSeries, seriesKey } from './seriesKey';
 //    the series hidden in its legend when some are (`a:<run>;0.4`) and `g`
 //    when the chart shows the gaps in its data (`a:<run>;0.4;g`); t: range token; x: cursor
 //    in ms. Version 1, which listed every chart key
-//    `<distribution>@<series key>` or, in older links, the series key alone,
+//    `<dataset>@<series key>` or, in older links, the series key alone,
 //    still opens. Runs and keys never contain ',', ':' or ';' because every
 //    name inside them is percent-encoded
 const CHARTS_STATE_VERSION = 2;

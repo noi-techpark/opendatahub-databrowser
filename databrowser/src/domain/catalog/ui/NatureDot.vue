@@ -4,7 +4,7 @@ SPDX-FileCopyrightText: NOI Techpark <digital@noi.bz.it>
 SPDX-License-Identifier: AGPL-3.0-or-later
 -->
 
-<!-- The mark of a distribution's nature beside its name: a round accent dot
+<!-- The mark of a dataset's nature beside its name: a round accent dot
 for realtime data, a muted square for the rest -->
 <template>
   <span

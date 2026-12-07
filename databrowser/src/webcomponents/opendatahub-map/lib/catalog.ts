@@ -3,9 +3,9 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
 import type {
+  CollectionDetail,
+  CollectionSummary,
   DatasetDetail,
-  DatasetSummary,
-  DistributionDetail,
   Tool,
 } from './types';
 
@@ -59,8 +59,8 @@ export class CatalogClient {
     return (await response.json()) as T;
   }
 
-  async datasets(): Promise<DatasetSummary[]> {
-    const items: DatasetSummary[] = [];
+  async collections(): Promise<CollectionSummary[]> {
+    const items: CollectionSummary[] = [];
     let pagenumber = 1;
     let totalPages = 1;
     do {
@@ -69,9 +69,9 @@ export class CatalogClient {
         pagesize: '200',
       });
       const page = await this.get<{
-        items: DatasetSummary[];
+        items: CollectionSummary[];
         totalPages: number;
-      }>(`/datasets?${query.toString()}`);
+      }>(`/collections?${query.toString()}`);
       items.push(...page.items);
       totalPages = page.totalPages;
       pagenumber += 1;
@@ -79,14 +79,12 @@ export class CatalogClient {
     return items;
   }
 
-  dataset(id: string) {
-    return this.get<DatasetDetail>(`/datasets/${encodeURIComponent(id)}`);
+  collection(id: string) {
+    return this.get<CollectionDetail>(`/collections/${encodeURIComponent(id)}`);
   }
 
-  distribution(id: string) {
-    return this.get<DistributionDetail>(
-      `/distributions/${encodeURIComponent(id)}`
-    );
+  dataset(id: string) {
+    return this.get<DatasetDetail>(`/datasets/${encodeURIComponent(id)}`);
   }
 
   async tools(): Promise<Tool[]> {
@@ -97,7 +95,7 @@ export class CatalogClient {
 
 const shared = new Map<string, CatalogClient>();
 
-// One client per catalog, so that the map and the dataset list of a composite share the cache.
+// One client per catalog, so that the map and the collection list of a composite share the cache.
 export function sharedClient(baseUrl: string): CatalogClient {
   const key = baseUrl.replace(/\/+$/, '');
   let client = shared.get(key);

@@ -9,19 +9,19 @@ import { viewRegistry } from '../datasets/config/registry/viewRegistry';
 import { resolveView } from '../datasets/config/registry/resolveView';
 import { adapterForDomain, parseBbox } from './adapters';
 import {
-  DistributionTarget,
-  computeDistributionTarget,
-} from './distributionRoute';
+  CatalogDatasetTarget,
+  computeCatalogDatasetTarget,
+} from './catalogDatasetRoute';
 import { bboxQueryKey } from './routeKeys';
-import { computeRouteDistributionId } from './routeDistribution';
+import { computeRouteCatalogDatasetId } from './routeCatalogDataset';
 import { CatalogPage, isCatalogRouteName } from './routeNames';
 import { familyCapabilities, resolveViewer } from './viewerLookup';
-import { useDataService, useDataset, useDistribution } from './useCatalog';
+import { useDataService, useCollection, useCatalogDataset } from './useCatalog';
 
 /**
- * What the catalog says about the distribution the current dataset route
- * shows. A path route without `distributionId` is a legacy route that no
- * distribution matched, it has no catalog context.
+ * What the catalog says about the dataset the current dataset route
+ * shows. A path route without `catalogDatasetId` is a legacy route that no
+ * dataset matched, it has no catalog context.
  */
 export const useCatalogContextStore = defineStore('catalogContext', () => {
   const { currentRoute } = useRouter();
@@ -35,8 +35,8 @@ export const useCatalogContextStore = defineStore('catalogContext', () => {
     return name === CatalogPage.RECORD ? String(params.recordId) : undefined;
   });
 
-  const distributionId = computed(() =>
-    computeRouteDistributionId(currentRoute.value)
+  const catalogDatasetId = computed(() =>
+    computeRouteCatalogDatasetId(currentRoute.value)
   );
 
   const bbox = computed(() =>
@@ -44,21 +44,23 @@ export const useCatalogContextStore = defineStore('catalogContext', () => {
   );
 
   const {
-    data: distribution,
-    isLoading: isDistributionLoading,
-    error: distributionError,
-  } = useDistribution(distributionId);
+    data: catalogDataset,
+    isLoading: isCatalogDatasetLoading,
+    error: catalogDatasetError,
+  } = useCatalogDataset(catalogDatasetId);
 
   const { data: dataService, error: dataServiceError } = useDataService(
-    computed(() => distribution.value?.accessService)
+    computed(() => catalogDataset.value?.accessService)
   );
 
-  const { data: dataset } = useDataset(
-    computed(() => distribution.value?.datasetId)
+  const { data: collection } = useCollection(
+    computed(() => catalogDataset.value?.collectionId)
   );
 
   const viewerResolution = computed(() =>
-    distribution.value == null ? undefined : resolveViewer(distribution.value)
+    catalogDataset.value == null
+      ? undefined
+      : resolveViewer(catalogDataset.value)
   );
 
   const viewer = computed(() =>
@@ -67,7 +69,7 @@ export const useCatalogContextStore = defineStore('catalogContext', () => {
       : undefined
   );
 
-  // A path route that no distribution matched renders the configured body of
+  // A path route that no dataset matched renders the configured body of
   // its domain's API family, so it offers that family's capabilities
   const capabilities = computed(() => {
     if (viewer.value != null) {
@@ -83,21 +85,21 @@ export const useCatalogContextStore = defineStore('catalogContext', () => {
 
   // The authored view of a configured body
   const resolution = computed(() =>
-    distribution.value == null || viewer.value?.family == null
+    catalogDataset.value == null || viewer.value?.family == null
       ? undefined
-      : resolveView(viewRegistry, distribution.value)
+      : resolveView(viewRegistry, catalogDataset.value)
   );
 
   // Where the records are read from. The data service gives the endpoint that
   // is taken off the access URL, so it is awaited unless it is unavailable
   const targetOrError = computed<
-    { target?: DistributionTarget } | { error: Error } | undefined
+    { target?: CatalogDatasetTarget } | { error: Error } | undefined
   >(() => {
-    if (distribution.value == null) {
+    if (catalogDataset.value == null) {
       return undefined;
     }
     if (
-      distribution.value.accessService != null &&
+      catalogDataset.value.accessService != null &&
       dataService.value == null &&
       dataServiceError.value == null
     ) {
@@ -105,8 +107,8 @@ export const useCatalogContextStore = defineStore('catalogContext', () => {
     }
     try {
       return {
-        target: computeDistributionTarget(
-          distribution.value,
+        target: computeCatalogDatasetTarget(
+          catalogDataset.value,
           dataService.value?.endpointURL
         ),
       };
@@ -127,33 +129,33 @@ export const useCatalogContextStore = defineStore('catalogContext', () => {
       : undefined
   );
 
-  // The distribution of the route is known, or known to be unavailable. A
+  // The dataset of the route is known, or known to be unavailable. A
   // catalog route also needs its target, because the route itself holds
   // neither path nor query of the API
   const isSettled = computed(() => {
-    if (distributionId.value == null || distributionError.value != null) {
+    if (catalogDatasetId.value == null || catalogDatasetError.value != null) {
       return true;
     }
     return isCatalogRoute.value
       ? targetOrError.value != null
-      : distribution.value != null;
+      : catalogDataset.value != null;
   });
 
-  // A path route that no catalog distribution matched
-  const isLegacyRoute = computed(() => distributionId.value == null);
+  // A path route that no catalog dataset matched
+  const isLegacyRoute = computed(() => catalogDatasetId.value == null);
 
   return {
     isCatalogRoute,
     isLegacyRoute,
     recordId,
-    distributionId,
-    distribution,
+    catalogDatasetId,
+    catalogDataset,
     target,
     targetError,
-    distributionError,
-    isDistributionLoading,
+    catalogDatasetError,
+    isCatalogDatasetLoading,
     dataService,
-    dataset,
+    collection,
     viewerResolution,
     viewer,
     capabilities,

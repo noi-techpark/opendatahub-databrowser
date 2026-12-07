@@ -11,22 +11,22 @@ import { computeRouteDomain } from '../datasets/location/routeDomain';
 import { computeRoutePath } from '../datasets/location/routePath';
 import { computeAccessLocation } from './accessLocation';
 import { adapterForDomain } from './adapters';
-import { loadDistributionSummaries } from './catalogApi';
-import { sameQueryValue } from './distributionLookup';
-import { distributionIdQueryKey } from './routeKeys';
+import { loadCatalogDatasetSummaries } from './catalogApi';
+import { sameQueryValue } from './catalogDatasetLookup';
+import { catalogDatasetIdQueryKey } from './routeKeys';
 import { CatalogPage } from './routeNames';
-import { DistributionSummary } from './types';
+import { CatalogDatasetSummary } from './types';
 
 // Bookmarks made before the catalog integration must keep opening the same
 // view. The corpus holds one real old URL per line with the outcome its
-// meaning demands: a redirect to the catalog distribution (table, detail),
-// the same route with the distribution in its query (edit, raw, new), or the
+// meaning demands: a redirect to the catalog dataset (table, detail),
+// the same route with the dataset in its query (edit, raw, new), or the
 // legacy route untouched. To add a URL, append it to
 // __fixtures__/legacyUrls.json with its source and its expected outcome.
 
 vi.mock('./catalogApi', async (importOriginal) => ({
   ...(await importOriginal<typeof import('./catalogApi')>()),
-  loadDistributionSummaries: vi.fn(),
+  loadCatalogDatasetSummaries: vi.fn(),
 }));
 
 type Kind = 'table' | 'detail' | 'edit' | 'raw' | 'new';
@@ -36,12 +36,12 @@ type Expectation =
   | { to: 'legacy' }
   | {
       to: 'catalog';
-      distributionId: string;
+      catalogDatasetId: string;
       recordId?: string;
       query: Query;
       hash: string;
     }
-  | { to: 'edit'; distributionId: string; query: Query; hash: string };
+  | { to: 'edit'; catalogDatasetId: string; query: Query; hash: string };
 
 interface LegacyUrl {
   kind: Kind;
@@ -54,7 +54,7 @@ const readJson = <T>(...segments: string[]): T =>
   JSON.parse(readFileSync(resolve(__dirname, ...segments), 'utf8')) as T;
 
 const corpus = readJson<LegacyUrl[]>('__fixtures__/legacyUrls.json');
-const distributions = readJson<{ items: DistributionSummary[] }>(
+const catalogDatasets = readJson<{ items: CatalogDatasetSummary[] }>(
   './__fixtures__/legacyUrls.catalog.json'
 ).items;
 
@@ -71,7 +71,7 @@ const catalogRouteName: Partial<Record<Kind, string>> = {
   detail: CatalogPage.RECORD,
 };
 
-const lookup = vi.mocked(loadDistributionSummaries);
+const lookup = vi.mocked(loadCatalogDatasetSummaries);
 
 const open = async (url: string) => {
   await router.push('/about');
@@ -104,8 +104,8 @@ const expectOutcome = async ({ kind, url, expect: want }: LegacyUrl) => {
   }
   const params =
     want.recordId == null
-      ? { distributionId: want.distributionId }
-      : { distributionId: want.distributionId, recordId: want.recordId };
+      ? { catalogDatasetId: want.catalogDatasetId }
+      : { catalogDatasetId: want.catalogDatasetId, recordId: want.recordId };
   expect(got).toEqual({
     name: catalogRouteName[kind],
     params,
@@ -152,11 +152,11 @@ describe('the corpus of legacy URLs', () => {
     expect(urls.filter((url, i) => urls.indexOf(url) !== i)).toEqual([]);
   });
 
-  it('only expects distributions the catalog snapshot has', () => {
-    const known = new Set(distributions.map(({ id }) => id));
+  it('only expects datasets the catalog snapshot has', () => {
+    const known = new Set(catalogDatasets.map(({ id }) => id));
     const unknown = corpus.flatMap(({ expect: want }) =>
-      want.to !== 'legacy' && !known.has(want.distributionId)
-        ? [want.distributionId]
+      want.to !== 'legacy' && !known.has(want.catalogDatasetId)
+        ? [want.catalogDatasetId]
         : []
     );
     expect(unknown).toEqual([]);
@@ -171,31 +171,31 @@ describe('the corpus of legacy URLs', () => {
 describe('the expectations of the corpus, derived from the old URL', () => {
   const withoutId = <T extends object>(query: T) =>
     Object.fromEntries(
-      Object.entries(query).filter(([key]) => key !== distributionIdQueryKey)
+      Object.entries(query).filter(([key]) => key !== catalogDatasetIdQueryKey)
     ) as Partial<T>;
-  const byId = new Map(distributions.map((d) => [d.id, d]));
+  const byId = new Map(catalogDatasets.map((d) => [d.id, d]));
 
   it.each(corpus.filter(({ expect: want }) => want.to !== 'legacy'))(
     '$kind $url',
     ({ url, expect: want }) => {
       if (want.to === 'legacy') return;
       const old = router.resolve(url);
-      const distribution = byId.get(want.distributionId);
-      expect(distribution).toBeDefined();
-      const preset = old.query[distributionIdQueryKey];
+      const catalogDataset = byId.get(want.catalogDatasetId);
+      expect(catalogDataset).toBeDefined();
+      const preset = old.query[catalogDatasetIdQueryKey];
 
-      // A distribution named in the query is taken as it is: no lookup, so
+      // A dataset named in the query is taken as it is: no lookup, so
       // no path or fixed query to derive. A redirect drops the key from the
       // query, an edit route stays as it is
       if (preset != null && preset !== '') {
-        expect(preset).toBe(want.distributionId);
+        expect(preset).toBe(want.catalogDatasetId);
         const rest = withoutId(old.query);
         expect(want.query).toEqual(want.to === 'edit' ? old.query : rest);
         return;
       }
 
       const expected = withoutId(want.query);
-      const access = computeAccessLocation(distribution!.accessURL);
+      const access = computeAccessLocation(catalogDataset!.accessURL);
       expect(access.pathSegments.join('/')).toBe(
         computeRoutePath(old as RouteLocationNormalizedLoaded).join('/')
       );
@@ -221,7 +221,7 @@ describe('the expectations of the corpus, derived from the old URL', () => {
 
 describe('a legacy URL with the catalog answering', () => {
   beforeEach(() => {
-    lookup.mockResolvedValue(distributions);
+    lookup.mockResolvedValue(catalogDatasets);
   });
 
   it.each(corpus)('$kind $url', expectOutcome);
@@ -229,7 +229,7 @@ describe('a legacy URL with the catalog answering', () => {
 
 describe.each([
   ['unreachable', () => lookup.mockRejectedValue(new Error('network down'))],
-  ['answering no distribution', () => lookup.mockResolvedValue([])],
+  ['answering no dataset', () => lookup.mockResolvedValue([])],
 ])('a legacy URL with the catalog %s', (_, arrange) => {
   beforeEach(() => {
     arrange();
@@ -238,27 +238,27 @@ describe.each([
   it.each(corpus.map(staysLegacy))('$kind $url', expectOutcome);
 });
 
-describe('a legacy URL that two distributions fit equally', () => {
+describe('a legacy URL that two datasets fit equally', () => {
   const twinned = ['municipalities.idm', 'wine-awards.suedtirolwein'];
-  const twins = distributions
+  const twins = catalogDatasets
     .filter(({ id }) => twinned.includes(id))
-    .map((distribution) => ({
-      ...distribution,
-      id: `${distribution.id}-twin`,
+    .map((catalogDataset) => ({
+      ...catalogDataset,
+      id: `${catalogDataset.id}-twin`,
     }));
 
   beforeEach(() => {
-    lookup.mockResolvedValue([...distributions, ...twins]);
+    lookup.mockResolvedValue([...catalogDatasets, ...twins]);
   });
 
-  it('twins every distribution it names', () => {
+  it('twins every dataset it names', () => {
     expect(twins).toHaveLength(twinned.length);
   });
 
   it.each(
     corpus.map((entry) =>
       entry.expect.to !== 'legacy' &&
-      twinned.includes(entry.expect.distributionId)
+      twinned.includes(entry.expect.catalogDatasetId)
         ? staysLegacy(entry)
         : entry
     )
@@ -267,7 +267,7 @@ describe('a legacy URL that two distributions fit equally', () => {
 
 describe('a legacy URL of a domain the catalog has no adapter for', () => {
   beforeEach(() => {
-    lookup.mockResolvedValue(distributions);
+    lookup.mockResolvedValue(catalogDatasets);
   });
 
   const unknownDomain: LegacyUrl[] = [

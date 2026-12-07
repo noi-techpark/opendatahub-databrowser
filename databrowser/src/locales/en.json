@@ -27,7 +27,7 @@
     "sendRequest": "Send a request",
     "requestSubject": "Open Data Hub request",
     "nav": {
-      "datasets": "Datasets",
+      "collections": "Collections",
       "about": "About",
       "howTo": "How To",
       "contact": "Contact"
@@ -702,25 +702,25 @@
   },
   "catalog": {
     "picker": {
-      "title": "Choose a dataset",
-      "button": "Datasets",
-      "search": "Search datasets",
-      "datasets": "Datasets",
-      "noResults": "No dataset matches the search",
-      "loading": "Loading datasets",
-      "error": "The dataset list could not be loaded from the catalog",
+      "title": "Choose a collection",
+      "button": "Collections",
+      "search": "Search collections",
+      "collections": "Collections",
+      "noResults": "No collection matches the search",
+      "loading": "Loading collections",
+      "error": "The collection list could not be loaded from the catalog",
       "deprecated": "deprecated",
       "noView": "No databrowser view",
       "notSupportedYet": "Not supported yet",
       "openIn": "Open in {tool}",
       "openInCatalog": "Open in the catalog",
-      "placeholder": "Search datasets or providers",
+      "placeholder": "Search collections or providers",
       "nowShowing": "Now showing",
       "recent": "Recent",
       "expandAll": "Expand all",
       "collapseAll": "Collapse all",
       "countOf": "{count} of {total}",
-      "datasetCount": "no dataset | 1 dataset | {count} datasets",
+      "collectionCount": "no collection | 1 collection | {count} collections",
       "nature": {
         "realtime": "Realtime",
         "static": "Static",
@@ -732,7 +732,7 @@
       "authored": "Authored",
       "custom": "Custom: {name}",
       "generated": "Generated from the API schema",
-      "legacy": "Legacy path route, no catalog distribution",
+      "legacy": "Legacy path route, no catalog dataset",
       "legacyTag": "Legacy route",
       "customBase": "based on {base}",
       "baseChanged": "The authored view changed since you saved this custom view.",
@@ -741,32 +741,32 @@
     },
     "noView": {
       "title": "No view configured for {key}",
-      "description": "The databrowser has no authored view for this kind of distribution yet. The catalog describes it, but the databrowser does not guess a view.",
+      "description": "The databrowser has no authored view for this kind of dataset yet. The catalog describes it, but the databrowser does not guess a view.",
       "generate": "Show the view generated from the API schema",
       "openApi": "Open the API response",
       "openInCatalog": "Open in the catalog",
       "reason": "Known gap: {reason}"
     },
     "page": {
-      "loading": "Loading distribution",
-      "notFound": "The catalog has no distribution {id}",
+      "loading": "Loading dataset",
+      "notFound": "The catalog has no dataset {id}",
       "error": "The catalog could not be reached",
-      "unsupported": "The databrowser does not show {standard} distributions",
-      "unsupportedNature": "The databrowser does not show {nature} {standard} distributions yet",
+      "unsupported": "The databrowser does not show {standard} datasets",
+      "unsupportedNature": "The databrowser does not show {nature} {standard} datasets yet",
       "unsupportedFormat": "This kind of {standard} feed has no view in the databrowser yet",
-      "unsupportedHint": "The catalog describes this distribution, and may list other tools that open it.",
-      "backToDatasets": "Choose another dataset"
+      "unsupportedHint": "The catalog describes this dataset, and may list other tools that open it.",
+      "backToCollections": "Choose another collection"
     },
     "header": {
+      "collection": "Collection",
       "dataset": "Dataset",
-      "distribution": "Distribution",
       "details": "Catalog details",
       "records": "Records",
       "providers": "Providers",
       "closed": "closed",
       "requestAccess": "Request access",
-      "deprecated": "This distribution is deprecated.",
-      "otherDistributions": "Other distributions of this dataset"
+      "deprecated": "This dataset is deprecated.",
+      "otherDatasets": "Other datasets of this collection"
     },
     "area": {
       "label": "Area",
@@ -775,7 +775,7 @@
     },
     "choose": {
       "title": "Choose data",
-      "hint": "No data chosen yet. Pick a distribution of a dataset to show it as a table.",
+      "hint": "No data chosen yet. Pick a dataset of a collection to show it as a table.",
       "activeFilters": "Active filters",
       "clearAll": "Clear all",
       "removeFilter": "Remove filter",
@@ -827,7 +827,7 @@
       "quota-exceeded": "The API refused the request: the quota of requests is used up. Try again later.",
       "invalid-range": "The range must end after it starts.",
       "request-failed": "The values could not be loaded.",
-      "no-distribution": "No distribution of the catalog holds this series.",
+      "no-dataset": "No dataset of the catalog holds this series.",
       "unknown": "The values could not be loaded."
     },
     "charts": {
@@ -855,7 +855,7 @@
       "csvName": "chart-{n}.csv",
       "empty": {
         "title": "No series yet",
-        "hint": "Add a time series from the list, or pick series in a timeseries distribution and send them here."
+        "hint": "Add a time series from the list, or pick series in a timeseries dataset and send them here."
       },
       "add": {
         "title": "Add series",
@@ -910,20 +910,20 @@
           "active": "{count} active",
           "stationType": "Station type",
           "anyStationType": "Any station type",
-          "distribution": "Distribution",
+          "dataset": "Dataset",
           "optional": "(optional)",
-          "anyDistribution": "Any distribution",
-          "someDistributions": "{count} distributions",
-          "distributionSearch": "Search distributions",
-          "noDistribution": "No distribution matches.",
-          "clearDistributions": "Clear distributions",
+          "anyDataset": "Any dataset",
+          "someDatasets": "{count} datasets",
+          "datasetSearch": "Search datasets",
+          "noDataset": "No dataset matches.",
+          "clearDatasets": "Clear datasets",
           "done": "Done",
           "freshOnly": "Fresh only (last value within 24 h)",
           "freshOnlyInside": "Fresh only (last value within 24 h; applies inside a station or timeseries)",
           "showInactive": "Show not active stations",
           "chip": {
             "stationType": "Station type: {value}",
-            "distribution": "Distribution: {value}",
+            "dataset": "Dataset: {value}",
             "showInactive": "Including not active stations"
           },
           "removeChip": "Remove filter {filter}"
@@ -934,7 +934,7 @@
         },
         "station": {
           "series": "no series | 1 series | {count} series",
-          "distribution": "Distribution: {title}",
+          "dataset": "Dataset: {title}",
           "selectFresh": "Select all fresh ({count})",
           "selectAll": "Select all ({count})",
           "legend": "Series of {station}",
@@ -1024,15 +1024,15 @@
   "home": {
     "title": "Open Data Hub map",
     "rail": {
-      "title": "Datasets",
+      "title": "Collections",
       "category": "Category",
       "allCategories": "All categories",
-      "noDataset": "No dataset of this category has a map.",
-      "loading": "Loading datasets",
-      "error": "The datasets could not be loaded from the catalog.",
-      "distributions": "{count} distribution · {shown} on the map | {count} distributions · {shown} on the map",
+      "noCollection": "No collection of this category has a map.",
+      "loading": "Loading collections",
+      "error": "The collections could not be loaded from the catalog.",
+      "datasets": "{count} dataset · {shown} on the map | {count} datasets · {shown} on the map",
       "notOnMap": "Not on the map",
-      "showDataset": "Show all of {title} on the map",
+      "showCollection": "Show all of {title} on the map",
       "live": "Live",
       "openPage": "Open page",
       "openPageOf": "Open the page of {title}",
@@ -1074,7 +1074,7 @@
       }
     },
     "map": {
-      "empty": "Switch on a dataset to see it here."
+      "empty": "Switch on a collection to see it here."
     },
     "live": {
       "pause": "Pause",
@@ -1092,7 +1092,7 @@
       "pausedOf": "{title} is paused."
     },
     "search": {
-      "label": "Search entries and datasets, or paste an API URL",
+      "label": "Search entries and collections, or paste an API URL",
       "placeholder": "Search or paste a URL",
       "clear": "Clear the search",
       "results": "Search results",
@@ -1100,34 +1100,34 @@
       "groups": {
         "url": "Pasted URL",
         "entries": "Entries",
-        "datasets": "Datasets",
-        "distributions": "Distributions"
+        "collections": "Collections",
+        "datasets": "Datasets"
       },
       "url": {
         "loading": "Looking up the URL in the catalog…",
-        "unknown": "No distribution of the catalog serves this URL.",
+        "unknown": "No dataset of the catalog serves this URL.",
         "failed": "The catalog could not be read, so the URL cannot be looked up.",
-        "table": "Opens the table of its distribution.",
-        "record": "Opens the record in its distribution.",
+        "table": "Opens the table of its dataset.",
+        "record": "Opens the record in its dataset.",
         "live": "Shows its vehicles live on the map.",
-        "chooser": "More than one distribution serves this URL: choose one."
+        "chooser": "More than one dataset serves this URL: choose one."
       },
       "entriesBusy": "The entry search is busy.",
       "retry": "Try again",
       "entriesFailed": "Entries could not be searched.",
-      "datasetsFailed": "Datasets could not be searched.",
+      "collectionsFailed": "Collections could not be searched.",
       "loading": "Searching…",
-      "empty": "No entries or datasets match “{query}”.",
+      "empty": "No entries or collections match “{query}”.",
       "tooLong": "The text is too long to search: at most {max} characters."
     },
     "selection": {
-      "distribution": "Distribution",
       "dataset": "Dataset",
+      "collection": "Collection",
       "destination": "Destination",
-      "loading": "Loading the distribution…",
-      "failed": "The catalog could not be read, so only the distribution page can be opened.",
+      "loading": "Loading the dataset…",
+      "failed": "The catalog could not be read, so only the dataset page can be opened.",
       "openEntry": "Open entry",
-      "openDistribution": "Open distribution",
+      "openDataset": "Open dataset",
       "showInCharts": "Show in charts",
       "chartsFailed": "The series of this station could not be read.",
       "chartsEmpty": "This station has no number or text series to chart.",

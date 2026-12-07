@@ -28,7 +28,7 @@ export const useRealtimeRecordPage = (
   const state = computed(() => url.state.value);
   const locationOf = useStateLocation(url.schema);
   const feed = useRealtimeFeed(entity, formatId, url);
-  const { recordId, distributionId } = storeToRefs(useCatalogContextStore());
+  const { recordId, catalogDatasetId } = storeToRefs(useCatalogContextStore());
 
   const tabs = computed(() => {
     return [
@@ -63,9 +63,9 @@ export const useRealtimeRecordPage = (
       () => feed.feed.value?.timestamp ?? feed.live.updatedAt.value ?? 0
     ),
     listLocation: computed(() =>
-      distributionId.value == null
+      catalogDatasetId.value == null
         ? undefined
-        : computeCatalogTableLocation(distributionId.value, routeQuery.value)
+        : computeCatalogTableLocation(catalogDatasetId.value, routeQuery.value)
     ),
   };
 };

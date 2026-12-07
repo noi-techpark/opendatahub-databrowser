@@ -45,7 +45,7 @@ afterEach(() => closePage());
 it('opens the reference dialog on a content record', async () => {
   http.reset();
   const wrapper = await openPage(
-    '/catalog/distributions/accommodation.accommodations/records/0D502BB9-5856-4D77-8C13-D2533602B2E7'
+    '/catalog/datasets/accommodation.accommodations/records/0D502BB9-5856-4D77-8C13-D2533602B2E7'
   );
   await settle((w) => w.find('span.cursor-pointer').exists());
   await wrapper.get('span.cursor-pointer').trigger('click');

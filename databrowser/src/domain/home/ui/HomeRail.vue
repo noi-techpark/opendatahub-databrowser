@@ -21,28 +21,28 @@ SPDX-License-Identifier: AGPL-3.0-or-later
       />
     </div>
     <ul ref="list" class="scroll-panel min-h-0 flex-1">
-      <HomeRailDataset
-        v-for="dataset in shown"
-        :key="dataset.id"
-        :dataset="dataset"
-        :distributions="members.get(dataset.id)!.distributions"
-        :mappable="members.get(dataset.id)!.mappable"
+      <HomeRailCollection
+        v-for="collection in shown"
+        :key="collection.id"
+        :collection="collection"
+        :catalog-datasets="members.get(collection.id)!.catalogDatasets"
+        :mappable="members.get(collection.id)!.mappable"
         :revealed="
-          reveal?.datasetId === dataset.id
-            ? (reveal.distributionId ?? '')
+          reveal?.collectionId === collection.id
+            ? (reveal.catalogDatasetId ?? '')
             : null
         "
         :enabled="enabled"
         :live-ids="liveIds"
         :colors="colors"
         :language="language"
-        :open="open.includes(dataset.id)"
-        @update:open="setOpen(dataset.id, $event)"
+        :open="open.includes(collection.id)"
+        @update:open="setOpen(collection.id, $event)"
         @update:enabled="emit('update:enabled', $event)"
       />
     </ul>
     <p v-if="!shown.length" class="px-4 py-3 text-sm text-gray-700">
-      {{ t('home.rail.noDataset') }}
+      {{ t('home.rail.noCollection') }}
     </p>
   </section>
 </template>
@@ -51,20 +51,23 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 import { computed, nextTick, useId, useTemplateRef, watch } from 'vue';
 import { useI18n } from 'vue-i18n';
 import SelectCustom from '@/components/select/SelectCustom.vue';
-import type { DatasetSummary, DistributionSummary } from '../../catalog/types';
+import type {
+  CollectionSummary,
+  CatalogDatasetSummary,
+} from '../../catalog/types';
 import { revealInList } from '../../catalog/ui/revealInList';
 import {
   categories,
   categoryLabelKey,
-  datasetsInCategory,
+  collectionsInCategory,
   railMembers,
   type RailReveal,
 } from '../rail';
-import HomeRailDataset from './HomeRailDataset.vue';
+import HomeRailCollection from './HomeRailCollection.vue';
 
 const props = defineProps<{
-  datasets: DatasetSummary[];
-  distributions: DistributionSummary[];
+  collections: CollectionSummary[];
+  catalogDatasets: CatalogDatasetSummary[];
   enabled: ReadonlySet<string>;
   liveIds: ReadonlySet<string>;
   colors: Record<string, string>;
@@ -78,7 +81,7 @@ const emit = defineEmits<{ 'update:enabled': [enabled: Set<string>] }>();
 /** The category shown; empty for every category. */
 const category = defineModel<string>('category', { required: true });
 
-/** Ids of the datasets whose distributions are listed. */
+/** Ids of the collections whose datasets are listed. */
 const open = defineModel<string[]>('open', { required: true });
 
 const { t } = useI18n();
@@ -90,19 +93,24 @@ const list = useTemplateRef<HTMLElement>('list');
 const members = computed(
   () =>
     new Map(
-      props.datasets.map((d) => [
-        d.id,
-        railMembers(d.id, props.distributions, props.datasets, props.language),
+      props.collections.map((c) => [
+        c.id,
+        railMembers(
+          c.id,
+          props.catalogDatasets,
+          props.collections,
+          props.language
+        ),
       ])
     )
 );
 
 const withMap = computed(() =>
-  props.datasets.filter((d) => members.value.get(d.id)!.mappable.size)
+  props.collections.filter((c) => members.value.get(c.id)!.mappable.size)
 );
 
 const shown = computed(() =>
-  datasetsInCategory(withMap.value, category.value || undefined)
+  collectionsInCategory(withMap.value, category.value || undefined)
 );
 
 const categoryOptions = computed(() => [
@@ -113,22 +121,27 @@ const categoryOptions = computed(() => [
   })),
 ]);
 
-// The dataset opens with the reveal, so the row has its height before it is scrolled to
+// The collection opens with the reveal, so the row has its height before it is scrolled to
 watch(
   () => props.reveal,
   async (reveal) => {
     if (reveal == null) return;
-    if (!open.value.includes(reveal.datasetId)) setOpen(reveal.datasetId, true);
+    if (!open.value.includes(reveal.collectionId))
+      setOpen(reveal.collectionId, true);
     await nextTick();
     const row = list.value?.querySelector<HTMLElement>(
       `[data-test="${
-        reveal.distributionId
-          ? `home-distribution-${reveal.distributionId}`
-          : `home-dataset-${reveal.datasetId}`
+        reveal.catalogDatasetId
+          ? `home-catalog-dataset-${reveal.catalogDatasetId}`
+          : `home-collection-${reveal.collectionId}`
       }"]`
     );
     if (list.value != null && row != null)
-      revealInList(list.value, row, reveal.distributionId ? 'center' : 'start');
+      revealInList(
+        list.value,
+        row,
+        reveal.catalogDatasetId ? 'center' : 'start'
+      );
   },
   { flush: 'post' }
 );

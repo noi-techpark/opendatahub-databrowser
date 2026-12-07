@@ -73,7 +73,7 @@ function pinLayer(
   };
 }
 
-// Paint follows the databrowser: lines in the dataset colour with round caps, growing from zoom
+// Paint follows the databrowser: lines in the collection colour with round caps, growing from zoom
 // 10 to 16; polygons nearly transparent; the selected shape thicker. Points, single or clustered,
 // are pins in symbol layers; a second layer redraws the selected pin on top.
 export function geometryLayers(

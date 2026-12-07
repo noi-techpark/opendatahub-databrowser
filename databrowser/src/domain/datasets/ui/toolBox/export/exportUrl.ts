@@ -12,7 +12,7 @@ const escapeRegExp = (value: string) =>
 
 /**
  * The request an export downloads: the body's API request for every record
- * of the distribution. A record URL loses its id, so a record page exports
+ * of the dataset. A record URL loses its id, so a record page exports
  * its whole table too.
  */
 export const computeExportUrl = (

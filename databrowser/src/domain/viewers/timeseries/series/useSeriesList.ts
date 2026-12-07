@@ -18,7 +18,7 @@ import {
   seriesListKeys,
 } from '../urlState';
 
-// The request of a page of the series list, within the distribution's
+// The request of a page of the series list, within the dataset's
 // scope. The legacy `where` of the address is and-ed with the series filters
 export const seriesListQuery = (
   scope: SeriesScope,

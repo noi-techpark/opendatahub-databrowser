@@ -12,7 +12,10 @@ import {
 import { stringifyRouteQuery } from './stringifyQuery';
 import { adapterForDomain, parseBbox } from '../../catalog/adapters';
 import { mergeFixedQuery } from '../../catalog/fixedQuery';
-import { bboxQueryKey, distributionIdQueryKey } from '../../catalog/routeKeys';
+import {
+  bboxQueryKey,
+  catalogDatasetIdQueryKey,
+} from '../../catalog/routeKeys';
 import {
   domainIsKnownToHaveOpenApiDocument,
   domainWithOpenApiDocument,
@@ -31,7 +34,7 @@ type ApiQuery = DatasetQuery['raw'];
 
 /**
  * The query sent to the API: the route query without the parameters that only
- * belong to the databrowser, plus the fixed query of the distribution. The
+ * belong to the databrowser, plus the fixed query of the dataset. The
  * area of a table request is turned into the area filter of the API family.
  */
 export const computeApiQuery = (
@@ -44,12 +47,12 @@ export const computeApiQuery = (
   const ownQuery = Object.fromEntries(
     Object.entries(raw).filter(
       ([key]) =>
-        key !== distributionIdQueryKey &&
+        key !== catalogDatasetIdQueryKey &&
         key !== bboxQueryKey &&
         !adapter?.pageParameters.includes(key)
     )
   );
-  // A single record is read by id, the filter that selects the distribution's
+  // A single record is read by id, the filter that selects the dataset's
   // records does not apply
   const apiQuery =
     id == null

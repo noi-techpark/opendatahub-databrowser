@@ -8,7 +8,7 @@ import { encodeSegment } from './seriesKey';
 // The chart keys of one chart written compactly, for an address that stays
 // short with hundreds of series: keys next to each other that differ only in
 // their station share one run,
-//   <distribution>@<station type>~<code>!<code>!…~<data type>~<period>[~<leaf>]
+//   <dataset>@<station type>~<code>!<code>!…~<data type>~<period>[~<leaf>]
 // A run of one station is the chart key itself. A code never holds '!', as
 // it is escaped here, and a run never holds ',' or ':'
 const CODES = '!';
@@ -16,16 +16,16 @@ const CODES = '!';
 const encodeCode = (scode: string) => encodeSegment(scode).replace(/!/g, '%21');
 
 // What the keys of one run share
-const runOf = ({ distribution, ref }: ChartEntry) =>
+const runOf = ({ catalogDataset, ref }: ChartEntry) =>
   [
-    distribution == null ? '' : `${encodeURIComponent(distribution)}@`,
+    catalogDataset == null ? '' : `${encodeURIComponent(catalogDataset)}@`,
     encodeSegment(ref.stype),
     encodeSegment(ref.tname),
     ref.mperiod,
     ref.leaf == null ? '' : encodeSegment(ref.leaf),
   ].join('|');
 
-const writeRun = ({ distribution, ref }: ChartEntry, codes: string[]) => {
+const writeRun = ({ catalogDataset, ref }: ChartEntry, codes: string[]) => {
   const parts = [
     encodeSegment(ref.stype),
     codes.join(CODES),
@@ -34,9 +34,9 @@ const writeRun = ({ distribution, ref }: ChartEntry, codes: string[]) => {
   ];
   if (ref.leaf) parts.push(encodeSegment(ref.leaf));
   const series = parts.join('~');
-  return distribution == null
+  return catalogDataset == null
     ? series
-    : `${encodeURIComponent(distribution)}@${series}`;
+    : `${encodeURIComponent(catalogDataset)}@${series}`;
 };
 
 /** The chart keys of one chart as runs, in their order. */

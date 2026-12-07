@@ -16,11 +16,11 @@ SPDX-License-Identifier: AGPL-3.0-or-later
       <div class="flex gap-3">
         <template v-if="view.mode === 'feature'">
           <div
-            v-if="view.dataset"
+            v-if="view.collection"
             class="flex h-8 w-8 shrink-0 items-center justify-center rounded-full font-semibold"
-            :style="{ backgroundColor: view.dataset.color }"
+            :style="{ backgroundColor: view.collection.color }"
           >
-            {{ view.dataset.letter }}
+            {{ view.collection.letter }}
           </div>
           <h3
             :id="headingId"

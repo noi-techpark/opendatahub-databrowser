@@ -12,7 +12,7 @@ import {
 import { apiTime, NOW, pickables, row } from './__fixtures__/series';
 
 describe('pickableSeriesOf', () => {
-  it('names a series by the distribution resolved from its station type and origin', () => {
+  it('names a series by the dataset resolved from its station type and origin', () => {
     const [series] = pickables([row({ stype: 'MeteoStation' })]);
     expect(series.key).toBe(
       'weather.siag.timeseries@MeteoStation~S1~air-temperature~600'
@@ -20,7 +20,7 @@ describe('pickableSeriesOf', () => {
     expect(series.source?.provider).toBe('Province of Bolzano');
     expect(series.placed).toEqual({
       key: series.key,
-      distribution: 'weather.siag.timeseries',
+      catalogDataset: 'weather.siag.timeseries',
       kind: 'number',
       unit: '°C',
     });
@@ -28,7 +28,7 @@ describe('pickableSeriesOf', () => {
     expect(series.active).toBe(true);
   });
 
-  it('cannot place a series no distribution holds, and keys it by its series key', () => {
+  it('cannot place a series no dataset holds, and keys it by its series key', () => {
     const [series] = pickables([
       row({ stype: 'MeteoStation', sorigin: 'EURAC' }),
     ]);
@@ -66,7 +66,7 @@ describe('pickableSeriesOf', () => {
     ]);
   });
 
-  it('knows a series on the charts with or without its distribution in the key', () => {
+  it('knows a series on the charts with or without its dataset in the key', () => {
     const [series] = pickables([row({ stype: 'MeteoStation' })]);
     expect(isShown(series, new Set([seriesKey(series.info.ref)]))).toBe(true);
     expect(isShown(series, new Set())).toBe(false);

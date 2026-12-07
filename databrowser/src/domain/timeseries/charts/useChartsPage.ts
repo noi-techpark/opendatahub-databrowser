@@ -42,7 +42,7 @@ export const useChartsPage = () => {
     infos: series.infos.value,
     homeless: series.homeless.value,
     historyOf: series.historyOf.value,
-    distributionOf: series.distributionOf,
+    catalogDatasetOf: series.catalogDatasetOf,
     errorText: (err) => t(`timeseries.errors.${errorReason(err)}`),
   }));
 

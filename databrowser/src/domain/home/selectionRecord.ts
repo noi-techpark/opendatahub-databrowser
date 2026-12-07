@@ -42,7 +42,7 @@ export function useSelectionRecord(
         !live.value &&
         link.value!.id.length <= maxEntryQuery
     ),
-    computed(() => ({ pagesize: 20, distributionId: link.value?.layer }))
+    computed(() => ({ pagesize: 20, catalogDatasetId: link.value?.layer }))
   );
   const found = computed(() =>
     lookup.data.value?.items.find((entry) => entry.id === link.value?.id)
@@ -54,10 +54,10 @@ export function useSelectionRecord(
     if (found.value)
       return {
         ...entrySelection(found.value),
-        distributionId: link.value.layer,
+        catalogDatasetId: link.value.layer,
       };
     return {
-      distributionId: link.value.layer,
+      catalogDatasetId: link.value.layer,
       featureId: link.value.id,
       title: link.value.id,
     };

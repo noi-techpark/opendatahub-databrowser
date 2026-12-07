@@ -20,7 +20,7 @@ const render = (url: string, label?: string) => {
     label,
     referenceDetailViewUrls: [
       {
-        url: `${window.location.origin}/catalog/distributions/example/records/123`,
+        url: `${window.location.origin}/catalog/datasets/example/records/123`,
         reference: '123',
       },
     ],
@@ -40,7 +40,7 @@ const render = (url: string, label?: string) => {
 
 describe('reference links', () => {
   it.each([
-    '/catalog/distributions/example/records/123',
+    '/catalog/datasets/example/records/123',
     '/dataset/detail/tourism/accommodation/123',
   ])('uses router links for app route %s', async (url) => {
     const { wrapper, store } = render(url, 'Target label');
@@ -50,7 +50,7 @@ describe('reference links', () => {
     expect(links[0].text()).toBe('Target label');
     expect(links[0].attributes('href')).toBe(url);
     expect(links[1].attributes('href')).toBe(
-      '/catalog/distributions/example/records/123'
+      '/catalog/datasets/example/records/123'
     );
     expect(links[1].text()).toContain('123');
     expect(wrapper.find('span.cursor-pointer').exists()).toBe(false);
@@ -73,7 +73,7 @@ describe('reference links', () => {
   });
 
   it('falls back to the target path when no label is provided', () => {
-    const url = '/catalog/distributions/example/records/123?foo=bar#details';
+    const url = '/catalog/datasets/example/records/123?foo=bar#details';
     const { wrapper } = render(url);
     expect(wrapper.get('a').text()).toBe(url);
     expect(wrapper.text()).not.toContain('source.field');
@@ -93,7 +93,7 @@ describe('reference links', () => {
     await wrapper.get('span.cursor-pointer').trigger('click');
     expect(store.visible).toBe(true);
     expect(store.referenceUrl).toBe(
-      `${window.location.origin}/catalog/distributions/example/records/123`
+      `${window.location.origin}/catalog/datasets/example/records/123`
     );
   });
 });

@@ -13,7 +13,10 @@ vi.mock('axios', () => ({
   AxiosError: class extends Error {},
 }));
 
-import { useAllDatasetSummaries, useAllDistributionSummaries } from './catalog';
+import {
+  useAllCollectionSummaries,
+  useAllCatalogDatasetSummaries,
+} from './catalog';
 
 let unmount: (() => void) | undefined;
 
@@ -60,29 +63,29 @@ afterEach(() => {
   get.mockReset();
 });
 
-it('reads every listed distribution of every standard', async () => {
-  pages('distribution');
-  const query = mount(useAllDistributionSummaries);
+it('reads every listed dataset of every standard', async () => {
+  pages('catalog-dataset');
+  const query = mount(useAllCatalogDatasetSummaries);
   await vi.waitFor(() =>
     expect(query.data.value?.map(({ id }) => id)).toEqual([
-      'distribution-1',
-      'distribution-2',
+      'catalog-dataset-1',
+      'catalog-dataset-2',
     ])
   );
-  expect(sent()[0]).toMatch(/^\/distributions\?/);
+  expect(sent()[0]).toMatch(/^\/datasets\?/);
   expect(sent()[0]).toContain('lifecycle=beta');
   expect(sent().join('&')).not.toContain('standard=');
 });
 
-it('reads every dataset of every standard', async () => {
-  pages('dataset');
-  const query = mount(useAllDatasetSummaries);
+it('reads every collection of every standard', async () => {
+  pages('collection');
+  const query = mount(useAllCollectionSummaries);
   await vi.waitFor(() =>
     expect(query.data.value?.map(({ id }) => id)).toEqual([
-      'dataset-1',
-      'dataset-2',
+      'collection-1',
+      'collection-2',
     ])
   );
-  expect(sent()[0]).toMatch(/^\/datasets\?/);
+  expect(sent()[0]).toMatch(/^\/collections\?/);
   expect(sent().join('&')).not.toContain('standard=');
 });

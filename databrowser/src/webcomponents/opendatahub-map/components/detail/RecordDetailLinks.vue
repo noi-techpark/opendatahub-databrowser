@@ -27,12 +27,12 @@ SPDX-License-Identifier: AGPL-3.0-or-later
       </div>
     </div>
   </template>
-  <div v-if="datasetActions.length > 0">
-    <span class="text-sm font-semibold">{{ t('datasetSpecific') }}</span>
+  <div v-if="collectionActions.length > 0">
+    <span class="text-sm font-semibold">{{ t('collectionSpecific') }}</span>
     <div class="flex items-center gap-3">
       <div class="flex flex-col">
         <a
-          v-for="action in datasetActions"
+          v-for="action in collectionActions"
           :key="action.kind + action.url"
           :href="action.url"
           class="rounded-sm text-green-500 underline"
@@ -55,7 +55,7 @@ import MapIcon from '../MapIcon.vue';
 const props = defineProps<{
   language: Language;
   actions: DetailAction[];
-  datasetActions: DetailAction[];
+  collectionActions: DetailAction[];
 }>();
 
 const emit = defineEmits<{ action: [action: DetailAction] }>();

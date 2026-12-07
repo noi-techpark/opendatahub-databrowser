@@ -95,10 +95,10 @@ defineOptions({ inheritAttrs: false });
 const props = defineProps({
   catalogUrl: { type: null, default: '' },
   catalogSite: { type: null, default: '' },
+  collection: { type: null, default: '' },
+  collections: { type: null, default: '' },
   datasetId: { type: null, default: '' },
   datasets: { type: null, default: '' },
-  distribution: { type: null, default: '' },
-  distributions: { type: null, default: '' },
   selected: { type: null, default: '' },
   tiles: { type: null, default: '' },
   layers: { type: null, default: '' },
@@ -135,11 +135,11 @@ const detailMode = computed(() =>
   String(props.detail ?? '').trim() === 'none' ? 'none' : 'panel'
 );
 
-const wholeDatasets = computed(() =>
-  [props.datasetId, props.datasets].flatMap((value) => parseList(value))
+const wholeCollections = computed(() =>
+  [props.collection, props.collections].flatMap((value) => parseList(value))
 );
-const pickedDistributions = computed(() =>
-  [props.distribution, props.distributions, props.selected].flatMap((value) =>
+const pickedDatasets = computed(() =>
+  [props.datasetId, props.datasets, props.selected].flatMap((value) =>
     parseList(value)
   )
 );
@@ -168,14 +168,14 @@ function emitEvent(name: string, detail: object, cancelable = false) {
 }
 
 function report(id: string | undefined, message: string) {
-  emitEvent('error', { distributionId: id, message });
+  emitEvent('error', { datasetId: id, message });
   notice.value = t('catalogError', { message });
 }
 
 const catalog = useSources({
   catalogUrl: computed(() => trimUrl(props.catalogUrl)),
-  datasets: wholeDatasets,
-  distributions: pickedDistributions,
+  collections: wholeCollections,
+  datasets: pickedDatasets,
   raw,
   language,
   report,
@@ -188,8 +188,8 @@ const clustering = computed(() => ({
   maxZoom: parseNumber(props.clusterMaxZoom) ?? oldClustering.maxZoom,
 }));
 
-const distributionIdOf = (item: MapItem) =>
-  firstKey(item.detail.key) ?? item.source.distributionId;
+const datasetIdOf = (item: MapItem) =>
+  firstKey(item.detail.key) ?? item.source.datasetId;
 
 const active = computed<ActiveItem | undefined>(() => {
   const current = selection.value;
@@ -197,7 +197,7 @@ const active = computed<ActiveItem | undefined>(() => {
   const base = current.cluster ?? current.item;
   return {
     sourceId: base.source.id,
-    datasetId: base.datasetId,
+    collectionId: base.collectionId,
     kind: base.kind,
     tileId: base.tileId,
   };
@@ -220,7 +220,7 @@ const mapView = useMapView({
     else catalog.tiling.delete(sourceId);
     if (state === 'error' && message) {
       catalog.errors.set(sourceId, message);
-      emitEvent('error', { distributionId: sourceId, message });
+      emitEvent('error', { datasetId: sourceId, message });
       notice.value = t('tileError');
     }
     if (state === 'idle') catalog.errors.delete(sourceId);
@@ -242,19 +242,19 @@ const tooFar = computed(
 const currentRecord = computed(() => {
   const current = selection.value;
   if (!current || current.item.kind === 'cluster') return undefined;
-  const distributionId = distributionIdOf(current.item);
-  return distributionId && current.item.detail.id
-    ? { distributionId, recordId: current.item.detail.id }
+  const datasetId = datasetIdOf(current.item);
+  return datasetId && current.item.detail.id
+    ? { datasetId, recordId: current.item.detail.id }
     : undefined;
 });
 
-function selectedDistributions() {
+function selectedDatasets() {
   return catalog.sources.value.flatMap((source) => {
-    if (source.distributionId) return [source.distributionId];
-    const detail = source.datasetId
-      ? catalog.datasets.get(source.datasetId)
+    if (source.datasetId) return [source.datasetId];
+    const detail = source.collectionId
+      ? catalog.collections.get(source.collectionId)
       : undefined;
-    return (detail?.distributions ?? [])
+    return (detail?.datasets ?? [])
       .filter((item) => item.nature !== 'realtime')
       .map((item) => item.id);
   });
@@ -265,7 +265,7 @@ function emitState() {
   if (!view) return;
   emitEvent('state', {
     ...view,
-    selected: selectedDistributions(),
+    selected: selectedDatasets(),
     record: formatRecord(currentRecord.value),
   });
 }
@@ -283,7 +283,7 @@ function memberItems(item: MapItem) {
 function openCluster(item: MapItem) {
   selection.value = { item, at: item.lngLat };
   emitEvent('cluster', {
-    distributionId: distributionIdOf(item),
+    datasetId: datasetIdOf(item),
     count: item.count,
     members: memberItems(item).map((member) => ({
       id: member.id,
@@ -295,10 +295,10 @@ function openCluster(item: MapItem) {
 
 function emitFeature(item: MapItem) {
   emitEvent('feature', {
-    datasetId:
-      catalog.distributionFor(item.source, item.detail.key)?.datasetId ??
-      item.source.datasetId,
-    distributionId: distributionIdOf(item),
+    collectionId:
+      catalog.datasetFor(item.source, item.detail.key)?.collectionId ??
+      item.source.collectionId,
+    datasetId: datasetIdOf(item),
     recordId: item.detail.id,
     title: item.detail.title,
     href: item.detail.href,
@@ -356,16 +356,16 @@ function navigate(action: DetailAction) {
   if (proceed) window.location.assign(action.url);
 }
 
-function datasetActionsOf(
-  meta: NonNullable<ReturnType<typeof catalog.distributionFor>>
+function collectionActionsOf(
+  meta: NonNullable<ReturnType<typeof catalog.datasetFor>>
 ) {
   const actions: DetailAction[] = [];
   const site = trimUrl(props.catalogSite);
   if (site)
     actions.push({
       kind: 'catalog',
-      label: t('toDatasetDetail'),
-      url: `${site}/datasets/${encodeURIComponent(meta.datasetId)}`,
+      label: t('toCollectionDetail'),
+      url: `${site}/collections/${encodeURIComponent(meta.collectionId)}`,
     });
   const tables = tableActions(
     catalog.tools.value,
@@ -388,7 +388,7 @@ function datasetActionsOf(
 
 function featureView(current: Selection): DetailView {
   const { item } = current;
-  const meta = catalog.distributionFor(item.source, item.detail.key);
+  const meta = catalog.datasetFor(item.source, item.detail.key);
   const detail = featureDetail(item.properties, language.value, t('untitled'));
   const recordActions: DetailAction[] = [];
   if (meta)
@@ -409,7 +409,7 @@ function featureView(current: Selection): DetailView {
     });
   return {
     mode: 'feature',
-    dataset: { title: '', color: item.color, letter: item.letter },
+    collection: { title: '', color: item.color, letter: item.letter },
     title: detail.title,
     titleLang: detail.titleLang,
     id: detail.id,
@@ -419,16 +419,17 @@ function featureView(current: Selection): DetailView {
     canGoBack: Boolean(current.cluster),
     canZoom: Boolean(current.at),
     recordActions,
-    datasetActions: meta ? datasetActionsOf(meta) : [],
+    collectionActions: meta ? collectionActionsOf(meta) : [],
     areaActions: [],
   };
 }
 
 function clusterView(current: Selection): DetailView {
   const { item } = current;
-  const meta = catalog.distributionFor(item.source, item.detail.key);
+  const meta = catalog.datasetFor(item.source, item.detail.key);
   const name =
-    catalog.datasetTitle(meta?.datasetId ?? item.source.datasetId) ?? '';
+    catalog.collectionTitle(meta?.collectionId ?? item.source.collectionId) ??
+    '';
   const area: DetailAction[] = [];
   if (meta && item.lngLat) {
     const bbox = bboxParameter(
@@ -460,7 +461,7 @@ function clusterView(current: Selection): DetailView {
   }
   return {
     mode: 'cluster',
-    dataset: { title: name, color: item.color, letter: item.letter },
+    collection: { title: name, color: item.color, letter: item.letter },
     title: t('clusterHeader', {
       name,
       count: formatCount(language.value, item.count),
@@ -474,7 +475,7 @@ function clusterView(current: Selection): DetailView {
     canGoBack: false,
     canZoom: Boolean(current.at),
     recordActions: [],
-    datasetActions: [],
+    collectionActions: [],
     areaActions: area,
   };
 }
@@ -505,12 +506,12 @@ function restore() {
     (candidate) =>
       candidate.kind !== 'cluster' &&
       candidate.detail.id === wanted.recordId &&
-      distributionIdOf(candidate) === wanted.distributionId
+      datasetIdOf(candidate) === wanted.datasetId
   );
   if (item) pick(item);
   else
     emitEvent('error', {
-      distributionId: wanted.distributionId,
+      datasetId: wanted.datasetId,
       message: t('recordNotInView', { record: wanted.recordId }),
     });
 }
@@ -541,12 +542,12 @@ watch([() => props.center, () => props.zoom], () => {
   if (differs) mapView.setView(center, zoom);
 });
 
-function select(distributionId: string, recordId: string) {
+function select(datasetId: string, recordId: string) {
   const item = mapView.find(
     (candidate) =>
       candidate.kind !== 'cluster' &&
       candidate.detail.id === recordId &&
-      distributionIdOf(candidate) === distributionId
+      datasetIdOf(candidate) === datasetId
   );
   if (item) pick(item);
   return Boolean(item);
