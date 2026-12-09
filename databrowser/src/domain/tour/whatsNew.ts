@@ -217,8 +217,6 @@ const gtfs: TourStep[] = [
     part: 9,
     url: withQuery(GTFS, { tab: 'routes' }),
     route: onAddress(GTFS, { query: { tab: 'routes' } }),
-    // Its select opens a list outside the highlight, which a curtain would block
-    curtain: false,
     ...stepText('gtfs-filter-fill'),
     target: tourTarget('transit-filters'),
     opener: tourTarget('dataset-filters'),
@@ -339,9 +337,14 @@ const gtfs: TourStep[] = [
   },
 ];
 
-// The timetable service fails now and then, mid-step too; its "Try again"
-// must stay usable, so the GTFS steps leave the page uncurtained
-const gtfsSteps = gtfs.map((step): TourStep => ({ ...step, curtain: false }));
+// The timetable service fails now and then, mid-step too: its message and
+// "Try again" stay usable through the curtain, and the popover keeps off them
+const timetableFailure = tourTarget('transit-failure');
+const gtfsSteps = gtfs.map((step): TourStep => ({
+  ...step,
+  holes: [timetableFailure],
+  avoid: [timetableFailure],
+}));
 
 const homeMap: TourStep[] = [
   {
@@ -359,8 +362,6 @@ const homeMap: TourStep[] = [
     id: 'home-category-all',
     part: 10,
     url: '/',
-    // Its select opens a list outside the highlight, which a curtain would block
-    curtain: false,
     ...stepText('home-category-all'),
     target: tourTarget('home-category'),
     opener: tourTarget('home-sheet-toggle'),
@@ -511,9 +512,6 @@ const stationToChart: TourStep[] = [
     id: 'picker-pick-parking',
     part: 12,
     url: LEAF_PAGE,
-    // The option can sit below the window in the header popover, where the
-    // curtain's hole does not follow it as it scrolls into view
-    curtain: false,
     ...stepText('picker-pick-parking'),
     target: tourTarget('dataset-option-parking-stations.sta.static'),
     opener: tourTarget('dataset-selector'),
@@ -662,6 +660,8 @@ const charts: TourStep[] = [
     target: tourTarget('type-search'),
     // The panel stays on the plug, or reopens on the tab it was left on; the
     // add button reopens it. The phone opener text would fit none of them
+    // The back arrow of a drilled-in panel sits next to the search
+    avoid: [tourTarget('drill-back')],
     opener: [
       tourTarget('drill-back'),
       tourTarget('add-series-tab-timeseries'),
@@ -714,8 +714,6 @@ const charts: TourStep[] = [
     part: 13,
     url: CHARTS,
     route: onPath(CHARTS),
-    // Its select opens a list outside the highlight, which a curtain would block
-    curtain: false,
     ...stepText('charts-tray-add-2'),
     target: tourTarget('selection-tray'),
     advanceOn: advanceOnUrl(
