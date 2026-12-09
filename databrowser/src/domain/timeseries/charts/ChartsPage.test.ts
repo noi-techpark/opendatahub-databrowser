@@ -19,6 +19,7 @@ import { resolvePreset } from '../ranges';
 import { chartKey } from '../chartKey';
 import { seriesKey } from '../seriesKey';
 import { historyUrl } from '../timeseriesApi';
+import { missingTargets } from '../../tour/__fixtures__/tourTargets';
 
 vi.mock('axios', async (importOriginal) => {
   const actual = await importOriginal<typeof import('axios')>();
@@ -173,6 +174,26 @@ describe('the /charts route', () => {
 });
 
 describe('the charts page', () => {
+  it("renders the targets of the What's new tour on the charts page", async () => {
+    const w = await openPage(
+      chartsUrl([{ id: 'a', keys: [occupied] }], '&tb=add&a.tab=ts')
+    );
+    await settle(ready);
+    expect(
+      missingTargets(
+        w.element.ownerDocument,
+        'charts-chart-1',
+        'charts-add-series',
+        'charts-tab-timeseries',
+        'charts-type-search',
+        'charts-tray-add',
+        'charts-add-chart',
+        'charts-result',
+        'charts-to-map'
+      )
+    ).toEqual([]);
+  });
+
   it('shows a card per series and a chart per panel, read from the address', async () => {
     const w = await openPage(
       chartsUrl([

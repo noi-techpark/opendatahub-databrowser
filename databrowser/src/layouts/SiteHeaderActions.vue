@@ -8,6 +8,22 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 and sign-in the shell draws: the running downloads, and, as in the header of
 discovery, the console for a signed-in person -->
 <template>
+  <Button
+    v-if="tour"
+    variant="ghost"
+    :size="placement === 'bar' ? 'sm' : undefined"
+    :block="placement === 'menu'"
+    :href="
+      tour.href(`${discoveryUrl}/`, {
+        tour: 'whats-new',
+        step: 'intro',
+        app: 'discovery',
+      })
+    "
+    data-test="header-whats-new"
+  >
+    {{ t('header.whatsNew') }}
+  </Button>
   <DownloadMenu
     v-if="hasDownloads"
     :width-classes="placement === 'bar' ? ['lg:w-[300px]'] : ['w-full']"
@@ -45,9 +61,10 @@ import { Button } from 'opendatahub-vue-design';
 import { computed, reactive } from 'vue';
 import { useI18n } from 'vue-i18n';
 import DownloadMenu from '@/components/download/DownloadMenu.vue';
-import { consoleUrl } from '@/config/utils';
+import { consoleUrl, discoveryUrl } from '@/config/utils';
 import { useDownloadStore } from '@/domain/download/downloadStore';
 import { useHeaderSession } from '@/domain/auth/useHeaderSession';
+import { useTourRunner } from '@/domain/tour/databrowserTour';
 
 defineProps<{ placement: 'bar' | 'menu' }>();
 
@@ -55,4 +72,6 @@ const { t } = useI18n();
 const session = reactive(useHeaderSession());
 const downloads = useDownloadStore();
 const hasDownloads = computed(() => downloads.downloads.length > 0);
+// Every tour starts at discovery's first step, where its first-visit prompt is
+const tour = useTourRunner();
 </script>

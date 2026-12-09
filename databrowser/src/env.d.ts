@@ -26,6 +26,7 @@ interface ImportMetaEnv extends Readonly<
   readonly VITE_APP_MOBILITY_API_URL: string;
   readonly VITE_APP_WEBSITE_URL: string;
   readonly VITE_APP_HELP_EMAIL?: string;
+  readonly VITE_APP_TOUR?: string;
 }
 
 interface ImportMeta {

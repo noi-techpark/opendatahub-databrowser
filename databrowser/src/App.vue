@@ -6,6 +6,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 
 <template>
   <router-view></router-view>
+  <TourHost />
 </template>
 
 <script lang="ts" setup>
@@ -13,6 +14,7 @@ import { provideLinkComponent } from 'opendatahub-vue-design';
 import { onMounted } from 'vue';
 import { RouterLink } from 'vue-router';
 import { useCanonicalHead } from './domain/contentpage/head/canonicalHead';
+import TourHost from './domain/tour/ui/TourHost.vue';
 import { runViewMigration } from './domain/user/viewMigration';
 
 // The design system's links to a path of this app, as the header's, route

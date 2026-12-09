@@ -57,6 +57,8 @@ jobs:
       # The testing timeseries API trusts the testing Keycloak above
       VITE_APP_MOBILITY_API_URL: "https://mobility.api.opendatahub.testingmachine.eu"
       VITE_APP_DATA_API_AUTH: "true"
+      # The What's new tour names test data: on for test builds only
+      VITE_APP_TOUR: "true"
     defaults:
       run:
         working-directory: databrowser

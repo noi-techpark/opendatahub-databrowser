@@ -144,6 +144,15 @@ request", Log in and Register or the account avatar, and for a signed-in person 
 to `VITE_APP_WEBSITE_URL`, and the Console button to
 `VITE_APP_CONSOLE_URL`, shown only when it is set.
 
+### Guided tour
+
+Parts 9 to 14 of the cross-app "What's new" tour run here (`src/domain/tour/`): the steps are a
+declaration (`whatsNew.ts`) on the design system's tour runner, pointing at `data-tour` hooks that sit
+beside the `data-test` ones; the tour ships its own English, Italian and German texts
+(`messages/`), chosen by the `tl` key discovery hands over, else by the browser. `VITE_APP_TOUR=true`
+builds it in, with a "What's new" entry in the header that starts the tour in discovery; production
+builds leave it out, because the steps name test data.
+
 ### Pin to dashboard
 
 In the table view, the "Pin" button offers the current view to the dashboard of the Open Data Hub

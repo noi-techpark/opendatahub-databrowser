@@ -9,12 +9,17 @@ import CookieConsent from 'vue-cookieconsent';
 import App from './App.vue';
 import { consentOptions } from './cookieconsent/consentOptions';
 import './cookieconsent/cookieconsent.css';
+import { consoleUrl, discoveryUrl, tourEnabled } from './config/utils';
 import { configureDesignSystemMap } from './designSystem/configureMap';
 import { signIn } from './domain/auth/keycloak';
 import appExtensions from './appExtensions';
 import { setupI18n } from './i18n';
 import './index.css';
 import { router } from './routes';
+import {
+  createDatabrowserTour,
+  tourRunnerKey,
+} from './domain/tour/databrowserTour';
 import '@/domain/datasets/jsonEditor/monacoInit';
 import { createHead } from '@unhead/vue/client';
 
@@ -28,6 +33,16 @@ app.config.performance = !isProduction;
 
 // Add Vue router
 app.use(router);
+
+if (tourEnabled) {
+  app.provide(
+    tourRunnerKey,
+    createDatabrowserTour(router, {
+      discovery: discoveryUrl,
+      console: consoleUrl,
+    })
+  );
+}
 
 // Add pinia store
 app.use(createPinia());

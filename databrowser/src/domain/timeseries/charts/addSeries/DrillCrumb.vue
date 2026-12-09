@@ -15,6 +15,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
       class="flex size-8 shrink-0 items-center justify-center rounded-sm hover:bg-gray-100"
       :aria-label="t('timeseries.charts.add.back', { level })"
       data-test="drill-back"
+      data-tour="drill-back"
       @click="emit('back')"
     >
       <ChevronRight class="size-3 rotate-180" aria-hidden="true" />

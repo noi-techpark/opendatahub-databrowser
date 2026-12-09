@@ -17,6 +17,7 @@ import type { DatasetConfig } from '../domain/datasets/config/types';
 import { ChartsPageName } from '../domain/timeseries/chartsRoute';
 import CollectionPicker from '../domain/catalog/ui/CollectionPicker.vue';
 import CollectionTree from '../domain/catalog/ui/CollectionTree.vue';
+import { missingTargets } from '../domain/tour/__fixtures__/tourTargets';
 import CatalogPickPage from './CatalogPickPage.vue';
 
 const registry: ViewRegistry = {
@@ -304,6 +305,14 @@ it('keeps the keys it does not own, such as a guided tour, through its search an
     q: 'air',
     prv: ['A22'],
   });
+  page.unmount();
+});
+
+it("renders the search the What's new tour points at", async () => {
+  const { page } = await mountPage();
+  expect(
+    missingTargets(page.element.ownerDocument, 'picker-search-sbb')
+  ).toEqual([]);
   page.unmount();
 });
 

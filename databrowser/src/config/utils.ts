@@ -59,6 +59,10 @@ export const consoleUrl = (import.meta.env.VITE_APP_CONSOLE_URL || '').replace(
   ''
 );
 
+// The guided "What's new" tour, a build switch: on for the testing and local
+// builds whose test data its steps name, off for production
+export const tourEnabled = import.meta.env.VITE_APP_TOUR === 'true';
+
 // The Open Data Hub site, where the logo of the header leads
 export const websiteUrl = environmentUrl(
   'VITE_APP_WEBSITE_URL',
