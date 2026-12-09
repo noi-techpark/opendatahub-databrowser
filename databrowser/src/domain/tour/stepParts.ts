@@ -24,11 +24,11 @@ export const rowAt = (index: number): string =>
 
 export const firstRow = rowAt(0);
 
-/** The keys of the first `count` rows of the table on the page. */
-export const firstRowKeys = (count: number): string[] =>
-  [...document.querySelectorAll(tourTarget('row'))]
-    .slice(0, count)
-    .map((row) => row.getAttribute('data-tour-key'))
+/** The keys of the rows at these places in the table on the page. */
+export const rowKeys = (indices: readonly number[]): string[] =>
+  indices
+    .map((index) => document.querySelector(rowAt(index)))
+    .map((row) => row?.getAttribute('data-tour-key'))
     .filter((key): key is string => key != null);
 
 /** The address the first row of the table on the page opens, if there is one. */

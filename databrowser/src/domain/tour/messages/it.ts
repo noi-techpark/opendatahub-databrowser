@@ -21,8 +21,9 @@ const it: TourMessages = {
     decline: 'No, grazie',
     lost: "Questo passaggio è in un'altra pagina.",
     goThere: 'Vai',
-    guardNotice:
-      'Sei nel tour. Segui il passaggio evidenziato, oppure esci dal tour per andare lì.',
+    guardTitle: 'Uscire dal tour?',
+    guardBody:
+      'Questo link esce dal tour. Segui il passaggio evidenziato, oppure esci dal tour per andare lì.',
     stayInTour: 'Resta nel tour',
     leaveAndGo: 'Esci dal tour e vai lì',
     backToTour: 'Torna al tour',
@@ -186,33 +187,28 @@ const it: TourMessages = {
       action: 'Apri il selettore.',
     },
     'picker-search-series': {
-      title: 'Cerca i parcheggi bici',
-      body: 'I parcheggi bici di STA comunicano i posti liberi ogni 10 minuti.',
-      action: 'Scrivi “bike parking locations”.',
+      title: 'Cerca le ricariche bici',
+      body: 'Le ricariche e-bike di Ecospazio comunicano stato e posti liberi ogni 5 minuti.',
+      action: 'Scrivi “bike chargers”.',
     },
     'picker-pick-series': {
       title: 'Scegli le serie temporali',
-      body: 'Il dataset statico elenca i luoghi, quello timeseries ciò che misurano.',
-      action: 'Scegli “Bike parking locations by STA, timeseries”.',
+      body: 'I dataset statici elencano le ricariche, quelli timeseries ciò che misurano.',
+      action: 'Scegli “Bike chargers by Ecospazio, timeseries”.',
     },
     'series-select-rows': {
-      title: 'Spunta alcune serie',
-      body: 'Ogni riga è una serie con il suo ultimo valore.',
-      action: 'Spunta due righe.',
+      title: 'Spunta le serie di una ricarica',
+      body: 'Ogni riga è una serie con il suo ultimo valore: uno stato come testo, o un conteggio.',
+      action: 'Spunta le tre righe evidenziate.',
     },
     'series-add-to-chart': {
       title: 'Inviale a un grafico',
       body: 'Si apre la pagina Charts con queste serie nel grafico 1.',
       action: 'Premi “Add to chart”.',
     },
-    'charts-add-series': {
-      title: 'Aggiungi una serie',
-      body: 'Il grafico 1 mostra le serie che hai spuntato. Tutto ciò che aggiungi finisce in questa pagina.',
-      action: 'Premi “Add new time series”.',
-    },
     'charts-station-search': {
-      title: 'Trova una stazione',
-      body: 'Il pannello cerca ogni stazione per nome o codice.',
+      title: 'Aggiungi una serie',
+      body: 'Il grafico 1 mostra i conteggi della ricarica, con lo stato come fascia. Il pannello Add series trova ogni stazione per nome o codice.',
       action: 'Scrivi “Eglisau”.',
     },
     'charts-station-open': {
@@ -225,24 +221,14 @@ const it: TourMessages = {
       body: 'Qui ogni parte della previsione è una serie a sé.',
       action: 'Spunta il primo “occupancyRate”.',
     },
-    'charts-tray-new': {
-      title: 'Un grafico a sé',
-      body: 'Qui scegli quale grafico riceve la scelta.',
-      action: 'Scegli “A new chart”.',
-    },
     'charts-tray-add': {
-      title: 'Aggiungila a un nuovo grafico',
-      body: 'La parte riceve un grafico a sé, il grafico 2.',
-      action: 'Premi “Add series”.',
-    },
-    'charts-close-panel': {
-      title: 'Guarda i tuoi grafici',
-      body: 'Il pannello resta aperto per altre scelte finché non lo chiudi.',
-      action: 'Chiudi il pannello.',
+      title: 'Un grafico a sé',
+      body: 'Con “The chart of its unit” la parte finirebbe nel grafico 1.',
+      action: 'Scegli “A new chart”, poi premi “Add series”.',
     },
     'charts-result': {
       title: 'I tuoi due grafici',
-      body: 'Il grafico 1 ha i posti bici liberi, il grafico 2 la parte della previsione. Il link nella barra degli indirizzi condivide proprio questa vista.',
+      body: 'Il grafico 1 ha la ricarica, il grafico 2 la parte della previsione. Sul telefono chiudi il pannello per vederli. Il link nella barra degli indirizzi condivide proprio questa vista.',
     },
     end: {
       title: 'Il tour è finito',
@@ -260,6 +246,7 @@ const it: TourMessages = {
     },
   },
   openers: {
+    'charts-add-series': 'La ricerca è nel pannello Add series. Aprilo prima.',
     'add-series-close':
       'Su un telefono il pannello di aggiunta copre i grafici. Chiudilo per vederli.',
     'dataset-search-open':

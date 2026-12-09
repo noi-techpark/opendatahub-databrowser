@@ -60,7 +60,8 @@ describe("the What's new tour of the Databrowser", () => {
     for (const language of tourLanguages) {
       const chrome = messagesFor(language).chrome;
       for (const key of [
-        'guardNotice',
+        'guardTitle',
+        'guardBody',
         'stayInTour',
         'leaveAndGo',
         'backToTour',

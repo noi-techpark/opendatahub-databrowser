@@ -21,8 +21,9 @@ const en: TourMessages = {
     decline: 'No thanks',
     lost: 'This step is on another page.',
     goThere: 'Go there',
-    guardNotice:
-      "You're in the tour. Follow the highlighted step, or leave the tour to go there.",
+    guardTitle: 'Leaving the tour?',
+    guardBody:
+      'This link leaves the tour. Follow the highlighted step, or leave the tour to go there.',
     stayInTour: 'Stay in the tour',
     leaveAndGo: 'Leave the tour and go there',
     backToTour: 'Back to the tour',
@@ -186,33 +187,28 @@ const en: TourMessages = {
       action: 'Open the selector.',
     },
     'picker-search-series': {
-      title: 'Search for bike parking',
-      body: "STA's bike parking locations report their free places every 10 minutes.",
-      action: 'Type “bike parking locations”.',
+      title: 'Search for bike chargers',
+      body: "Ecospazio's e-bike chargers report their state and their free places every 5 minutes.",
+      action: 'Type “bike chargers”.',
     },
     'picker-pick-series': {
       title: 'Pick the timeseries',
-      body: 'The static dataset lists the places, the timeseries one what they measure.',
-      action: 'Choose “Bike parking locations by STA, timeseries”.',
+      body: 'The static datasets list the chargers, the timeseries ones what they measure.',
+      action: 'Choose “Bike chargers by Ecospazio, timeseries”.',
     },
     'series-select-rows': {
-      title: 'Tick some series',
-      body: 'Each row is one series with its latest value.',
-      action: 'Tick two rows.',
+      title: "Tick one charger's series",
+      body: 'Each row is one series with its latest value: a state as text, or a count.',
+      action: 'Tick the three highlighted rows.',
     },
     'series-add-to-chart': {
       title: 'Send them to a chart',
       body: 'The Charts page opens with these series in chart 1.',
       action: 'Press “Add to chart”.',
     },
-    'charts-add-series': {
-      title: 'Add a time series',
-      body: 'Chart 1 shows the series you ticked. Everything you add goes onto this page.',
-      action: 'Press “Add new time series”.',
-    },
     'charts-station-search': {
-      title: 'Find a station',
-      body: 'The panel searches every station by name or code.',
+      title: 'Add a time series',
+      body: "Chart 1 shows the charger's counts, with its state as a band. The Add series panel finds any station by name or code.",
       action: 'Type “Eglisau”.',
     },
     'charts-station-open': {
@@ -225,24 +221,14 @@ const en: TourMessages = {
       body: 'Each part of the forecast is a series of its own here.',
       action: 'Tick the first “occupancyRate”.',
     },
-    'charts-tray-new': {
-      title: 'A chart of its own',
-      body: 'Here you choose which chart gets the pick.',
-      action: 'Choose “A new chart”.',
-    },
     'charts-tray-add': {
-      title: 'Add it to a new chart',
-      body: 'The part gets a chart of its own, chart 2.',
-      action: 'Press “Add series”.',
-    },
-    'charts-close-panel': {
-      title: 'See your charts',
-      body: 'The panel stays open for more picks until you close it.',
-      action: 'Close the panel.',
+      title: 'A chart of its own',
+      body: 'Left to “The chart of its unit”, the part would join chart 1.',
+      action: 'Choose “A new chart”, then press “Add series”.',
     },
     'charts-result': {
       title: 'Your two charts',
-      body: 'Chart 1 has the free bike places, chart 2 the forecast part. The link in the address bar shares exactly this view.',
+      body: 'Chart 1 has the charger, chart 2 the forecast part. On a phone, close the panel to see them. The link in the address bar shares exactly this view.',
     },
     end: {
       title: 'That is the tour',
@@ -260,6 +246,8 @@ const en: TourMessages = {
     },
   },
   openers: {
+    'charts-add-series':
+      'The search is in the Add series panel. Open it first.',
     'add-series-close':
       'On a phone the add panel covers the charts. Close it to see them.',
     'dataset-search-open':

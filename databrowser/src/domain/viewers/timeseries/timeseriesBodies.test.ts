@@ -428,7 +428,16 @@ describe('the Timeseries category of a station', () => {
 });
 
 describe("the What's new tour on a series list", () => {
-  it('asks for ticks on the first rows, and for Add to chart once two are ticked', async () => {
+  it('asks for ticks on the fourth to sixth rows, and for Add to chart once they are ticked', async () => {
+    // Two stations of three series each: the step asks for the second one's
+    const recorded = fixture<{ data: object[] }>('parking-station-record.json');
+    http.answers[LATEST] = {
+      offset: 0,
+      limit: 15,
+      data: ['104', '105'].flatMap((scode) =>
+        recorded.data.map((row) => ({ ...row, scode }))
+      ),
+    };
     const w = await openPage('/catalog/datasets/parking-stations.latest');
     await settle(tableReady);
     const [select] = await whenTourStepsPresent(whatsNew, [
@@ -438,8 +447,8 @@ describe("the What's new tour on a series list", () => {
       select.target
         ?.closest('[data-tour-index]')
         ?.getAttribute('data-tour-index')
-    ).toBe('0');
-    for (const row of w.findAll('[data-tour="row"]').slice(0, 2)) {
+    ).toBe('3');
+    for (const row of w.findAll('[data-tour="row"]').slice(3, 6)) {
       await row.find('input').setValue(true);
     }
     await whenTourStepsPresent(whatsNew, ['series-add-to-chart']);

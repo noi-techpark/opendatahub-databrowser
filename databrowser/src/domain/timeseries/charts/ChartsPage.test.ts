@@ -179,10 +179,8 @@ describe('the charts page', () => {
     await openPage(chartsUrl([{ id: 'a', keys: [occupied] }], '&tb=add'));
     await settle(ready);
     await whenTourStepsPresent(whatsNew, [
-      'charts-add-series',
       'charts-station-search',
       'charts-tray-add',
-      'charts-close-panel',
     ]);
   });
 

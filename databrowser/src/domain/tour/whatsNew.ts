@@ -36,10 +36,10 @@ import {
   altText,
   firstRow,
   firstRowAddress,
-  firstRowKeys,
   inPage,
   openerText,
   rowAt,
+  rowKeys,
   rowLink,
   stepText,
 } from './stepParts';
@@ -112,10 +112,12 @@ const FORECAST = seriesKey(FORECAST_REF);
 const LEAF_PAGE = `/catalog/datasets/${SBB_SERIES}/records/${encodeURIComponent(seriesKey(LEAF_REF))}`;
 const LEAF_CHART = chartKey(SBB_SERIES, LEAF_REF);
 
-// Every bike parking location reports every 10 minutes, so whichever rows
-// the list shows first have values in the charts' last 24 hours
-const BIKE_SERIES = '/catalog/datasets/bike-parking.sta.locations-timeseries';
-const BIKE_OPTION = 'dataset-option-bike-parking.sta.locations-timeseries';
+// The bike chargers of Ecospazio report every 5 minutes, a state as text and
+// two counts each, in groups of three per charger; the list starts with a few
+// silent ones, so the fourth to sixth rows are one live charger
+const CHARGERS = '/catalog/datasets/bike-chargers.ecospazio.timeseries';
+const CHARGERS_OPTION = 'dataset-option-bike-chargers.ecospazio.timeseries';
+const LIVE_ROWS = [3, 4, 5];
 const searchParamsOf = (url: URL) =>
   Object.fromEntries(
     [...new Set(url.searchParams.keys())].map((key) => [
@@ -148,8 +150,6 @@ const stationOpenIn = (url: URL) => {
   const station = addSeriesIn(url)?.station;
   return station && stationTargetKey(station);
 };
-const toNewChart = (url: URL) =>
-  inAddPanel(url) && addSeriesIn(url)?.target === 'new';
 const chartsIn = (url: URL) => decodeChartsState(searchParamsOf(url)).panels;
 
 const timetableUnavailable = () =>
@@ -589,8 +589,8 @@ const seriesToChart: TourStep[] = [
     target: tourTarget('picker-search'),
     opener: tourTarget('dataset-selector'),
     advanceOn: advanceOnInput(tourTarget('picker-search'), {
-      expect: 'bike parking locations',
-      result: tourTarget(BIKE_OPTION),
+      expect: 'bike chargers',
+      result: tourTarget(CHARGERS_OPTION),
     }),
   },
   {
@@ -598,33 +598,33 @@ const seriesToChart: TourStep[] = [
     part: 13,
     url: LEAF_PAGE,
     ...stepText('picker-pick-series'),
-    target: tourTarget(BIKE_OPTION),
+    target: tourTarget(CHARGERS_OPTION),
     opener: tourTarget('dataset-selector'),
-    advanceOn: pathIs(BIKE_SERIES),
+    advanceOn: pathIs(CHARGERS),
   },
   {
     id: 'series-select-rows',
     part: 13,
-    url: BIKE_SERIES,
-    route: onPath(BIKE_SERIES),
+    url: CHARGERS,
+    route: onPath(CHARGERS),
     ...stepText('series-select-rows'),
-    target: rowTick(0),
-    holes: [rowTick(1)],
-    avoid: [rowTick(1)],
-    advanceOn: advanceOnUrl((url) => ticked(url).length >= 2),
+    target: rowTick(LIVE_ROWS[0]),
+    holes: LIVE_ROWS.slice(1).map(rowTick),
+    avoid: LIVE_ROWS.slice(1).map(rowTick),
+    advanceOn: advanceOnUrl((url) => ticked(url).length >= LIVE_ROWS.length),
   },
   {
     id: 'series-add-to-chart',
     part: 13,
-    // Next without ticks ticks the first two rows for the person
+    // Next without ticks ticks the live rows for the person
     url: ({ url }) =>
       ticked(url).length > 0
         ? `${url.pathname}${url.search}`
         : withQuery(
-            BIKE_SERIES,
-            encodeSeriesTable({ selected: firstRowKeys(2), expanded: [] })
+            CHARGERS,
+            encodeSeriesTable({ selected: rowKeys(LIVE_ROWS), expanded: [] })
           ),
-    route: onPath(BIKE_SERIES),
+    route: onPath(CHARGERS),
     ...stepText('series-add-to-chart'),
     target: tourTarget('series-add-to-chart'),
     advanceOn: pathIs(CHARTS),
@@ -632,24 +632,19 @@ const seriesToChart: TourStep[] = [
 ];
 const secondChart: TourStep[] = [
   {
-    id: 'charts-add-series',
-    part: 14,
-    url: CHARTS,
-    route: onPath(CHARTS),
-    ...stepText('charts-add-series'),
-    target: tourTarget('charts-add-series'),
-    opener: tourTarget('charts-rail-toggle'),
-    openerText: openerText('charts-rail-toggle'),
-    advanceOn: advanceOnElement(tourTarget('add-series')),
-  },
-  {
     id: 'charts-station-search',
     part: 14,
     url: addPanel(),
-    route: inAddPanel,
+    route: onPath(CHARTS),
     ...stepText('charts-station-search'),
     target: tourTarget('station-search'),
-    opener: tourTarget('add-series-tab-station'),
+    // The search is in the Add series panel, behind the series list on a phone
+    opener: [
+      tourTarget('add-series-tab-station'),
+      tourTarget('charts-add-series'),
+      tourTarget('charts-rail-toggle'),
+    ],
+    openerText: openerText('charts-add-series'),
     advanceOn: advanceOnInput(tourTarget('station-search'), {
       expect: 'Eglisau',
       result: SBB_STATION_ITEM,
@@ -679,36 +674,17 @@ const secondChart: TourStep[] = [
     ),
   },
   {
-    id: 'charts-tray-new',
+    id: 'charts-tray-add',
     part: 14,
     url: addPanel({ station: SBB_STATION }),
     route: inAddPanel,
-    ...stepText('charts-tray-new'),
-    // The forecast part would join chart 1, the chart of its unit
-    target: tourTarget('tray-target'),
-    // Its options open upwards, where the card would sit
-    placement: 'left',
-    advanceOn: advanceOnUrl(toNewChart),
-  },
-  {
-    id: 'charts-tray-add',
-    part: 14,
-    url: addPanel({ station: SBB_STATION, target: 'new' }),
-    route: inAddPanel,
     ...stepText('charts-tray-add'),
-    target: tourTarget('tray-add'),
+    // Without a unit the forecast part would join chart 1, whose counts have
+    // none either
+    target: tourTarget('selection-tray'),
     advanceOn: advanceOnUrl((url) =>
       chartsIn(url).some((panel) => panel.keys.includes(LEAF_CHART))
     ),
-  },
-  {
-    id: 'charts-close-panel',
-    part: 14,
-    url: addPanel({ station: SBB_STATION, target: 'new' }),
-    route: inAddPanel,
-    ...stepText('charts-close-panel'),
-    target: tourTarget('add-series-close'),
-    advanceOn: advanceOnUrl((url) => onPath(CHARTS)(url) && !inAddPanel(url)),
   },
   {
     id: 'charts-result',

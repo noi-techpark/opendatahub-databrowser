@@ -21,8 +21,9 @@ const de: TourMessages = {
     decline: 'Nein, danke',
     lost: 'Dieser Schritt liegt auf einer anderen Seite.',
     goThere: 'Dorthin',
-    guardNotice:
-      'Sie sind in der Tour. Folgen Sie dem hervorgehobenen Schritt oder beenden Sie die Tour, um dorthin zu gehen.',
+    guardTitle: 'Tour verlassen?',
+    guardBody:
+      'Dieser Link verlässt die Tour. Folgen Sie dem hervorgehobenen Schritt oder beenden Sie die Tour, um dorthin zu gehen.',
     stayInTour: 'In der Tour bleiben',
     leaveAndGo: 'Tour beenden und dorthin gehen',
     backToTour: 'Zurück zur Tour',
@@ -187,33 +188,28 @@ const de: TourMessages = {
       action: 'Öffnen Sie die Auswahl.',
     },
     'picker-search-series': {
-      title: 'Fahrradparkplätze suchen',
-      body: 'Die Fahrradparkplätze von STA melden alle 10 Minuten ihre freien Plätze.',
-      action: 'Geben Sie „bike parking locations“ ein.',
+      title: 'Fahrradladestationen suchen',
+      body: 'Die E-Bike-Ladestationen von Ecospazio melden alle 5 Minuten ihren Zustand und ihre freien Plätze.',
+      action: 'Geben Sie „bike chargers“ ein.',
     },
     'picker-pick-series': {
       title: 'Zeitreihen wählen',
-      body: 'Der statische Datensatz listet die Orte, der Zeitreihen-Datensatz, was sie messen.',
-      action: 'Wählen Sie „Bike parking locations by STA, timeseries“.',
+      body: 'Die statischen Datensätze listen die Ladestationen, die Zeitreihen-Datensätze, was sie messen.',
+      action: 'Wählen Sie „Bike chargers by Ecospazio, timeseries“.',
     },
     'series-select-rows': {
-      title: 'Reihen ankreuzen',
-      body: 'Jede Zeile ist eine Reihe mit ihrem letzten Wert.',
-      action: 'Kreuzen Sie zwei Zeilen an.',
+      title: 'Reihen einer Ladestation ankreuzen',
+      body: 'Jede Zeile ist eine Reihe mit ihrem letzten Wert: ein Zustand als Text oder eine Zahl.',
+      action: 'Kreuzen Sie die drei hervorgehobenen Zeilen an.',
     },
     'series-add-to-chart': {
       title: 'An ein Diagramm senden',
       body: 'Die Seite Charts öffnet sich mit diesen Reihen in Diagramm 1.',
       action: 'Klicken Sie auf „Add to chart“.',
     },
-    'charts-add-series': {
-      title: 'Zeitreihe hinzufügen',
-      body: 'Diagramm 1 zeigt die angekreuzten Reihen. Alles, was Sie hinzufügen, landet auf dieser Seite.',
-      action: 'Klicken Sie auf „Add new time series“.',
-    },
     'charts-station-search': {
-      title: 'Station finden',
-      body: 'Das Panel sucht jede Station nach Name oder Code.',
+      title: 'Zeitreihe hinzufügen',
+      body: 'Diagramm 1 zeigt die Zahlen der Ladestation, ihren Zustand als Band. Das Panel Add series findet jede Station nach Name oder Code.',
       action: 'Geben Sie „Eglisau“ ein.',
     },
     'charts-station-open': {
@@ -226,24 +222,14 @@ const de: TourMessages = {
       body: 'Hier ist jeder Teil der Prognose eine eigene Reihe.',
       action: 'Kreuzen Sie die erste „occupancyRate“ an.',
     },
-    'charts-tray-new': {
-      title: 'Ein eigenes Diagramm',
-      body: 'Hier wählen Sie, welches Diagramm die Auswahl bekommt.',
-      action: 'Wählen Sie „A new chart“.',
-    },
     'charts-tray-add': {
-      title: 'Zu einem neuen Diagramm hinzufügen',
-      body: 'Der Teil bekommt ein eigenes Diagramm, Diagramm 2.',
-      action: 'Klicken Sie auf „Add series“.',
-    },
-    'charts-close-panel': {
-      title: 'Ihre Diagramme ansehen',
-      body: 'Das Panel bleibt für weitere Auswahl offen, bis Sie es schließen.',
-      action: 'Schließen Sie das Panel.',
+      title: 'Ein eigenes Diagramm',
+      body: 'Mit „The chart of its unit“ käme der Teil in Diagramm 1.',
+      action: 'Wählen Sie „A new chart“ und klicken Sie dann auf „Add series“.',
     },
     'charts-result': {
       title: 'Ihre zwei Diagramme',
-      body: 'Diagramm 1 zeigt die freien Fahrradplätze, Diagramm 2 den Teil der Prognose. Der Link in der Adressleiste teilt genau diese Ansicht.',
+      body: 'Diagramm 1 zeigt die Ladestation, Diagramm 2 den Teil der Prognose. Auf dem Telefon schließen Sie das Panel, um sie zu sehen. Der Link in der Adressleiste teilt genau diese Ansicht.',
     },
     end: {
       title: 'Das war die Tour',
@@ -261,6 +247,8 @@ const de: TourMessages = {
     },
   },
   openers: {
+    'charts-add-series':
+      'Die Suche ist im Panel Add series. Öffnen Sie es zuerst.',
     'add-series-close':
       'Auf dem Telefon verdeckt das Hinzufügen-Panel die Diagramme. Schließen Sie es, um sie zu sehen.',
     'dataset-search-open':

@@ -113,7 +113,6 @@ and Add -->
         :options="targetOptions"
         :show-search-when-at-least-count-options="Infinity"
         data-test="tray-target"
-        data-tour="tray-target"
         @update:model-value="setTarget(String($event))"
       />
       <ButtonCustom

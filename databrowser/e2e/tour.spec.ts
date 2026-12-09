@@ -27,7 +27,9 @@ for (const width of [1280, 390]) {
   test(`walks the first charts steps at ${width} px`, async ({ page }) => {
     await page.setViewportSize({ width, height: width < 700 ? 844 : 900 });
     await mockApis(page);
-    await page.goto(`${chartsUrl}&tour=whats-new&step=charts-add-series&tl=de`);
+    await page.goto(
+      `${chartsUrl}&tour=whats-new&step=charts-station-search&tl=de`
+    );
     // A first visit shows the cookie banner over the lower part of the page
     await page.getByRole('button', { name: 'Reject all' }).click();
 
@@ -36,20 +38,14 @@ for (const width of [1280, 390]) {
     await confirm.getByRole('button', { name: 'Fortsetzen' }).click();
 
     await expect(popover(page)).toContainText('Teil 14 von 14');
-    // A phone folds the series list: the step points at its bar first
-    if (width < 768) {
-      await expect(popover(page)).toContainText('Tippen Sie auf diese Leiste.');
-      await page.locator('[data-tour="charts-rail-toggle"]').click();
-    }
+    // The search is in the closed Add series panel: the step points at what
+    // opens it first, on a phone the folded series list
     await expect(popover(page)).toContainText(
-      'Klicken Sie auf „Add new time series“.'
+      'Die Suche ist im Panel Add series. Öffnen Sie es zuerst.'
     );
-    await expect(
-      popover(page).getByRole('button', { name: 'Diesen Schritt überspringen' })
-    ).toBeVisible();
+    if (width < 768)
+      await page.locator('[data-tour="charts-rail-toggle"]').click();
     await page.locator('[data-tour="charts-add-series"]').click();
-
-    await expect.poll(() => step(page)).toBe('charts-station-search');
     await expect(popover(page)).toContainText('Geben Sie „Eglisau“ ein.');
     await page.locator('[data-tour="station-search"] input').fill('Eglisau');
     // The typed text alone moves on only with its station listed, which the
