@@ -42,7 +42,8 @@ const autoPanel = (
  * Adds series to the charts, as many as asked. A number joins the chart that
  * already shows its unit, text joins the last chart as a state band, and
  * otherwise a series fills the first empty chart or opens a new one; with
- * 'new' all go into one new chart. A key already shown stays where it is.
+ * 'new' all go into one new chart. Numbers are placed first, so text added
+ * with them is a band of their chart. A key already shown stays where it is.
  */
 export const placeSeries = (
   panels: readonly ChartPanel[],
@@ -62,7 +63,11 @@ export const placeSeries = (
     return panel;
   };
 
-  for (const series of added) {
+  const numbersFirst = [
+    ...added.filter((series) => series.kind === 'number'),
+    ...added.filter((series) => series.kind !== 'number'),
+  ];
+  for (const series of numbersFirst) {
     if (shown.has(series.key)) continue;
     let panel: ChartPanel | undefined;
     if (target === 'new') {

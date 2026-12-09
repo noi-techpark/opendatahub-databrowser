@@ -73,6 +73,13 @@ describe('placeSeries', () => {
     ]);
   });
 
+  it('bands text added with numbers into the chart of those numbers', () => {
+    const [state, count] = [k('state'), k('count')];
+    expect(placeSeries([], [text(state), num(count, 'bikes')], unitOf)).toEqual(
+      [{ id: 'a', keys: [count, state] }]
+    );
+  });
+
   it('fills the first empty chart before it opens one', () => {
     const panels: ChartPanel[] = [
       { id: 'a', keys: [occ] },
