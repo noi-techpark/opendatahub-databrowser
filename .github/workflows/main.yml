@@ -137,13 +137,13 @@ jobs:
           scw-secret-key: ${{ secrets.SCW_DEV_ACCESS_KEY_SECRET }}
 
   # Deploy test of the catalog integration (https://databrowser-v2.opendatahub.testingmachine.eu) on
-  # Kubernetes (Scaleway Kapsule, namespace core), from the branch feat/catalog-integration. Its own
+  # Kubernetes (Scaleway Kapsule, namespace core), from the branch feat/catalog-integration (and feat/tour until it merges). Its own
   # release (databrowser-v2) and host, so the deployment of main (above) stays as it is. Every link to
   # another app, and the catalog, is a test host. Keycloak (auth.opendatahub.testingmachine.eu): the
   # client it.bz.opendatahub.databrowser needs the redirect URI below and the web origin.
   deploy-test-v2:
     runs-on: ubuntu-22.04
-    if: github.ref == 'refs/heads/feat/catalog-integration'
+    if: github.ref == 'refs/heads/feat/catalog-integration' || github.ref == 'refs/heads/feat/tour'
     needs: [test, browser-test]
     environment: test
     concurrency: deploy-test-v2
