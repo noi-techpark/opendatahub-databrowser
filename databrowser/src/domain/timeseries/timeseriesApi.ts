@@ -27,6 +27,7 @@ import {
 } from './rows';
 import { SeriesRef } from './seriesKey';
 import { SeriesScope } from './seriesScope';
+import { andWhere, matchText, quote } from './whereFilter';
 import {
   TimeseriesQuotaError,
   TimeseriesRequestError,
@@ -70,33 +71,6 @@ export interface LatestQuery {
   select?: readonly string[];
 }
 
-const quote = (value: string) =>
-  `"${value.replace(/\\/g, '\\\\').replace(/"/g, '\\"')}"`;
-
-// sname.ire is a regular expression, the search text is not
-const escapeRegExp = (text: string) =>
-  text.replace(/[\\^$.|?*+()[\]{}]/g, '\\$&');
-
-/** A field equal to a text. */
-export const equals = (field: string, value: string): string =>
-  `${field}.eq.${quote(value)}`;
-
-/** Case-insensitive text found in any of the fields. */
-export const matchText = (fields: readonly string[], text: string): string => {
-  const pattern = quote(escapeRegExp(text.trim()));
-  const clauses = fields.map((field) => `${field}.ire.${pattern}`);
-  return clauses.length === 1 ? clauses[0] : `or(${clauses.join(',')})`;
-};
-
-// and() of the clauses that are set, a single one bare
-export const andWhere = (
-  ...clauses: (string | undefined)[]
-): string | undefined => {
-  const set = clauses.filter((c): c is string => c != null && c !== '');
-  if (set.length === 0) return undefined;
-  return set.length === 1 ? set[0] : `and(${set.join(',')})`;
-};
-
 export const whereClause = (
   filters: LatestFilters = {}
 ): string | undefined => {
@@ -108,7 +82,7 @@ export const whereClause = (
     clauses.push(`mperiod.in.(${filters.periods.join(',')})`);
   }
   if (filters.q?.trim()) {
-    clauses.push(`sname.ire.${quote(escapeRegExp(filters.q.trim()))}`);
+    clauses.push(matchText(['sname'], filters.q));
   }
   if (filters.active != null) {
     clauses.push(`sactive.eq.${filters.active}`);

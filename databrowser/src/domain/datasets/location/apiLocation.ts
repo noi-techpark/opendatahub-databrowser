@@ -9,12 +9,13 @@ import {
   DatasetPath,
   DatasetQuery,
 } from '../config/types';
-import { stringifyRouteQuery } from './stringifyQuery';
+import { stringifyQueryValue, stringifyRouteQuery } from './stringifyQuery';
 import { adapterForDomain, parseBbox } from '../../catalog/adapters';
 import { mergeFixedQuery } from '../../catalog/fixedQuery';
 import {
   bboxQueryKey,
   catalogDatasetIdQueryKey,
+  searchQueryKey,
 } from '../../catalog/routeKeys';
 import {
   domainIsKnownToHaveOpenApiDocument,
@@ -34,8 +35,9 @@ type ApiQuery = DatasetQuery['raw'];
 
 /**
  * The query sent to the API: the route query without the parameters that only
- * belong to the databrowser, plus the fixed query of the dataset. The
- * area of a table request is turned into the area filter of the API family.
+ * belong to the databrowser, plus the fixed query of the dataset. The search
+ * and the area of a table request are turned into the search and the area
+ * filter of the API family.
  */
 export const computeApiQuery = (
   domain: DatasetDomain,
@@ -49,23 +51,30 @@ export const computeApiQuery = (
       ([key]) =>
         key !== catalogDatasetIdQueryKey &&
         key !== bboxQueryKey &&
+        key !== searchQueryKey &&
         !adapter?.pageParameters.includes(key)
     )
   );
   // A single record is read by id, the filter that selects the dataset's
   // records does not apply
-  const apiQuery =
-    id == null
-      ? mergeFixedQuery(ownQuery, query?.fixed, adapter?.combinableParameters)
-          .query
-      : ownQuery;
+  if (id != null) {
+    return ownQuery;
+  }
+  const apiQuery = mergeFixedQuery(
+    ownQuery,
+    query?.fixed,
+    adapter?.combinableParameters
+  ).query;
 
+  const search = stringifyQueryValue(raw[searchQueryKey])?.trim();
   const bbox = parseBbox(raw[bboxQueryKey]);
-  if (id != null || bbox == null || adapter == null) {
+  if (adapter == null || (!search && bbox == null)) {
     return apiQuery;
   }
 
-  return adapter.applyArea(stringifyRouteQuery(apiQuery), bbox);
+  const flatQuery = stringifyRouteQuery(apiQuery);
+  const searched = search ? adapter.applySearch(flatQuery, search) : flatQuery;
+  return bbox == null ? searched : adapter.applyArea(searched, bbox);
 };
 
 export const computeApiFullUrl = (

@@ -3,6 +3,7 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
 import { DomainWithOpenApiDocument } from '../openApi/types';
+import { andWhere, matchText } from '../timeseries/whereFilter';
 
 /** West, south, east, north in decimal degrees (EPSG:4326). */
 export type Bbox = [number, number, number, number];
@@ -45,6 +46,14 @@ export interface CatalogDatasetAdapter {
     query: Record<string, string>,
     bbox: Bbox
   ) => Record<string, string>;
+  /**
+   * Add the search of a table request, a text the person typed, to its API
+   * query. Existing filters are kept.
+   */
+  applySearch: (
+    query: Record<string, string>,
+    text: string
+  ) => Record<string, string>;
 }
 
 // The content API filters by a WKT polygon, coordinates are "lon lat"
@@ -76,6 +85,7 @@ export const adapters: readonly CatalogDatasetAdapter[] = [
     auth: true,
     recordPath: true,
     applyArea: (query, bbox) => ({ ...query, polygon: bboxToPolygon(bbox) }),
+    applySearch: (query, text) => ({ ...query, searchfilter: text }),
   },
   {
     id: 'timeseries',
@@ -90,10 +100,12 @@ export const adapters: readonly CatalogDatasetAdapter[] = [
     recordPath: false,
     applyArea: (query, bbox) => ({
       ...query,
-      where:
-        query.where == null || query.where === ''
-          ? bboxToWhere(bbox)
-          : `and(${query.where},${bboxToWhere(bbox)})`,
+      where: andWhere(query.where, bboxToWhere(bbox))!,
+    }),
+    // The API has no text search: the text is found in a station's name or code
+    applySearch: (query, text) => ({
+      ...query,
+      where: andWhere(query.where, matchText(['sname', 'scode'], text))!,
     }),
   },
 ];

@@ -4,6 +4,8 @@
 
 import { Ref, watch } from 'vue';
 import { LocationQuery, useRouter } from 'vue-router';
+import { adapterForDomain } from '../../../catalog/adapters';
+import { searchQueryKey } from '../../../catalog/routeKeys';
 import { DatasetDomain, DatasetQuery, ViewKey } from '../types';
 
 export const useQueryParamsCleanUp = (
@@ -172,31 +174,18 @@ export const intersectQueryParams = (
   }, {});
 };
 
-// Check if search or filters changed
+// The search and the filter expressions the API family combines are what a
+// person narrows the records with
 const hasSearchOrFiltersChanged = (
   domain: DatasetDomain | undefined,
   datasetQuery: DatasetQuery | undefined,
   datasetQueryOld: DatasetQuery | undefined
 ) => {
-  if (domain != null && datasetQuery != null && datasetQueryOld != null) {
-    // Tourism
-    if (domain === 'tourism') {
-      const searchfilterChanged =
-        datasetQuery.stringified.searchfilter !==
-        datasetQueryOld.stringified.searchfilter;
-      const rawfilterChanged =
-        datasetQuery.stringified.rawfilter !==
-        datasetQueryOld.stringified.rawfilter;
-
-      return searchfilterChanged || rawfilterChanged;
-    }
-
-    // Mobility
-    if (domain === 'mobility') {
-      const whereChanged =
-        datasetQuery.stringified.where !== datasetQueryOld.stringified.where;
-      return whereChanged;
-    }
+  const adapter = adapterForDomain(domain);
+  if (adapter == null || datasetQuery == null || datasetQueryOld == null) {
+    return false;
   }
-  return false;
+  return [searchQueryKey, ...adapter.combinableParameters].some(
+    (key) => datasetQuery.stringified[key] !== datasetQueryOld.stringified[key]
+  );
 };

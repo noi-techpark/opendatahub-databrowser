@@ -100,6 +100,76 @@ describe('computeApiFullUrl with catalog parameters', () => {
   });
 });
 
+describe('computeApiFullUrl with the search of a table', () => {
+  const content = (raw: DatasetQuery['raw'], id?: string) =>
+    afterHost(
+      computeApiFullUrl(
+        'tourism',
+        ['v1', 'ODHActivityPoi'],
+        id,
+        query(raw, { tagfilter: 'museums' })
+      )
+    );
+
+  const timeseries = (raw: DatasetQuery['raw'], id?: string) =>
+    decodeURIComponent(
+      computeApiFullUrl(
+        'mobility',
+        ['v2', 'flat', 'ParkingStation'],
+        id,
+        query(raw, { where: 'sorigin.eq."SBB"' })
+      ) ?? ''
+    );
+
+  it('sends the search to the content API as its searchfilter', () => {
+    expect(content({ searchfilter: 'Museum' })).toBe(
+      '/v1/ODHActivityPoi?tagfilter=museums&searchfilter=Museum'
+    );
+  });
+
+  it('finds the search in the name or code of a station', () => {
+    expect(timeseries({ searchfilter: 'Gümligen' })).toBe(
+      'https://mobility.api.opendatahub.com/v2/flat/ParkingStation?where=and(sorigin.eq."SBB",or(sname.ire."Gümligen",scode.ire."Gümligen"))'
+    );
+  });
+
+  it('narrows the fixed and the user where by the search, then the area', () => {
+    expect(
+      timeseries({
+        searchfilter: 'SBB:07003',
+        where: 'sactive.eq.true',
+        bbox: '7.4,46.9,7.6,47.0',
+      })
+    ).toBe(
+      'https://mobility.api.opendatahub.com/v2/flat/ParkingStation?where=and(and(and(sorigin.eq."SBB",sactive.eq.true),or(sname.ire."SBB:07003",scode.ire."SBB:07003")),scoordinate.bbi.(7.4,46.9,7.6,47))'
+    );
+  });
+
+  it('escapes the search as text, not a regular expression', () => {
+    expect(timeseries({ searchfilter: 'a.b' })).toContain(
+      String.raw`or(sname.ire."a\\.b",scode.ire."a\\.b")`
+    );
+  });
+
+  it('sends no search that is blank', () => {
+    expect(content({ searchfilter: '  ' })).toBe(
+      '/v1/ODHActivityPoi?tagfilter=museums'
+    );
+    expect(timeseries({ searchfilter: '' })).toBe(
+      'https://mobility.api.opendatahub.com/v2/flat/ParkingStation?where=sorigin.eq."SBB"'
+    );
+  });
+
+  it('does not search a single record', () => {
+    expect(content({ searchfilter: 'Museum' }, 'abc')).toBe(
+      '/v1/ODHActivityPoi/abc?'
+    );
+    expect(timeseries({ searchfilter: 'x' }, '105')).toBe(
+      'https://mobility.api.opendatahub.com/v2/flat/ParkingStation/*/latest?where=and(scode.eq."105")'
+    );
+  });
+});
+
 describe('computeApiFullUrl with the fixed query of a dataset', () => {
   const tourism = (raw: DatasetQuery['raw'], id?: string) =>
     afterHost(

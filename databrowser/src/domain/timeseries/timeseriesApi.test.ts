@@ -38,13 +38,10 @@ vi.mock('axios', async (importOriginal) => {
 });
 
 import {
-  andWhere,
   dataTypePairsUrl,
   dataTypesUrl,
-  equals,
   fetchDataTypePairs,
   fetchStations,
-  matchText,
   stationsUrl,
   fetchDataTypes,
   fetchHistory,
@@ -60,6 +57,7 @@ import {
   stationUrl,
   whereClause,
 } from './timeseriesApi';
+import { matchText } from './whereFilter';
 import type { SeriesScope } from './seriesScope';
 import {
   isQuotaError,
@@ -158,8 +156,6 @@ describe('latestUrl', () => {
     ).toBe(
       `${BASE}/ParkingSensor/*/latest?where=and(sactive.eq.true,mvalue.gt.10)&limit=50&offset=200`
     );
-    expect(andWhere(undefined, 'a.eq.1', '')).toBe('a.eq.1');
-    expect(andWhere()).toBeUndefined();
   });
 
   it('encodes names with special characters', () => {
@@ -214,17 +210,6 @@ describe('stationsUrl', () => {
         'stype,scode,sname,sorigin,sactive'
       )}&limit=50`
     );
-  });
-});
-
-describe('matchText and equals', () => {
-  it('writes one field bare and several in or(), the text escaped', () => {
-    // The regular expression is escaped, then the quoted value's backslashes
-    expect(matchText(['sname'], 'a.b')).toBe(String.raw`sname.ire."a\\.b"`);
-    expect(matchText(['sname', 'scode'], '^105')).toBe(
-      String.raw`or(sname.ire."\\^105",scode.ire."\\^105")`
-    );
-    expect(equals('scode', 'say "x"')).toBe(String.raw`scode.eq."say \"x\""`);
   });
 });
 

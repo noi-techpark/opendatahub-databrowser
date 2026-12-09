@@ -104,6 +104,7 @@ import { useTableFilterStore } from './filter/tableFilterStore';
 import { useDatasetQueryStore } from '../../location/store/datasetQueryStore';
 import { useExportUrl } from '../toolBox/export/exportUrl';
 import { provideBodyHeader } from '@/domain/datasets/ui/header/bodyHeader';
+import { searchQueryKey } from '@/domain/catalog/routeKeys';
 import { useCatalogContextStore } from '@/domain/catalog/catalogContextStore';
 import { useDatasetPermissionStore } from '../../permission/store/datasetPermissionStore';
 import { useNavigationStore } from '../../navigation/useNavigationStore';
@@ -121,7 +122,7 @@ const { t } = useI18n();
 const tableFilterStore = useTableFilterStore();
 
 provideBodyHeader({
-  search: useDatasetQueryStore().handle('searchfilter'),
+  search: useDatasetQueryStore().handle(searchQueryKey),
   activeFilters: computed(() => tableFilterStore.tableFilters.length),
   exportUrl: useExportUrl(),
 });

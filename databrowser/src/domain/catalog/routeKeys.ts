@@ -14,3 +14,10 @@ export const catalogDatasetIdQueryKey = 'catalogDatasetId';
  * filter, the parameter itself is never sent to the API.
  */
 export const bboxQueryKey = 'bbox';
+
+/**
+ * Query parameter with the text of a table's search box. The adapter of the
+ * dataset turns it into the API's own search, the parameter itself is never
+ * sent to the API.
+ */
+export const searchQueryKey = 'searchfilter';

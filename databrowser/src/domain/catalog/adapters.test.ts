@@ -45,6 +45,24 @@ describe('timeseries adapter area filter', () => {
   });
 });
 
+describe('adapter search', () => {
+  it('passes the text to the content API search', () => {
+    expect(
+      adapterForFamily('content').applySearch({ tagfilter: 'a' }, 'Museum')
+    ).toEqual({ tagfilter: 'a', searchfilter: 'Museum' });
+  });
+
+  it('finds the text in the station name or code, and-ed with the where', () => {
+    const adapter = adapterForFamily('timeseries');
+    expect(adapter.applySearch({}, 'Gümligen')).toEqual({
+      where: 'or(sname.ire."Gümligen",scode.ire."Gümligen")',
+    });
+    expect(adapter.applySearch({ where: 'a.eq.1' }, 'x').where).toBe(
+      'and(a.eq.1,or(sname.ire."x",scode.ire."x"))'
+    );
+  });
+});
+
 describe('adapter lookup', () => {
   it('picks the API of a family or a domain name', () => {
     expect(adapterForApi('content')?.id).toBe('content');

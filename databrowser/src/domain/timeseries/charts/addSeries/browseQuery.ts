@@ -4,12 +4,10 @@
 
 import {
   SUMMARY_FIELDS,
-  andWhere,
-  equals,
-  matchText,
   type LatestQuery,
   type StationQuery,
 } from '../../timeseriesApi';
+import { andWhere, equals, matchText } from '../../whereFilter';
 import type { SeriesSummary } from '../../rows';
 import type { BrowseFilters, StationTarget } from './addSeriesUrlState';
 import type { SeriesSource } from './seriesSources';
