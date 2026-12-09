@@ -13,6 +13,7 @@ the filters; opening one drills into its series -->
       :model-value="text"
       :label="t('timeseries.charts.add.stationSearch')"
       data-test="station-search"
+      data-tour="station-search"
       @update:model-value="emit('search', $event)"
     />
     <BrowseFiltersBox
@@ -63,6 +64,8 @@ the filters; opening one drills into its series -->
         :key="station.key"
         :ref="(item) => items.remember(station.key, item)"
         data-test="station-item"
+        data-tour="station-item"
+        :data-tour-key="station.key"
         @open="emit('open', station.target)"
       >
         <span class="font-semibold break-words"

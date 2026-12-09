@@ -112,180 +112,11 @@ const de: TourMessages = {
       body: 'Map, Charts und Table sind drei Arten, die Daten anzusehen.',
       action: 'Öffnen Sie „Table“.',
     },
-    'picker-search-sbb': {
-      title: 'Datensatz finden',
-      body: 'Die Liste wird beim Tippen enger.',
-      action: 'Geben Sie „by SBB“ ein und klicken Sie dann auf Weiter.',
-    },
-    'picker-pick-sbb': {
-      title: 'Stationstabelle öffnen',
-      body: 'Der statische Datensatz listet die Stationen.',
-      action: 'Wählen Sie „Parking stations by SBB, static“.',
-    },
-    'sbb-station-search': {
-      title: 'Station finden',
-      body: 'Jede Zeile ist eine Station; die Suche findet sie nach Name oder Code.',
-      action:
-        'Geben Sie „Gümligen“ ein, klicken Sie auf „Search“ und dann auf Weiter.',
-    },
-    'sbb-station-open': {
-      title: 'Station öffnen',
-      body: 'Ihr Eintrag zeigt, was die Station ist und misst.',
-      action: 'Öffnen Sie „Gümligen“.',
-    },
-    'sbb-measurements': {
-      title: 'Ihre Messwerte',
-      body: 'Der Bereich „Timeseries“ listet, was diese Station misst.',
-      action: 'Öffnen Sie „Timeseries“.',
-    },
-    'sbb-leaves-toggle': {
-      title: 'Ein Wert mit vielen Teilen',
-      body: 'Diese Prognose ist ein verschachtelter Wert.',
-      action: 'Klicken Sie auf „… leaves“, um seine Teile aufzulisten.',
-    },
-    'sbb-leaf-open': {
-      title: 'Einen Teil öffnen',
-      body: 'Jeder Teil öffnet sich als eigene Kurve.',
-      action:
-        'Öffnen Sie „predictions.0.hourlyOccupancyPrediction.0.occupancyRate“.',
-    },
-    'sbb-leaf-view': {
-      title: 'Der Teil als Kurve',
-      body: 'Dieser einzelne Wert wird über die Zeit gezeichnet. Nur ansehen: „Add to chart“ würde die Diagramme ersetzen, die wir gleich bauen.',
-    },
-    'selector-open': {
-      title: 'Datensatz wechseln',
-      body: 'Die Auswahl in der Kopfzeile führt zu einem anderen Datensatz.',
-      action: 'Öffnen Sie die Auswahl.',
-    },
-    'picker-search-parking': {
-      title: 'STA suchen',
-      body: 'Die Liste wird beim Tippen enger.',
-      action: 'Geben Sie „by STA“ ein und klicken Sie dann auf Weiter.',
-    },
-    'picker-pick-parking': {
-      title: 'STA-Tabelle wählen',
-      body: 'Der Text findet auch die Datensätze des öffentlichen Verkehrs von STA.',
-      action: 'Wählen Sie „Parking stations by STA, static“.',
-    },
-    'parking-station-search': {
-      title: 'Station finden',
-      body: 'Die Suche findet eine Station nach Name oder Code.',
-      action:
-        'Geben Sie „Laurin“ ein, klicken Sie auf „Search“ und dann auf Weiter.',
-    },
-    'parking-station-open': {
-      title: 'Station öffnen',
-      body: 'P05 - Laurin ist ein Parkhaus in Bozen.',
-      action: 'Öffnen Sie „P05 - Laurin“.',
-    },
-    'parking-measurements': {
-      title: 'Ihre Messwerte',
-      body: 'Der Bereich „Timeseries“ listet, was diese Station misst.',
-      action: 'Öffnen Sie „Timeseries“.',
-    },
-    'parking-select-free': {
-      title: 'Aktive Zeile ankreuzen',
-      body: 'Eine ältere „free“-Zeile mit 5 Minuten Periode ist veraltet.',
-      action: 'Kreuzen Sie „free“ mit 10 Minuten Periode an.',
-    },
-    'parking-add-to-chart': {
-      title: 'An ein Diagramm senden',
-      body: 'Die Seite Charts öffnet sich mit dieser Reihe.',
-      action: 'Klicken Sie auf „Add to chart“.',
-    },
-    'charts-add-series': {
-      title: 'Zeitreihe hinzufügen',
-      body: 'Diagramm 1 zeigt die freien Parkplätze. Alles, was Sie hinzufügen, landet auf dieser Seite.',
-      action: 'Klicken Sie auf „Add new time series“.',
-    },
-    'charts-tab-timeseries': {
-      title: 'Bei den Daten beginnen',
-      body: 'Dieser Reiter sucht nach der Art der Messung.',
-      action: 'Wählen Sie „By timeseries“.',
-    },
-    'charts-type-search': {
-      title: 'Messung finden',
-      body: '„echarging-plug-status-ocpi“ ist der Status eines Ladesteckers.',
-      action:
-        'Geben Sie „echarging-plug-status-ocpi“ ein und klicken Sie dann auf Weiter.',
-    },
-    'charts-type-open': {
-      title: 'Öffnen',
-      body: 'Eine Messung listet die Stationen, die sie melden.',
-      action: 'Öffnen Sie „echarging-plug-status-ocpi“.',
-    },
-    'charts-station-filter': {
-      title: 'Auf einen Stecker eingrenzen',
-      body: '254970 ist der Code eines Neogy-Steckers.',
-      action: 'Geben Sie „254970“ ein und klicken Sie dann auf Weiter.',
-    },
-    'charts-plug-select': {
-      title: 'Stecker-Status ankreuzen',
-      body: 'Diese Reihe ist Text, etwa AVAILABLE oder CHARGING. Sie wird als Statusband unter der Kurve gezeichnet.',
-      action: 'Kreuzen Sie den Stecker an.',
-    },
-    'charts-tray-add': {
-      title: 'Zu Diagramm 1 hinzufügen',
-      body: 'Die Ablage unten zeigt, welches Diagramm die Auswahl bekommt.',
-      action: 'Klicken Sie auf „Add series“.',
-    },
-    'charts-add-chart': {
-      title: 'Ein zweites Diagramm',
-      body: 'Verschiedene Datenarten brauchen ein eigenes Diagramm.',
-      action: 'Klicken Sie auf „Add chart“.',
-    },
-    'charts-parts-search': {
-      title: 'Jetzt die Prognose',
-      body: '„predictedForecastedOccupancy“ ist die SBB-Prognose.',
-      action:
-        'Geben Sie „predictedForecastedOccupancy“ ein und klicken Sie dann auf Weiter.',
-    },
-    'charts-parts-open': {
-      title: 'Prognose öffnen',
-      body: 'Sie listet die Stationen mit einer Prognose.',
-      action: 'Öffnen Sie „predictedForecastedOccupancy“.',
-    },
-    'charts-parts-station': {
-      title: 'Gümligen finden',
-      body: '07003 ist der Code von Gümligen.',
-      action: 'Geben Sie „07003“ ein und klicken Sie dann auf Weiter.',
-    },
-    'charts-parts-choose': {
-      title: 'Teile auswählen',
-      body: 'Ein JSON-Wert passt nicht als Ganzes in ein Diagramm.',
-      action: 'Klicken Sie auf „Choose parts“.',
-    },
-    'charts-parts-leaf': {
-      title: 'Teil ankreuzen',
-      body: 'Es ist eine Zahl, daher wird sie als Kurve gezeichnet.',
-      action:
-        'Kreuzen Sie „predictions.0.hourlyOccupancyPrediction.0.occupancyRate“ an.',
-    },
-    'charts-tray-add-2': {
-      title: 'An Diagramm 2 senden',
-      body: 'Die Ablage bestimmt, welches Diagramm die Auswahl bekommt.',
-      action: 'Wählen Sie „Chart 2“ und klicken Sie dann auf „Add series“.',
-    },
-    'charts-result': {
-      title: 'Ihre zwei Diagramme',
-      body: 'Diagramm 1 zeigt die Parkplätze und den Steckerstatus, Diagramm 2 die Prognose. Der Link in der Adressleiste teilt genau diese Ansicht.',
-    },
-    'charts-to-map': {
-      title: 'Zurück zur Karte',
-      body: 'Map, Charts und Table liegen in einem Umschalter.',
-      action: 'Öffnen Sie „Map“.',
-    },
-    'home-to-table': {
-      title: 'Jetzt die Tabelle',
-      body: 'Die Tabelle beginnt mit der Wahl eines Datensatzes.',
-      action: 'Öffnen Sie „Table“.',
-    },
     'picker-search-vehicle': {
-      title: 'Erneut suchen',
-      body: 'Zwei Datensätze passen: der JSON-Feed und der Protobuf-Feed.',
+      title: 'Datensatz finden',
+      body: 'Die Liste wird beim Tippen enger. Zwei Datensätze passen: der JSON-Feed und der Protobuf-Feed.',
       action:
-        'Ersetzen Sie den Text durch „vehicle position“ und klicken Sie dann auf Weiter.',
+        'Geben Sie „vehicle position“ ein und klicken Sie dann auf Weiter.',
     },
     'picker-pick-vehicle': {
       title: 'Live-Feed wählen',
@@ -301,6 +132,111 @@ const de: TourMessages = {
       title: 'Ein Fahrzeug',
       body: 'Sie sehen Linie, Fahrt und Position, und die Karte folgt ihm live.',
     },
+    'selector-open': {
+      title: 'Datensatz wechseln',
+      body: 'Die Auswahl in der Kopfzeile führt zu einem anderen Datensatz.',
+      action: 'Öffnen Sie die Auswahl.',
+    },
+    'picker-search-sbb': {
+      title: 'SBB suchen',
+      body: 'Die Liste wird beim Tippen enger.',
+      action: 'Geben Sie „SBB“ ein und klicken Sie dann auf Weiter.',
+    },
+    'picker-pick-sbb': {
+      title: 'Stationstabelle öffnen',
+      body: 'Der statische Datensatz listet die Stationen.',
+      action: 'Wählen Sie „Parking stations by SBB, static“.',
+    },
+    'sbb-station-search': {
+      title: 'Station finden',
+      body: 'Jede Zeile ist eine Station; die Suche findet sie nach Name oder Code.',
+      action:
+        'Geben Sie „Eglisau“ ein, klicken Sie auf „Search“ und dann auf Weiter.',
+    },
+    'sbb-station-open': {
+      title: 'Station öffnen',
+      body: 'Ihr Eintrag zeigt, was die Station ist und misst.',
+      action: 'Öffnen Sie „Eglisau“.',
+    },
+    'sbb-measurements': {
+      title: 'Ihre Messwerte',
+      body: 'Der Bereich „Timeseries“ listet, was diese Station misst.',
+      action: 'Öffnen Sie „Timeseries“.',
+    },
+    'sbb-leaves-toggle': {
+      title: 'Ein Wert mit vielen Teilen',
+      body: 'Diese Prognose ist ein verschachtelter Wert.',
+      action: 'Klicken Sie auf „… leaves“, um seine Teile aufzulisten.',
+    },
+    'sbb-leaf-open': {
+      title: 'Einen Teil öffnen',
+      body: 'Jeder Teil öffnet sich als eigene Kurve.',
+      action: 'Öffnen Sie die erste „occupancyRate“.',
+    },
+    'sbb-leaf-view': {
+      title: 'Der Teil als Kurve',
+      body: 'Dieser einzelne Wert der Prognose wird über die Zeit gezeichnet.',
+    },
+    'series-selector-open': {
+      title: 'Ein anderer Datensatz',
+      body: 'Jetzt eine Tabelle mit Zeitreihen: eine Zeile pro gemessener Reihe.',
+      action: 'Öffnen Sie die Auswahl.',
+    },
+    'picker-search-series': {
+      title: 'Fahrradparkplätze suchen',
+      body: 'Die Fahrradparkplätze von STA melden alle 10 Minuten ihre freien Plätze.',
+      action:
+        'Geben Sie „bike parking locations“ ein und klicken Sie dann auf Weiter.',
+    },
+    'picker-pick-series': {
+      title: 'Zeitreihen wählen',
+      body: 'Der statische Datensatz listet die Orte, der Zeitreihen-Datensatz, was sie messen.',
+      action: 'Wählen Sie „Bike parking locations by STA, timeseries“.',
+    },
+    'series-select-rows': {
+      title: 'Reihen ankreuzen',
+      body: 'Jede Zeile ist eine Reihe mit ihrem letzten Wert.',
+      action: 'Kreuzen Sie zwei Zeilen an.',
+    },
+    'series-add-to-chart': {
+      title: 'An ein Diagramm senden',
+      body: 'Die Seite Charts öffnet sich mit diesen Reihen in Diagramm 1.',
+      action: 'Klicken Sie auf „Add to chart“.',
+    },
+    'charts-add-series': {
+      title: 'Zeitreihe hinzufügen',
+      body: 'Diagramm 1 zeigt die angekreuzten Reihen. Alles, was Sie hinzufügen, landet auf dieser Seite.',
+      action: 'Klicken Sie auf „Add new time series“.',
+    },
+    'charts-station-search': {
+      title: 'Station finden',
+      body: 'Das Panel sucht jede Station nach Name oder Code.',
+      action: 'Geben Sie „Eglisau“ ein und klicken Sie dann auf Weiter.',
+    },
+    'charts-station-open': {
+      title: 'Parkplatz öffnen',
+      body: 'Eglisau ist der SBB-Parkplatz von vorhin.',
+      action: 'Öffnen Sie „Eglisau (SBB:03402)“.',
+    },
+    'charts-leaf-select': {
+      title: 'Einen Teil der Prognose ankreuzen',
+      body: 'Hier ist jeder Teil der Prognose eine eigene Reihe.',
+      action: 'Kreuzen Sie die erste „occupancyRate“ an.',
+    },
+    'charts-tray-add': {
+      title: 'Zu einem neuen Diagramm hinzufügen',
+      body: 'Die Ablage unten steht auf „A new chart“, daher bekommt der Teil Diagramm 2.',
+      action: 'Klicken Sie auf „Add series“.',
+    },
+    'charts-close-panel': {
+      title: 'Ihre Diagramme ansehen',
+      body: 'Das Panel bleibt für weitere Auswahl offen, bis Sie es schließen.',
+      action: 'Schließen Sie das Panel.',
+    },
+    'charts-result': {
+      title: 'Ihre zwei Diagramme',
+      body: 'Diagramm 1 zeigt die freien Fahrradplätze, Diagramm 2 den Teil der Prognose. Der Link in der Adressleiste teilt genau diese Ansicht.',
+    },
     end: {
       title: 'Das war die Tour',
       body: "Sie haben den Katalog, ein Token, den Databrowser und die Diagramme gesehen. Öffnen Sie „What's new“ jederzeit erneut.",
@@ -313,11 +249,7 @@ const de: TourMessages = {
     },
     'sbb-station-open': {
       title: 'Station suchen',
-      body: 'Geben Sie „Gümligen“ in die Suche ein.',
-    },
-    'parking-station-open': {
-      title: 'Station suchen',
-      body: 'Geben Sie „Laurin“ in die Suche ein.',
+      body: 'Geben Sie „Eglisau“ in die Suche ein.',
     },
   },
   openers: {

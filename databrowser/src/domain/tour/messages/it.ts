@@ -111,174 +111,10 @@ const it: TourMessages = {
       body: 'Map, Charts e Table sono tre modi di guardare i dati.',
       action: 'Apri “Table”.',
     },
-    'picker-search-sbb': {
-      title: 'Trova un dataset',
-      body: "L'elenco si restringe mentre scrivi.",
-      action: 'Scrivi “by SBB”, poi premi Avanti.',
-    },
-    'picker-pick-sbb': {
-      title: 'Apri la tabella delle stazioni',
-      body: 'Il dataset statico elenca le stazioni.',
-      action: 'Scegli “Parking stations by SBB, static”.',
-    },
-    'sbb-station-search': {
-      title: 'Trova una stazione',
-      body: 'Ogni riga è una stazione; la ricerca la trova per nome o codice.',
-      action: 'Scrivi “Gümligen”, premi “Search”, poi premi Avanti.',
-    },
-    'sbb-station-open': {
-      title: 'Apri la stazione',
-      body: "Il suo record mostra che cos'è la stazione e che cosa misura.",
-      action: 'Apri “Gümligen”.',
-    },
-    'sbb-measurements': {
-      title: 'Le sue misure',
-      body: 'La sezione “Timeseries” elenca ciò che questa stazione misura.',
-      action: 'Apri “Timeseries”.',
-    },
-    'sbb-leaves-toggle': {
-      title: 'Un valore con molte parti',
-      body: 'Questa previsione è un valore annidato.',
-      action: 'Premi “… leaves” per elencarne le parti.',
-    },
-    'sbb-leaf-open': {
-      title: 'Apri una parte',
-      body: 'Ogni parte si apre come curva a sé.',
-      action: 'Apri “predictions.0.hourlyOccupancyPrediction.0.occupancyRate”.',
-    },
-    'sbb-leaf-view': {
-      title: 'La parte come curva',
-      body: 'Questo singolo valore è tracciato nel tempo. Per ora guarda soltanto: “Add to chart” sostituirebbe i grafici che costruiamo dopo.',
-    },
-    'selector-open': {
-      title: 'Cambia dataset',
-      body: "Il selettore nell'intestazione porta a un altro dataset.",
-      action: 'Apri il selettore.',
-    },
-    'picker-search-parking': {
-      title: 'Cerca STA',
-      body: "L'elenco si restringe mentre scrivi.",
-      action: 'Scrivi “by STA”, poi premi Avanti.',
-    },
-    'picker-pick-parking': {
-      title: 'Scegli la tabella STA',
-      body: 'Il testo trova anche i dataset del trasporto pubblico STA.',
-      action: 'Scegli “Parking stations by STA, static”.',
-    },
-    'parking-station-search': {
-      title: 'Trova una stazione',
-      body: 'La ricerca trova una stazione per nome o codice.',
-      action: 'Scrivi “Laurin”, premi “Search”, poi premi Avanti.',
-    },
-    'parking-station-open': {
-      title: 'Apri la stazione',
-      body: 'P05 - Laurin è un parcheggio a Bolzano.',
-      action: 'Apri “P05 - Laurin”.',
-    },
-    'parking-measurements': {
-      title: 'Le sue misure',
-      body: 'La sezione “Timeseries” elenca ciò che questa stazione misura.',
-      action: 'Apri “Timeseries”.',
-    },
-    'parking-select-free': {
-      title: 'Spunta la riga attiva',
-      body: 'Una vecchia riga “free” con periodo di 5 minuti non è più aggiornata.',
-      action: 'Spunta “free” con periodo di 10 minuti.',
-    },
-    'parking-add-to-chart': {
-      title: 'Invia a un grafico',
-      body: 'Si apre la pagina Charts con questa serie.',
-      action: 'Premi “Add to chart”.',
-    },
-    'charts-add-series': {
-      title: 'Aggiungi una serie',
-      body: 'Il grafico 1 mostra i posti liberi. Tutto ciò che aggiungi finisce in questa pagina.',
-      action: 'Premi “Add new time series”.',
-    },
-    'charts-tab-timeseries': {
-      title: 'Parti dai dati',
-      body: 'Questa scheda cerca per tipo di misura.',
-      action: 'Scegli “By timeseries”.',
-    },
-    'charts-type-search': {
-      title: 'Trova la misura',
-      body: '“echarging-plug-status-ocpi” è lo stato di una presa di ricarica.',
-      action: 'Scrivi “echarging-plug-status-ocpi”, poi premi Avanti.',
-    },
-    'charts-type-open': {
-      title: 'Aprila',
-      body: 'Una misura elenca le stazioni che la rilevano.',
-      action: 'Apri “echarging-plug-status-ocpi”.',
-    },
-    'charts-station-filter': {
-      title: 'Restringi a una presa',
-      body: '254970 è il codice di una presa Neogy.',
-      action: 'Scrivi “254970”, poi premi Avanti.',
-    },
-    'charts-plug-select': {
-      title: 'Spunta lo stato della presa',
-      body: 'Questa serie è testo, per esempio AVAILABLE o CHARGING. Viene disegnata come fascia di stato sotto la curva.',
-      action: 'Spunta la presa.',
-    },
-    'charts-tray-add': {
-      title: 'Aggiungila al grafico 1',
-      body: 'Il riquadro in basso dice quale grafico riceve la scelta.',
-      action: 'Premi “Add series”.',
-    },
-    'charts-add-chart': {
-      title: 'Un secondo grafico',
-      body: 'Tipi di dati diversi hanno bisogno di un grafico proprio.',
-      action: 'Premi “Add chart”.',
-    },
-    'charts-parts-search': {
-      title: 'Ora la previsione',
-      body: '“predictedForecastedOccupancy” è la previsione SBB.',
-      action: 'Scrivi “predictedForecastedOccupancy”, poi premi Avanti.',
-    },
-    'charts-parts-open': {
-      title: 'Apri la previsione',
-      body: 'Elenca le stazioni con una previsione.',
-      action: 'Apri “predictedForecastedOccupancy”.',
-    },
-    'charts-parts-station': {
-      title: 'Trova Gümligen',
-      body: '07003 è il codice di Gümligen.',
-      action: 'Scrivi “07003”, poi premi Avanti.',
-    },
-    'charts-parts-choose': {
-      title: 'Scegli le sue parti',
-      body: 'Un valore JSON non entra in un grafico per intero.',
-      action: 'Premi “Choose parts”.',
-    },
-    'charts-parts-leaf': {
-      title: 'Spunta la parte',
-      body: 'È un numero, quindi viene disegnata come curva.',
-      action:
-        'Spunta “predictions.0.hourlyOccupancyPrediction.0.occupancyRate”.',
-    },
-    'charts-tray-add-2': {
-      title: 'Invia al grafico 2',
-      body: 'Il riquadro decide quale grafico riceve la scelta.',
-      action: 'Scegli “Chart 2”, poi premi “Add series”.',
-    },
-    'charts-result': {
-      title: 'I tuoi due grafici',
-      body: 'Il grafico 1 ha i posti auto e lo stato della presa, il grafico 2 la previsione. Il link nella barra degli indirizzi condivide proprio questa vista.',
-    },
-    'charts-to-map': {
-      title: 'Torna alla mappa',
-      body: 'Map, Charts e Table stanno nello stesso selettore.',
-      action: 'Apri “Map”.',
-    },
-    'home-to-table': {
-      title: 'Ora la tabella',
-      body: 'La tabella inizia con la scelta di un dataset.',
-      action: 'Apri “Table”.',
-    },
     'picker-search-vehicle': {
-      title: 'Cerca di nuovo',
-      body: 'Due dataset corrispondono: il feed JSON e quello protobuf.',
-      action: 'Sostituisci il testo con “vehicle position”, poi premi Avanti.',
+      title: 'Trova un dataset',
+      body: "L'elenco si restringe mentre scrivi. Due dataset corrispondono: il feed JSON e quello protobuf.",
+      action: 'Scrivi “vehicle position”, poi premi Avanti.',
     },
     'picker-pick-vehicle': {
       title: 'Scegli il feed in tempo reale',
@@ -294,6 +130,109 @@ const it: TourMessages = {
       title: 'Un veicolo',
       body: 'Vedi la sua linea, la corsa e la posizione, e la mappa lo segue dal vivo.',
     },
+    'selector-open': {
+      title: 'Cambia dataset',
+      body: "Il selettore nell'intestazione porta a un altro dataset.",
+      action: 'Apri il selettore.',
+    },
+    'picker-search-sbb': {
+      title: 'Cerca SBB',
+      body: "L'elenco si restringe mentre scrivi.",
+      action: 'Scrivi “SBB”, poi premi Avanti.',
+    },
+    'picker-pick-sbb': {
+      title: 'Apri la tabella delle stazioni',
+      body: 'Il dataset statico elenca le stazioni.',
+      action: 'Scegli “Parking stations by SBB, static”.',
+    },
+    'sbb-station-search': {
+      title: 'Trova una stazione',
+      body: 'Ogni riga è una stazione; la ricerca la trova per nome o codice.',
+      action: 'Scrivi “Eglisau”, premi “Search”, poi premi Avanti.',
+    },
+    'sbb-station-open': {
+      title: 'Apri la stazione',
+      body: "Il suo record mostra che cos'è la stazione e che cosa misura.",
+      action: 'Apri “Eglisau”.',
+    },
+    'sbb-measurements': {
+      title: 'Le sue misure',
+      body: 'La sezione “Timeseries” elenca ciò che questa stazione misura.',
+      action: 'Apri “Timeseries”.',
+    },
+    'sbb-leaves-toggle': {
+      title: 'Un valore con molte parti',
+      body: 'Questa previsione è un valore annidato.',
+      action: 'Premi “… leaves” per elencarne le parti.',
+    },
+    'sbb-leaf-open': {
+      title: 'Apri una parte',
+      body: 'Ogni parte si apre come curva a sé.',
+      action: 'Apri il primo “occupancyRate”.',
+    },
+    'sbb-leaf-view': {
+      title: 'La parte come curva',
+      body: 'Questo singolo valore della previsione è tracciato nel tempo.',
+    },
+    'series-selector-open': {
+      title: 'Un altro dataset',
+      body: 'Ora una tabella di serie temporali: una riga per ogni serie misurata.',
+      action: 'Apri il selettore.',
+    },
+    'picker-search-series': {
+      title: 'Cerca i parcheggi bici',
+      body: 'I parcheggi bici di STA comunicano i posti liberi ogni 10 minuti.',
+      action: 'Scrivi “bike parking locations”, poi premi Avanti.',
+    },
+    'picker-pick-series': {
+      title: 'Scegli le serie temporali',
+      body: 'Il dataset statico elenca i luoghi, quello timeseries ciò che misurano.',
+      action: 'Scegli “Bike parking locations by STA, timeseries”.',
+    },
+    'series-select-rows': {
+      title: 'Spunta alcune serie',
+      body: 'Ogni riga è una serie con il suo ultimo valore.',
+      action: 'Spunta due righe.',
+    },
+    'series-add-to-chart': {
+      title: 'Inviale a un grafico',
+      body: 'Si apre la pagina Charts con queste serie nel grafico 1.',
+      action: 'Premi “Add to chart”.',
+    },
+    'charts-add-series': {
+      title: 'Aggiungi una serie',
+      body: 'Il grafico 1 mostra le serie che hai spuntato. Tutto ciò che aggiungi finisce in questa pagina.',
+      action: 'Premi “Add new time series”.',
+    },
+    'charts-station-search': {
+      title: 'Trova una stazione',
+      body: 'Il pannello cerca ogni stazione per nome o codice.',
+      action: 'Scrivi “Eglisau”, poi premi Avanti.',
+    },
+    'charts-station-open': {
+      title: 'Apri il parcheggio',
+      body: 'Eglisau è il parcheggio SBB di prima.',
+      action: 'Apri “Eglisau (SBB:03402)”.',
+    },
+    'charts-leaf-select': {
+      title: 'Spunta una parte della previsione',
+      body: 'Qui ogni parte della previsione è una serie a sé.',
+      action: 'Spunta il primo “occupancyRate”.',
+    },
+    'charts-tray-add': {
+      title: 'Aggiungila a un nuovo grafico',
+      body: 'Il riquadro in basso è impostato su “A new chart”, quindi la parte riceve il grafico 2.',
+      action: 'Premi “Add series”.',
+    },
+    'charts-close-panel': {
+      title: 'Guarda i tuoi grafici',
+      body: 'Il pannello resta aperto per altre scelte finché non lo chiudi.',
+      action: 'Chiudi il pannello.',
+    },
+    'charts-result': {
+      title: 'I tuoi due grafici',
+      body: 'Il grafico 1 ha i posti bici liberi, il grafico 2 la parte della previsione. Il link nella barra degli indirizzi condivide proprio questa vista.',
+    },
     end: {
       title: 'Il tour è finito',
       body: "Hai visto il catalogo, un token, il Databrowser e i grafici. Riapri “What's new” in qualsiasi momento.",
@@ -306,11 +245,7 @@ const it: TourMessages = {
     },
     'sbb-station-open': {
       title: 'Cerca la stazione',
-      body: 'Scrivi “Gümligen” nella ricerca.',
-    },
-    'parking-station-open': {
-      title: 'Cerca la stazione',
-      body: 'Scrivi “Laurin” nella ricerca.',
+      body: 'Scrivi “Eglisau” nella ricerca.',
     },
   },
   openers: {

@@ -18,8 +18,18 @@ export const rowLink = (row: string): string[] => [
   `${row} ${tourTarget('row-anchor')}`,
 ];
 
-/** The first row of a table, for records whose ids come and go. */
-export const firstRow = `${tourTarget('row')}[data-tour-index="0"]`;
+/** A row of a table by its place, for records whose ids come and go. */
+export const rowAt = (index: number): string =>
+  `${tourTarget('row')}[data-tour-index="${index}"]`;
+
+export const firstRow = rowAt(0);
+
+/** The keys of the first `count` rows of the table on the page. */
+export const firstRowKeys = (count: number): string[] =>
+  [...document.querySelectorAll(tourTarget('row'))]
+    .slice(0, count)
+    .map((row) => row.getAttribute('data-tour-key'))
+    .filter((key): key is string => key != null);
 
 /** The address the first row of the table on the page opens, if there is one. */
 export const firstRowAddress = (): string | undefined =>

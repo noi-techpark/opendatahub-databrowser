@@ -427,32 +427,22 @@ describe('the Timeseries category of a station', () => {
   });
 });
 
-describe("the What's new tour on a station", () => {
-  it('finds the live free series by its period, and Add to chart once it is ticked', async () => {
-    const recorded = fixture<{ data: { tname: string; mperiod: number }[] }>(
-      'parking-station-record.json'
-    );
-    const free = recorded.data.find((row) => row.tname === 'free')!;
-    http.answers[LATEST] = {
-      offset: 0,
-      limit: 200,
-      data: [...recorded.data, { ...free, mperiod: 600 }],
-    };
-    const w = await openPage(
-      '/catalog/datasets/parking-stations.inventory/records/105#measurements'
-    );
+describe("the What's new tour on a series list", () => {
+  it('asks for ticks on the first rows, and for Add to chart once two are ticked', async () => {
+    const w = await openPage('/catalog/datasets/parking-stations.latest');
     await settle(tableReady);
-    const [, select] = await whenTourStepsPresent(whatsNew, [
-      'parking-measurements',
-      'parking-select-free',
+    const [select] = await whenTourStepsPresent(whatsNew, [
+      'series-select-rows',
     ]);
     expect(
-      select.target?.closest('[data-tour-key]')?.getAttribute('data-tour-key')
-    ).toBe('ParkingStation~105~free~600');
-    await w
-      .find(`[data-tour-key="ParkingStation~105~free~600"] input`)
-      .setValue(true);
-    await whenTourStepsPresent(whatsNew, ['parking-add-to-chart']);
+      select.target
+        ?.closest('[data-tour-index]')
+        ?.getAttribute('data-tour-index')
+    ).toBe('0');
+    for (const row of w.findAll('[data-tour="row"]').slice(0, 2)) {
+      await row.find('input').setValue(true);
+    }
+    await whenTourStepsPresent(whatsNew, ['series-add-to-chart']);
   });
 });
 

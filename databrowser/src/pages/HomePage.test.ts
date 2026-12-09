@@ -176,10 +176,6 @@ it('starts on a phone already narrow, without a desktop first paint', async () =
 
 it("renders the targets of the What's new tour on the home", async () => {
   const { page } = await openHome();
-  await whenTourStepsPresent(whatsNew, [
-    'home-open',
-    'table-open',
-    'home-to-table',
-  ]);
+  await whenTourStepsPresent(whatsNew, ['home-open', 'table-open']);
   page.unmount();
 });

@@ -176,18 +176,13 @@ describe('the /charts route', () => {
 
 describe('the charts page', () => {
   it("renders the targets of the What's new tour on the charts page", async () => {
-    await openPage(
-      chartsUrl([{ id: 'a', keys: [occupied] }], '&tb=add&a.tab=ts')
-    );
+    await openPage(chartsUrl([{ id: 'a', keys: [occupied] }], '&tb=add'));
     await settle(ready);
     await whenTourStepsPresent(whatsNew, [
       'charts-add-series',
-      'charts-tab-timeseries',
-      'charts-type-search',
+      'charts-station-search',
       'charts-tray-add',
-      'charts-add-chart',
-      'charts-result',
-      'charts-to-map',
+      'charts-close-panel',
     ]);
   });
 

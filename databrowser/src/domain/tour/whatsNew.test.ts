@@ -54,15 +54,11 @@ describe("the What's new tour of the Databrowser", () => {
       (step) => step.action && !step.advanceOn
     );
     expect(typing.map((step) => step.id)).toEqual([
+      'picker-search-vehicle',
       'picker-search-sbb',
       'sbb-station-search',
-      'picker-search-parking',
-      'parking-station-search',
-      'charts-type-search',
-      'charts-station-filter',
-      'charts-parts-search',
-      'charts-parts-station',
-      'picker-search-vehicle',
+      'picker-search-series',
+      'charts-station-search',
     ]);
   });
 });

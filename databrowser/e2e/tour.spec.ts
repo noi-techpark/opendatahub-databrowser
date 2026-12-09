@@ -8,8 +8,8 @@ import { mockApis } from './support/mockApis';
 
 // The What's new tour in the built app, every API mocked: a link with the tour
 // keys asks first, then the steps of the charts page follow the person's
-// actions. The steps that name test data (route 110, station 105) run against
-// the test APIs, outside these tests
+// actions. The steps that name test data (route 110, Eglisau) run against the
+// test APIs, outside these tests
 
 test.skip(
   process.env.VITE_APP_TOUR !== 'true',
@@ -35,7 +35,7 @@ for (const width of [1280, 390]) {
     await expect(confirm).toBeVisible();
     await confirm.getByRole('button', { name: 'Fortsetzen' }).click();
 
-    await expect(popover(page)).toContainText('Teil 13 von 14');
+    await expect(popover(page)).toContainText('Teil 14 von 14');
     // A phone folds the series list: the step points at its bar first
     if (width < 768) {
       await expect(popover(page)).toContainText('Tippen Sie auf diese Leiste.');
@@ -49,18 +49,15 @@ for (const width of [1280, 390]) {
     ).toBeVisible();
     await page.locator('[data-tour="charts-add-series"]').click();
 
-    await expect.poll(() => step(page)).toBe('charts-tab-timeseries');
-    await expect(popover(page)).toContainText('Wählen Sie „By timeseries“.');
-    await page.locator('[data-tour="add-series-tab-timeseries"]').click();
-
-    await expect.poll(() => step(page)).toBe('charts-type-search');
-    await page
-      .locator('[data-tour="type-search"] input')
-      .fill('echarging-plug-status-ocpi');
+    await expect.poll(() => step(page)).toBe('charts-station-search');
+    await expect(popover(page)).toContainText(
+      'Geben Sie „Eglisau“ ein und klicken Sie dann auf Weiter.'
+    );
+    await page.locator('[data-tour="station-search"] input').fill('Eglisau');
     // A typing step waits for Next
-    expect(step(page)).toBe('charts-type-search');
+    expect(step(page)).toBe('charts-station-search');
     await page.locator('[data-tour-next]').click();
-    await expect.poll(() => step(page)).toBe('charts-type-open');
+    await expect.poll(() => step(page)).toBe('charts-station-open');
     // The charts the person had stay in the address through the steps
     expect(new URL(page.url()).searchParams.get('p')).toContain(
       'ParkingFacility~S001~free~600'
