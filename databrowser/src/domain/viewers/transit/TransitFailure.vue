@@ -5,9 +5,10 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 -->
 
 <!-- A read of the service that failed: a busy or unreachable service
-says so and offers a retry, anything else shows the service's own words -->
+says so and offers a retry, anything else shows the service's own words.
+The retry is part of the alert, so it is announced and found with it -->
 <template>
-  <div class="flex flex-col gap-2" data-test="transit-failure">
+  <div role="alert" class="flex flex-col gap-2" data-test="transit-failure">
     <AlertError
       :title="
         failure === 'unavailable'

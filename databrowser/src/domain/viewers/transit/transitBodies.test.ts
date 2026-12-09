@@ -522,9 +522,12 @@ describe('the states of the graph', () => {
     transit.failures[`/${gtfs}`] = status;
     const w = await openPage(page);
     await settle(() => w.find('[data-test="transit-unavailable"]').exists());
-    expect(w.text()).toContain('The timetable data is unavailable right now');
+    const alert = w.find('[role="alert"]');
+    expect(alert.text()).toContain(
+      'The timetable data is unavailable right now'
+    );
     delete transit.failures[`/${gtfs}`];
-    await w.find('[data-test="transit-retry"]').trigger('click');
+    await alert.find('[data-test="transit-retry"]').trigger('click');
     await settle(() => w.find('[data-test="transit-type-tabs"]').exists());
   });
 
