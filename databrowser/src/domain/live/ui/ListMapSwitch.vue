@@ -11,6 +11,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
     :aria-label="t('live.mode.label')"
     class="flex shrink-0 gap-1 md:hidden"
     data-test="live-mode"
+    data-tour="live-mode"
   >
     <ButtonCustom
       v-for="option in modes"

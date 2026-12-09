@@ -16,6 +16,7 @@ charts on a desktop, a bottom sheet on a phone -->
     tabindex="-1"
     class="fixed inset-x-0 bottom-0 z-30 flex h-[85dvh] flex-col rounded-t-2xl bg-white shadow-[0_-4px_16px_rgba(0,0,0,0.18)] outline-none md:static md:z-auto md:h-auto md:w-[28rem] md:shrink-0 md:self-stretch md:rounded-none md:border-l md:border-gray-300 md:shadow-none"
     data-test="add-series"
+    data-tour="add-series"
     @keydown.esc="emit('close')"
   >
     <div
@@ -63,6 +64,7 @@ charts on a desktop, a bottom sheet on a phone -->
             : 'border-transparent text-gray-700'
         "
         :data-test="`add-series-tab-${tab}`"
+        :data-tour="`add-series-tab-${tab}`"
         @click="update({ tab })"
       >
         {{ t(TAB_LABELS[tab]) }}

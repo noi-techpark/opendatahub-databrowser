@@ -9,6 +9,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
     <SelectCustom
       id="mobile-main-category"
       class="md:hidden"
+      data-tour="category-select"
       :model-value="slug"
       :options="selectOptions"
       :show-search-when-at-least-count-options="Infinity"
@@ -26,6 +27,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
           :to="categoryRouteLocation(category)"
           :active="slug === category.slug"
           :data-test="`desktop-main-category-${category.slug}`"
+          :data-tour="`category-${category.slug}`"
           :class="{
             'flex items-center justify-between gap-2':
               category.subElements != null,

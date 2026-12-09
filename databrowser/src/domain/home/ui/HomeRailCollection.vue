@@ -58,6 +58,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
           :aria-label="t('home.rail.showCollection', { title })"
           :aria-describedby="countId"
           :data-test="`home-toggle-collection-${collection.id}`"
+          :data-tour="`home-toggle-collection-${collection.id}`"
           @update:model-value="setAll"
         />
       </div>

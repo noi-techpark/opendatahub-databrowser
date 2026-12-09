@@ -30,6 +30,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
         inactive-bg-class="bg-gray-400"
         :aria-labelledby="titleId"
         :data-test="`home-toggle-${catalogDataset.id}`"
+        :data-tour="`home-toggle-${catalogDataset.id}`"
         @update:model-value="emit('toggle', $event)"
       />
     </div>

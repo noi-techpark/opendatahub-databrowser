@@ -19,6 +19,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
       class="px-3 py-1.5 font-semibold"
       :aria-current="view === current ? 'page' : undefined"
       :data-test="`view-switch-${view}`"
+      :data-tour="`view-switch-${view}`"
     >
       {{ t(`home.viewSwitch.${view}`) }}
     </ButtonLink>

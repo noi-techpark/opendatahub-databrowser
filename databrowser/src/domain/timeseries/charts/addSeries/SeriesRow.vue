@@ -17,6 +17,7 @@ offers to choose its parts in its station instead -->
       'text-gray-700': series.freshness.stale,
     }"
     data-test="series-row"
+    :data-tour="`add-row:${series.key}`"
   >
     <component
       :is="series.partsInStation ? 'div' : 'label'"
@@ -30,6 +31,7 @@ offers to choose its parts in its station instead -->
         :checked="checked || shown"
         :disabled="!selectable"
         data-test="series-row-checkbox"
+        data-tour="series-row-checkbox"
         @change="emit('toggle', ($event.target as HTMLInputElement).checked)"
       />
       <span class="min-w-0 flex-1 text-sm leading-snug"><slot /></span>
@@ -41,6 +43,7 @@ offers to choose its parts in its station instead -->
           type="button"
           class="font-semibold text-green-500 underline"
           data-test="series-row-parts"
+          data-tour="series-row-parts"
           @click="chooseParts"
         >
           {{ t('timeseries.charts.add.chooseParts') }}

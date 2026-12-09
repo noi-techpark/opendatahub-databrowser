@@ -41,6 +41,7 @@ address. Its list takes the height its container leaves it -->
           :placeholder="t('catalog.picker.placeholder')"
           autocomplete="off"
           data-test="collection-picker-search"
+          data-tour="picker-search"
           @keydown="onKey"
           @input="activeId = undefined"
           @click="activeId = undefined"

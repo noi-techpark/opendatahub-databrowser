@@ -44,6 +44,7 @@ table sizes its columns to their content, so it keeps the room for them -->
       class="flex items-center gap-1 text-sm font-semibold text-green-500"
       :aria-expanded="expanded"
       data-test="series-leaves-toggle"
+      data-tour="series-leaves-toggle"
       @click.stop="table?.toggleLeaves(seriesKey)"
     >
       <span

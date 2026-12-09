@@ -12,6 +12,7 @@ and Add -->
     class="shrink-0 border-t border-gray-300 bg-white shadow-[0_-2px_8px_rgba(0,0,0,0.06)]"
     :aria-label="t('timeseries.charts.add.tray.label')"
     data-test="selection-tray"
+    data-tour="selection-tray"
   >
     <div
       v-if="reviewing && series.length > 0"
@@ -112,6 +113,7 @@ and Add -->
         :options="targetOptions"
         :show-search-when-at-least-count-options="Infinity"
         data-test="tray-target"
+        data-tour="tray-target"
         @update:model-value="setTarget(String($event))"
       />
       <ButtonCustom
@@ -119,6 +121,7 @@ and Add -->
         :size="Size.xs"
         :disabled="series.length === 0"
         data-test="tray-add"
+        data-tour="tray-add"
         @click="emit('add')"
       >
         {{ t('timeseries.charts.add.tray.add', series.length) }}

@@ -30,6 +30,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
       <InputSearch
         :disabled="search == null"
         id="search-dataset"
+        data-tour="dataset-search"
         class="md:w-80"
         :show-confirm-button="true"
         :class="[inputSearchOpen ? 'flex' : 'hidden md:flex']"
@@ -44,6 +45,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
         <DatasetHeaderButton
           v-if="capabilities.filters"
           :disabled="activeFilters == null"
+          data-tour="dataset-filters"
           @click="openToolBoxHandler(ToolBoxSectionKey.FILTERS)"
           :label="t('datasets.header.filters')"
           :icon="OdhFilter"

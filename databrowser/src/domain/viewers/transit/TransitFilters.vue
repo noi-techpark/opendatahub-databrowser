@@ -10,7 +10,11 @@ typed values on Filter or Enter. A new filter stays here, out of the
 address, until Filter applies it complete -->
 <template>
   <ToolBoxSectionLabel>
-    <span class="mr-4 text-base" data-test="transit-matched">
+    <span
+      class="mr-4 text-base"
+      data-test="transit-matched"
+      data-tour="transit-matched"
+    >
       <span class="text-black">{{ matchedText }}</span>
       <span class="text-dialog"
         >&nbsp;{{ t('datasets.listView.outOf') }}&nbsp;</span
@@ -25,6 +29,7 @@ address, until Filter applies it complete -->
   <form
     class="flex flex-col gap-3 p-2 text-sm"
     data-test="transit-filters"
+    data-tour="transit-filters"
     @submit.prevent="apply"
   >
     <fieldset
@@ -32,6 +37,7 @@ address, until Filter applies it complete -->
       :key="index < 0 ? 'draft' : `${filter.column}-${index}`"
       class="flex flex-col gap-2 rounded-sm border border-gray-300 bg-white p-2"
       data-test="transit-filter"
+      data-tour="transit-filter"
     >
       <legend class="sr-only">
         {{ t('viewers.transit.filters.legend', { n: n + 1 }) }}
@@ -105,6 +111,7 @@ address, until Filter applies it complete -->
         :variant="Variant.soft"
         :disabled="columns.length === 0 || draft != null"
         data-test="transit-filter-add"
+        data-tour="transit-filter-add"
         @click="add"
       >
         <IconAdd class="size-3" aria-hidden="true" />

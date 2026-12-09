@@ -10,7 +10,10 @@ SPDX-License-Identifier: AGPL-3.0-or-later
     class="flex min-h-0 flex-1 flex-col"
     data-test="home-rail"
   >
-    <div class="flex shrink-0 flex-col gap-1 px-4 pt-3 pb-3">
+    <div
+      class="flex shrink-0 flex-col gap-1 px-4 pt-3 pb-3"
+      data-tour="home-category"
+    >
       <label :for="categoryId" class="text-sm text-gray-700">
         {{ t('home.rail.category') }}
       </label>

@@ -22,6 +22,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
       size="xs"
       class="flex size-8 items-center justify-center self-end"
       data-test="mobile-close-toolBox"
+      data-tour="toolbox-close"
       @click="toolBoxStore.toggleToolBoxSectionKey(ToolBoxSectionKey.NONE)"
     >
       <IconClose class="size-5" />

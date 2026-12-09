@@ -36,6 +36,7 @@ no graph yet, the service unavailable, a failed answer -->
       v-else-if="failure === 'not-found'"
       class="flex max-w-2xl flex-col gap-2 rounded-sm border border-gray-300 bg-gray-50 p-4"
       data-test="transit-no-graph"
+      data-tour="transit-no-graph"
     >
       <h2 class="font-semibold">{{ t('viewers.transit.state.noGraph') }}</h2>
       <p class="text-sm text-gray-700">

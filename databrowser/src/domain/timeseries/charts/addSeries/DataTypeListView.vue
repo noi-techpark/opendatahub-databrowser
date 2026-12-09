@@ -13,6 +13,7 @@ and searched here; opening one drills into its stations -->
       :model-value="text"
       :label="t('timeseries.charts.add.typeSearch')"
       data-test="type-search"
+      data-tour="type-search"
       @update:model-value="emit('search', $event)"
     />
     <BrowseFiltersBox
@@ -57,6 +58,7 @@ and searched here; opening one drills into its stations -->
         :key="entry.tname"
         :ref="(item) => items.remember(entry.tname, item)"
         data-test="type-item"
+        :data-tour="`type-item:${entry.tname}`"
         @open="emit('open', entry.tname)"
       >
         <span class="font-semibold break-words"

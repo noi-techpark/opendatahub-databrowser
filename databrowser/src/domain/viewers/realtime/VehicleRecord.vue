@@ -16,6 +16,7 @@ the map beside it -->
       :view="detail.view"
       :data="detail.data"
       data-test="vehicle-detail"
+      data-tour="vehicle-detail"
     />
     <div class="relative min-h-[50vh] min-w-0 flex-1 md:min-h-0">
       <LiveMap :layers="layers" :url="url" :feature-style="featureStyle" />

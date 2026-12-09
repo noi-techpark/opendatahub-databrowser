@@ -10,6 +10,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
       <PopoverCustomButton
         class="flex h-11 w-full items-center justify-between gap-2 rounded-sm border border-lightgray px-3 text-left md:w-64"
         data-test="dataset-selector"
+        data-tour="dataset-selector"
       >
         <span class="flex min-w-0 flex-col leading-tight">
           <span class="truncate text-xs font-normal text-dialog">

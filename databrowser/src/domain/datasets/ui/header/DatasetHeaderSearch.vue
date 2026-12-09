@@ -10,6 +10,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
     :disabled="props.disabled"
     :size="Size.xs"
     class="flex h-11 w-14 items-center justify-center bg-gray-50 md:hidden"
+    data-tour="dataset-search-open"
     @click="emit('open', true)"
   >
     <IconSearch />

@@ -9,6 +9,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
     class="rounded-sm border border-gray-300 bg-white"
     :aria-labelledby="titleId"
     data-test="charts-panel"
+    data-tour="charts-panel"
   >
     <header
       class="flex items-center gap-2 border-b border-gray-300 px-3 py-2 md:px-4"

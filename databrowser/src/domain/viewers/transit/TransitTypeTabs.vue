@@ -23,6 +23,7 @@ holds every type, to find one among dozens by typing; on a phone it replaces the
         :placeholder="t('viewers.transit.tabs.jump')"
         :no-results="t('viewers.transit.tabs.noType')"
         data-test="transit-type-jump"
+        data-tour="transit-type-jump"
         @update:model-value="jump"
       />
     </div>
@@ -53,6 +54,7 @@ holds every type, to find one among dozens by typing; on a phone it replaces the
               italic: isNodeType(type),
             }"
             :data-test="`transit-tab-${type.name}`"
+            :data-tour="`transit-tab-${type.name}`"
           />
         </template>
       </ContentAlignmentX>

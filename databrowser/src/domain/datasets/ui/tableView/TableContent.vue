@@ -70,6 +70,9 @@ SPDX-License-Identifier: AGPL-3.0-or-later
               : undefined
           "
           :data-test="rowIsLink ? 'table-row-link' : undefined"
+          data-tour="row"
+          :data-tour-key="row.recordId"
+          :data-tour-index="rowIndex"
           @click="selectsRows && onRowClick($event, rowIndex, row.recordId)"
           @keydown.enter.space.self.prevent="
             selectsRows && selectRow(rowIndex, row.recordId)
@@ -99,6 +102,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
               class="absolute inset-0 focus-visible:ring-2 focus-visible:ring-green-500 focus-visible:outline-hidden focus-visible:ring-inset"
               data-row-link
               data-test="table-row-anchor"
+              data-tour="row-anchor"
             />
           </TableCell>
           <TableCell

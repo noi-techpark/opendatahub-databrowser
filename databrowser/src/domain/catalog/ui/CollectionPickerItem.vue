@@ -54,6 +54,7 @@ offers the tools that can, and the catalog -->
       { 'hover:bg-gray-50': !active },
     ]"
     :data-test="`catalog-dataset-option-${option.id}`"
+    :data-tour="`dataset-option-${option.id}`"
     @click="emit('open')"
   >
     <span class="flex min-w-0 flex-1 flex-col gap-0.5">

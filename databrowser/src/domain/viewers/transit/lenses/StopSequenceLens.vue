@@ -7,7 +7,11 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 <!-- The stop times of a trip in sequence, times past 24:00 with the clock
 time of their day, and the frequencies that repeat the trip -->
 <template>
-  <section class="flex flex-col gap-3" data-test="transit-stop-sequence">
+  <section
+    class="flex flex-col gap-3"
+    data-test="transit-stop-sequence"
+    data-tour="transit-stop-sequence"
+  >
     <p
       v-if="lens.isPending.value"
       role="status"

@@ -17,6 +17,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
       :to="detailLocation"
       :title="t('datasets.listView.viewLinks.detail.title')"
       data-test="dataset-detail-link"
+      data-tour="row-open"
     >
       <IconEye class="grow stroke-current" />
       <span class="text-3xs uppercase">

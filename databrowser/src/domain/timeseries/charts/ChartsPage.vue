@@ -28,6 +28,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
           class="flex w-full items-center justify-between px-4 py-3 font-semibold md:hidden"
           :aria-expanded="railOpen"
           data-test="charts-rail-toggle"
+          data-tour="charts-rail-toggle"
           @click="railOpen = !railOpen"
         >
           {{ t('timeseries.charts.seriesCount', { count: cards.length }) }}
@@ -46,6 +47,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
             class="flex w-full items-center justify-center gap-2"
             :size="Size.sm"
             data-test="charts-add-series"
+            data-tour="charts-add-series"
             @click="openAddSeries"
           >
             <IconAdd class="size-4" />
@@ -69,6 +71,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
       <div
         class="scroll-panel flex min-h-0 min-w-0 flex-1 flex-col bg-gray-50"
         data-test="charts-main"
+        data-tour="charts-main"
       >
         <div
           class="flex flex-wrap items-start gap-3 border-b border-gray-300 bg-white px-3 py-2 md:px-4"
@@ -97,6 +100,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
             :size="Size.xs"
             class="px-4 py-2"
             data-test="charts-add-chart"
+            data-tour="charts-add-chart"
             @click="addPanel"
           >
             {{ t('timeseries.charts.addChart') }}

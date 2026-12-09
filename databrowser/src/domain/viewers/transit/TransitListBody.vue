@@ -11,6 +11,7 @@ body's own URL keys, keyset pages with the exact count of matches -->
   <section
     class="flex min-h-0 flex-1 flex-col justify-start overflow-y-auto"
     data-test="transit-list"
+    data-tour="transit-list"
   >
     <TransitVersionBar :version="version" />
     <TransitTypeTabs
@@ -54,6 +55,7 @@ body's own URL keys, keyset pages with the exact count of matches -->
         v-else-if="page?.items.length === 0"
         class="grow py-6 text-sm"
         data-test="transit-empty"
+        data-tour="transit-empty"
       >
         {{
           activeFilters > 0 || state.q !== ''

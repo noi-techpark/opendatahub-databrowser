@@ -10,6 +10,7 @@ or an entity of a known type that is not there -->
   <ContentAlignmentX
     class="flex flex-col gap-2 py-6"
     data-test="transit-record-missing"
+    data-tour="transit-record-missing"
   >
     <h2 class="font-semibold">
       {{

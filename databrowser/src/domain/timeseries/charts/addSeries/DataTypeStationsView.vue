@@ -48,6 +48,7 @@ page by page, grouped by station type -->
       :model-value="stationFilter"
       :label="t('timeseries.charts.add.stationFilter')"
       data-test="type-station-filter"
+      data-tour="type-station-filter"
       @update:model-value="emit('stationFilter', $event)"
     />
     <SelectionToolbar

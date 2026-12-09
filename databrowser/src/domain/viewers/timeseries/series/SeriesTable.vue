@@ -34,6 +34,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
           :model-value="selected.includes(row.recordId!)"
           :aria-label="selectLabel(row.data as SeriesRow)"
           data-test="series-select"
+          data-tour="series-select"
           @click.stop
           @update:model-value="select(row.recordId!, $event)"
         />
@@ -44,6 +45,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
       v-if="selected.length > 0 && error == null"
       class="sticky bottom-0 z-10 flex flex-wrap items-center gap-3 border-t border-gray-300 bg-white px-4 py-2"
       data-test="series-selection-bar"
+      data-tour="series-selection-bar"
     >
       <span class="text-sm font-semibold">{{
         t('viewers.timeseries.series.selected', { count: selected.length })
@@ -62,6 +64,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
         class="ml-auto px-4 py-1.5"
         :disabled="adding"
         data-test="series-add-to-chart"
+        data-tour="series-add-to-chart"
         @click="addToChart"
       >
         {{ t('viewers.timeseries.series.addToChart') }}

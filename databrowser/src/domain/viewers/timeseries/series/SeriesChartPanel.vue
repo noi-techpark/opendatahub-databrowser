@@ -8,7 +8,10 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 series, the table of leaves to draw -->
 <template>
   <ContentAlignmentX class="pb-4">
-    <div class="rounded-sm border border-gray-300 bg-white p-3 md:p-4">
+    <div
+      class="rounded-sm border border-gray-300 bg-white p-3 md:p-4"
+      data-tour="series-chart"
+    >
       <p
         v-if="info.kind === 'json' && leaves.length === 0"
         class="text-sm text-gray-700"
