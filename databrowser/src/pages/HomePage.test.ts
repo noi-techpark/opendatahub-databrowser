@@ -3,6 +3,7 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
 import { enableAutoUnmount, flushPromises, mount } from '@vue/test-utils';
+import { whenTourStepsPresent } from 'opendatahub-vue-design/tour-testing';
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 import type { Router } from 'vue-router';
 import entries103 from '@/domain/home/__fixtures__/entries-103.json';
@@ -16,6 +17,7 @@ import HomeSearch from '@/domain/home/ui/HomeSearch.vue';
 import ViewSwitch from '@/domain/home/ui/ViewSwitch.vue';
 import { narrowScreen } from '@/domain/home/useNarrowScreen';
 import gtfs from '@/domain/live/__fixtures__/gtfs.json';
+import { whatsNew } from '@/domain/tour/whatsNew';
 import HomePage from './HomePage.vue';
 
 vi.mock('@/designSystem/map', async () => ({
@@ -170,4 +172,15 @@ it('starts on a phone already narrow, without a desktop first paint', async () =
   screen.matches = true;
   const { page } = await openHome('?layers=parking-stations.inventory');
   expect(page.find('[data-test="home-filters-open"]').exists()).toBe(true);
+});
+
+it("renders the targets of the What's new tour on the home", async () => {
+  const { page } = await openHome();
+  await whenTourStepsPresent(whatsNew, [
+    'home-open',
+    'home-map',
+    'table-open',
+    'home-to-table',
+  ]);
+  page.unmount();
 });

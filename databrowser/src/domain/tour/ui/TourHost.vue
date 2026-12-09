@@ -13,7 +13,7 @@ the person from page to page -->
 <script setup lang="ts">
 import { TourLayer } from 'opendatahub-vue-design';
 import { computed } from 'vue';
-import { useTourRunner } from '../databrowserTour';
+import { useTourRunner } from '../tourRunner';
 import { messagesFor } from '../messages';
 
 const runner = useTourRunner();

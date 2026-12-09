@@ -8,6 +8,7 @@ import {
   decodeAddSeries,
   emptyAddSeries,
   encodeAddSeries,
+  ownsAddSeriesKey,
 } from './addSeriesUrlState';
 
 describe('Add series URL state', () => {
@@ -70,4 +71,25 @@ describe('Add series URL state', () => {
       decodeAddSeries({ tb: 'add', 'a.s': ':105' })?.station
     ).toBeUndefined();
   });
+});
+
+it('owns every key it writes, so the charts page keeps only foreign ones', () => {
+  const full: AddSeriesState = {
+    tab: 'timeseries',
+    stationQuery: 'q',
+    typeQuery: 'tq',
+    station: { stype: 'ParkingStation', scode: '105' },
+    dataType: 'free',
+    stationFilter: 'sq',
+    filters: {
+      stype: 'ParkingStation',
+      catalogDatasets: ['a.b'],
+      freshOnly: true,
+      showInactive: true,
+    },
+    target: { panel: 'a' },
+  };
+  expect(
+    Object.keys(encodeAddSeries(full)).filter((key) => !ownsAddSeriesKey(key))
+  ).toEqual([]);
 });

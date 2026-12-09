@@ -13,13 +13,7 @@ discovery, the console for a signed-in person -->
     variant="ghost"
     :size="placement === 'bar' ? 'sm' : undefined"
     :block="placement === 'menu'"
-    :href="
-      tour.href(`${discoveryUrl}/`, {
-        tour: 'whats-new',
-        step: 'intro',
-        app: 'discovery',
-      })
-    "
+    :href="whatsNewHref"
     data-test="header-whats-new"
   >
     {{ t('header.whatsNew') }}
@@ -64,7 +58,8 @@ import DownloadMenu from '@/components/download/DownloadMenu.vue';
 import { consoleUrl, discoveryUrl } from '@/config/utils';
 import { useDownloadStore } from '@/domain/download/downloadStore';
 import { useHeaderSession } from '@/domain/auth/useHeaderSession';
-import { useTourRunner } from '@/domain/tour/databrowserTour';
+import { whatsNewEntry } from '@/domain/tour/entry';
+import { useTourRunner } from '@/domain/tour/tourRunner';
 
 defineProps<{ placement: 'bar' | 'menu' }>();
 
@@ -74,4 +69,8 @@ const downloads = useDownloadStore();
 const hasDownloads = computed(() => downloads.downloads.length > 0);
 // Every tour starts at discovery's first step, where its first-visit prompt is
 const tour = useTourRunner();
+const whatsNewHref = tour?.href(
+  new URL(whatsNewEntry.url, `${discoveryUrl}/`).href,
+  whatsNewEntry
+);
 </script>

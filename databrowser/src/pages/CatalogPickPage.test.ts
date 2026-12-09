@@ -17,7 +17,8 @@ import type { DatasetConfig } from '../domain/datasets/config/types';
 import { ChartsPageName } from '../domain/timeseries/chartsRoute';
 import CollectionPicker from '../domain/catalog/ui/CollectionPicker.vue';
 import CollectionTree from '../domain/catalog/ui/CollectionTree.vue';
-import { missingTargets } from '../domain/tour/__fixtures__/tourTargets';
+import { whenTourStepsPresent } from 'opendatahub-vue-design/tour-testing';
+import { whatsNew } from '../domain/tour/whatsNew';
 import CatalogPickPage from './CatalogPickPage.vue';
 
 const registry: ViewRegistry = {
@@ -308,11 +309,12 @@ it('keeps the keys it does not own, such as a guided tour, through its search an
   page.unmount();
 });
 
-it("renders the search the What's new tour points at", async () => {
+it("renders the targets of the What's new tour on the picker", async () => {
   const { page } = await mountPage();
-  expect(
-    missingTargets(page.element.ownerDocument, 'picker-search-sbb')
-  ).toEqual([]);
+  await whenTourStepsPresent(whatsNew, [
+    'picker-search-sbb',
+    'picker-search-vehicle',
+  ]);
   page.unmount();
 });
 

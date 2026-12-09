@@ -10,6 +10,7 @@ import {
   encodeChartsState,
   encodeLeaves,
   nextPanelId,
+  ownsChartsStateKey,
 } from './chartsUrlState';
 import { seriesKey } from './seriesKey';
 
@@ -414,4 +415,17 @@ describe('selected leaves', () => {
     const many = Array.from({ length: 100 }, (_, i) => leaf(`a.${i}`));
     expect(decodeLeaves(many.join(','), base)).toHaveLength(100);
   });
+});
+
+it('owns every key it writes, so the charts page keeps only foreign ones', () => {
+  const full: ChartsState = {
+    panels: [{ id: 'a', keys: [], hidden: [], showGaps: true }],
+    range: { kind: 'preset', id: '3d' },
+    cursor: Date.UTC(2026, 10, 26),
+  };
+  expect(
+    Object.keys(encodeChartsState(full)).filter(
+      (key) => !ownsChartsStateKey(key)
+    )
+  ).toEqual([]);
 });

@@ -101,7 +101,7 @@ const de: TourMessages = {
       body: 'Jede Zeile ist eine Station. Öffnen Sie „Gümligen“.',
     },
     'sbb-measurements': {
-      title: 'Seine Messwerte',
+      title: 'Ihre Messwerte',
       body: 'Der Bereich „Timeseries“ listet auf, was diese Station misst. Öffnen Sie ihn.',
     },
     'sbb-leaves-toggle': {
@@ -133,7 +133,7 @@ const de: TourMessages = {
       body: 'Öffnen Sie „P05 - Laurin“, die erste Zeile.',
     },
     'parking-measurements': {
-      title: 'Seine Messwerte',
+      title: 'Ihre Messwerte',
       body: 'Öffnen Sie den Bereich „Timeseries“ dieser Station.',
     },
     'parking-select-free': {
@@ -230,7 +230,7 @@ const de: TourMessages = {
     },
     end: {
       title: 'Das war die Tour',
-      body: 'Sie haben den Katalog, ein Token, den Databrowser und die Diagramme gesehen. Öffnen Sie „Neuigkeiten“ jederzeit erneut.',
+      body: "Sie haben den Katalog, ein Token, den Databrowser und die Diagramme gesehen. Öffnen Sie „What's new“ jederzeit erneut.",
     },
   },
   alternatives: {
@@ -252,6 +252,8 @@ const de: TourMessages = {
     },
   },
   openers: {
+    'dataset-search-open':
+      'Auf dem Telefon liegt die Suche hinter der Lupe. Tippen Sie darauf.',
     'home-sheet-toggle':
       'Auf dem Telefon ist die Liste ein Panel am unteren Rand. Tippen Sie auf seine Titelleiste.',
     'charts-rail-toggle':

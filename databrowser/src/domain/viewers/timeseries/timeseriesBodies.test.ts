@@ -4,6 +4,7 @@
 
 import { flushPromises, VueWrapper } from '@vue/test-utils';
 import { DateRangePicker } from 'opendatahub-vue-design';
+import { whenTourStepsPresent } from 'opendatahub-vue-design/tour-testing';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { router } from '@/routes';
 import {
@@ -18,6 +19,7 @@ import {
 import { fixture, http } from '../../../pages/__fixtures__/recordedHttp';
 import { decodeChartsState } from '../../timeseries/chartsUrlState';
 import { SeriesRef, seriesKey } from '../../timeseries/seriesKey';
+import { whatsNew } from '../../tour/whatsNew';
 
 // The bodies of the timeseries viewers, mounted through the real routes on
 // recorded responses: the series list and the series page of a .latest
@@ -422,6 +424,35 @@ describe('the Timeseries category of a station', () => {
     await settle(() => query().sel != null);
     expect(router.currentRoute.value.hash).toBe('#measurements');
     expect(dataRequests()).toHaveLength(before);
+  });
+});
+
+describe("the What's new tour on a station", () => {
+  it('finds the live free series by its period, and Add to chart once it is ticked', async () => {
+    const recorded = fixture<{ data: { tname: string; mperiod: number }[] }>(
+      'parking-station-record.json'
+    );
+    const free = recorded.data.find((row) => row.tname === 'free')!;
+    http.answers[LATEST] = {
+      offset: 0,
+      limit: 200,
+      data: [...recorded.data, { ...free, mperiod: 600 }],
+    };
+    const w = await openPage(
+      '/catalog/datasets/parking-stations.inventory/records/105#measurements'
+    );
+    await settle(tableReady);
+    const [, select] = await whenTourStepsPresent(whatsNew, [
+      'parking-measurements',
+      'parking-select-free',
+    ]);
+    expect(
+      select.target?.closest('[data-tour-key]')?.getAttribute('data-tour-key')
+    ).toBe('ParkingStation~105~free~600');
+    await w
+      .find(`[data-tour-key="ParkingStation~105~free~600"] input`)
+      .setValue(true);
+    await whenTourStepsPresent(whatsNew, ['parking-add-to-chart']);
   });
 });
 

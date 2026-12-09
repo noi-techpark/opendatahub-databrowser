@@ -6,7 +6,8 @@ import { defineStore } from 'pinia';
 import { ref } from 'vue';
 import type { RouteLocationRaw } from 'vue-router';
 import { CatalogPage } from '../catalog/routeNames';
-import { withoutTourKeys } from '../tour/tourKeys';
+import { withoutTourKeys } from 'opendatahub-vue-design';
+import { tourKeys } from '../address/appKeys';
 import { ChartsPageName } from '../timeseries/chartsRoute';
 
 export type SwitchView = 'map' | 'charts' | 'table';
@@ -22,7 +23,7 @@ export const useViewSwitchStore = defineStore('viewSwitch', () => {
   });
 
   const remember = (view: SwitchView, fullPath: string) => {
-    last.value[view] = withoutTourKeys(fullPath);
+    last.value[view] = withoutTourKeys(fullPath, tourKeys);
   };
 
   return { last, remember };

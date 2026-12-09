@@ -7,89 +7,171 @@ import {
   advanceOnInput,
   advanceOnUrl,
   defineTour,
+  onAddress,
+  onPath,
+  tourTarget,
+  tourTargetKey,
+  underPath,
+  type TourAddress,
   type TourStep,
 } from 'opendatahub-vue-design';
 import {
+  encodeAddSeries,
+  emptyAddSeries,
+  ownsAddSeriesKey,
+  type AddSeriesState,
+} from '../timeseries/charts/addSeries/addSeriesUrlState';
+import { chartKey } from '../timeseries/chartKey';
+import {
+  decodeChartsState,
+  encodeChartsState,
+} from '../timeseries/chartsUrlState';
+import { seriesKey, type SeriesRef } from '../timeseries/seriesKey';
+import { whatsNewEntry } from './entry';
+import {
   altText,
-  hook,
+  firstRow,
+  firstRowAddress,
   inPage,
-  onPath,
   openerText,
-  readablePath,
   rowLink,
-  rowWithKey,
   stepText,
-  underPath,
 } from './stepParts';
 
 // The Databrowser's parts (9 to 14) of the cross-app "What's new" tour
-// (opendatahub-platform docs/tour-whats-new.html). The ids, keys and values
-// are those of the test data: route 110, station 105, SBB:07003, the Neogy plug
+// (opendatahub-platform docs/tour-whats-new.html). The stations, data types and
+// values are those of the test data: route 110, station 105, SBB:07003, the
+// Neogy plug. Timetable records change ids with each timetable version, so
+// they are taken from the page
+
+type Query = Record<string, string | string[]>;
+
+const withQuery = (path: string, query: Query, hash = ''): string => {
+  const params = new URLSearchParams();
+  for (const [key, value] of Object.entries(query)) {
+    for (const item of typeof value === 'string' ? [value] : value)
+      params.append(key, item);
+  }
+  return `${path}?${params}${hash}`;
+};
 
 const GTFS = '/catalog/datasets/sta-public-transport.gtfs-static';
-const ROUTE_ID = '1-110-26a-1';
-const ROUTE = `${GTFS}/records/routes:${ROUTE_ID}`;
-const TRIP_ID = '1000.T0.1-110-26a-1.2.H';
-const TRIP = `${GTFS}/records/trips:${TRIP_ID}`;
 const ROUTE_FILTER = 'route_short_name.eq.110';
-const TRIPS_OF_ROUTE = `${GTFS}?tab=trips&f=route_id.eq.${ROUTE_ID}`;
+const ROUTES_OF_110: Query = { tab: 'routes', f: ROUTE_FILTER };
+const routeRecord = `${GTFS}/records/routes:`;
+const tripRecord = `${GTFS}/records/trips:`;
+const isRecordOf = (prefix: string) => (url: URL) =>
+  url.pathname.startsWith(prefix);
+const routeIdOf = (url: URL) =>
+  isRecordOf(routeRecord)(url)
+    ? decodeURIComponent(url.pathname.slice(routeRecord.length))
+    : undefined;
+const recordHere =
+  (prefix: string, fallback: string, hash = ''): TourAddress =>
+  ({ url }) =>
+    isRecordOf(prefix)(url)
+      ? `${url.pathname}${hash}`
+      : (firstRowAddress() ?? fallback);
 
 const SBB_TABLE = '/catalog/datasets/parking-stations.sbb.static';
 const SBB_STATION_ID = 'SBB:07003';
 const SBB_STATION = `${SBB_TABLE}/records/${SBB_STATION_ID}`;
-const FORECAST = 'ParkingStation~SBB%3A07003~predictedForecastedOccupancy~1800';
-const LEAF = 'predictions.0.hourlyOccupancyPrediction.0.occupancyRate';
+const SBB_SERIES = 'parking-stations.sbb.timeseries';
+const FORECAST_REF: SeriesRef = {
+  stype: 'ParkingStation',
+  scode: SBB_STATION_ID,
+  tname: 'predictedForecastedOccupancy',
+  mperiod: 1800,
+};
+const LEAF_REF: SeriesRef = {
+  ...FORECAST_REF,
+  leaf: 'predictions.0.hourlyOccupancyPrediction.0.occupancyRate',
+};
+const FORECAST = seriesKey(FORECAST_REF);
 // A series key holds escapes of its own, escaped again in the record path
-const LEAF_PAGE = `/catalog/datasets/parking-stations.sbb.timeseries/records/${encodeURIComponent(`${FORECAST}~${LEAF}`)}`;
+const LEAF_PAGE = `/catalog/datasets/${SBB_SERIES}/records/${encodeURIComponent(seriesKey(LEAF_REF))}`;
 
 const STA_TABLE = '/catalog/datasets/parking-stations.sta.static';
 const STA_STATION = `${STA_TABLE}/records/105`;
-const FREE = 'ParkingStation~105~free~600';
+const FREE_REF: SeriesRef = {
+  stype: 'ParkingStation',
+  scode: '105',
+  tname: 'free',
+  mperiod: 600,
+};
+const PLUG_REF: SeriesRef = {
+  stype: 'EChargingPlug',
+  scode: 'Neogy-AMPECO:254970',
+  tname: 'echarging-plug-status-ocpi',
+  mperiod: 1,
+};
+const FREE_CHART = chartKey('parking-stations.sta.timeseries', FREE_REF);
+const PLUG_CHART = chartKey(
+  'e-charging-stations.neogy-ampeco.plugs-timeseries',
+  PLUG_REF
+);
+const FORECAST_CHART = chartKey(SBB_SERIES, FORECAST_REF);
+const LEAF_CHART = chartKey(SBB_SERIES, LEAF_REF);
+
 const CHARTS = '/charts';
-const CHART_OF_FREE = `${CHARTS}?v=2&p=a:parking-stations.sta.timeseries@${FREE}`;
-const ADD_PANEL = `${CHART_OF_FREE}&tb=add&a.tab=ts`;
-const PLUG = 'echarging-plug-status-ocpi';
-const PLUG_STATION = 'Neogy-AMPECO%3A254970';
-const FORECAST_TYPE = 'predictedForecastedOccupancy';
+const chartOfFree = encodeChartsState({
+  panels: [{ id: 'a', keys: [FREE_CHART] }],
+});
+const CHART_OF_FREE = withQuery(CHARTS, chartOfFree);
+// The Add series panel over the charts the person has: Next opens it with
+// this state and keeps every chart in the address
+const addPanel =
+  (state: Partial<AddSeriesState> = {}): TourAddress =>
+  ({ url }) => {
+    const query: Query = {};
+    for (const key of new Set(url.searchParams.keys())) {
+      if (!ownsAddSeriesKey(key)) query[key] = url.searchParams.getAll(key);
+    }
+    return withQuery(CHARTS, {
+      ...query,
+      ...encodeAddSeries({ ...emptyAddSeries(), tab: 'timeseries', ...state }),
+    });
+  };
+const inAddPanel = onAddress(CHARTS, { query: { tb: 'add' } });
+const chartsIn = (url: URL) =>
+  decodeChartsState(
+    Object.fromEntries(
+      [...new Set(url.searchParams.keys())].map((key) => [
+        key,
+        url.searchParams.getAll(key),
+      ])
+    )
+  ).panels;
 
 const PICKER = '/catalog/datasets';
 const VEHICLES =
   '/catalog/datasets/sta-public-transport.gtfs-rt-vehicle-positions-json';
-
-// Next goes to a step's address only when the page does not match its route:
-// these steps need the Routes table, the Add series panel or a category open,
-// not only their path
-const onRoutes = (url: URL) =>
-  onPath(GTFS)(url) && url.searchParams.get('tab') === 'routes';
-const inAddPanel = (url: URL) =>
-  onPath(CHARTS)(url) && url.searchParams.get('tb') === 'add';
-
-const inCategory = (path: string, hash: string) => (url: URL) =>
-  onPath(path)(url) && url.hash === hash;
+const vehicleRecord = underPath(`${VEHICLES}/records`);
 
 const timetableUnavailable = () =>
   inPage(
     [
-      hook('transit-failure'),
-      hook('transit-no-graph'),
-      hook('transit-record-missing'),
+      tourTarget('transit-failure'),
+      tourTarget('transit-no-graph'),
+      tourTarget('transit-record-missing'),
     ].join(',')
   );
 
-const addRow = (part: string) =>
-  `[data-tour^="add-row:"][data-tour*="${part}"]`;
+const addRow = (key: string) => tourTargetKey('add-row', key);
 const checked = (element: Element) =>
   element instanceof HTMLInputElement && element.checked;
 const ariaIs = (name: string) => (element: Element) =>
   element.getAttribute(name) === 'true';
 const hashIs = (hash: string) => advanceOnUrl((url) => url.hash === hash);
 const pathIs = (path: string) => advanceOnUrl(onPath(path));
-const firstVehicle = rowLink(`${hook('row')}[data-tour-index="0"]`);
-
 const categoryTarget = (slug: string) => [
-  hook(`category-${slug}`),
-  hook('category-select'),
+  tourTarget(`category-${slug}`),
+  tourTarget('category-select'),
 ];
+const stationSearch = {
+  opener: tourTarget('dataset-search-open'),
+  openerText: openerText('dataset-search-open'),
+};
 
 const gtfs: TourStep[] = [
   {
@@ -98,8 +180,8 @@ const gtfs: TourStep[] = [
     url: GTFS,
     ...stepText('gtfs-routes-tab'),
     ...altText('gtfs-routes-tab'),
-    target: hook('transit-tab-routes'),
-    opener: hook('transit-type-jump'),
+    target: tourTarget('transit-tab-routes'),
+    opener: tourTarget('transit-type-jump'),
     advanceOn: advanceOnUrl((url) => url.searchParams.get('tab') === 'routes'),
     waitFor: 10_000,
     previous: {
@@ -111,32 +193,33 @@ const gtfs: TourStep[] = [
   {
     id: 'gtfs-filter-open',
     part: 9,
-    route: onRoutes,
-    url: `${GTFS}?tab=routes`,
+    url: withQuery(GTFS, { tab: 'routes' }),
+    route: onAddress(GTFS, { query: { tab: 'routes' } }),
     ...stepText('gtfs-filter-open'),
-    target: hook('dataset-filters'),
-    advanceOn: advanceOnElement(hook('transit-filters')),
+    target: tourTarget('dataset-filters'),
+    advanceOn: advanceOnElement(tourTarget('transit-filters')),
     skipIf: timetableUnavailable,
   },
   {
     id: 'gtfs-filter-add',
     part: 9,
-    route: onRoutes,
-    url: `${GTFS}?tab=routes`,
+    url: withQuery(GTFS, { tab: 'routes' }),
+    route: onAddress(GTFS, { query: { tab: 'routes' } }),
     ...stepText('gtfs-filter-add'),
-    target: hook('transit-filter-add'),
-    opener: hook('dataset-filters'),
-    advanceOn: advanceOnElement(hook('transit-filter')),
-    skipIf: () => timetableUnavailable() || inPage(hook('transit-filter')),
+    target: tourTarget('transit-filter-add'),
+    opener: tourTarget('dataset-filters'),
+    advanceOn: advanceOnElement(tourTarget('transit-filter')),
+    skipIf: () =>
+      timetableUnavailable() || inPage(tourTarget('transit-filter')),
   },
   {
     id: 'gtfs-filter-fill',
     part: 9,
-    route: onRoutes,
-    url: `${GTFS}?tab=routes`,
+    url: withQuery(GTFS, { tab: 'routes' }),
+    route: onAddress(GTFS, { query: { tab: 'routes' } }),
     ...stepText('gtfs-filter-fill'),
-    target: hook('transit-filters'),
-    opener: hook('dataset-filters'),
+    target: tourTarget('transit-filters'),
+    opener: tourTarget('dataset-filters'),
     advanceOn: advanceOnUrl((url) =>
       url.searchParams
         .getAll('f')
@@ -147,30 +230,31 @@ const gtfs: TourStep[] = [
   {
     id: 'gtfs-filter-result',
     part: 9,
-    route: onRoutes,
-    url: `${GTFS}?tab=routes&f=${ROUTE_FILTER}`,
+    url: withQuery(GTFS, ROUTES_OF_110),
+    route: onAddress(GTFS, { query: { tab: 'routes' } }),
     ...stepText('gtfs-filter-result'),
-    target: hook('transit-matched'),
-    opener: hook('dataset-filters'),
+    target: tourTarget('transit-matched'),
+    opener: tourTarget('dataset-filters'),
     skipIf: timetableUnavailable,
   },
   {
     id: 'gtfs-route-open',
     part: 9,
-    route: onRoutes,
-    url: `${GTFS}?tab=routes&f=${ROUTE_FILTER}`,
+    url: withQuery(GTFS, ROUTES_OF_110),
+    route: onAddress(GTFS, { query: ROUTES_OF_110 }),
     ...stepText('gtfs-route-open'),
-    target: rowLink(rowWithKey(ROUTE_ID)),
-    opener: hook('toolbox-close'),
+    // The filter leaves route 110 first; its id changes with the timetable
+    target: rowLink(firstRow),
+    opener: tourTarget('toolbox-close'),
     openerText: openerText('toolbox-close'),
-    advanceOn: pathIs(ROUTE),
+    advanceOn: advanceOnUrl(isRecordOf(routeRecord)),
     skipIf: timetableUnavailable,
   },
   {
     id: 'gtfs-route-referenced-by',
     part: 9,
-    url: ROUTE,
-    route: onPath(ROUTE),
+    url: recordHere(routeRecord, withQuery(GTFS, ROUTES_OF_110)),
+    route: isRecordOf(routeRecord),
     ...stepText('gtfs-route-referenced-by'),
     target: categoryTarget('referenced-by'),
     advanceOn: hashIs('#referenced-by'),
@@ -179,34 +263,46 @@ const gtfs: TourStep[] = [
   {
     id: 'gtfs-route-trips-link',
     part: 9,
-    url: `${ROUTE}#referenced-by`,
-    route: inCategory(ROUTE, '#referenced-by'),
+    url: recordHere(
+      routeRecord,
+      withQuery(GTFS, ROUTES_OF_110),
+      '#referenced-by'
+    ),
+    route: (url) =>
+      isRecordOf(routeRecord)(url) && url.hash === '#referenced-by',
     ...stepText('gtfs-route-trips-link'),
-    target: hook('detail-panel'),
+    target: tourTarget('detail-panel'),
     advanceOn: advanceOnUrl(
       (url) =>
         onPath(GTFS)(url) &&
         url.searchParams.get('tab') === 'trips' &&
-        url.searchParams.getAll('f').includes(`route_id.eq.${ROUTE_ID}`)
+        url.searchParams.getAll('f').some((f) => f.startsWith('route_id.eq.'))
     ),
     skipIf: timetableUnavailable,
   },
   {
     id: 'gtfs-trip-open',
     part: 9,
-    url: TRIPS_OF_ROUTE,
+    url: ({ url }) => {
+      const route = routeIdOf(url);
+      return withQuery(
+        GTFS,
+        route ? { tab: 'trips', f: `route_id.eq.${route}` } : { tab: 'trips' }
+      );
+    },
+    route: onAddress(GTFS, { query: { tab: 'trips' } }),
     ...stepText('gtfs-trip-open'),
-    target: rowLink(rowWithKey(TRIP_ID)),
-    opener: hook('toolbox-close'),
+    target: rowLink(firstRow),
+    opener: tourTarget('toolbox-close'),
     openerText: openerText('toolbox-close'),
-    advanceOn: pathIs(TRIP),
+    advanceOn: advanceOnUrl(isRecordOf(tripRecord)),
     skipIf: timetableUnavailable,
   },
   {
     id: 'gtfs-trip-references',
     part: 9,
-    url: TRIP,
-    route: onPath(TRIP),
+    url: recordHere(tripRecord, withQuery(GTFS, { tab: 'trips' })),
+    route: isRecordOf(tripRecord),
     ...stepText('gtfs-trip-references'),
     target: categoryTarget('references'),
     advanceOn: hashIs('#references'),
@@ -215,11 +311,18 @@ const gtfs: TourStep[] = [
   {
     id: 'gtfs-trip-stops',
     part: 9,
-    url: `${TRIP}#references`,
-    route: onPath(TRIP),
+    url: recordHere(
+      tripRecord,
+      withQuery(GTFS, { tab: 'trips' }),
+      '#references'
+    ),
+    route: isRecordOf(tripRecord),
     ...stepText('gtfs-trip-stops'),
     // The lens once it is open, its category until then
-    target: [hook('transit-stop-sequence'), ...categoryTarget('stop-sequence')],
+    target: [
+      tourTarget('transit-stop-sequence'),
+      ...categoryTarget('stop-sequence'),
+    ],
     skipIf: timetableUnavailable,
   },
 ];
@@ -231,7 +334,7 @@ const homeMap: TourStep[] = [
     url: '/',
     route: () => true,
     ...stepText('home-open'),
-    target: hook('header-home'),
+    target: tourTarget('header-home'),
     advanceOn: pathIs('/'),
   },
   {
@@ -239,8 +342,8 @@ const homeMap: TourStep[] = [
     part: 10,
     url: '/',
     ...stepText('home-category-all'),
-    target: hook('home-category'),
-    opener: hook('home-sheet-toggle'),
+    target: tourTarget('home-category'),
+    opener: tourTarget('home-sheet-toggle'),
     openerText: openerText('home-sheet-toggle'),
     advanceOn: advanceOnUrl((url) => !url.searchParams.has('category')),
     skipIf: ({ url }) => !url.searchParams.has('category'),
@@ -250,11 +353,11 @@ const homeMap: TourStep[] = [
     part: 10,
     url: '/',
     ...stepText('home-layer-accommodation'),
-    target: hook('home-toggle-collection-accommodation'),
-    opener: hook('home-sheet-toggle'),
+    target: tourTarget('home-toggle-collection-accommodation'),
+    opener: tourTarget('home-sheet-toggle'),
     openerText: openerText('home-sheet-toggle'),
     advanceOn: advanceOnElement(
-      hook('home-toggle-collection-accommodation'),
+      tourTarget('home-toggle-collection-accommodation'),
       ariaIs('aria-checked')
     ),
   },
@@ -264,15 +367,15 @@ const homeMap: TourStep[] = [
     url: '/',
     ...stepText('home-layer-transit'),
     target: [
-      hook('home-toggle-collection-sta-public-transport'),
-      hook('home-toggle-sta-public-transport.gtfs-static'),
+      tourTarget('home-toggle-collection-sta-public-transport'),
+      tourTarget('home-toggle-sta-public-transport.gtfs-static'),
     ],
-    opener: hook('home-sheet-toggle'),
+    opener: tourTarget('home-sheet-toggle'),
     openerText: openerText('home-sheet-toggle'),
     advanceOn: advanceOnElement(
       [
-        hook('home-toggle-collection-sta-public-transport'),
-        hook('home-toggle-sta-public-transport.gtfs-static'),
+        tourTarget('home-toggle-collection-sta-public-transport'),
+        tourTarget('home-toggle-sta-public-transport.gtfs-static'),
       ].join(','),
       ariaIs('aria-checked')
     ),
@@ -282,7 +385,7 @@ const homeMap: TourStep[] = [
     part: 10,
     url: '/',
     ...stepText('home-map'),
-    target: hook('home-map'),
+    target: tourTarget('home-map'),
   },
 ];
 
@@ -292,7 +395,7 @@ const nestedValues: TourStep[] = [
     part: 11,
     url: '/',
     ...stepText('table-open'),
-    target: hook('view-switch-table'),
+    target: tourTarget('view-switch-table'),
     advanceOn: pathIs(PICKER),
   },
   {
@@ -300,7 +403,7 @@ const nestedValues: TourStep[] = [
     part: 11,
     url: PICKER,
     ...stepText('picker-search-sbb'),
-    target: hook('picker-search'),
+    target: tourTarget('picker-search'),
     advanceOn: advanceOnUrl((url) =>
       (url.searchParams.get('q') ?? '').toLowerCase().includes('sbb')
     ),
@@ -308,28 +411,27 @@ const nestedValues: TourStep[] = [
   {
     id: 'picker-pick-sbb',
     part: 11,
-    url: `${PICKER}?q=by+SBB`,
+    url: withQuery(PICKER, { q: 'by SBB' }),
+    route: onPath(PICKER),
     ...stepText('picker-pick-sbb'),
-    target: hook('dataset-option-parking-stations.sbb.static'),
+    target: tourTarget('dataset-option-parking-stations.sbb.static'),
     advanceOn: pathIs(SBB_TABLE),
   },
   {
     id: 'sbb-station-open',
     part: 11,
     url: SBB_TABLE,
-    route: onPath(SBB_TABLE),
     ...stepText('sbb-station-open'),
-    // The station is rarely on the first page: the card asks for a search,
-    // and the step moves to the row once the search found it
+    // The station is rarely on the first page: the search finds it
     ...altText('sbb-station-open'),
-    target: rowLink(rowWithKey(SBB_STATION_ID)),
+    target: rowLink(tourTargetKey('row', SBB_STATION_ID)),
+    ...stationSearch,
     advanceOn: pathIs(SBB_STATION),
   },
   {
     id: 'sbb-measurements',
     part: 11,
     url: SBB_STATION,
-    route: onPath(SBB_STATION),
     ...stepText('sbb-measurements'),
     target: categoryTarget('measurements'),
     advanceOn: hashIs('#measurements'),
@@ -338,30 +440,29 @@ const nestedValues: TourStep[] = [
     id: 'sbb-leaves-toggle',
     part: 11,
     url: `${SBB_STATION}#measurements`,
-    route: inCategory(SBB_STATION, '#measurements'),
+    route: onAddress(SBB_STATION, { hash: '#measurements' }),
     ...stepText('sbb-leaves-toggle'),
-    target: `${rowWithKey(FORECAST)} ${hook('series-leaves-toggle')}`,
+    target: `${tourTargetKey('row', FORECAST)} ${tourTarget('series-leaves-toggle')}`,
     advanceOn: advanceOnElement(
-      `${rowWithKey(FORECAST)} ${hook('series-leaves-toggle')}`,
+      `${tourTargetKey('row', FORECAST)} ${tourTarget('series-leaves-toggle')}`,
       ariaIs('aria-expanded')
     ),
   },
   {
     id: 'sbb-leaf-open',
     part: 11,
-    url: `${SBB_STATION}?ex=${FORECAST}#measurements`,
-    route: inCategory(SBB_STATION, '#measurements'),
+    url: withQuery(SBB_STATION, { ex: FORECAST }, '#measurements'),
+    route: onAddress(SBB_STATION, { hash: '#measurements' }),
     ...stepText('sbb-leaf-open'),
-    target: rowLink(`${hook('row')}[data-tour-key$="~${LEAF}"]`),
+    target: rowLink(tourTargetKey('row', seriesKey(LEAF_REF))),
     advanceOn: pathIs(LEAF_PAGE),
   },
   {
     id: 'sbb-leaf-view',
     part: 11,
     url: LEAF_PAGE,
-    route: onPath(LEAF_PAGE),
     ...stepText('sbb-leaf-view'),
-    target: hook('series-chart'),
+    target: tourTarget('series-chart'),
   },
 ];
 
@@ -370,20 +471,18 @@ const stationToChart: TourStep[] = [
     id: 'selector-open',
     part: 12,
     url: LEAF_PAGE,
-    route: onPath(LEAF_PAGE),
     ...stepText('selector-open'),
-    target: hook('dataset-selector'),
-    advanceOn: advanceOnElement(hook('picker-search')),
+    target: tourTarget('dataset-selector'),
+    advanceOn: advanceOnElement(tourTarget('picker-search')),
   },
   {
     id: 'picker-search-parking',
     part: 12,
     url: LEAF_PAGE,
-    route: onPath(LEAF_PAGE),
     ...stepText('picker-search-parking'),
-    target: hook('picker-search'),
-    opener: hook('dataset-selector'),
-    advanceOn: advanceOnInput(hook('picker-search'), (text) =>
+    target: tourTarget('picker-search'),
+    opener: tourTarget('dataset-selector'),
+    advanceOn: advanceOnInput(tourTarget('picker-search'), (text) =>
       text.toLowerCase().includes('sta')
     ),
   },
@@ -391,27 +490,25 @@ const stationToChart: TourStep[] = [
     id: 'picker-pick-parking',
     part: 12,
     url: LEAF_PAGE,
-    route: onPath(LEAF_PAGE),
     ...stepText('picker-pick-parking'),
-    target: hook('dataset-option-parking-stations.sta.static'),
-    opener: hook('dataset-selector'),
+    target: tourTarget('dataset-option-parking-stations.sta.static'),
+    opener: tourTarget('dataset-selector'),
     advanceOn: pathIs(STA_TABLE),
   },
   {
     id: 'parking-station-open',
     part: 12,
     url: STA_TABLE,
-    route: onPath(STA_TABLE),
     ...stepText('parking-station-open'),
     ...altText('parking-station-open'),
-    target: rowLink(rowWithKey('105')),
+    target: rowLink(tourTargetKey('row', '105')),
+    ...stationSearch,
     advanceOn: pathIs(STA_STATION),
   },
   {
     id: 'parking-measurements',
     part: 12,
     url: STA_STATION,
-    route: onPath(STA_STATION),
     ...stepText('parking-measurements'),
     target: categoryTarget('measurements'),
     advanceOn: hashIs('#measurements'),
@@ -420,19 +517,19 @@ const stationToChart: TourStep[] = [
     id: 'parking-select-free',
     part: 12,
     url: `${STA_STATION}#measurements`,
-    route: inCategory(STA_STATION, '#measurements'),
+    route: onAddress(STA_STATION, { hash: '#measurements' }),
     ...stepText('parking-select-free'),
     // The live row is told from a stale one of the same label by its period
-    target: `${rowWithKey(FREE)} ${hook('series-select')}`,
-    advanceOn: advanceOnElement(hook('series-selection-bar')),
+    target: `${tourTargetKey('row', seriesKey(FREE_REF))} ${tourTarget('series-select')}`,
+    advanceOn: advanceOnElement(tourTarget('series-selection-bar')),
   },
   {
     id: 'parking-add-to-chart',
     part: 12,
     url: `${STA_STATION}#measurements`,
-    route: inCategory(STA_STATION, '#measurements'),
+    route: onAddress(STA_STATION, { hash: '#measurements' }),
     ...stepText('parking-add-to-chart'),
-    target: hook('series-add-to-chart'),
+    target: tourTarget('series-add-to-chart'),
     advanceOn: pathIs(CHARTS),
   },
 ];
@@ -441,29 +538,32 @@ const charts: TourStep[] = [
   {
     id: 'charts-chart-1',
     part: 13,
+    // Where Add to chart lands; later steps keep the charts the person built
     url: CHART_OF_FREE,
+    route: onPath(CHARTS),
     ...stepText('charts-chart-1'),
-    target: hook('charts-panel'),
+    target: tourTarget('charts-panel'),
   },
   {
     id: 'charts-add-series',
     part: 13,
-    url: CHART_OF_FREE,
+    url: CHARTS,
+    route: onPath(CHARTS),
     ...stepText('charts-add-series'),
-    target: hook('charts-add-series'),
-    opener: hook('charts-rail-toggle'),
+    target: tourTarget('charts-add-series'),
+    opener: tourTarget('charts-rail-toggle'),
     openerText: openerText('charts-rail-toggle'),
-    advanceOn: advanceOnElement(hook('add-series')),
+    advanceOn: advanceOnElement(tourTarget('add-series')),
   },
   {
     id: 'charts-tab-timeseries',
     part: 13,
+    url: addPanel({ tab: 'station' }),
     route: inAddPanel,
-    url: `${CHART_OF_FREE}&tb=add`,
     ...stepText('charts-tab-timeseries'),
-    target: hook('add-series-tab-timeseries'),
+    target: tourTarget('add-series-tab-timeseries'),
     advanceOn: advanceOnElement(
-      hook('add-series-tab-timeseries'),
+      tourTarget('add-series-tab-timeseries'),
       ariaIs('aria-selected')
     ),
     skipIf: ({ url }) => url.searchParams.get('a.tab') === 'ts',
@@ -471,51 +571,53 @@ const charts: TourStep[] = [
   {
     id: 'charts-type-search',
     part: 13,
+    url: addPanel(),
     route: inAddPanel,
-    url: ADD_PANEL,
     ...stepText('charts-type-search'),
-    target: hook('type-search'),
-    advanceOn: advanceOnElement(hook(`type-item:${PLUG}`)),
+    target: tourTarget('type-search'),
+    advanceOn: advanceOnElement(tourTargetKey('type-item', PLUG_REF.tname)),
   },
   {
     id: 'charts-type-open',
     part: 13,
+    url: addPanel({ typeQuery: PLUG_REF.tname }),
     route: inAddPanel,
-    url: `${ADD_PANEL}&a.tq=${PLUG}`,
     ...stepText('charts-type-open'),
-    target: hook(`type-item:${PLUG}`),
-    advanceOn: advanceOnUrl((url) => url.searchParams.get('a.t') === PLUG),
+    target: tourTargetKey('type-item', PLUG_REF.tname),
+    advanceOn: advanceOnUrl(
+      (url) => url.searchParams.get('a.t') === PLUG_REF.tname
+    ),
   },
   {
     id: 'charts-station-filter',
     part: 13,
+    url: addPanel({ dataType: PLUG_REF.tname }),
     route: inAddPanel,
-    url: `${ADD_PANEL}&a.t=${PLUG}`,
     ...stepText('charts-station-filter'),
-    target: hook('type-station-filter'),
-    advanceOn: advanceOnElement(addRow(PLUG_STATION)),
+    target: tourTarget('type-station-filter'),
+    advanceOn: advanceOnElement(addRow(PLUG_CHART)),
   },
   {
     id: 'charts-plug-select',
     part: 13,
+    url: addPanel({ dataType: PLUG_REF.tname, stationFilter: '254970' }),
     route: inAddPanel,
-    url: `${ADD_PANEL}&a.t=${PLUG}&a.sq=254970`,
     ...stepText('charts-plug-select'),
-    target: `${addRow(PLUG_STATION)} ${hook('series-row-checkbox')}`,
+    target: `${addRow(PLUG_CHART)} ${tourTarget('series-row-checkbox')}`,
     advanceOn: advanceOnElement(
-      `${addRow(PLUG_STATION)} ${hook('series-row-checkbox')}`,
+      `${addRow(PLUG_CHART)} ${tourTarget('series-row-checkbox')}`,
       checked
     ),
   },
   {
     id: 'charts-tray-add',
     part: 13,
+    url: addPanel({ dataType: PLUG_REF.tname, stationFilter: '254970' }),
     route: inAddPanel,
-    url: `${ADD_PANEL}&a.t=${PLUG}&a.sq=254970`,
     ...stepText('charts-tray-add'),
-    target: hook('selection-tray'),
-    advanceOn: advanceOnUrl((url) =>
-      readablePath(url.search).includes('Neogy-AMPECO')
+    target: tourTarget('selection-tray'),
+    advanceOn: advanceOnUrl(
+      (url) => chartsIn(url)[0]?.keys.includes(PLUG_CHART) ?? false
     ),
   },
   {
@@ -524,11 +626,8 @@ const charts: TourStep[] = [
     url: CHARTS,
     route: onPath(CHARTS),
     ...stepText('charts-add-chart'),
-    target: hook('charts-add-chart'),
-    advanceOn: advanceOnElement(
-      hook('charts-panel'),
-      () => document.querySelectorAll(hook('charts-panel')).length >= 2
-    ),
+    target: tourTarget('charts-add-chart'),
+    advanceOn: advanceOnUrl((url) => chartsIn(url).length >= 2),
   },
   {
     id: 'charts-parts-search',
@@ -536,17 +635,17 @@ const charts: TourStep[] = [
     url: CHARTS,
     route: onPath(CHARTS),
     ...stepText('charts-parts-search'),
-    target: hook('type-search'),
+    target: tourTarget('type-search'),
     // The panel stays on the plug, or reopens on the tab it was left on; the
     // add button reopens it. The phone opener text would fit none of them
     opener: [
-      hook('drill-back'),
-      hook('add-series-tab-timeseries'),
-      hook('charts-add-series'),
-      hook('charts-rail-toggle'),
+      tourTarget('drill-back'),
+      tourTarget('add-series-tab-timeseries'),
+      tourTarget('charts-add-series'),
+      tourTarget('charts-rail-toggle'),
     ],
     advanceOn: advanceOnUrl(
-      (url) => url.searchParams.get('a.t') === FORECAST_TYPE
+      (url) => url.searchParams.get('a.t') === FORECAST_REF.tname
     ),
   },
   {
@@ -557,10 +656,10 @@ const charts: TourStep[] = [
     ...stepText('charts-parts-choose'),
     // The filter until it found the station, then its "Choose parts"
     target: [
-      `${addRow('SBB%3A07003')} ${hook('series-row-parts')}`,
-      hook('type-station-filter'),
+      `${addRow(FORECAST_CHART)} ${tourTarget('series-row-parts')}`,
+      tourTarget('type-station-filter'),
     ],
-    advanceOn: advanceOnElement(addRow(LEAF)),
+    advanceOn: advanceOnElement(addRow(LEAF_CHART)),
   },
   {
     id: 'charts-parts-leaf',
@@ -568,9 +667,9 @@ const charts: TourStep[] = [
     url: CHARTS,
     route: onPath(CHARTS),
     ...stepText('charts-parts-leaf'),
-    target: `${addRow(LEAF)} ${hook('series-row-checkbox')}`,
+    target: `${addRow(LEAF_CHART)} ${tourTarget('series-row-checkbox')}`,
     advanceOn: advanceOnElement(
-      `${addRow(LEAF)} ${hook('series-row-checkbox')}`,
+      `${addRow(LEAF_CHART)} ${tourTarget('series-row-checkbox')}`,
       checked
     ),
   },
@@ -580,12 +679,9 @@ const charts: TourStep[] = [
     url: CHARTS,
     route: onPath(CHARTS),
     ...stepText('charts-tray-add-2'),
-    target: hook('selection-tray'),
-    advanceOn: advanceOnUrl((url) =>
-      url.searchParams
-        .getAll('p')
-        .slice(1)
-        .some((panel) => readablePath(panel).includes(LEAF))
+    target: tourTarget('selection-tray'),
+    advanceOn: advanceOnUrl(
+      (url) => chartsIn(url)[1]?.keys.includes(LEAF_CHART) ?? false
     ),
   },
   {
@@ -594,7 +690,7 @@ const charts: TourStep[] = [
     url: CHARTS,
     route: onPath(CHARTS),
     ...stepText('charts-result'),
-    target: hook('charts-main'),
+    target: tourTarget('charts-main'),
   },
 ];
 
@@ -605,7 +701,7 @@ const liveVehicle: TourStep[] = [
     url: CHARTS,
     route: onPath(CHARTS),
     ...stepText('charts-to-map'),
-    target: hook('view-switch-map'),
+    target: tourTarget('view-switch-map'),
     advanceOn: pathIs('/'),
   },
   {
@@ -613,7 +709,7 @@ const liveVehicle: TourStep[] = [
     part: 14,
     url: '/',
     ...stepText('home-to-table'),
-    target: hook('view-switch-table'),
+    target: tourTarget('view-switch-table'),
     advanceOn: pathIs(PICKER),
   },
   {
@@ -621,7 +717,7 @@ const liveVehicle: TourStep[] = [
     part: 14,
     url: PICKER,
     ...stepText('picker-search-vehicle'),
-    target: hook('picker-search'),
+    target: tourTarget('picker-search'),
     advanceOn: advanceOnUrl((url) =>
       /vehicle\s+position/i.test(url.searchParams.get('q') ?? '')
     ),
@@ -629,9 +725,10 @@ const liveVehicle: TourStep[] = [
   {
     id: 'picker-pick-vehicle',
     part: 14,
-    url: `${PICKER}?q=vehicle+position`,
+    url: withQuery(PICKER, { q: 'vehicle position' }),
+    route: onPath(PICKER),
     ...stepText('picker-pick-vehicle'),
-    target: hook(
+    target: tourTarget(
       'dataset-option-sta-public-transport.gtfs-rt-vehicle-positions-json'
     ),
     advanceOn: pathIs(VEHICLES),
@@ -641,8 +738,8 @@ const liveVehicle: TourStep[] = [
     part: 14,
     url: VEHICLES,
     ...stepText('vehicles-list'),
-    target: hook('vehicles-view'),
-    opener: hook('live-mode'),
+    target: tourTarget('vehicles-view'),
+    opener: tourTarget('live-mode'),
     openerText: openerText('live-mode'),
   },
   {
@@ -651,27 +748,23 @@ const liveVehicle: TourStep[] = [
     url: VEHICLES,
     ...stepText('vehicle-open'),
     // Vehicle ids come and go: the first row of the moment
-    target: firstVehicle,
-    advanceOn: advanceOnUrl(underPath(`${VEHICLES}/records`)),
+    target: rowLink(firstRow),
+    advanceOn: advanceOnUrl(vehicleRecord),
     // An empty or unreachable feed has no row: the tour goes on to its end
     onMissing: 'skip',
   },
   {
     id: 'vehicle-detail',
     part: 14,
-    url: () =>
-      firstVehicle
-        .map((selector) => document.querySelector(selector))
-        .find((link) => link != null)
-        ?.getAttribute('href') ?? VEHICLES,
-    route: underPath(`${VEHICLES}/records`),
+    url: () => firstRowAddress() ?? VEHICLES,
+    route: vehicleRecord,
     skipIf: ({ url }) =>
-      !underPath(`${VEHICLES}/records`)(url) &&
-      !firstVehicle.some((selector) => inPage(selector)),
+      !vehicleRecord(url) &&
+      !rowLink(firstRow).some((selector) => inPage(selector)),
     ...stepText('vehicle-detail'),
     // A vehicle that left the feed shows no detail: the card says so
     ...altText('vehicle-detail'),
-    target: hook('vehicle-detail'),
+    target: tourTarget('vehicle-detail'),
   },
   {
     id: 'end',
@@ -681,7 +774,7 @@ const liveVehicle: TourStep[] = [
 ];
 
 export const whatsNew = defineTour({
-  id: 'whats-new',
+  id: whatsNewEntry.tour,
   parts: 14,
   steps: [
     ...gtfs,

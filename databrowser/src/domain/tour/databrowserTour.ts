@@ -7,11 +7,9 @@ import {
   installTourRouter,
   type TourRunner,
 } from 'opendatahub-vue-design';
-import type { InjectionKey } from 'vue';
-import { inject } from 'vue';
 import type { Router } from 'vue-router';
+import { tourKeys } from '../address/appKeys';
 import { tourLanguages } from './messages';
-import { tourKeys } from './tourKeys';
 import { whatsNew } from './whatsNew';
 
 export interface TourOrigins {
@@ -46,9 +44,3 @@ export const createDatabrowserTour = (
   installTourRouter(router, runner);
   return runner;
 };
-
-export const tourRunnerKey: InjectionKey<TourRunner> = Symbol('tourRunner');
-
-/** The app's tour runner; undefined in a build without tours. */
-export const useTourRunner = (): TourRunner | undefined =>
-  inject(tourRunnerKey, undefined);

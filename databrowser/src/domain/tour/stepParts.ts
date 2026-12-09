@@ -2,48 +2,31 @@
 //
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
-import type { TourText } from 'opendatahub-vue-design';
+import { tourTarget, type TourText } from 'opendatahub-vue-design';
 import { messagesFor } from './messages';
 import type { TourStepText } from './messages/types';
 
-// The pieces the steps of a tour are declared with: texts by step id, targets
-// by data-tour hook, address tests
-
-const decoded = (text: string) => {
-  try {
-    return decodeURIComponent(text);
-  } catch {
-    return text;
-  }
-};
-
-/** A path as a person reads it, so `SBB:07003` and `SBB%3A07003` are one path. */
-export const readablePath = (url: URL | string): string =>
-  decoded(typeof url === 'string' ? url : url.pathname);
-
-export const onPath =
-  (path: string) =>
-  (url: URL): boolean =>
-    readablePath(url) === readablePath(path);
-
-export const underPath =
-  (path: string) =>
-  (url: URL): boolean =>
-    readablePath(url).startsWith(`${readablePath(path)}/`);
-
-export const hook = (name: string): string => `[data-tour="${name}"]`;
+// The pieces the steps of a tour are declared with: texts by step id, table
+// rows by their hooks, addresses read from the page
 
 export const inPage = (selector: string): boolean =>
   document.querySelector(selector) != null;
 
-/** The link that opens the table row of `key`: the eye on a desktop, the row itself on a phone. */
+/** The link that opens a table row: the eye on a desktop, the row itself on a phone. */
 export const rowLink = (row: string): string[] => [
-  `${row} ${hook('row-open')}`,
-  `${row} ${hook('row-anchor')}`,
+  `${row} ${tourTarget('row-open')}`,
+  `${row} ${tourTarget('row-anchor')}`,
 ];
 
-export const rowWithKey = (key: string): string =>
-  `${hook('row')}[data-tour-key="${key}"]`;
+/** The first row of a table, for records whose ids come and go. */
+export const firstRow = `${tourTarget('row')}[data-tour-index="0"]`;
+
+/** The address the first row of the table on the page opens, if there is one. */
+export const firstRowAddress = (): string | undefined =>
+  rowLink(firstRow)
+    .map((selector) => document.querySelector(selector))
+    .find((link) => link != null)
+    ?.getAttribute('href') ?? undefined;
 
 const field =
   (pick: (language: string) => TourStepText, part: keyof TourStepText) =>

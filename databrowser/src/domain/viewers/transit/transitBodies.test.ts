@@ -18,7 +18,9 @@ import {
   http,
   type RecordedCatalogDataset,
 } from '../../../pages/__fixtures__/recordedHttp';
+import { whenTourStepsPresent } from 'opendatahub-vue-design/tour-testing';
 import InputSearch from '@/components/input/InputSearch.vue';
+import { whatsNew } from '@/domain/tour/whatsNew';
 import { recorded, transit } from './__fixtures__/querifyHttp';
 import type {
   DeparturesLens,
@@ -281,6 +283,31 @@ describe('the list of an archive', () => {
     expect(w.find('[data-test="transit-empty"]').text()).toBe(
       'No Shapes match the search and the filters.'
     );
+  });
+
+  it("renders the targets of the What's new tour, the filters panel's behind its button", async () => {
+    answer('/routes', 'routes');
+    const w = await openPage(`${page}?tab=routes`);
+    await settle(() => rows(w).length > 0);
+    const steps = [
+      'gtfs-routes-tab',
+      'gtfs-filter-open',
+      'gtfs-filter-add',
+      'gtfs-filter-fill',
+      'gtfs-filter-result',
+      'gtfs-route-open',
+    ];
+    const folded = await whenTourStepsPresent(whatsNew, steps);
+    expect(folded.find((s) => s.step === 'gtfs-filter-fill')?.target).toBe(
+      undefined
+    );
+    await headerButton(w, 'Filters')!.trigger('click');
+    const open = await whenTourStepsPresent(whatsNew, steps);
+    expect(
+      open.filter((s) => s.target === undefined).map((s) => s.step)
+    ).toEqual([]);
+    // The panel stays open across pages, as a person left it
+    await headerButton(w, 'Filters')!.trigger('click');
   });
 
   it('opens the filters panel from the header', async () => {
@@ -546,6 +573,19 @@ describe('an entity', () => {
     `${page}/records/${encodeURIComponent(`${type}:${id}`)}${search}${hash}`;
 
   const trip = '1025.T0.1-110-26a-1.3.H';
+
+  it("renders the targets of the What's new tour on a trip", async () => {
+    answerEntity('trips', trip, recorded('trip'));
+    const w = await openPage(record('trips', trip));
+    await settle(() =>
+      w.find('[data-test="subcategory-item-trip-headsign"]').exists()
+    );
+    await whenTourStepsPresent(whatsNew, [
+      'gtfs-trip-references',
+      'gtfs-trip-stops',
+      'gtfs-route-trips-link',
+    ]);
+  });
 
   it('shows its typed values in Main, its references apart', async () => {
     answerEntity('trips', trip, recorded('trip'));

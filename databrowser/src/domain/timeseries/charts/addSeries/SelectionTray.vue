@@ -113,7 +113,6 @@ and Add -->
         :options="targetOptions"
         :show-search-when-at-least-count-options="Infinity"
         data-test="tray-target"
-        data-tour="tray-target"
         @update:model-value="setTarget(String($event))"
       />
       <ButtonCustom
@@ -121,7 +120,6 @@ and Add -->
         :size="Size.xs"
         :disabled="series.length === 0"
         data-test="tray-add"
-        data-tour="tray-add"
         @click="emit('add')"
       >
         {{ t('timeseries.charts.add.tray.add', series.length) }}

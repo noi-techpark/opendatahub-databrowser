@@ -3,8 +3,17 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
 import { describe, expect, it } from 'vitest';
-import { emptyChooseData, facetValues, narrowCollections } from './chooseData';
-import { decodeChooseData, encodeChooseData } from './chooseDataUrlState';
+import {
+  emptyChooseData,
+  FACETS,
+  facetValues,
+  narrowCollections,
+} from './chooseData';
+import {
+  decodeChooseData,
+  encodeChooseData,
+  ownsChooseDataKey,
+} from './chooseDataUrlState';
 import type {
   CollectionOption,
   CatalogDatasetOption,
@@ -112,4 +121,15 @@ describe('the choose data address', () => {
     expect(decodeChooseData(encodeChooseData(state) as never)).toEqual(state);
     expect(encodeChooseData(emptyChooseData())).toEqual({});
   });
+});
+
+it('owns every key the choose data address writes, so the picker keeps only foreign ones', () => {
+  const state = emptyChooseData();
+  state.q = 'air';
+  for (const facet of FACETS) state.facets[facet] = ['x'];
+  expect(
+    Object.keys(encodeChooseData(state)).filter(
+      (key) => !ownsChooseDataKey(key)
+    )
+  ).toEqual([]);
 });

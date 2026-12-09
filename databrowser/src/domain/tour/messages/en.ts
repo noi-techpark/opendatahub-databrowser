@@ -252,6 +252,8 @@ const en: TourMessages = {
     },
   },
   openers: {
+    'dataset-search-open':
+      'On a phone the search is behind the magnifier. Press it.',
     'home-sheet-toggle':
       'On a phone the list is a sheet at the bottom. Press its title bar.',
     'charts-rail-toggle':

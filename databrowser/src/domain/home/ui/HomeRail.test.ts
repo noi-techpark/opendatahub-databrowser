@@ -6,7 +6,9 @@ import { enableAutoUnmount, flushPromises, mount } from '@vue/test-utils';
 import { afterEach, expect, it, vi } from 'vitest';
 import { createI18n } from 'vue-i18n';
 import { createMemoryHistory, createRouter } from 'vue-router';
+import { whenTourStepsPresent } from 'opendatahub-vue-design/tour-testing';
 import en from '@/locales/en.json';
+import { whatsNew } from '../../tour/whatsNew';
 import { CatalogPage } from '../../catalog/routeNames';
 import type {
   CollectionSummary,
@@ -277,4 +279,13 @@ it('marks a revealed dataset and scrolls it to the middle', async () => {
   expect(list.element.scrollTop).toBe(840);
   expect(row.attributes('data-revealed')).toBe('true');
   expect(rail.emitted('update:open')).toBeUndefined();
+});
+
+it("renders the targets of the What's new tour", async () => {
+  mountRail();
+  await whenTourStepsPresent(whatsNew, [
+    'home-category-all',
+    'home-layer-accommodation',
+    'home-layer-transit',
+  ]);
 });

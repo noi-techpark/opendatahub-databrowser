@@ -6,20 +6,25 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 
 <template>
   <router-view></router-view>
-  <TourHost />
+  <TourHost v-if="TourHost" />
 </template>
 
 <script lang="ts" setup>
 import { provideLinkComponent } from 'opendatahub-vue-design';
-import { onMounted } from 'vue';
+import { defineAsyncComponent, onMounted } from 'vue';
 import { RouterLink } from 'vue-router';
 import { useCanonicalHead } from './domain/contentpage/head/canonicalHead';
-import TourHost from './domain/tour/ui/TourHost.vue';
 import { runViewMigration } from './domain/user/viewMigration';
 
 // The design system's links to a path of this app, as the header's, route
 // without a page load
 provideLinkComponent(RouterLink);
+
+// The tour's layer and texts load only in a build with tours
+const TourHost =
+  import.meta.env.VITE_APP_TOUR === 'true'
+    ? defineAsyncComponent(() => import('./domain/tour/ui/TourHost.vue'))
+    : undefined;
 
 // Head injection: set canonical URL
 useCanonicalHead();

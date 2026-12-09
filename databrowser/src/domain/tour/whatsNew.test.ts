@@ -2,13 +2,9 @@
 //
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
-// @vitest-environment node
-
-import { globSync, readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import type { TourText } from 'opendatahub-vue-design';
 import { tourLanguages } from './messages';
-import { tourSelectors } from './__fixtures__/tourTargets';
 import { whatsNew } from './whatsNew';
 
 const textIn = (text: TourText | undefined, language: string) =>
@@ -47,26 +43,5 @@ describe("the What's new tour of the Databrowser", () => {
         );
       }
     }
-  });
-
-  it('points only at hooks the app or the design system renders', () => {
-    const sources = [
-      ...globSync('src/**/*.vue').map((file) => readFileSync(file, 'utf8')),
-      ...globSync(
-        'node_modules/opendatahub-vue-design/dist/components/**/*.js'
-      ).map((file) => readFileSync(file, 'utf8')),
-    ].join('\n');
-    const hooks = whatsNew.steps
-      .flatMap((step) => tourSelectors(step.id))
-      // Exact names and prefixes; a `*=` or `$=` part is data, not a hook name
-      .flatMap((selector) => [...selector.matchAll(/data-tour\^?="([^"]+)"/g)])
-      .map(([, name]) => name);
-    const declared = (name: string) =>
-      sources.includes(`data-tour="${name}"`) ||
-      sources.includes(`"data-tour": "${name}"`) ||
-      [...sources.matchAll(/data-tour="`([^$`]+)\$\{/g)].some(([, prefix]) =>
-        name.startsWith(prefix)
-      );
-    expect(hooks.filter((name) => !declared(name))).toEqual([]);
   });
 });

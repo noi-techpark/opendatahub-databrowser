@@ -34,7 +34,6 @@ sub-bar as the series page does; the record's view comes in its slot -->
       v-else-if="record == null"
       class="flex flex-col gap-2 py-6"
       data-test="record-gone"
-      data-tour="record-gone"
     >
       <h3 class="font-semibold">{{ t('viewers.realtime.record.gone') }}</h3>
       <p class="max-w-2xl text-sm text-gray-700">

@@ -17,7 +17,8 @@ offers to choose its parts in its station instead -->
       'text-gray-700': series.freshness.stale,
     }"
     data-test="series-row"
-    :data-tour="`add-row:${series.key}`"
+    data-tour="add-row"
+    :data-tour-key="series.key"
   >
     <component
       :is="series.partsInStation ? 'div' : 'label'"

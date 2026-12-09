@@ -9,6 +9,7 @@ import {
   DatasetPath,
   DatasetQuery,
 } from '../config/types';
+import { appQueryKeys } from '../../address/appKeys';
 import { stringifyQueryValue, stringifyRouteQuery } from './stringifyQuery';
 import { adapterForDomain, parseBbox } from '../../catalog/adapters';
 import { mergeFixedQuery } from '../../catalog/fixedQuery';
@@ -52,6 +53,7 @@ export const computeApiQuery = (
         key !== catalogDatasetIdQueryKey &&
         key !== bboxQueryKey &&
         key !== searchQueryKey &&
+        !appQueryKeys.includes(key) &&
         !adapter?.pageParameters.includes(key)
     )
   );

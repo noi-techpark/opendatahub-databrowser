@@ -58,7 +58,8 @@ and searched here; opening one drills into its stations -->
         :key="entry.tname"
         :ref="(item) => items.remember(entry.tname, item)"
         data-test="type-item"
-        :data-tour="`type-item:${entry.tname}`"
+        data-tour="type-item"
+        :data-tour-key="entry.tname"
         @open="emit('open', entry.tname)"
       >
         <span class="font-semibold break-words"

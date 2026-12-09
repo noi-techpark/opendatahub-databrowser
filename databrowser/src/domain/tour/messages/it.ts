@@ -230,7 +230,7 @@ const it: TourMessages = {
     },
     end: {
       title: 'Il tour è finito',
-      body: 'Hai visto il catalogo, un token, il Databrowser e i grafici. Riapri “Novità” in qualsiasi momento.',
+      body: "Hai visto il catalogo, un token, il Databrowser e i grafici. Riapri “What's new” in qualsiasi momento.",
     },
   },
   alternatives: {
@@ -252,6 +252,8 @@ const it: TourMessages = {
     },
   },
   openers: {
+    'dataset-search-open':
+      'Su un telefono la ricerca sta dietro la lente. Premila.',
     'home-sheet-toggle':
       "Su un telefono l'elenco è un pannello in basso. Premi la sua barra del titolo.",
     'charts-rail-toggle':

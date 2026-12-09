@@ -9,17 +9,14 @@ import CookieConsent from 'vue-cookieconsent';
 import App from './App.vue';
 import { consentOptions } from './cookieconsent/consentOptions';
 import './cookieconsent/cookieconsent.css';
-import { consoleUrl, discoveryUrl, tourEnabled } from './config/utils';
+import { consoleUrl, discoveryUrl } from './config/utils';
 import { configureDesignSystemMap } from './designSystem/configureMap';
 import { signIn } from './domain/auth/keycloak';
 import appExtensions from './appExtensions';
 import { setupI18n } from './i18n';
 import './index.css';
 import { router } from './routes';
-import {
-  createDatabrowserTour,
-  tourRunnerKey,
-} from './domain/tour/databrowserTour';
+import { tourRunnerKey } from './domain/tour/tourRunner';
 import '@/domain/datasets/jsonEditor/monacoInit';
 import { createHead } from '@unhead/vue/client';
 
@@ -33,16 +30,6 @@ app.config.performance = !isProduction;
 
 // Add Vue router
 app.use(router);
-
-if (tourEnabled) {
-  app.provide(
-    tourRunnerKey,
-    createDatabrowserTour(router, {
-      discovery: discoveryUrl,
-      console: consoleUrl,
-    })
-  );
-}
 
 // Add pinia store
 app.use(createPinia());
@@ -64,8 +51,25 @@ const i18nPromise = setupI18n({
   warnHtmlMessage: false,
 });
 
+// The tour's steps and texts load only in a build with tours
+// Read here, not through config: a build without tours then drops the chunks
+const tourPromise =
+  import.meta.env.VITE_APP_TOUR === 'true'
+    ? import('./domain/tour/databrowserTour').then(
+        ({ createDatabrowserTour }) => {
+          app.provide(
+            tourRunnerKey,
+            createDatabrowserTour(router, {
+              discovery: discoveryUrl,
+              console: consoleUrl,
+            })
+          );
+        }
+      )
+    : undefined;
+
 // Wait for async initialization parts to be ready before mounting the app
-Promise.all([i18nPromise]).then(([i18n]) => {
+Promise.all([i18nPromise, tourPromise]).then(([i18n]) => {
   // Use translations
   app.use(i18n);
 
