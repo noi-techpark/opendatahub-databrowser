@@ -5,17 +5,17 @@
 import { acceptHMRUpdate, defineStore } from 'pinia';
 import { ToolBoxSectionKey } from '@/domain/datasets/ui/toolBox/types';
 
-const initialState = {
+const initialState = () => ({
   activeSectionKey: ToolBoxSectionKey.NONE,
   settings: {
     showAll: false,
     showDeprecated: false,
     showReferences: true,
   },
-};
+});
 
 export const useToolBoxStore = defineStore('toolBoxStore', {
-  state: () => initialState,
+  state: initialState,
 
   actions: {
     toggleToolBoxSectionKey(sectionKey: ToolBoxSectionKey) {
