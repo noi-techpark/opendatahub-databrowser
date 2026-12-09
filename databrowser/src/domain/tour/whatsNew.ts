@@ -324,6 +324,19 @@ const gtfs: TourStep[] = [
     advanceOn: hashIs('#stop-sequence'),
     skipIf: timetableUnavailable,
   },
+  {
+    id: 'gtfs-trip-explore',
+    part: 9,
+    url: recordHere(
+      tripRecord,
+      withQuery(GTFS, { tab: 'trips' }),
+      '#stop-sequence'
+    ),
+    route: isRecordOf(tripRecord),
+    explore: true,
+    ...stepText('gtfs-trip-explore'),
+    skipIf: timetableUnavailable,
+  },
 ];
 
 // The timetable service fails now and then, mid-step too; its "Try again"
@@ -334,7 +347,9 @@ const homeMap: TourStep[] = [
   {
     id: 'home-open',
     part: 10,
-    url: '/',
+    // Shown on whichever page the person is; the logo is the action, so Next
+    // must not go home for them
+    url: ({ url }) => `${url.pathname}${url.search}${url.hash}`,
     route: () => true,
     ...stepText('home-open'),
     target: tourTarget('header-home'),
@@ -384,6 +399,13 @@ const homeMap: TourStep[] = [
       ].join(','),
       ariaIs('aria-checked')
     ),
+  },
+  {
+    id: 'home-map-explore',
+    part: 10,
+    url: '/',
+    explore: true,
+    ...stepText('home-map-explore'),
   },
 ];
 
@@ -463,8 +485,8 @@ const nestedValues: TourStep[] = [
     id: 'sbb-leaf-view',
     part: 11,
     url: LEAF_PAGE,
+    explore: true,
     ...stepText('sbb-leaf-view'),
-    target: tourTarget('series-chart'),
   },
 ];
 
@@ -626,6 +648,9 @@ const charts: TourStep[] = [
     route: onPath(CHARTS),
     ...stepText('charts-add-chart'),
     target: tourTarget('charts-add-chart'),
+    // On a phone the add panel covers the toolbar until it is closed
+    opener: tourTarget('add-series-close'),
+    openerText: openerText('add-series-close'),
     advanceOn: advanceOnUrl((url) => chartsIn(url).length >= 2),
   },
   {
@@ -702,6 +727,7 @@ const charts: TourStep[] = [
     part: 13,
     url: CHARTS,
     route: onPath(CHARTS),
+    explore: true,
     ...stepText('charts-result'),
   },
 ];
@@ -763,10 +789,8 @@ const liveVehicle: TourStep[] = [
     skipIf: ({ url }) =>
       !vehicleRecord(url) &&
       !rowLink(firstRow).some((selector) => inPage(selector)),
+    explore: true,
     ...stepText('vehicle-detail'),
-    // A vehicle that left the feed shows no detail: the card says so
-    ...altText('vehicle-detail'),
-    target: tourTarget('vehicle-detail'),
   },
   {
     id: 'end',

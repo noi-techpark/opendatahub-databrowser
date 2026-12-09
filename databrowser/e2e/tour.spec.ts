@@ -36,15 +36,17 @@ for (const width of [1280, 390]) {
     await confirm.getByRole('button', { name: 'Fortsetzen' }).click();
 
     await expect(popover(page)).toContainText('Teil 13 von 14');
+    // A phone folds the series list: the step points at its bar first
+    if (width < 768) {
+      await expect(popover(page)).toContainText('Tippen Sie auf diese Leiste.');
+      await page.locator('[data-tour="charts-rail-toggle"]').click();
+    }
     await expect(popover(page)).toContainText(
       'Klicken Sie auf „Add new time series“.'
     );
     await expect(
       popover(page).getByRole('button', { name: 'Diesen Schritt überspringen' })
     ).toBeVisible();
-    if (width < 768) {
-      await page.locator('[data-tour="charts-rail-toggle"]').click();
-    }
     await page.locator('[data-tour="charts-add-series"]').click();
 
     await expect.poll(() => step(page)).toBe('charts-tab-timeseries');

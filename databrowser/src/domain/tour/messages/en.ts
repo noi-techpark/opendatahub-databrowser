@@ -11,6 +11,7 @@ const en: TourMessages = {
     done: 'Done',
     skipStep: 'Skip this step',
     nextHint: 'Next: {hint}',
+    continueTour: 'Continue the tour',
     close: 'Close tour',
     skipPart: 'Skip this part',
     stepCount: 'Step {current} of {total}',
@@ -77,6 +78,10 @@ const en: TourMessages = {
       body: '“Stop sequence” lists every stop of the trip with its times.',
       action: 'Open “Stop sequence”.',
     },
+    'gtfs-trip-explore': {
+      title: 'Look at the stops',
+      body: 'Scroll through the stops and their times. Continue when you are done.',
+    },
     'home-open': {
       title: 'Back to the home map',
       body: 'The logo takes you home, to the map of all collections.',
@@ -94,8 +99,12 @@ const en: TourMessages = {
     },
     'home-layer-transit': {
       title: 'Add a second layer',
-      body: 'Both appear together on the same map. Zoom in and press a point to see its details.',
+      body: 'Both appear together on the same map.',
       action: 'Turn on “STA public transport” too.',
+    },
+    'home-map-explore': {
+      title: 'Two layers, one map',
+      body: 'Zoom in to see the points of both layers. Press a point to see its details.',
     },
     'table-open': {
       title: 'Switch to the table view',
@@ -140,7 +149,6 @@ const en: TourMessages = {
     'sbb-leaf-view': {
       title: 'The part as a curve',
       body: 'This single value is plotted over time. Only look for now: “Add to chart” would replace the charts we build next.',
-      nextHint: 'another dataset',
     },
     'selector-open': {
       title: 'Switch dataset',
@@ -214,8 +222,8 @@ const en: TourMessages = {
     },
     'charts-tray-add': {
       title: 'Add it to chart 1',
-      body: 'The tray says where the pick goes: “Chart 1”.',
-      action: 'Press “Add”.',
+      body: 'The tray below says which chart gets the pick.',
+      action: 'Press “Add series”.',
     },
     'charts-add-chart': {
       title: 'A second chart',
@@ -250,12 +258,11 @@ const en: TourMessages = {
     'charts-tray-add-2': {
       title: 'Send it to chart 2',
       body: 'The tray decides which chart gets the pick.',
-      action: 'Choose “Chart 2”, then press “Add”.',
+      action: 'Choose “Chart 2”, then press “Add series”.',
     },
     'charts-result': {
       title: 'Your two charts',
       body: 'Chart 1 has the parking places and the plug state, chart 2 the forecast. The link in the address bar shares exactly this view.',
-      nextHint: 'the map',
     },
     'charts-to-map': {
       title: 'Back to the home map',
@@ -285,7 +292,6 @@ const en: TourMessages = {
     'vehicle-detail': {
       title: 'One vehicle',
       body: 'You see its route, trip and position, and the map follows it live.',
-      nextHint: 'the end of the tour',
     },
     end: {
       title: 'That is the tour',
@@ -305,12 +311,10 @@ const en: TourMessages = {
       title: 'Search for the station',
       body: 'Type “Laurin” in the search.',
     },
-    'vehicle-detail': {
-      title: 'The vehicle left the feed',
-      body: 'This vehicle just left the feed. Go back and open another one.',
-    },
   },
   openers: {
+    'add-series-close':
+      'On a phone the add panel covers the charts. Close it to see them.',
     'dataset-search-open':
       'On a phone the search is behind the magnifier. Press it.',
     'home-sheet-toggle':

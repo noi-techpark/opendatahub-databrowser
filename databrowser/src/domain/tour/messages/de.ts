@@ -11,6 +11,7 @@ const de: TourMessages = {
     done: 'Fertig',
     skipStep: 'Diesen Schritt überspringen',
     nextHint: 'Als Nächstes: {hint}',
+    continueTour: 'Tour fortsetzen',
     close: 'Tour beenden',
     skipPart: 'Diesen Teil überspringen',
     stepCount: 'Schritt {current} von {total}',
@@ -78,6 +79,10 @@ const de: TourMessages = {
       body: '„Stop sequence“ listet alle Halte der Fahrt mit ihren Zeiten.',
       action: 'Öffnen Sie „Stop sequence“.',
     },
+    'gtfs-trip-explore': {
+      title: 'Die Halte ansehen',
+      body: 'Scrollen Sie durch die Halte und ihre Zeiten. Fahren Sie fort, wenn Sie fertig sind.',
+    },
     'home-open': {
       title: 'Zurück zur Startkarte',
       body: 'Das Logo führt zur Startseite, der Karte aller Sammlungen.',
@@ -95,8 +100,12 @@ const de: TourMessages = {
     },
     'home-layer-transit': {
       title: 'Zweite Ebene hinzufügen',
-      body: 'Beide erscheinen auf derselben Karte. Zoomen Sie hinein und klicken Sie auf einen Punkt für Details.',
+      body: 'Beide erscheinen auf derselben Karte.',
       action: 'Schalten Sie auch „STA public transport“ ein.',
+    },
+    'home-map-explore': {
+      title: 'Zwei Ebenen, eine Karte',
+      body: 'Zoomen Sie hinein, um die Punkte beider Ebenen zu sehen. Ein Klick auf einen Punkt zeigt Details.',
     },
     'table-open': {
       title: 'Zur Tabelle wechseln',
@@ -143,7 +152,6 @@ const de: TourMessages = {
     'sbb-leaf-view': {
       title: 'Der Teil als Kurve',
       body: 'Dieser einzelne Wert wird über die Zeit gezeichnet. Nur ansehen: „Add to chart“ würde die Diagramme ersetzen, die wir gleich bauen.',
-      nextHint: 'ein anderer Datensatz',
     },
     'selector-open': {
       title: 'Datensatz wechseln',
@@ -219,8 +227,8 @@ const de: TourMessages = {
     },
     'charts-tray-add': {
       title: 'Zu Diagramm 1 hinzufügen',
-      body: 'Die Ablage zeigt, wohin die Auswahl geht: „Chart 1“.',
-      action: 'Klicken Sie auf „Add“.',
+      body: 'Die Ablage unten zeigt, welches Diagramm die Auswahl bekommt.',
+      action: 'Klicken Sie auf „Add series“.',
     },
     'charts-add-chart': {
       title: 'Ein zweites Diagramm',
@@ -257,12 +265,11 @@ const de: TourMessages = {
     'charts-tray-add-2': {
       title: 'An Diagramm 2 senden',
       body: 'Die Ablage bestimmt, welches Diagramm die Auswahl bekommt.',
-      action: 'Wählen Sie „Chart 2“ und klicken Sie dann auf „Add“.',
+      action: 'Wählen Sie „Chart 2“ und klicken Sie dann auf „Add series“.',
     },
     'charts-result': {
       title: 'Ihre zwei Diagramme',
       body: 'Diagramm 1 zeigt die Parkplätze und den Steckerstatus, Diagramm 2 die Prognose. Der Link in der Adressleiste teilt genau diese Ansicht.',
-      nextHint: 'die Karte',
     },
     'charts-to-map': {
       title: 'Zurück zur Karte',
@@ -293,7 +300,6 @@ const de: TourMessages = {
     'vehicle-detail': {
       title: 'Ein Fahrzeug',
       body: 'Sie sehen Linie, Fahrt und Position, und die Karte folgt ihm live.',
-      nextHint: 'das Ende der Tour',
     },
     end: {
       title: 'Das war die Tour',
@@ -313,12 +319,10 @@ const de: TourMessages = {
       title: 'Station suchen',
       body: 'Geben Sie „Laurin“ in die Suche ein.',
     },
-    'vehicle-detail': {
-      title: 'Das Fahrzeug hat den Feed verlassen',
-      body: 'Dieses Fahrzeug hat den Feed gerade verlassen. Gehen Sie zurück und öffnen Sie ein anderes.',
-    },
   },
   openers: {
+    'add-series-close':
+      'Auf dem Telefon verdeckt das Hinzufügen-Panel die Diagramme. Schließen Sie es, um sie zu sehen.',
     'dataset-search-open':
       'Auf dem Telefon liegt die Suche hinter der Lupe. Tippen Sie darauf.',
     'home-sheet-toggle':

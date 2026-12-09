@@ -11,6 +11,7 @@ const it: TourMessages = {
     done: 'Fine',
     skipStep: 'Salta questo passaggio',
     nextHint: 'Poi: {hint}',
+    continueTour: 'Continua il tour',
     close: 'Chiudi il tour',
     skipPart: 'Salta questa parte',
     stepCount: 'Passo {current} di {total}',
@@ -77,6 +78,10 @@ const it: TourMessages = {
       body: '“Stop sequence” elenca tutte le fermate della corsa con i loro orari.',
       action: 'Apri “Stop sequence”.',
     },
+    'gtfs-trip-explore': {
+      title: 'Guarda le fermate',
+      body: 'Scorri le fermate e i loro orari. Continua quando hai finito.',
+    },
     'home-open': {
       title: 'Torna alla mappa iniziale',
       body: 'Il logo ti porta alla home, la mappa di tutte le raccolte.',
@@ -94,8 +99,12 @@ const it: TourMessages = {
     },
     'home-layer-transit': {
       title: 'Aggiungi un secondo livello',
-      body: 'Entrambi compaiono sulla stessa mappa. Ingrandisci e premi un punto per i dettagli.',
+      body: 'Entrambi compaiono sulla stessa mappa.',
       action: 'Attiva anche “STA public transport”.',
+    },
+    'home-map-explore': {
+      title: 'Due livelli, una mappa',
+      body: 'Ingrandisci per vedere i punti di entrambi i livelli. Premi un punto per i dettagli.',
     },
     'table-open': {
       title: 'Passa alla tabella',
@@ -140,7 +149,6 @@ const it: TourMessages = {
     'sbb-leaf-view': {
       title: 'La parte come curva',
       body: 'Questo singolo valore è tracciato nel tempo. Per ora guarda soltanto: “Add to chart” sostituirebbe i grafici che costruiamo dopo.',
-      nextHint: 'un altro dataset',
     },
     'selector-open': {
       title: 'Cambia dataset',
@@ -214,8 +222,8 @@ const it: TourMessages = {
     },
     'charts-tray-add': {
       title: 'Aggiungila al grafico 1',
-      body: 'Il riquadro dice dove va la scelta: “Chart 1”.',
-      action: 'Premi “Add”.',
+      body: 'Il riquadro in basso dice quale grafico riceve la scelta.',
+      action: 'Premi “Add series”.',
     },
     'charts-add-chart': {
       title: 'Un secondo grafico',
@@ -251,12 +259,11 @@ const it: TourMessages = {
     'charts-tray-add-2': {
       title: 'Invia al grafico 2',
       body: 'Il riquadro decide quale grafico riceve la scelta.',
-      action: 'Scegli “Chart 2”, poi premi “Add”.',
+      action: 'Scegli “Chart 2”, poi premi “Add series”.',
     },
     'charts-result': {
       title: 'I tuoi due grafici',
       body: 'Il grafico 1 ha i posti auto e lo stato della presa, il grafico 2 la previsione. Il link nella barra degli indirizzi condivide proprio questa vista.',
-      nextHint: 'la mappa',
     },
     'charts-to-map': {
       title: 'Torna alla mappa',
@@ -286,7 +293,6 @@ const it: TourMessages = {
     'vehicle-detail': {
       title: 'Un veicolo',
       body: 'Vedi la sua linea, la corsa e la posizione, e la mappa lo segue dal vivo.',
-      nextHint: 'la fine del tour',
     },
     end: {
       title: 'Il tour è finito',
@@ -306,12 +312,10 @@ const it: TourMessages = {
       title: 'Cerca la stazione',
       body: 'Scrivi “Laurin” nella ricerca.',
     },
-    'vehicle-detail': {
-      title: 'Il veicolo è uscito dal feed',
-      body: 'Questo veicolo è appena uscito dal feed. Torna indietro e aprine un altro.',
-    },
   },
   openers: {
+    'add-series-close':
+      'Su un telefono il pannello di aggiunta copre i grafici. Chiudilo per vederli.',
     'dataset-search-open':
       'Su un telefono la ricerca sta dietro la lente. Premila.',
     'home-sheet-toggle':

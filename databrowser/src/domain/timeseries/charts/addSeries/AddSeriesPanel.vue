@@ -34,6 +34,7 @@ charts on a desktop, a bottom sheet on a phone -->
         class="ml-auto flex size-8 items-center justify-center rounded-sm hover:bg-gray-100"
         :aria-label="t('timeseries.charts.add.close')"
         data-test="add-series-close"
+        data-tour="add-series-close"
         @click="emit('close')"
       >
         <IconClose class="size-5" aria-hidden="true" />
