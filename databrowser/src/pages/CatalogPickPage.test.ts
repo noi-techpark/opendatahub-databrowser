@@ -290,6 +290,23 @@ it('keeps the search in the address without a step per letter, and follows the a
   expect((searchField(page).element as HTMLInputElement).value).toBe('');
   page.unmount();
 });
+it('keeps the keys it does not own, such as a guided tour, through its search and facets', async () => {
+  const { page, router } = await mountPage();
+  await router.push('/catalog/datasets?tour=whats-new&step=picker-search-sbb');
+  await flushPromises();
+  await searchField(page).setValue('air');
+  await flushPromises();
+  await page.get('[data-test="facet-provider-A22"] input').setValue(true);
+  await flushPromises();
+  expect(router.currentRoute.value.query).toEqual({
+    tour: 'whats-new',
+    step: 'picker-search-sbb',
+    q: 'air',
+    prv: ['A22'],
+  });
+  page.unmount();
+});
+
 it('pushes each chosen facet, so Back undoes it', async () => {
   const { page, router } = await mountPage();
   await page.get('[data-test="facet-provider-A22"] input').setValue(true);

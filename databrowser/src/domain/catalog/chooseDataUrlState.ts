@@ -32,6 +32,9 @@ export const decodeChooseData = (query: LocationQuery): ChooseDataState => {
   return state;
 };
 
+export const ownsChooseDataKey = (key: string): boolean =>
+  key === 'q' || FACETS.some((facet) => facetSpec(facet).urlKey === key);
+
 export const encodeChooseData = (state: ChooseDataState): LocationQueryRaw => {
   const query: LocationQueryRaw = {};
   if (state.q.trim() !== '') query.q = state.q.trim();

@@ -91,6 +91,10 @@ export const decodeAddSeries = (
   };
 };
 
+// Older keys included, every `a.` key is the panel's
+export const ownsAddSeriesKey = (key: string): boolean =>
+  key === 'tb' || key.startsWith('a.');
+
 export const encodeAddSeries = (
   state: AddSeriesState | undefined
 ): Record<string, string | string[]> => {

@@ -4,6 +4,7 @@
 
 import { DomainWithOpenApiDocument } from '../openApi/types';
 import { andWhere, matchText } from '../timeseries/whereFilter';
+import { tourQueryKeys } from '../tour/tourKeys';
 
 /** West, south, east, north in decimal degrees (EPSG:4326). */
 export type Bbox = [number, number, number, number];
@@ -28,7 +29,8 @@ export interface CatalogDatasetAdapter {
    * (`and(fixed,user)`), every other parameter keeps the fixed value.
    */
   combinableParameters: readonly string[];
-  // Query parameters of the family's pages that are never sent to the API
+  // Query parameters of the family's pages that are never sent to the API; a
+  // guided tour's keys travel on every page
   pageParameters: readonly string[];
   // Query parameters that make a table request answer every record
   allRows: Readonly<Record<string, string>>;
@@ -79,7 +81,7 @@ export const adapters: readonly CatalogDatasetAdapter[] = [
     standard: 'opendatahub-content',
     domain: 'tourism',
     combinableParameters: ['rawfilter'],
-    pageParameters: [],
+    pageParameters: [...tourQueryKeys],
     allRows: { pagesize: '1000000' },
     csvExport: true,
     auth: true,
@@ -93,7 +95,7 @@ export const adapters: readonly CatalogDatasetAdapter[] = [
     domain: 'mobility',
     combinableParameters: ['where'],
     // The selected and expanded series of a station's series table
-    pageParameters: ['sel', 'ex'],
+    pageParameters: ['sel', 'ex', ...tourQueryKeys],
     allRows: { limit: '1000000' },
     csvExport: false,
     auth: false,

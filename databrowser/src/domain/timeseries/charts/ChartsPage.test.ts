@@ -270,6 +270,22 @@ describe('the charts page', () => {
     expect(panels()).toEqual([{ id: 'a', keys: [free, rmse], hidden: [rmse] }]);
   });
 
+  it('keeps the keys it does not own, such as a guided tour, when it writes', async () => {
+    const w = await openPage(
+      chartsUrl(
+        [{ id: 'a', keys: [occupied] }],
+        '&tour=whats-new&step=charts-chart-1'
+      )
+    );
+    await settle(ready);
+    await pickPreset(w, '3d');
+    await settle(() => router.currentRoute.value.query.t === '3d');
+    expect(router.currentRoute.value.query).toMatchObject({
+      tour: 'whats-new',
+      step: 'charts-chart-1',
+    });
+  });
+
   it('writes the range to the address', async () => {
     const w = await openPage(chartsUrl([{ id: 'a', keys: [occupied] }]));
     await settle(ready);

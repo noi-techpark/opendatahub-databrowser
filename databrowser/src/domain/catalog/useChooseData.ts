@@ -11,7 +11,12 @@ import {
   type ChooseDataState,
   type Facet,
 } from './chooseData';
-import { decodeChooseData, encodeChooseData } from './chooseDataUrlState';
+import { withForeignKeys } from '../address/foreignKeys';
+import {
+  decodeChooseData,
+  encodeChooseData,
+  ownsChooseDataKey,
+} from './chooseDataUrlState';
 import { CatalogPage } from './routeNames';
 import { useCollectionOptions } from './useCollectionOptions';
 import { useFacetLabel } from './useFacetLabel';
@@ -35,7 +40,11 @@ export const useChooseData = () => {
 
   const query = (next: ChooseDataState) => ({
     name: CatalogPage.PICK,
-    query: encodeChooseData(next),
+    query: withForeignKeys(
+      route.query,
+      ownsChooseDataKey,
+      encodeChooseData(next)
+    ),
   });
 
   // A facet or a chip is a step a person took and pushes, so Back undoes it

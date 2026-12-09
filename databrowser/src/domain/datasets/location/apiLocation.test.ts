@@ -54,6 +54,28 @@ describe('computeApiFullUrl with catalog parameters', () => {
     expect(afterHost(url)).toBe('/v1/ODHActivityPoi?sel=a&ex=b');
   });
 
+  it.each([
+    [
+      'mobility',
+      ['v2', 'flat', 'ParkingStation'],
+      'https://mobility.api.opendatahub.com/v2/flat/ParkingStation?language=en',
+    ],
+    ['tourism', ['v1', 'ODHActivityPoi'], '/v1/ODHActivityPoi?language=en'],
+  ] as const)(
+    'never sends the keys of a guided tour to the %s API',
+    (domain, path, expected) => {
+      const url = computeApiFullUrl(
+        domain,
+        [...path],
+        undefined,
+        query({ language: 'en', tour: 'whats-new', step: 'home-map', tl: 'de' })
+      );
+      expect(
+        domain === 'tourism' ? afterHost(url) : decodeURIComponent(url!)
+      ).toBe(expected);
+    }
+  );
+
   it('turns the area of a content table into a polygon filter', () => {
     const url = computeApiFullUrl(
       'tourism',

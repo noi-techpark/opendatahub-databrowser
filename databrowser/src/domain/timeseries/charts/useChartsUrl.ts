@@ -7,21 +7,27 @@ import { computed, ref, watch } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
 import { provideChartCursor } from 'opendatahub-vue-design';
 import { urlBudget } from 'opendatahub-vue-design/url-state';
+import { withForeignKeys } from '../../address/foreignKeys';
 import { ChartsPageName } from '../chartsRoute';
 import {
   ChartsState,
   decodeChartsState,
   encodeChartsState,
+  ownsChartsStateKey,
 } from '../chartsUrlState';
 import {
   AddSeriesState,
   decodeAddSeries,
   encodeAddSeries,
+  ownsAddSeriesKey,
 } from './addSeries/addSeriesUrlState';
 
 const VALUE_ROW_KEY = 'vr';
 
 const CURSOR_DEBOUNCE_MS = 300;
+
+const ownsKey = (key: string) =>
+  ownsChartsStateKey(key) || ownsAddSeriesKey(key) || key === VALUE_ROW_KEY;
 
 const sameState = (a: ChartsState, b: ChartsState) =>
   JSON.stringify(encodeChartsState(a)) === JSON.stringify(encodeChartsState(b));
@@ -61,7 +67,7 @@ export const useChartsUrl = () => {
   const cursor = provideChartCursor(ref(decodeChartsState(route.query).cursor));
 
   const write = (next: ChartsWrite, replace = false) => {
-    const query = {
+    const query = withForeignKeys(route.query, ownsKey, {
       ...encodeChartsState({
         cursor: cursor.value,
         ...(next.state ?? state.value),
@@ -72,7 +78,7 @@ export const useChartsUrl = () => {
           : (next.addSeries ?? undefined)
       ),
       ...((next.valueRow ?? valueRow.value) ? { [VALUE_ROW_KEY]: '1' } : {}),
-    };
+    });
     return (replace ? router.replace : router.push)({
       name: ChartsPageName,
       query,

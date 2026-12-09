@@ -101,6 +101,11 @@ const decodeOptions = (
   };
 };
 
+// The keys the charts state writes; every other key is not the charts'
+const CHARTS_STATE_KEYS = ['v', 'p', 't', 'x'];
+export const ownsChartsStateKey = (key: string): boolean =>
+  CHARTS_STATE_KEYS.includes(key);
+
 export const encodeChartsState = (
   state: ChartsState
 ): Record<string, string | string[]> => {
