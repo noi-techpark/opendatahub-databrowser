@@ -245,8 +245,6 @@
   "        </div>",
   "        <div class=\"absolute top-0 z-10 flex h-full flex-col overflow-x-auto bg-gray-50 transition-all md:relative w-0\">",
   "          <div class=\"flex flex-1 overflow-y-auto md:block hidden\">",
-  "            <transition-stub appear=\"false\" persisted=\"false\" css=\"true\">",
-  "            </transition-stub>",
   "          </div>",
   "        </div>",
   "      </div>",

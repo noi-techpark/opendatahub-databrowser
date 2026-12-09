@@ -18,42 +18,35 @@ SPDX-License-Identifier: AGPL-3.0-or-later
       class="flex flex-1 overflow-y-auto md:block"
       :class="{ block: activeSection, hidden: !activeSection }"
     >
-      <Transition
-        @after-enter="
-          (el: Element) => (el.classList.value = 'block h-full w-full')
-        "
-        @before-leave="(el: Element) => (el.classList.value = 'hidden')"
-      >
-        <div v-if="activeSection" :class="{ hidden: !mdAndLarger }">
-          <div class="mx-auto h-full w-full">
-            <div class="flex flex-col justify-between">
-              <div
-                class="sticky top-0 z-10 flex flex-col justify-end bg-gray-50"
-                :class="{
-                  'bg-white': isWhite,
-                }"
-              >
-                <ToolBoxHeader
-                  :title="activeSection.title"
-                  :iconComponent="activeSection.iconComponent"
-                  :infoComponent="activeSection.infoComponent"
-                  :showCloseButton="true"
-                />
-              </div>
+      <div v-if="activeSection" class="h-full w-full">
+        <div class="mx-auto h-full w-full">
+          <div class="flex flex-col justify-between">
+            <div
+              class="sticky top-0 z-10 flex flex-col justify-end bg-gray-50"
+              :class="{
+                'bg-white': isWhite,
+              }"
+            >
+              <ToolBoxHeader
+                :title="activeSection.title"
+                :iconComponent="activeSection.iconComponent"
+                :infoComponent="activeSection.infoComponent"
+                :showCloseButton="true"
+              />
+            </div>
 
-              <div class="flex-1 overflow-y-auto p-2">
-                <component v-if="activeSection" :is="activeSection.vnode" />
-              </div>
+            <div class="flex-1 overflow-y-auto p-2">
+              <component :is="activeSection.vnode" />
             </div>
           </div>
         </div>
-      </Transition>
+      </div>
     </div>
   </div>
 </template>
 
 <script setup lang="ts">
-import { computed, watch, useSlots, VNode } from 'vue';
+import { computed, onBeforeUnmount, watch, useSlots, VNode } from 'vue';
 import { breakpointsTailwind, useBreakpoints } from '@vueuse/core';
 import { useToolBoxStore } from './toolBoxStore';
 import {
@@ -98,9 +91,14 @@ const activeSection = computed(() =>
   sections.value.find((s) => s.sectionKey === toolBoxStore.activeSectionKey)
 );
 
-watch(mdAndLarger, (newVal) => {
-  if (newVal) return;
+// On a phone the open panel covers the whole view, so it belongs to this view
+// only: a view that follows must not open covered
+const closeOnPhone = () => {
+  if (!mdAndLarger.value) {
+    toolBoxStore.setToolBoxSectionKey(ToolBoxSectionKey.NONE);
+  }
+};
 
-  toolBoxStore.toggleToolBoxSectionKey(ToolBoxSectionKey.NONE);
-});
+watch(mdAndLarger, closeOnPhone);
+onBeforeUnmount(closeOnPhone);
 </script>
