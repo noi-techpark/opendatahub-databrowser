@@ -422,8 +422,10 @@ describe('the SIRI body', () => {
     feed.mockImplementation(async () => new Response('', { status: 503 }));
     const w = await open('siri-vm');
     await settle(() => w.find('[data-test="live-copy-url"]').exists());
-    expect(w.text()).toContain(
+    const alert = w.find('[role="alert"]');
+    expect(alert.text()).toContain(
       'The feed could not be read: the feed answered with an error 503'
     );
+    expect(alert.find('[data-test="live-copy-url"]').exists()).toBe(true);
   });
 });

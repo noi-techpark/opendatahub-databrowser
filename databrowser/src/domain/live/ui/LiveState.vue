@@ -5,7 +5,8 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 -->
 
 <!-- Every state of a live read but a loaded one, said plainly: nothing is
-left blank and nothing fails silently -->
+left blank and nothing fails silently. A failure is one alert with the
+address it read and its actions -->
 <template>
   <ContentAlignmentX class="flex flex-col gap-3 py-6" data-test="live-state">
     <template v-if="status.state === 'empty'">
@@ -23,7 +24,12 @@ left blank and nothing fails silently -->
       </p>
     </template>
 
-    <template v-else-if="status.state === 'error'">
+    <div
+      v-else-if="status.state === 'error'"
+      role="alert"
+      class="flex flex-col gap-3"
+      data-test="live-failure"
+    >
       <AlertError
         :title="
           t('live.state.error', {
@@ -57,7 +63,7 @@ left blank and nothing fails silently -->
           {{ t('live.feed.open') }}
         </ButtonExternalLink>
       </div>
-    </template>
+    </div>
 
     <p v-else class="animate-pulse text-sm text-gray-700">
       {{ t('live.bar.reading') }}
