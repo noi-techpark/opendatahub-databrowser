@@ -173,10 +173,7 @@ describe('the GTFS-RT body', () => {
   it("renders the targets of the What's new tour on the vehicles and on one vehicle", async () => {
     const w = await open('vehicles');
     await settle(() => rows(w).length > 0);
-    const [, first] = await whenTourStepsPresent(whatsNew, [
-      'vehicles-list',
-      'vehicle-open',
-    ]);
+    const [first] = await whenTourStepsPresent(whatsNew, ['vehicle-open']);
     expect(first.target?.getAttribute('href')).toMatch(/\/records\/2110$/);
     closePage();
     const record = await open('vehicles', '/records/2110');

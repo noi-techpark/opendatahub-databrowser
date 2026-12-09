@@ -16,6 +16,8 @@ export interface CellValue {
   mono?: boolean;
   // Where else it may lead, as the candidates of an ambiguous reference
   links?: { text: string; to: RouteLocationRaw }[];
+  // Names the link for a guided tour, as the type of the records it lists
+  tourKey?: string;
 }
 
 // A count the service took too long to make exact is its planner's estimate

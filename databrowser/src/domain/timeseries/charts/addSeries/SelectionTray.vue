@@ -120,6 +120,7 @@ and Add -->
         :size="Size.xs"
         :disabled="series.length === 0"
         data-test="tray-add"
+        data-tour="tray-add"
         @click="emit('add')"
       >
         {{ t('timeseries.charts.add.tray.add', series.length) }}

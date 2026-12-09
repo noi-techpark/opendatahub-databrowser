@@ -19,7 +19,6 @@ SPDX-License-Identifier: AGPL-3.0-or-later
     <!-- The map holds a minimum height of its own; the open sheet takes the row from it, never overlaps it -->
     <div
       class="relative min-h-0 overflow-hidden md:col-start-2 md:row-span-2 md:row-start-1"
-      data-tour="home-map"
     >
       <slot></slot>
     </div>

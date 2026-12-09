@@ -583,7 +583,6 @@ describe('an entity', () => {
     await whenTourStepsPresent(whatsNew, [
       'gtfs-trip-references',
       'gtfs-trip-stops',
-      'gtfs-route-trips-link',
     ]);
   });
 
@@ -625,6 +624,10 @@ describe('an entity', () => {
     );
     const link = w.find('[data-test="subcategory-item-trips-by-route_id"] a');
     expect(link.text()).toBe('5 Trips');
+    const [tripsLink] = await whenTourStepsPresent(whatsNew, [
+      'gtfs-route-trips-link',
+    ]);
+    expect(tripsLink.target).toBe(link.element);
     expect(decodeURIComponent(link.attributes('href')!)).toBe(
       `${page}?tab=trips&f=route_id.eq.1-110-26a-1`
     );

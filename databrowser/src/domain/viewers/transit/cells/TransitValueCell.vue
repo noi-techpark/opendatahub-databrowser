@@ -17,6 +17,8 @@ a link to each -->
       v-if="cell.to"
       :to="cell.to"
       :class="{ 'font-mono text-sm break-all': cell.mono }"
+      :data-tour="cell.tourKey ? 'transit-link' : undefined"
+      :data-tour-key="cell.tourKey"
       @click.stop
       >{{ cell.text }}</InternalLink
     >

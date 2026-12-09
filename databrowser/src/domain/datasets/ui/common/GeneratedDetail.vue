@@ -7,11 +7,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 <!-- A detail configuration built in code, not authored, through the content
 detail: the rail of categories on the left, the category in the hash -->
 <template>
-  <div
-    class="flex md:scroll-panel"
-    data-test="detail-panel"
-    data-tour="detail-panel"
-  >
+  <div class="flex md:scroll-panel" data-test="detail-panel">
     <MainAndSubCategories
       :data="data"
       :categories="categories"

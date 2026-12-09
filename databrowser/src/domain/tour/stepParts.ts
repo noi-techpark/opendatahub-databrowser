@@ -33,11 +33,31 @@ const field =
   (language: string) =>
     pick(language)[part];
 
-/** The title and body of step `id`. */
-export const stepText = (id: string): { title: TourText; body: TourText } => ({
-  title: field((language) => messagesFor(language).steps[id], 'title'),
-  body: field((language) => messagesFor(language).steps[id], 'body'),
-});
+/**
+ * The texts of step `id`: its title and body, and the action it asks for or,
+ * on an info step, what comes next. Every language has the same parts.
+ */
+export const stepText = (
+  id: string
+): {
+  title: TourText;
+  body: TourText;
+  action?: TourText;
+  nextHint?: TourText;
+} => {
+  const texts = (language: string) => messagesFor(language).steps[id];
+  const english = messagesFor('en').steps[id];
+  return {
+    title: (language) => texts(language).title,
+    body: (language) => texts(language).body,
+    ...(english.action
+      ? { action: (language: string) => texts(language).action ?? '' }
+      : {}),
+    ...(english.nextHint
+      ? { nextHint: (language: string) => texts(language).nextHint ?? '' }
+      : {}),
+  };
+};
 
 /** The card step `id` shows when its target did not appear. */
 export const altText = (

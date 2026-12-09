@@ -146,6 +146,7 @@ describe('the record of an entity', () => {
     expect(recordData(input({ referrers })).referrers.r0).toEqual({
       text: '5 Trips',
       to: 'trips?f=route_id.eq.1-110-26a-1',
+      tourKey: 'trips',
     });
   });
 

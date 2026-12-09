@@ -33,6 +33,8 @@ describe("the What's new tour of the Databrowser", () => {
       for (const text of [
         step.title,
         step.body,
+        step.action,
+        step.nextHint,
         step.openerText,
         step.altTitle,
         step.altBody,
@@ -43,5 +45,24 @@ describe("the What's new tour of the Databrowser", () => {
         );
       }
     }
+  });
+
+  it('leaves the info steps and the typing steps to Next', () => {
+    const watched = whatsNew.steps.filter((step) => step.advanceOn);
+    expect(watched.every((step) => step.action)).toBe(true);
+    const typing = whatsNew.steps.filter(
+      (step) => step.action && !step.advanceOn
+    );
+    expect(typing.map((step) => step.id)).toEqual([
+      'picker-search-sbb',
+      'sbb-station-search',
+      'picker-search-parking',
+      'parking-station-search',
+      'charts-type-search',
+      'charts-station-filter',
+      'charts-parts-search',
+      'charts-parts-station',
+      'picker-search-vehicle',
+    ]);
   });
 });

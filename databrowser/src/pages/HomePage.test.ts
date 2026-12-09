@@ -178,7 +178,6 @@ it("renders the targets of the What's new tour on the home", async () => {
   const { page } = await openHome();
   await whenTourStepsPresent(whatsNew, [
     'home-open',
-    'home-map',
     'table-open',
     'home-to-table',
   ]);

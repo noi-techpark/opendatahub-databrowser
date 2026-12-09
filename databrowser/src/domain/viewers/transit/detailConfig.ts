@@ -264,6 +264,7 @@ export const recordData = (input: RecordInput): RecordData => {
             type: input.titleOf(r.type),
           }),
           to: input.referrerLocation(r),
+          tourKey: r.type,
         },
       ])
     ),

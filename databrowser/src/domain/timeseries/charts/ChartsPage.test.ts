@@ -181,7 +181,6 @@ describe('the charts page', () => {
     );
     await settle(ready);
     await whenTourStepsPresent(whatsNew, [
-      'charts-chart-1',
       'charts-add-series',
       'charts-tab-timeseries',
       'charts-type-search',
@@ -293,7 +292,7 @@ describe('the charts page', () => {
     const w = await openPage(
       chartsUrl(
         [{ id: 'a', keys: [occupied] }],
-        '&tour=whats-new&step=charts-chart-1'
+        '&tour=whats-new&step=charts-add-series'
       )
     );
     await settle(ready);
@@ -301,7 +300,7 @@ describe('the charts page', () => {
     await settle(() => router.currentRoute.value.query.t === '3d');
     expect(router.currentRoute.value.query).toMatchObject({
       tour: 'whats-new',
-      step: 'charts-chart-1',
+      step: 'charts-add-series',
     });
   });
 

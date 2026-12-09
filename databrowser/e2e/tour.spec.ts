@@ -27,7 +27,7 @@ for (const width of [1280, 390]) {
   test(`walks the first charts steps at ${width} px`, async ({ page }) => {
     await page.setViewportSize({ width, height: width < 700 ? 844 : 900 });
     await mockApis(page);
-    await page.goto(`${chartsUrl}&tour=whats-new&step=charts-chart-1&tl=de`);
+    await page.goto(`${chartsUrl}&tour=whats-new&step=charts-add-series&tl=de`);
     // A first visit shows the cookie banner over the lower part of the page
     await page.getByRole('button', { name: 'Reject all' }).click();
 
@@ -36,21 +36,30 @@ for (const width of [1280, 390]) {
     await confirm.getByRole('button', { name: 'Fortsetzen' }).click();
 
     await expect(popover(page)).toContainText('Teil 13 von 14');
-    await expect(popover(page)).toContainText('Diagramm 1');
-    await page.locator('[data-tour-next]').click();
-
-    await expect.poll(() => step(page)).toBe('charts-add-series');
+    await expect(popover(page)).toContainText(
+      'Klicken Sie auf „Add new time series“.'
+    );
+    await expect(
+      popover(page).getByRole('button', { name: 'Diesen Schritt überspringen' })
+    ).toBeVisible();
     if (width < 768) {
       await page.locator('[data-tour="charts-rail-toggle"]').click();
     }
     await page.locator('[data-tour="charts-add-series"]').click();
 
     await expect.poll(() => step(page)).toBe('charts-tab-timeseries');
-    await expect(popover(page)).toContainText('Bei den Daten beginnen');
+    await expect(popover(page)).toContainText('Wählen Sie „By timeseries“.');
     await page.locator('[data-tour="add-series-tab-timeseries"]').click();
 
     await expect.poll(() => step(page)).toBe('charts-type-search');
-    await expect(popover(page)).toBeVisible();
+    await page
+      .locator('[data-tour="type-search"] input')
+      .fill('echarging-plug-status-ocpi');
+    // A typing step waits for Next
+    expect(step(page)).toBe('charts-type-search');
+    await page.locator('[data-tour-next]').click();
+    await expect.poll(() => step(page)).toBe('charts-type-open');
+    // The charts the person had stay in the address through the steps
     expect(new URL(page.url()).searchParams.get('p')).toContain(
       'ParkingFacility~S001~free~600'
     );
