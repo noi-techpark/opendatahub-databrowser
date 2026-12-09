@@ -4,6 +4,7 @@
 
 import {
   advanceOnElement,
+  advanceOnInput,
   advanceOnUrl,
   defineTour,
   onAddress,
@@ -82,12 +83,19 @@ const PICKER = '/catalog/datasets';
 const VEHICLES =
   '/catalog/datasets/sta-public-transport.gtfs-rt-vehicle-positions-json';
 const vehicleRecord = underPath(`${VEHICLES}/records`);
+const VEHICLE_OPTION =
+  'dataset-option-sta-public-transport.gtfs-rt-vehicle-positions-json';
 
 const SBB_TABLE = '/catalog/datasets/parking-stations.sbb.static';
 const SBB_STATION: StationTarget = {
   stype: 'ParkingStation',
   scode: 'SBB:03402',
 };
+const SBB_OPTION = 'dataset-option-parking-stations.sbb.static';
+const SBB_STATION_ITEM = tourTargetKey(
+  'station-item',
+  stationTargetKey(SBB_STATION)
+);
 const SBB_RECORD = `${SBB_TABLE}/records/${SBB_STATION.scode}`;
 const SBB_SERIES = 'parking-stations.sbb.timeseries';
 const FORECAST_REF: SeriesRef = {
@@ -107,6 +115,7 @@ const LEAF_CHART = chartKey(SBB_SERIES, LEAF_REF);
 // Every bike parking location reports every 10 minutes, so whichever rows
 // the list shows first have values in the charts' last 24 hours
 const BIKE_SERIES = '/catalog/datasets/bike-parking.sta.locations-timeseries';
+const BIKE_OPTION = 'dataset-option-bike-parking.sta.locations-timeseries';
 const searchParamsOf = (url: URL) =>
   Object.fromEntries(
     [...new Set(url.searchParams.keys())].map((key) => [
@@ -328,6 +337,8 @@ const gtfs: TourStep[] = [
     ),
     route: isRecordOf(tripRecord),
     explore: true,
+    // The trip's own tabs and the records it links to
+    allow: underPath(GTFS),
     ...stepText('gtfs-trip-explore'),
     skipIf: timetableUnavailable,
   },
@@ -421,6 +432,10 @@ const liveVehicle: TourStep[] = [
     url: PICKER,
     ...stepText('picker-search-vehicle'),
     target: tourTarget('picker-search'),
+    advanceOn: advanceOnInput(tourTarget('picker-search'), {
+      expect: 'vehicle position',
+      result: tourTarget(VEHICLE_OPTION),
+    }),
   },
   {
     id: 'picker-pick-vehicle',
@@ -428,9 +443,7 @@ const liveVehicle: TourStep[] = [
     url: withQuery(PICKER, { q: 'vehicle position' }),
     route: onPath(PICKER),
     ...stepText('picker-pick-vehicle'),
-    target: tourTarget(
-      'dataset-option-sta-public-transport.gtfs-rt-vehicle-positions-json'
-    ),
+    target: tourTarget(VEHICLE_OPTION),
     advanceOn: pathIs(VEHICLES),
   },
   {
@@ -455,6 +468,7 @@ const liveVehicle: TourStep[] = [
       !vehicleRecord(url) &&
       !rowLink(firstRow).some((selector) => inPage(selector)),
     explore: true,
+    allow: underPath(VEHICLES),
     ...stepText('vehicle-detail'),
   },
 ];
@@ -482,6 +496,10 @@ const nestedValues: TourStep[] = [
     ...stepText('picker-search-sbb'),
     target: tourTarget('picker-search'),
     opener: tourTarget('dataset-selector'),
+    advanceOn: advanceOnInput(tourTarget('picker-search'), {
+      expect: 'SBB',
+      result: tourTarget(SBB_OPTION),
+    }),
   },
   {
     id: 'picker-pick-sbb',
@@ -489,7 +507,7 @@ const nestedValues: TourStep[] = [
     url: hereOr(onVehicles, VEHICLES),
     route: onVehicles,
     ...stepText('picker-pick-sbb'),
-    target: tourTarget('dataset-option-parking-stations.sbb.static'),
+    target: tourTarget(SBB_OPTION),
     opener: tourTarget('dataset-selector'),
     advanceOn: pathIs(SBB_TABLE),
   },
@@ -500,6 +518,11 @@ const nestedValues: TourStep[] = [
     ...stepText('sbb-station-search'),
     target: tourTarget('dataset-search'),
     ...stationSearch,
+    // The table searches when Search is pressed: the row is the sign of it
+    advanceOn: advanceOnInput(tourTarget('dataset-search'), {
+      expect: 'Eglisau',
+      result: rowWithKey(SBB_STATION.scode),
+    }),
   },
   {
     id: 'sbb-station-open',
@@ -545,6 +568,7 @@ const nestedValues: TourStep[] = [
     part: 12,
     url: LEAF_PAGE,
     explore: true,
+    allow: underPath(`/catalog/datasets/${SBB_SERIES}`),
     ...stepText('sbb-leaf-view'),
   },
 ];
@@ -564,13 +588,17 @@ const seriesToChart: TourStep[] = [
     ...stepText('picker-search-series'),
     target: tourTarget('picker-search'),
     opener: tourTarget('dataset-selector'),
+    advanceOn: advanceOnInput(tourTarget('picker-search'), {
+      expect: 'bike parking locations',
+      result: tourTarget(BIKE_OPTION),
+    }),
   },
   {
     id: 'picker-pick-series',
     part: 13,
     url: LEAF_PAGE,
     ...stepText('picker-pick-series'),
-    target: tourTarget('dataset-option-bike-parking.sta.locations-timeseries'),
+    target: tourTarget(BIKE_OPTION),
     opener: tourTarget('dataset-selector'),
     advanceOn: pathIs(BIKE_SERIES),
   },
@@ -622,16 +650,18 @@ const secondChart: TourStep[] = [
     ...stepText('charts-station-search'),
     target: tourTarget('station-search'),
     opener: tourTarget('add-series-tab-station'),
+    advanceOn: advanceOnInput(tourTarget('station-search'), {
+      expect: 'Eglisau',
+      result: SBB_STATION_ITEM,
+    }),
   },
   {
     id: 'charts-station-open',
     part: 14,
-    // Next from the search also sets the tray to a new chart, so that the
-    // forecast part gets a chart of its own rather than the one of its unit
-    url: addPanel({ stationQuery: 'Eglisau', target: 'new' }),
-    route: toNewChart,
+    url: addPanel({ stationQuery: 'Eglisau' }),
+    route: inAddPanel,
     ...stepText('charts-station-open'),
-    target: tourTargetKey('station-item', stationTargetKey(SBB_STATION)),
+    target: SBB_STATION_ITEM,
     advanceOn: advanceOnUrl(
       (url) => stationOpenIn(url) === stationTargetKey(SBB_STATION)
     ),
@@ -639,8 +669,8 @@ const secondChart: TourStep[] = [
   {
     id: 'charts-leaf-select',
     part: 14,
-    url: addPanel({ station: SBB_STATION, target: 'new' }),
-    route: toNewChart,
+    url: addPanel({ station: SBB_STATION }),
+    route: inAddPanel,
     ...stepText('charts-leaf-select'),
     target: `${addRow(LEAF_CHART)} ${tourTarget('series-row-checkbox')}`,
     advanceOn: advanceOnElement(
@@ -649,10 +679,22 @@ const secondChart: TourStep[] = [
     ),
   },
   {
+    id: 'charts-tray-new',
+    part: 14,
+    url: addPanel({ station: SBB_STATION }),
+    route: inAddPanel,
+    ...stepText('charts-tray-new'),
+    // The forecast part would join chart 1, the chart of its unit
+    target: tourTarget('tray-target'),
+    // Its options open upwards, where the card would sit
+    placement: 'left',
+    advanceOn: advanceOnUrl(toNewChart),
+  },
+  {
     id: 'charts-tray-add',
     part: 14,
     url: addPanel({ station: SBB_STATION, target: 'new' }),
-    route: toNewChart,
+    route: inAddPanel,
     ...stepText('charts-tray-add'),
     target: tourTarget('tray-add'),
     advanceOn: advanceOnUrl((url) =>

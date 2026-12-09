@@ -4,7 +4,7 @@
 
 import { describe, expect, it } from 'vitest';
 import type { TourText } from 'opendatahub-vue-design';
-import { tourLanguages } from './messages';
+import { messagesFor, tourLanguages } from './messages';
 import { whatsNew } from './whatsNew';
 
 const textIn = (text: TourText | undefined, language: string) =>
@@ -47,18 +47,27 @@ describe("the What's new tour of the Databrowser", () => {
     }
   });
 
-  it('leaves the info steps and the typing steps to Next', () => {
-    const watched = whatsNew.steps.filter((step) => step.advanceOn);
-    expect(watched.every((step) => step.action)).toBe(true);
-    const typing = whatsNew.steps.filter(
-      (step) => step.action && !step.advanceOn
-    );
-    expect(typing.map((step) => step.id)).toEqual([
-      'picker-search-vehicle',
-      'picker-search-sbb',
-      'sbb-station-search',
-      'picker-search-series',
-      'charts-station-search',
-    ]);
+  it('watches every action and leaves only the info steps to Next', () => {
+    const steps = whatsNew.steps.filter((step) => !step.explore);
+    expect(
+      steps
+        .filter((step) => Boolean(step.action) !== Boolean(step.advanceOn))
+        .map((step) => step.id)
+    ).toEqual([]);
+  });
+
+  it('has the guard words in every language', () => {
+    for (const language of tourLanguages) {
+      const chrome = messagesFor(language).chrome;
+      for (const key of [
+        'guardNotice',
+        'stayInTour',
+        'leaveAndGo',
+        'backToTour',
+        'leaveTour',
+      ] as const) {
+        expect(chrome[key], `${key} in ${language}`).toMatch(/\S/);
+      }
+    }
   });
 });

@@ -13,6 +13,7 @@ export const tourKeys: TourKeys = {
   tour: 'tour',
   step: 'step',
   language: 'tl',
+  handoff: 'th',
 };
 
 export const appQueryKeys: readonly string[] = Object.values(tourKeys);

@@ -21,6 +21,12 @@ const it: TourMessages = {
     decline: 'No, grazie',
     lost: "Questo passaggio è in un'altra pagina.",
     goThere: 'Vai',
+    guardNotice:
+      'Sei nel tour. Segui il passaggio evidenziato, oppure esci dal tour per andare lì.',
+    stayInTour: 'Resta nel tour',
+    leaveAndGo: 'Esci dal tour e vai lì',
+    backToTour: 'Torna al tour',
+    leaveTour: 'Esci dal tour',
   },
   steps: {
     'gtfs-routes-tab': {
@@ -114,7 +120,7 @@ const it: TourMessages = {
     'picker-search-vehicle': {
       title: 'Trova un dataset',
       body: "L'elenco si restringe mentre scrivi. Due dataset corrispondono: il feed JSON e quello protobuf.",
-      action: 'Scrivi “vehicle position”, poi premi Avanti.',
+      action: 'Scrivi “vehicle position”.',
     },
     'picker-pick-vehicle': {
       title: 'Scegli il feed in tempo reale',
@@ -138,7 +144,7 @@ const it: TourMessages = {
     'picker-search-sbb': {
       title: 'Cerca SBB',
       body: "L'elenco si restringe mentre scrivi.",
-      action: 'Scrivi “SBB”, poi premi Avanti.',
+      action: 'Scrivi “SBB”.',
     },
     'picker-pick-sbb': {
       title: 'Apri la tabella delle stazioni',
@@ -148,7 +154,7 @@ const it: TourMessages = {
     'sbb-station-search': {
       title: 'Trova una stazione',
       body: 'Ogni riga è una stazione; la ricerca la trova per nome o codice.',
-      action: 'Scrivi “Eglisau”, premi “Search”, poi premi Avanti.',
+      action: 'Scrivi “Eglisau”, poi premi “Search”.',
     },
     'sbb-station-open': {
       title: 'Apri la stazione',
@@ -182,7 +188,7 @@ const it: TourMessages = {
     'picker-search-series': {
       title: 'Cerca i parcheggi bici',
       body: 'I parcheggi bici di STA comunicano i posti liberi ogni 10 minuti.',
-      action: 'Scrivi “bike parking locations”, poi premi Avanti.',
+      action: 'Scrivi “bike parking locations”.',
     },
     'picker-pick-series': {
       title: 'Scegli le serie temporali',
@@ -207,7 +213,7 @@ const it: TourMessages = {
     'charts-station-search': {
       title: 'Trova una stazione',
       body: 'Il pannello cerca ogni stazione per nome o codice.',
-      action: 'Scrivi “Eglisau”, poi premi Avanti.',
+      action: 'Scrivi “Eglisau”.',
     },
     'charts-station-open': {
       title: 'Apri il parcheggio',
@@ -219,9 +225,14 @@ const it: TourMessages = {
       body: 'Qui ogni parte della previsione è una serie a sé.',
       action: 'Spunta il primo “occupancyRate”.',
     },
+    'charts-tray-new': {
+      title: 'Un grafico a sé',
+      body: 'Qui scegli quale grafico riceve la scelta.',
+      action: 'Scegli “A new chart”.',
+    },
     'charts-tray-add': {
       title: 'Aggiungila a un nuovo grafico',
-      body: 'Il riquadro in basso è impostato su “A new chart”, quindi la parte riceve il grafico 2.',
+      body: 'La parte riceve un grafico a sé, il grafico 2.',
       action: 'Premi “Add series”.',
     },
     'charts-close-panel': {

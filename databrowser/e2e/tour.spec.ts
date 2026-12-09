@@ -50,11 +50,11 @@ for (const width of [1280, 390]) {
     await page.locator('[data-tour="charts-add-series"]').click();
 
     await expect.poll(() => step(page)).toBe('charts-station-search');
-    await expect(popover(page)).toContainText(
-      'Geben Sie „Eglisau“ ein und klicken Sie dann auf Weiter.'
-    );
+    await expect(popover(page)).toContainText('Geben Sie „Eglisau“ ein.');
     await page.locator('[data-tour="station-search"] input').fill('Eglisau');
-    // A typing step waits for Next
+    // The typed text alone moves on only with its station listed, which the
+    // mocked APIs do not list: the step stays until the person skips it
+    await page.waitForTimeout(1500);
     expect(step(page)).toBe('charts-station-search');
     await page.locator('[data-tour-next]').click();
     await expect.poll(() => step(page)).toBe('charts-station-open');

@@ -21,6 +21,12 @@ const de: TourMessages = {
     decline: 'Nein, danke',
     lost: 'Dieser Schritt liegt auf einer anderen Seite.',
     goThere: 'Dorthin',
+    guardNotice:
+      'Sie sind in der Tour. Folgen Sie dem hervorgehobenen Schritt oder beenden Sie die Tour, um dorthin zu gehen.',
+    stayInTour: 'In der Tour bleiben',
+    leaveAndGo: 'Tour beenden und dorthin gehen',
+    backToTour: 'Zurück zur Tour',
+    leaveTour: 'Tour verlassen',
   },
   steps: {
     'gtfs-routes-tab': {
@@ -115,8 +121,7 @@ const de: TourMessages = {
     'picker-search-vehicle': {
       title: 'Datensatz finden',
       body: 'Die Liste wird beim Tippen enger. Zwei Datensätze passen: der JSON-Feed und der Protobuf-Feed.',
-      action:
-        'Geben Sie „vehicle position“ ein und klicken Sie dann auf Weiter.',
+      action: 'Geben Sie „vehicle position“ ein.',
     },
     'picker-pick-vehicle': {
       title: 'Live-Feed wählen',
@@ -140,7 +145,7 @@ const de: TourMessages = {
     'picker-search-sbb': {
       title: 'SBB suchen',
       body: 'Die Liste wird beim Tippen enger.',
-      action: 'Geben Sie „SBB“ ein und klicken Sie dann auf Weiter.',
+      action: 'Geben Sie „SBB“ ein.',
     },
     'picker-pick-sbb': {
       title: 'Stationstabelle öffnen',
@@ -150,8 +155,7 @@ const de: TourMessages = {
     'sbb-station-search': {
       title: 'Station finden',
       body: 'Jede Zeile ist eine Station; die Suche findet sie nach Name oder Code.',
-      action:
-        'Geben Sie „Eglisau“ ein, klicken Sie auf „Search“ und dann auf Weiter.',
+      action: 'Geben Sie „Eglisau“ ein und klicken Sie dann auf „Search“.',
     },
     'sbb-station-open': {
       title: 'Station öffnen',
@@ -185,8 +189,7 @@ const de: TourMessages = {
     'picker-search-series': {
       title: 'Fahrradparkplätze suchen',
       body: 'Die Fahrradparkplätze von STA melden alle 10 Minuten ihre freien Plätze.',
-      action:
-        'Geben Sie „bike parking locations“ ein und klicken Sie dann auf Weiter.',
+      action: 'Geben Sie „bike parking locations“ ein.',
     },
     'picker-pick-series': {
       title: 'Zeitreihen wählen',
@@ -211,7 +214,7 @@ const de: TourMessages = {
     'charts-station-search': {
       title: 'Station finden',
       body: 'Das Panel sucht jede Station nach Name oder Code.',
-      action: 'Geben Sie „Eglisau“ ein und klicken Sie dann auf Weiter.',
+      action: 'Geben Sie „Eglisau“ ein.',
     },
     'charts-station-open': {
       title: 'Parkplatz öffnen',
@@ -223,9 +226,14 @@ const de: TourMessages = {
       body: 'Hier ist jeder Teil der Prognose eine eigene Reihe.',
       action: 'Kreuzen Sie die erste „occupancyRate“ an.',
     },
+    'charts-tray-new': {
+      title: 'Ein eigenes Diagramm',
+      body: 'Hier wählen Sie, welches Diagramm die Auswahl bekommt.',
+      action: 'Wählen Sie „A new chart“.',
+    },
     'charts-tray-add': {
       title: 'Zu einem neuen Diagramm hinzufügen',
-      body: 'Die Ablage unten steht auf „A new chart“, daher bekommt der Teil Diagramm 2.',
+      body: 'Der Teil bekommt ein eigenes Diagramm, Diagramm 2.',
       action: 'Klicken Sie auf „Add series“.',
     },
     'charts-close-panel': {

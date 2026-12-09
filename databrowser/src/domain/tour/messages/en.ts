@@ -21,6 +21,12 @@ const en: TourMessages = {
     decline: 'No thanks',
     lost: 'This step is on another page.',
     goThere: 'Go there',
+    guardNotice:
+      "You're in the tour. Follow the highlighted step, or leave the tour to go there.",
+    stayInTour: 'Stay in the tour',
+    leaveAndGo: 'Leave the tour and go there',
+    backToTour: 'Back to the tour',
+    leaveTour: 'Leave the tour',
   },
   steps: {
     'gtfs-routes-tab': {
@@ -114,7 +120,7 @@ const en: TourMessages = {
     'picker-search-vehicle': {
       title: 'Find a dataset',
       body: 'The list narrows as you type. Two datasets match: the JSON feed and the protobuf one.',
-      action: 'Type “vehicle position”, then press Next.',
+      action: 'Type “vehicle position”.',
     },
     'picker-pick-vehicle': {
       title: 'Pick the live feed',
@@ -138,7 +144,7 @@ const en: TourMessages = {
     'picker-search-sbb': {
       title: 'Search for SBB',
       body: 'The list narrows as you type.',
-      action: 'Type “SBB”, then press Next.',
+      action: 'Type “SBB”.',
     },
     'picker-pick-sbb': {
       title: 'Open the station table',
@@ -148,7 +154,7 @@ const en: TourMessages = {
     'sbb-station-search': {
       title: 'Find a station',
       body: 'Each row is one station; the search finds one by name or code.',
-      action: 'Type “Eglisau”, press “Search”, then press Next.',
+      action: 'Type “Eglisau”, then press “Search”.',
     },
     'sbb-station-open': {
       title: 'Open the station',
@@ -182,7 +188,7 @@ const en: TourMessages = {
     'picker-search-series': {
       title: 'Search for bike parking',
       body: "STA's bike parking locations report their free places every 10 minutes.",
-      action: 'Type “bike parking locations”, then press Next.',
+      action: 'Type “bike parking locations”.',
     },
     'picker-pick-series': {
       title: 'Pick the timeseries',
@@ -207,7 +213,7 @@ const en: TourMessages = {
     'charts-station-search': {
       title: 'Find a station',
       body: 'The panel searches every station by name or code.',
-      action: 'Type “Eglisau”, then press Next.',
+      action: 'Type “Eglisau”.',
     },
     'charts-station-open': {
       title: 'Open the car park',
@@ -219,9 +225,14 @@ const en: TourMessages = {
       body: 'Each part of the forecast is a series of its own here.',
       action: 'Tick the first “occupancyRate”.',
     },
+    'charts-tray-new': {
+      title: 'A chart of its own',
+      body: 'Here you choose which chart gets the pick.',
+      action: 'Choose “A new chart”.',
+    },
     'charts-tray-add': {
       title: 'Add it to a new chart',
-      body: 'The tray at the bottom is set to “A new chart”, so the part gets chart 2.',
+      body: 'The part gets a chart of its own, chart 2.',
       action: 'Press “Add series”.',
     },
     'charts-close-panel': {
