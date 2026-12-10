@@ -71,39 +71,54 @@ const requestedStations = (where: string): string[] => {
   return [...(list[1] ?? list[2]).matchAll(quoted)].map((found) => found[1]);
 };
 
-const dataTypes = ['free', 'occupied'];
+// A data type the timeseries API serves for every station; its value, when
+// not given, is a number that changes with the station and the time
+export interface MockDataType {
+  tname: string;
+  tdescription?: string;
+  tunit?: string;
+  mvalue?: unknown;
+}
 
-type StationName = (scode: string) => string;
-const defaultStationName: StationName = (scode) => `Parking ${scode}`;
+// What the timeseries API makes its records of
+interface TimeseriesData {
+  stationName: (scode: string) => string;
+  dataTypes: MockDataType[];
+}
+
+const defaultData: TimeseriesData = {
+  stationName: (scode) => `Parking ${scode}`,
+  dataTypes: [{ tname: 'free' }, { tname: 'occupied' }],
+};
 
 const measurement = (
-  stationName: StationName,
+  data: TimeseriesData,
   stype: string,
   scode: string,
-  tname: string,
+  type: MockDataType,
   time: Date,
   index: number
 ) => ({
   _timestamp: time.toISOString(),
   stype,
   scode,
-  sname: stationName(scode),
+  sname: data.stationName(scode),
   sorigin: 'skidata',
   sactive: true,
   scoordinate: { srid: 4326, x: 11.3 + index / 1000, y: 46.5 },
-  tname,
-  tdescription: tname,
+  tname: type.tname,
+  tdescription: type.tdescription ?? type.tname,
   ttype: 'Instantaneous',
-  tunit: '',
+  tunit: type.tunit ?? '',
   mperiod: 600,
   mvalidtime: time.toISOString(),
-  mvalue: (index * 7) % 300,
+  mvalue: type.mvalue ?? (index * 7) % 300,
 });
 
 const history = (
-  stationName: StationName,
+  data: TimeseriesData,
   stype: string,
-  tname: string,
+  type: MockDataType,
   stations: string[],
   from: Date,
   to: Date
@@ -114,10 +129,10 @@ const history = (
       { length: Math.floor((to.getTime() - from.getTime()) / step) },
       (_, point) =>
         measurement(
-          stationName,
+          data,
           stype,
           scode,
-          tname,
+          type,
           new Date(from.getTime() + point * step),
           index + point
         )
@@ -126,7 +141,7 @@ const history = (
 };
 
 // /v2/flat/<stype>[/<type>[/latest | /<from>/<to>]]
-const answerTimeseries = (route: Route, stationName: StationName) => {
+const answerTimeseries = (route: Route, data: TimeseriesData) => {
   const url = new URL(route.request().url());
   const [, , , stypeSegment, typeSegment, ...range] = url.pathname
     .split('/')
@@ -136,30 +151,36 @@ const answerTimeseries = (route: Route, stationName: StationName) => {
   }
   const stype = stypeSegment === '*' ? 'ParkingFacility' : stypeSegment;
   const types =
-    typeSegment == null || typeSegment === '*' ? dataTypes : [typeSegment];
+    typeSegment == null || typeSegment === '*'
+      ? data.dataTypes
+      : [
+          data.dataTypes.find(({ tname }) => tname === typeSegment) ?? {
+            tname: typeSegment,
+          },
+        ];
   const stations = requestedStations(url.searchParams.get('where') ?? '');
   const limit = Number(url.searchParams.get('limit') ?? -1);
-  const data =
+  const records =
     range.length === 2
-      ? types.flatMap((tname) =>
+      ? types.flatMap((type) =>
           history(
-            stationName,
+            data,
             stype,
-            tname,
+            type,
             stations,
             new Date(range[0]),
             new Date(range[1])
           )
         )
       : stations.flatMap((scode, index) =>
-          types.map((tname) =>
-            measurement(stationName, stype, scode, tname, new Date(), index)
+          types.map((type) =>
+            measurement(data, stype, scode, type, new Date(), index)
           )
         );
   return json(route, {
     offset: 0,
     limit,
-    data: limit > 0 ? data.slice(0, limit) : data,
+    data: limit > 0 ? records.slice(0, limit) : records,
   });
 };
 
@@ -167,14 +188,17 @@ export interface MockOptions {
   // Whether a person is signed in at Keycloak; not by default
   keycloak?: KeycloakSession;
   // The name of a station by its code; `Parking <code>` by default
-  stationName?: StationName;
+  stationName?: (scode: string) => string;
+  // The data types of every station; free and occupied by default
+  dataTypes?: MockDataType[];
 }
 
 export const mockApis = async (
   page: Page,
   {
     keycloak = 'signed-out',
-    stationName = defaultStationName,
+    stationName = defaultData.stationName,
+    dataTypes = defaultData.dataTypes,
   }: MockOptions = {}
 ) => {
   await page.route(
@@ -192,7 +216,7 @@ export const mockApis = async (
         return answerFromFixtures(route, tourismResponses);
       }
       if (hostname.startsWith('mobility.')) {
-        return answerTimeseries(route, stationName);
+        return answerTimeseries(route, { stationName, dataTypes });
       }
       return route.abort('blockedbyclient');
     }
