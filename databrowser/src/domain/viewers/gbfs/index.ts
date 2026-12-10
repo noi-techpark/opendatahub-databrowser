@@ -22,4 +22,5 @@ export const gbfsViewer = defineViewer({
     charts: 'none',
     feed: true,
   },
+  recordCapabilities: { pin: false },
 });

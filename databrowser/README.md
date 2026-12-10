@@ -167,7 +167,7 @@ trailing slash on the path, so the pinned page opens in the same state. Which st
 own URL state (`urlState.ts` of its folder): for the configured table of the content and timeseries viewers
 the filters (`rawfilter`), the sort (`rawsort`), the search (`searchfilter`), the language (`language`), the
 page (`pagenumber`) and the page size (`pagesize`); for the transit, GBFS and realtime viewers their tab,
-filters, version, map view and the like.
+search, filters, sort, page and the like.
 
 A viewer declares the button in its `capabilities.pin`, and a page that is not a list (a record, edit, raw or
 new page, kind declared per route in `meta.page` of `src/routes.ts`) never shows it, because the console

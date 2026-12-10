@@ -113,10 +113,9 @@ describe('the viewer table', () => {
     ).toEqual([]);
   });
 
-  it('refuses the pin on the record page of every viewer that has one', () => {
+  it('refuses the pin on the record pages of every viewer', () => {
     expect(
       viewers
-        .filter(({ body }) => body.record != null)
         .filter(({ recordCapabilities }) => recordCapabilities?.pin !== false)
         .map(({ id }) => id)
     ).toEqual([]);
