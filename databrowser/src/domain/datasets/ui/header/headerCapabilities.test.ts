@@ -7,15 +7,16 @@ import { createPinia } from 'pinia';
 import { createApp, defineComponent } from 'vue';
 import { createMemoryHistory, createRouter } from 'vue-router';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { DatasetPage } from '../../../../routes';
-import { CatalogPage } from '../../../catalog/routeNames';
+import { router as appRouter } from '../../../../routes';
 import { CatalogDataset } from '../../../catalog/types';
 import { useHeaderCapabilities } from './headerCapabilities';
 
 const api = vi.hoisted(() => ({
   fetchCatalogDataset: vi.fn(),
   fetchDataService: vi.fn(),
+  fetchCollection: vi.fn(),
   fetchDataset: vi.fn(),
+  loadCatalogDatasetSummaries: vi.fn(),
 }));
 
 vi.mock('../../../catalog/catalogApi', async (importOriginal) => ({
@@ -40,23 +41,30 @@ const series: CatalogDataset = {
   accessURL: 'https://mobility.api.opendatahub.com/v2/flat/ParkingStation',
 };
 
+const content: CatalogDataset = {
+  ...series,
+  id: 'accommodation.accommodations',
+  collectionId: 'accommodation',
+  standard: {
+    name: 'opendatahub-content',
+    version: 'v1',
+    entity: 'Accommodation',
+  },
+  nature: 'static',
+  accessURL: 'https://tourism.api.opendatahub.com/v1/Accommodation',
+};
+
 const page = defineComponent({ render: () => null });
 
 const open = async (path: string) => {
   const router = createRouter({
     history: createMemoryHistory(),
-    routes: [
-      {
-        path: '/catalog/datasets/:catalogDatasetId',
-        component: page,
-        name: CatalogPage.TABLE,
-      },
-      {
-        path: '/dataset/table/:domain/:pathSegments+',
-        component: page,
-        name: DatasetPage.TABLE,
-      },
-    ],
+    routes: appRouter.getRoutes().map(({ path, name, meta }) => ({
+      path,
+      name,
+      meta,
+      component: page,
+    })),
   });
   const app = createApp({ render: () => null })
     .use(createPinia())
@@ -81,6 +89,7 @@ const tableControls = {
 beforeEach(() => {
   vi.resetAllMocks();
   api.fetchCatalogDataset.mockResolvedValue(series);
+  api.loadCatalogDatasetSummaries.mockResolvedValue([]);
 });
 
 describe('useHeaderCapabilities', () => {
@@ -119,4 +128,45 @@ describe('useHeaderCapabilities', () => {
       pin: false,
     });
   });
+
+  it('offers the pin on the list pages', async () => {
+    api.fetchCatalogDataset.mockResolvedValue(content);
+    const capabilities = await open(`/catalog/datasets/${content.id}`);
+    await vi.waitFor(() => expect(capabilities.value.languages).toBe(true));
+    expect(capabilities.value.pin).toBe(true);
+  });
+
+  it.each([
+    ['a record', `/catalog/datasets/${content.id}/records/1`],
+    [
+      'edit',
+      `/dataset/edit/tourism/v1/Accommodation/1?catalogDatasetId=${content.id}`,
+    ],
+    [
+      'raw',
+      `/dataset/raw/tourism/v1/Accommodation/1?catalogDatasetId=${content.id}`,
+    ],
+    [
+      'new',
+      `/dataset/new/tourism/v1/Accommodation?catalogDatasetId=${content.id}`,
+    ],
+  ])('offers no pin on %s page of a dataset', async (_, path) => {
+    api.fetchCatalogDataset.mockResolvedValue(content);
+    const capabilities = await open(path);
+    await vi.waitFor(() => expect(capabilities.value.languages).toBe(true));
+    expect(capabilities.value.pin).toBe(false);
+  });
+
+  it.each([
+    ['detail', '/dataset/detail/tourism/v1/Accommodation/1'],
+    ['edit', '/dataset/edit/tourism/v1/Accommodation/1'],
+    ['raw', '/dataset/raw/tourism/v1/Accommodation/1'],
+    ['new', '/dataset/new/tourism/v1/Accommodation'],
+  ])(
+    'offers no pin on a legacy %s page no dataset matched',
+    async (_, path) => {
+      const capabilities = await open(path);
+      expect(capabilities.value).toMatchObject({ languages: true, pin: false });
+    }
+  );
 });

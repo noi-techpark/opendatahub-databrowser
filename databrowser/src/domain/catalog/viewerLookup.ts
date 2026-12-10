@@ -3,6 +3,7 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
 import type { CatalogDatasetAdapter } from './adapters';
+import type { PageKind } from './pageKind';
 import type {
   Capabilities,
   ViewerCatalogDataset,
@@ -16,8 +17,11 @@ import type {
  */
 export interface ViewerLookup {
   resolve: (catalogDataset: ViewerCatalogDataset) => ViewerResolution;
-  // The capabilities of the configured list body of an API family
-  familyCapabilities: (family: CatalogDatasetAdapter['id']) => Capabilities;
+  // The capabilities of the configured body of an API family on a page
+  familyCapabilities: (
+    family: CatalogDatasetAdapter['id'],
+    page: PageKind | undefined
+  ) => Capabilities;
   // Standards whose datasets the databrowser lists
   standards: readonly string[];
 }
@@ -46,7 +50,8 @@ export const resolveViewer = (
 ): ViewerResolution => lookup().resolve(catalogDataset);
 
 export const familyCapabilities = (
-  family: CatalogDatasetAdapter['id']
-): Capabilities => lookup().familyCapabilities(family);
+  family: CatalogDatasetAdapter['id'],
+  page: PageKind | undefined
+): Capabilities => lookup().familyCapabilities(family, page);
 
 export const listedStandards = (): readonly string[] => lookup().standards;

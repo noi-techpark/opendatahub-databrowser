@@ -14,6 +14,7 @@ import {
 } from './catalogDatasetRoute';
 import { bboxQueryKey } from './routeKeys';
 import { computeRouteCatalogDatasetId } from './routeCatalogDataset';
+import { pageCapabilities, pageKindOf } from './pageKind';
 import { CatalogPage, isCatalogRouteName } from './routeNames';
 import { familyCapabilities, resolveViewer } from './viewerLookup';
 import { useDataService, useCollection, useCatalogDataset } from './useCatalog';
@@ -72,15 +73,14 @@ export const useCatalogContextStore = defineStore('catalogContext', () => {
   // A path route that no dataset matched renders the configured body of
   // its domain's API family, so it offers that family's capabilities
   const capabilities = computed(() => {
+    const page = pageKindOf(currentRoute.value);
     if (viewer.value != null) {
-      return recordId.value == null
-        ? viewer.value.capabilities
-        : { ...viewer.value.capabilities, ...viewer.value.recordCapabilities };
+      return pageCapabilities(viewer.value, page);
     }
     const { domain } = currentRoute.value.params;
     const family =
       typeof domain === 'string' ? adapterForDomain(domain)?.id : undefined;
-    return family == null ? undefined : familyCapabilities(family);
+    return family == null ? undefined : familyCapabilities(family, page);
   });
 
   // The authored view of a configured body
