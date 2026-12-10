@@ -12,12 +12,6 @@ import type { TourStepText } from './messages/types';
 export const inPage = (selector: string): boolean =>
   document.querySelector(selector) != null;
 
-/** The link that opens a table row: the eye on a desktop, the row itself on a phone. */
-const rowLink = (row: string): string[] => [
-  `${row} ${tourTarget('row-open')}`,
-  `${row} ${tourTarget('row-anchor')}`,
-];
-
 /**
  * A row to open, highlighted whole. It matches once its link is there: the eye
  * on a desktop, the row itself on a phone.
@@ -37,13 +31,6 @@ export const rowKeys = (indices: readonly number[]): string[] =>
     .map((index) => document.querySelector(rowAt(index)))
     .map((row) => row?.getAttribute('data-tour-key'))
     .filter((key): key is string => key != null);
-
-/** The address the first row of the table on the page opens, if there is one. */
-export const firstRowAddress = (): string | undefined =>
-  rowLink(firstRow)
-    .map((selector) => document.querySelector(selector))
-    .find((link) => link != null)
-    ?.getAttribute('href') ?? undefined;
 
 const field =
   (pick: (language: string) => TourStepText, part: keyof TourStepText) =>

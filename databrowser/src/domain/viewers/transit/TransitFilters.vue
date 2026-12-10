@@ -7,14 +7,11 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 <!-- The Filters panel of a tab: a column, an operator its type takes and a
 value per filter. Columns and operators of a filter apply as they change,
 typed values on Filter or Enter. A new filter stays here, out of the
-address, until Filter applies it complete -->
+address, until Filter applies it complete. On a phone, where the panel covers
+the list, Filter closes it to show what matched -->
 <template>
   <ToolBoxSectionLabel>
-    <span
-      class="mr-4 text-base"
-      data-test="transit-matched"
-      data-tour="transit-matched"
-    >
+    <span class="mr-4 text-base" data-test="transit-matched">
       <span class="text-black">{{ matchedText }}</span>
       <span class="text-dialog"
         >&nbsp;{{ t('datasets.listView.outOf') }}&nbsp;</span
@@ -138,6 +135,7 @@ import { SelectSize } from '@/components/select/types';
 import ResetAllFilters from '../../datasets/ui/tableView/filter/ResetAllFilters.vue';
 import ToolBoxField from '../../datasets/ui/toolBox/ToolBoxField.vue';
 import ToolBoxSectionLabel from '../../datasets/ui/toolBox/ToolBoxSectionLabel.vue';
+import { useCloseOnPhone } from '../../datasets/ui/toolBox/useCloseOnPhone';
 import {
   isFilterOperator,
   takesNoValue,
@@ -168,6 +166,7 @@ const emit = defineEmits<{
 }>();
 
 const { t, locale } = useI18n();
+const { closeOnPhone } = useCloseOnPhone();
 
 const matchedText = computed(() =>
   props.matched == null
@@ -250,6 +249,7 @@ const apply = () => {
     ...(draft == null ? [] : [draft]),
   ]);
   if (draft != null) emit('update:draft', undefined);
+  closeOnPhone();
 };
 
 const add = () =>

@@ -48,29 +48,28 @@ const en: TourMessages = {
       body: 'A condition is a column, an operator and a value.',
       action: 'Choose “Route short name”, “=” and 110, then press “Filter”.',
     },
-    'gtfs-filter-result': {
-      title: 'Live result',
-      body: 'The count shows how many routes match. The list asks the service again each time you change a filter.',
-      nextHint: 'route 110',
-    },
-    'gtfs-route-open': {
-      title: 'Open route 110',
-      body: 'The filter leaves route 110 at the top.',
-      action: 'Open the first row.',
-    },
-    'gtfs-route-back': {
+    'gtfs-routes-explore': {
       title: 'Route 110',
-      body: 'The route shows its fields, what it uses and what points to it.',
-      action: 'Go back with “Routes” at the top.',
+      body: 'The list now holds only the routes that match, and its count says how many. Look around, open a route if you like. Continue when you are done.',
     },
     'gtfs-stops-tab': {
       title: 'The stop list',
       body: 'Every stop of the timetable, with its name and place.',
       action: 'Open “Stops”.',
     },
-    'gtfs-stops-explore': {
-      title: 'Look at the stops',
-      body: 'Scroll through the stops, or open one to see its departures. Continue when you are done.',
+    'gtfs-stop-open': {
+      title: 'A stop',
+      body: 'Each stop has a page of its own. Innsbruck main station is one of the first.',
+      action: 'Open “Innsbruck, Stazione di Innsbruck Centrale”.',
+    },
+    'gtfs-stop-departures': {
+      title: 'Its departures',
+      body: 'The “Departures” section lists what leaves this stop on a day, computed from the timetable.',
+      action: 'Open “Departures”.',
+    },
+    'gtfs-departures-explore': {
+      title: 'Look at the departures',
+      body: 'They start with today. Pick another day, or open a trip or a route. Continue when you are done.',
     },
     'home-open': {
       title: 'Back to the home map',
@@ -234,8 +233,6 @@ const en: TourMessages = {
       'On a phone the list is a sheet at the bottom. Press its title bar.',
     'charts-rail-toggle':
       'On a phone the series list and its add button are folded. Press this bar.',
-    'toolbox-close':
-      'On a phone the panel covers the list. Close it to see the list.',
   },
 };
 

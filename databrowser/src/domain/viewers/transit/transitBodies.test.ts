@@ -294,8 +294,6 @@ describe('the list of an archive', () => {
       'gtfs-filter-open',
       'gtfs-filter-add',
       'gtfs-filter-fill',
-      'gtfs-filter-result',
-      'gtfs-route-open',
       'gtfs-stops-tab',
     ];
     const folded = await whenTourStepsPresent(whatsNew, steps);
@@ -307,12 +305,37 @@ describe('the list of an archive', () => {
     expect(
       open.filter((s) => s.target === undefined).map((s) => s.step)
     ).toEqual([]);
-    // The step that opens a route highlights its whole row
-    expect(open.find((s) => s.step === 'gtfs-route-open')?.target).toBe(
-      rows(w)[0].element
-    );
     // The panel stays open across pages, as a person left it
     await headerButton(w, 'Filters')!.trigger('click');
+  });
+
+  // The stop the tour opens, Innsbruck main station of the test data
+  const tourStop = 'at:47:1187:1:30250';
+  const answerStops = (ids: string[]) => {
+    const stop = recorded<Entity>('stop');
+    transit.answers[`/${gtfs}/stops`] = {
+      ...recorded<EntityPage>('routes'),
+      type: 'stops',
+      matched: ids.length,
+      next: undefined,
+      items: ids.map((id) => ({ ...stop.row, _id: id, stop_id: id })),
+    };
+  };
+
+  it("highlights the tour's stop row whole, to open it", async () => {
+    answerStops(['at:43:4848:1:71731', tourStop]);
+    const w = await openPage(`${page}?tab=stops`);
+    await settle(() => rows(w).length === 2);
+    const [open] = await whenTourStepsPresent(whatsNew, ['gtfs-stop-open']);
+    expect(open.target).toBe(rows(w)[1].element);
+  });
+
+  it('highlights the first stop row when the tour stop is not listed', async () => {
+    answerStops(['at:43:4848:1:71731', 'at:44:41164:10:71721']);
+    const w = await openPage(`${page}?tab=stops`);
+    await settle(() => rows(w).length === 2);
+    const [open] = await whenTourStepsPresent(whatsNew, ['gtfs-stop-open']);
+    expect(open.target).toBe(rows(w)[0].element);
   });
 
   it('opens the filters panel from the header', async () => {
@@ -579,12 +602,17 @@ describe('an entity', () => {
 
   const trip = '1025.T0.1-110-26a-1.3.H';
 
-  it("renders the target of the What's new tour on a route: the way back to its list", async () => {
-    answerEntity('routes', '1-110-26a-1', recorded('route'));
-    const w = await openPage(record('routes', '1-110-26a-1'));
-    await settle(() => w.find('[data-test="table-view-link"]').exists());
-    const [back] = await whenTourStepsPresent(whatsNew, ['gtfs-route-back']);
-    expect(back.target).toBe(w.find('[data-test="table-view-link"]').element);
+  it("renders the target of the What's new tour on a stop: its departures", async () => {
+    const id = 'it:22021:2706:0:2319';
+    answerEntity('stops', id, recorded('stop'));
+    const w = await openPage(record('stops', id));
+    await settle(() => w.find('[data-tour="category-departures"]').exists());
+    const [departures] = await whenTourStepsPresent(whatsNew, [
+      'gtfs-stop-departures',
+    ]);
+    expect(departures.target?.getAttribute('data-tour')).toMatch(
+      /^category-(departures|select)$/
+    );
   });
 
   it('shows its typed values in Main, its references apart', async () => {

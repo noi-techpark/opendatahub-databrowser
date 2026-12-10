@@ -3,11 +3,14 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
 import { mount } from '@vue/test-utils';
-import { describe, expect, it } from 'vitest';
+import { createPinia, setActivePinia } from 'pinia';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { createI18n } from 'vue-i18n';
 import en from '@/locales/en.json';
 import { recorded } from './__fixtures__/querifyHttp';
 import type { Filter, GraphVersion, TypeDescriptor } from './api/types';
+import { useToolBoxStore } from '../../datasets/ui/toolBox/toolBoxStore';
+import { ToolBoxSectionKey } from '../../datasets/ui/toolBox/types';
 import messages from './en.json';
 import TransitFilters from './TransitFilters.vue';
 
@@ -30,6 +33,23 @@ const render = (filters: Filter[], draft?: Filter) =>
   });
 
 const draft: Filter = { column: 'route_id', operator: 'eq', value: '' };
+
+const onScreen = (wide: boolean) =>
+  vi.stubGlobal(
+    'matchMedia',
+    vi.fn((media: string) =>
+      Object.assign(new EventTarget(), { matches: wide, media })
+    )
+  );
+
+beforeEach(() => {
+  setActivePinia(createPinia());
+  useToolBoxStore().setToolBoxSectionKey(ToolBoxSectionKey.FILTERS);
+});
+
+afterEach(() => {
+  vi.unstubAllGlobals();
+});
 
 describe('the Filters panel', () => {
   it('adds a filter as a draft, out of the address', async () => {
@@ -62,5 +82,19 @@ describe('the Filters panel', () => {
       [applied, { ...draft, value: '1-110-26a-1' }],
     ]);
     expect(w.emitted('update:draft')).toEqual([[undefined]]);
+  });
+
+  it('closes on Filter on a phone, where it covers the list', async () => {
+    onScreen(false);
+    const w = render([], { ...draft, value: '1-110-26a-1' });
+    await w.find('form').trigger('submit');
+    expect(useToolBoxStore().activeSectionKey).toBe(ToolBoxSectionKey.NONE);
+  });
+
+  it('stays open on Filter on a wide screen, beside the list', async () => {
+    onScreen(true);
+    const w = render([], { ...draft, value: '1-110-26a-1' });
+    await w.find('form').trigger('submit');
+    expect(useToolBoxStore().activeSectionKey).toBe(ToolBoxSectionKey.FILTERS);
   });
 });

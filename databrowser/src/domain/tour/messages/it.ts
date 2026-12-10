@@ -48,29 +48,28 @@ const it: TourMessages = {
       body: 'Una condizione è una colonna, un operatore e un valore.',
       action: 'Scegli “Route short name”, “=” e 110, poi premi “Filter”.',
     },
-    'gtfs-filter-result': {
-      title: 'Risultato dal vivo',
-      body: "Il conteggio indica quante linee corrispondono. L'elenco interroga di nuovo il servizio a ogni modifica.",
-      nextHint: 'la linea 110',
-    },
-    'gtfs-route-open': {
-      title: 'Apri la linea 110',
-      body: 'Il filtro lascia la linea 110 in cima.',
-      action: 'Apri la prima riga.',
-    },
-    'gtfs-route-back': {
+    'gtfs-routes-explore': {
       title: 'La linea 110',
-      body: 'La linea mostra i suoi campi, che cosa usa e che cosa punta a essa.',
-      action: 'Torna indietro con “Routes” in alto.',
+      body: "L'elenco ora contiene solo le linee che corrispondono, e il conteggio dice quante sono. Guardati intorno, apri una linea se vuoi. Continua quando hai finito.",
     },
     'gtfs-stops-tab': {
       title: "L'elenco delle fermate",
       body: "Tutte le fermate dell'orario, con nome e posizione.",
       action: 'Apri “Stops”.',
     },
-    'gtfs-stops-explore': {
-      title: 'Guarda le fermate',
-      body: 'Scorri le fermate, o aprine una per vederne le partenze. Continua quando hai finito.',
+    'gtfs-stop-open': {
+      title: 'Una fermata',
+      body: 'Ogni fermata ha una pagina propria. La stazione centrale di Innsbruck è una delle prime.',
+      action: 'Apri “Innsbruck, Stazione di Innsbruck Centrale”.',
+    },
+    'gtfs-stop-departures': {
+      title: 'Le sue partenze',
+      body: "La sezione “Departures” elenca ciò che parte da questa fermata in un giorno, calcolato dall'orario.",
+      action: 'Apri “Departures”.',
+    },
+    'gtfs-departures-explore': {
+      title: 'Guarda le partenze',
+      body: 'Si parte da oggi. Scegli un altro giorno, o apri una corsa o una linea. Continua quando hai finito.',
     },
     'home-open': {
       title: 'Torna alla mappa iniziale',
@@ -233,8 +232,6 @@ const it: TourMessages = {
       "Su un telefono l'elenco è un pannello in basso. Premi la sua barra del titolo.",
     'charts-rail-toggle':
       "Su un telefono l'elenco delle serie e il suo pulsante di aggiunta sono chiusi. Premi questa barra.",
-    'toolbox-close':
-      "Su un telefono il pannello copre l'elenco. Chiudilo per vedere l'elenco.",
   },
 };
 

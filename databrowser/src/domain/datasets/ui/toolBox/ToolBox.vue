@@ -47,12 +47,9 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 
 <script setup lang="ts">
 import { computed, onBeforeUnmount, watch, useSlots, VNode } from 'vue';
-import { breakpointsTailwind, useBreakpoints } from '@vueuse/core';
 import { useToolBoxStore } from './toolBoxStore';
-import {
-  ToolBoxSection,
-  ToolBoxSectionKey,
-} from '@/domain/datasets/ui/toolBox/types';
+import { useCloseOnPhone } from './useCloseOnPhone';
+import { ToolBoxSection } from '@/domain/datasets/ui/toolBox/types';
 import ToolBoxHeader from '@/domain/datasets/ui/toolBox/ToolBoxHeader.vue';
 
 withDefaults(
@@ -72,8 +69,7 @@ withDefaults(
 
 const slots = useSlots();
 const toolBoxStore = useToolBoxStore();
-const breakpoints = useBreakpoints(breakpointsTailwind);
-const mdAndLarger = breakpoints.greater('md');
+const { wide, closeOnPhone } = useCloseOnPhone();
 
 const sections = computed(() => {
   const vnodes = (slots.default?.() ?? []) as VNode[];
@@ -91,14 +87,8 @@ const activeSection = computed(() =>
   sections.value.find((s) => s.sectionKey === toolBoxStore.activeSectionKey)
 );
 
-// On a phone the open panel covers the whole view, so it belongs to this view
-// only: a view that follows must not open covered
-const closeOnPhone = () => {
-  if (!mdAndLarger.value) {
-    toolBoxStore.setToolBoxSectionKey(ToolBoxSectionKey.NONE);
-  }
-};
-
-watch(mdAndLarger, closeOnPhone);
+// On a phone the open panel belongs to this view only: a view that follows
+// must not open covered
+watch(wide, closeOnPhone);
 onBeforeUnmount(closeOnPhone);
 </script>

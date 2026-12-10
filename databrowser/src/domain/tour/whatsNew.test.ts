@@ -23,17 +23,17 @@ describe("the What's new tour of the Databrowser", () => {
   const idsOf = (part: number) =>
     whatsNew.steps.filter((step) => step.part === part).map((step) => step.id);
 
-  it('opens one route of the timetable, then ends on its stop list', () => {
+  it('filters the routes of the timetable, then ends on the departures of a stop', () => {
     expect(idsOf(9)).toEqual([
       'gtfs-routes-tab',
       'gtfs-filter-open',
       'gtfs-filter-add',
       'gtfs-filter-fill',
-      'gtfs-filter-result',
-      'gtfs-route-open',
-      'gtfs-route-back',
+      'gtfs-routes-explore',
       'gtfs-stops-tab',
-      'gtfs-stops-explore',
+      'gtfs-stop-open',
+      'gtfs-stop-departures',
+      'gtfs-departures-explore',
     ]);
   });
 

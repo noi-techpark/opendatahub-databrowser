@@ -35,7 +35,6 @@ import { whatsNewEntry } from './entry';
 import {
   altText,
   firstRow,
-  firstRowAddress,
   inPage,
   openerText,
   rowAt,
@@ -46,8 +45,8 @@ import {
 
 // The Databrowser's parts (9 to 14) of the cross-app "What's new" tour
 // (opendatahub-platform docs/tour-whats-new.html). The routes, stations and
-// series are those of the test data: route 110, the SBB car park of Eglisau,
-// the bike parking locations of STA. Timetable records and vehicles change
+// series are those of the test data: route 110, Innsbruck main station, the
+// SBB car park of Eglisau, the bike parking locations of STA. Vehicles change
 // ids, so they are taken from the page
 
 type Query = Record<string, string | string[]>;
@@ -65,13 +64,16 @@ const GTFS = '/catalog/datasets/sta-public-transport.gtfs-static';
 const ROUTE_FILTER = 'route_short_name.eq.110';
 const ROUTES_OF_110: Query = { tab: 'routes', f: ROUTE_FILTER };
 const STOPS: Query = { tab: 'stops' };
-const routeRecord = `${GTFS}/records/routes:`;
-const isRecordOf = (prefix: string) => (url: URL) =>
-  url.pathname.startsWith(prefix);
-const recordHere =
-  (prefix: string, fallback: string): TourAddress =>
+// Innsbruck main station: on the first page of the stops, with departures
+// every day of the timetable
+const STOP = 'at:47:1187:1:30250';
+const STOP_PAGE = `${GTFS}/records/stops:${STOP}`;
+const onStop = (url: URL) => url.pathname.startsWith(`${GTFS}/records/stops:`);
+// The stop the person opened, or Innsbruck
+const stopHere =
+  (hash = ''): TourAddress =>
   ({ url }) =>
-    isRecordOf(prefix)(url) ? url.pathname : (firstRowAddress() ?? fallback);
+    `${onStop(url) ? `${url.pathname}${url.search}` : STOP_PAGE}${hash}`;
 
 const PICKER = '/catalog/datasets';
 const VEHICLES =
@@ -226,36 +228,14 @@ const gtfs: TourStep[] = [
     skipIf: timetableUnavailable,
   },
   {
-    id: 'gtfs-filter-result',
+    id: 'gtfs-routes-explore',
     part: 9,
     url: withQuery(GTFS, ROUTES_OF_110),
     route: onAddress(GTFS, { query: { tab: 'routes' } }),
-    ...stepText('gtfs-filter-result'),
-    target: tourTarget('transit-matched'),
-    opener: tourTarget('dataset-filters'),
-    skipIf: timetableUnavailable,
-  },
-  {
-    id: 'gtfs-route-open',
-    part: 9,
-    url: withQuery(GTFS, ROUTES_OF_110),
-    route: onAddress(GTFS, { query: ROUTES_OF_110 }),
-    ...stepText('gtfs-route-open'),
-    // The filter leaves route 110 first; its id changes with the timetable
-    target: rowToOpen(firstRow),
-    opener: tourTarget('toolbox-close'),
-    openerText: openerText('toolbox-close'),
-    advanceOn: advanceOnUrl(isRecordOf(routeRecord)),
-    skipIf: timetableUnavailable,
-  },
-  {
-    id: 'gtfs-route-back',
-    part: 9,
-    url: recordHere(routeRecord, withQuery(GTFS, ROUTES_OF_110)),
-    route: isRecordOf(routeRecord),
-    ...stepText('gtfs-route-back'),
-    target: tourTarget('record-back'),
-    advanceOn: pathIs(GTFS),
+    explore: true,
+    // The list's tabs and the routes it opens
+    allow: underPath(GTFS),
+    ...stepText('gtfs-routes-explore'),
     skipIf: timetableUnavailable,
   },
   {
@@ -270,14 +250,34 @@ const gtfs: TourStep[] = [
     skipIf: timetableUnavailable,
   },
   {
-    id: 'gtfs-stops-explore',
+    id: 'gtfs-stop-open',
     part: 9,
     url: withQuery(GTFS, STOPS),
     route: onAddress(GTFS, { query: STOPS }),
+    ...stepText('gtfs-stop-open'),
+    target: [rowToOpen(rowWithKey(STOP)), rowToOpen(firstRow)],
+    advanceOn: advanceOnUrl(onStop),
+    skipIf: timetableUnavailable,
+  },
+  {
+    id: 'gtfs-stop-departures',
+    part: 9,
+    url: stopHere(),
+    route: onStop,
+    ...stepText('gtfs-stop-departures'),
+    target: categoryTarget('departures'),
+    advanceOn: hashIs('#departures'),
+    skipIf: timetableUnavailable,
+  },
+  {
+    id: 'gtfs-departures-explore',
+    part: 9,
+    url: stopHere('#departures'),
+    route: (url) => onStop(url) && url.hash === '#departures',
     explore: true,
-    // The list's other tabs and the stops it opens
+    // Another day, the trips and routes the departures open
     allow: underPath(GTFS),
-    ...stepText('gtfs-stops-explore'),
+    ...stepText('gtfs-departures-explore'),
     skipIf: timetableUnavailable,
   },
 ];

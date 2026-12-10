@@ -49,29 +49,28 @@ const de: TourMessages = {
       action:
         'Wählen Sie „Route short name“, „=“ und 110 und klicken Sie auf „Filter“.',
     },
-    'gtfs-filter-result': {
-      title: 'Live-Ergebnis',
-      body: 'Die Zahl zeigt, wie viele Linien passen. Bei jeder Änderung fragt die Liste den Dienst neu.',
-      nextHint: 'Linie 110',
-    },
-    'gtfs-route-open': {
-      title: 'Linie 110 öffnen',
-      body: 'Der Filter lässt Linie 110 oben stehen.',
-      action: 'Öffnen Sie die erste Zeile.',
-    },
-    'gtfs-route-back': {
+    'gtfs-routes-explore': {
       title: 'Linie 110',
-      body: 'Die Linie zeigt ihre Felder, was sie nutzt und was auf sie verweist.',
-      action: 'Gehen Sie mit „Routes“ oben zurück.',
+      body: 'Die Liste enthält jetzt nur die passenden Linien, und die Zahl sagt, wie viele. Sehen Sie sich um, öffnen Sie eine Linie, wenn Sie möchten. Fahren Sie fort, wenn Sie fertig sind.',
     },
     'gtfs-stops-tab': {
       title: 'Die Liste der Halte',
       body: 'Alle Halte des Fahrplans, mit Name und Lage.',
       action: 'Öffnen Sie „Stops“.',
     },
-    'gtfs-stops-explore': {
-      title: 'Die Halte ansehen',
-      body: 'Scrollen Sie durch die Halte, oder öffnen Sie einen, um seine Abfahrten zu sehen. Fahren Sie fort, wenn Sie fertig sind.',
+    'gtfs-stop-open': {
+      title: 'Ein Halt',
+      body: 'Jeder Halt hat eine eigene Seite. Innsbruck Hauptbahnhof ist einer der ersten.',
+      action: 'Öffnen Sie „Innsbruck, Stazione di Innsbruck Centrale“.',
+    },
+    'gtfs-stop-departures': {
+      title: 'Seine Abfahrten',
+      body: 'Der Bereich „Departures“ listet, was an einem Tag von diesem Halt abfährt, berechnet aus dem Fahrplan.',
+      action: 'Öffnen Sie „Departures“.',
+    },
+    'gtfs-departures-explore': {
+      title: 'Die Abfahrten ansehen',
+      body: 'Sie beginnen mit heute. Wählen Sie einen anderen Tag, oder öffnen Sie eine Fahrt oder eine Linie. Fahren Sie fort, wenn Sie fertig sind.',
     },
     'home-open': {
       title: 'Zurück zur Startkarte',
@@ -235,8 +234,6 @@ const de: TourMessages = {
       'Auf dem Telefon ist die Liste ein Panel am unteren Rand. Tippen Sie auf seine Titelleiste.',
     'charts-rail-toggle':
       'Auf dem Telefon sind die Reihenliste und ihre Hinzufügen-Schaltfläche eingeklappt. Tippen Sie auf diese Leiste.',
-    'toolbox-close':
-      'Auf dem Telefon verdeckt das Panel die Liste. Schließen Sie es, um die Liste zu sehen.',
   },
 };
 
