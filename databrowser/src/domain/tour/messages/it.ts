@@ -8,11 +8,10 @@ const it: TourMessages = {
   chrome: {
     next: 'Avanti',
     done: 'Fine',
-    skipStep: 'Salta questo passaggio',
     nextHint: 'Poi: {hint}',
     continueTour: 'Continua il tour',
     close: 'Chiudi il tour',
-    skipPart: 'Salta questa parte',
+    abandon: 'Abbandona il tour',
     stepCount: 'Passo {current} di {total}',
     partCount: 'Parte {current} di {total}',
     continuePrompt: 'Continuare il tour?',
