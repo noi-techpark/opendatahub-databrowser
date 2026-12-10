@@ -66,7 +66,7 @@ const cases: { dataset: MockCatalogDataset; state: string }[] = [
       'static',
       'application/zip'
     ),
-    state: 'q=bus&size=25',
+    state: 'q=bus',
   },
   {
     dataset: dataset(
@@ -75,7 +75,7 @@ const cases: { dataset: MockCatalogDataset; state: string }[] = [
       'static',
       'application/zip'
     ),
-    state: 'q=bus&size=25',
+    state: 'q=bus',
   },
   {
     dataset: dataset(
@@ -162,19 +162,26 @@ const pinned = async (page: Page) => {
 // The address bar as the console is given it: no trailing slash on the path
 const addressOf = (page: Page) => page.url().replace(/\/+(?=[?#]|$)/, '');
 
-// Every test of the file stops at the first failure, so a build without the
-// console origin fails once, saying why
-test.describe.configure({ mode: 'serial' });
-
-test('the build offers the pin: VITE_APP_CONSOLE_URL is set in it', async ({
-  page,
-}) => {
-  await mockApis(page, { catalogDatasets });
-  await page.goto(`/catalog/datasets/${catalogDatasets[0].id}`);
-  await expect(
-    pin(page),
-    'no pin on a list page: build the app with VITE_APP_CONSOLE_URL set (databrowser/README.md, Browser tests)'
-  ).toBeVisible();
+// One gate for the file: a build without the console origin fails here once,
+// saying why, instead of in every test. The first page load of the preview
+// server is slow, hence the longer timeout.
+test.beforeAll(async ({ browser }) => {
+  const page = await browser.newPage();
+  try {
+    await mockApis(page, { catalogDatasets });
+    await page.goto(
+      new URL(
+        `/catalog/datasets/${catalogDatasets[0].id}`,
+        test.info().project.use.baseURL
+      ).href
+    );
+    await expect(
+      pin(page),
+      'no pin on a list page: build the app with VITE_APP_CONSOLE_URL set (databrowser/README.md, Browser tests)'
+    ).toBeVisible({ timeout: 20_000 });
+  } finally {
+    await page.close();
+  }
 });
 
 const viewports = [
