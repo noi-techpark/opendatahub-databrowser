@@ -12,7 +12,6 @@ import DatasetHeaderPinButton from './DatasetHeaderPinButton.vue';
 
 const state = vi.hoisted(() => ({
   consoleUrl: '',
-  isTableView: true,
   collection: undefined as
     { detail: Record<string, { title: string }> } | undefined,
   catalogDataset: undefined as
@@ -24,10 +23,6 @@ vi.mock('@/config/utils', () => ({
   get consoleUrl() {
     return state.consoleUrl;
   },
-}));
-
-vi.mock('../../view/store/datasetViewStore', () => ({
-  useDatasetViewStore: () => ({ isTableView: ref(state.isTableView) }),
 }));
 
 vi.mock('@/domain/catalog/catalogContextStore', () => ({
@@ -86,7 +81,6 @@ const mountAt = async (path: string) => {
 describe('DatasetHeaderPinButton', () => {
   beforeEach(() => {
     state.consoleUrl = consoleOrigin;
-    state.isTableView = true;
     state.collection = { detail: { en: { title: 'Accommodations' } } };
     state.catalogDataset = {
       id: 'accommodations.rooms',
@@ -101,10 +95,9 @@ describe('DatasetHeaderPinButton', () => {
     expect(wrapper.find('[data-test="pin-to-dashboard"]').exists()).toBe(false);
   });
 
-  it('is hidden outside the table view', async () => {
-    state.isTableView = false;
+  it('is shown whenever it is rendered and a console URL is set', async () => {
     const { wrapper } = await mountAt('/catalog/datasets/a.b');
-    expect(wrapper.find('[data-test="pin-to-dashboard"]').exists()).toBe(false);
+    expect(wrapper.find('[data-test="pin-to-dashboard"]').exists()).toBe(true);
   });
 
   it('links to the console in the same tab with the current location', async () => {

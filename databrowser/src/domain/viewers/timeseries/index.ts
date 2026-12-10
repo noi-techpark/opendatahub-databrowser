@@ -24,9 +24,11 @@ export const timeseriesStationsViewer = defineViewer({
     search: true,
     filters: true,
     columns: true,
+    pin: true,
     charts: 'stations',
     feed: false,
   },
+  recordCapabilities: { pin: false },
 });
 
 /**
@@ -49,8 +51,9 @@ export const timeseriesSeriesViewer = defineViewer({
     search: false,
     filters: true,
     columns: false,
+    pin: true,
     charts: 'series',
     feed: false,
   },
-  recordCapabilities: { filters: false },
+  recordCapabilities: { filters: false, pin: false },
 });

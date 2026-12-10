@@ -20,6 +20,7 @@ export interface HeaderCapabilities {
   search: boolean; // header search box
   filters: boolean; // Filters toolbox section and filter chips
   columns: boolean; // View (authored/generated) and Attributes
+  pin: boolean; // Pin to dashboard: only a list page, the console refuses a record URL
 }
 
 export interface Capabilities extends HeaderCapabilities {

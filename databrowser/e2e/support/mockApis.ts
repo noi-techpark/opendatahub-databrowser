@@ -44,10 +44,37 @@ const tourismResponses: [RegExp, string][] = [
   [/^\/v1\/Publisher$/, 'tourism-publishers.json'],
 ];
 
-const answerFromFixtures = (route: Route, table: [RegExp, string][]) => {
+// A dataset the catalog serves by its id alone, from the facts a viewer is
+// chosen by
+export interface MockCatalogDataset {
+  id: string;
+  standard: { name: string; entity?: string; version?: string };
+  nature: 'static' | 'realtime' | 'archive';
+  mediaType: string;
+  accessURL: string;
+}
+
+const catalogDatasetDetail = (dataset: MockCatalogDataset) => ({
+  ...dataset,
+  collectionId: dataset.id.split('.')[0],
+  detail: { en: { title: dataset.id } },
+  hasLanguage: ['en'],
+  providers: [],
+  lifecycle: 'supported',
+});
+
+const answerFromFixtures = (
+  route: Route,
+  table: [RegExp, string][],
+  datasets: MockCatalogDataset[] = []
+) => {
   const { pathname } = new URL(route.request().url());
   if (pathname === '/v1/tools') {
     return json(route, { items: [] });
+  }
+  const dataset = datasets.find(({ id }) => pathname === `/v1/datasets/${id}`);
+  if (dataset) {
+    return json(route, catalogDatasetDetail(dataset));
   }
   const match = table.find(([path]) => path.test(pathname));
   return match
@@ -191,6 +218,8 @@ export interface MockOptions {
   stationName?: (scode: string) => string;
   // The data types of every station; free and occupied by default
   dataTypes?: MockDataType[];
+  // Datasets the catalog serves by id besides its recorded ones
+  catalogDatasets?: MockCatalogDataset[];
 }
 
 export const mockApis = async (
@@ -199,6 +228,7 @@ export const mockApis = async (
     keycloak = 'signed-out',
     stationName = defaultData.stationName,
     dataTypes = defaultData.dataTypes,
+    catalogDatasets = [],
   }: MockOptions = {}
 ) => {
   await page.route(
@@ -210,7 +240,7 @@ export const mockApis = async (
         return keycloakAnswer;
       }
       if (hostname.startsWith('catalog.')) {
-        return answerFromFixtures(route, catalogResponses);
+        return answerFromFixtures(route, catalogResponses, catalogDatasets);
       }
       if (hostname.startsWith('tourism.')) {
         return answerFromFixtures(route, tourismResponses);
