@@ -122,8 +122,12 @@ by `scripts/e2e-catalog-fixture.mjs`, whose header says how to record and cut it
 
 ```bash
 npx playwright install --only-shell chromium
-npm run build-only && npm run test:browser
+VITE_APP_CONSOLE_URL=https://console.opendatahub.testingmachine.eu npm run build-only && npm run test:browser
 ```
+
+The pin tests (`e2e/pinToDashboard.spec.ts`) need the console origin in the build, as
+`browser-test` of `.github/workflows/main.yml` sets it with the rest of the test-v2 environment; without
+`VITE_APP_CONSOLE_URL` they fail at once saying so.
 
 ### Public transport archives
 
@@ -148,12 +152,17 @@ to `VITE_APP_WEBSITE_URL`, and the Console button to
 
 On the list page of every viewer, the "Pin" button offers the current view to the dashboard of the Open Data Hub
 console, following the console's pin link contract
-(`<console>/pin?v=1&tool=databrowser&kind=table-view&payload=...`). The pinned URL is the address
-of the table as it is in the address bar, without a trailing slash on the path, and carries:
+(`<console>/pin#v=1&tool=databrowser&kind=table-view&payload=...`, the parameters in the fragment). The
+payload is `{ label, url }`: `url` is the address of the list page as it is in the address bar, without a
+trailing slash on the path, so the pinned page opens in the same state. Which state that is, is the viewer's
+own URL state (`urlState.ts` of its folder): for the configured table of the content and timeseries viewers
+the filters (`rawfilter`), the sort (`rawsort`), the search (`searchfilter`), the language (`language`), the
+page (`pagenumber`) and the page size (`pagesize`); for the transit, GBFS and realtime viewers their tab,
+filters, version, map view and the like.
 
-- the filters (`rawfilter`), the sort (`rawsort`) and the search (`searchfilter`)
-- the language (`language`)
-- the page (`pagenumber`) and the page size (`pagesize`)
+A viewer declares the button in its `capabilities.pin`, and a page that is not a list (a record, edit, raw or
+new page, kind declared per route in `meta.page` of `src/routes.ts`) never shows it, because the console
+refuses a record address.
 
 The choice of columns is not carried. It is a setting of the browser (Attributes toolbox and
 column sets, kept in the local storage), so a pinned view opens with the columns active in the
@@ -163,8 +172,8 @@ The label of the pin is what the header shows: "collection title – dataset tit
 differ, else the one there is, then the title of the configuration, then the id.
 
 Set the console origin with `VITE_APP_CONSOLE_URL`; when empty the button is not shown. A view whose
-link exceeds 2048 characters cannot be pinned and the button is announced as unavailable with the
-reason.
+payload exceeds 65536 characters (`MAX_PAYLOAD_CHARS`) cannot be pinned and the button is announced as
+unavailable with the reason.
 
 ```bash
 VITE_APP_CONSOLE_URL=https://console.opendatahub.com
@@ -173,11 +182,11 @@ VITE_APP_CONSOLE_URL=https://console.opendatahub.com
 #### Pin a chart
 
 Each chart of the charts page has a "Pin to console" action with the kind `chart`
-(`<console>/pin?v=1&tool=databrowser&kind=chart&payload=...`). The payload is
+(`<console>/pin#v=1&tool=databrowser&kind=chart&payload=...`). The payload is
 `{ title?, range, series }`: `range` is `{ preset: '24h' | '3d' | '5d' }` when the page uses one of
 those presets, else `{ from, to }` in ISO 8601; each series names its catalog `dataset`,
 `stationType`, `station` (scode), `dataType` (tname) and `period`. JSON leaves are not pinned. A chart
-with no pinnable series, or whose link exceeds 2048 characters, shows the action as unavailable with
+with no pinnable series, or whose payload exceeds 65536 characters, shows the action as unavailable with
 the reason. See `doc/developers/viewers.md` for the payload and where it is built.
 
 ### Data API authentication

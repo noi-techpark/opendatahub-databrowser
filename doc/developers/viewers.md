@@ -90,7 +90,7 @@ export interface Viewer {
   props: object;                      // what both bodies receive; defineViewer checks it
   ownsRecordNavigation: boolean;      // every record body brings its own sub-bar
   capabilities: Capabilities;
-  recordCapabilities?: Partial<HeaderCapabilities>; // what differs on a record page: pin is off
+  recordCapabilities?: Partial<HeaderCapabilities>; // what differs on a record page (a route with `meta.page: 'record'` in routes.ts): pin is off
 }
 ```
 
@@ -198,7 +198,7 @@ dataset that holds the series, `stationType`, `station` and `dataType` are its `
 `mperiod`. A page range that is one of the three presets is pinned as that preset, so the pin follows the clock;
 any other range, custom or reaching past now (`next24h`, `around24h`), as the two moments it resolves to. A leaf of a JSON series
 and a series no dataset of the catalog holds have no address in the payload and stay out of the pin. A chart left
-without series, or whose link would exceed 2048 characters, shows the action disabled with the reason.
+without series, or whose payload would exceed 65536 characters, shows the action disabled with the reason.
 
 **Timeseries scope.** A timeseries dataset is one origin of a station type (ADR 0042 of the
 catalog): its access URL carries a fixed query such as `where=sorigin.eq.SBB`. `seriesScopeOf` builds

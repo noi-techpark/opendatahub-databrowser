@@ -29,26 +29,31 @@ export const router = createRouter({
       path: '/dataset/detail/:domain/:pathSegments+/:id',
       component: () => import('./pages/datasets/DatasetDetailPage.vue'),
       name: DatasetPage.DETAIL,
+      meta: { page: 'record' },
     },
     {
       path: '/dataset/edit/:domain/:pathSegments+/:id',
       component: () => import('./pages/datasets/DatasetEditPage.vue'),
       name: DatasetPage.EDIT,
+      meta: { page: 'record' },
     },
     {
       path: '/dataset/new/:domain/:pathSegments+',
       component: () => import('./pages/datasets/DatasetNewPage.vue'),
       name: DatasetPage.NEW,
+      meta: { page: 'record' },
     },
     {
       path: '/dataset/raw/:domain/:pathSegments+/:id',
       component: () => import('./pages/datasets/DatasetRawPage.vue'),
       name: DatasetPage.RAW,
+      meta: { page: 'record' },
     },
     {
       path: '/dataset/table/:domain/:pathSegments+',
       component: () => import('./pages/datasets/DatasetTablePage.vue'),
       name: DatasetPage.TABLE,
+      meta: { page: 'list' },
     },
     {
       path: '/links',
@@ -63,11 +68,13 @@ export const router = createRouter({
       path: '/catalog/datasets/:catalogDatasetId',
       component: () => import('./pages/CatalogDatasetPage.vue'),
       name: CatalogPage.TABLE,
+      meta: { page: 'list' },
     },
     {
       path: '/catalog/datasets/:catalogDatasetId/records/:recordId',
       component: () => import('./pages/CatalogRecordPage.vue'),
       name: CatalogPage.RECORD,
+      meta: { page: 'record' },
     },
     {
       path: '/charts',

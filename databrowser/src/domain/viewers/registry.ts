@@ -5,6 +5,7 @@
 import type { CatalogDatasetAdapter } from '../catalog/adapters';
 import type { ViewerLookup } from '../catalog/viewerLookup';
 import type { CatalogNature } from '../catalog/types';
+import { pageCapabilities } from '../catalog/pageKind';
 import type { LiveKind } from '../live/liveFeed';
 import { contentViewer } from './content';
 import { gbfsViewer } from './gbfs';
@@ -144,6 +145,7 @@ export const resolveViewer = (
 /** What the catalog reads of this registry; handed over at wiring time. */
 export const viewerLookup: ViewerLookup = {
   resolve: resolveViewer,
-  familyCapabilities: (family) => familyViewers[family].capabilities,
+  familyCapabilities: (family, page) =>
+    pageCapabilities(familyViewers[family], page),
   standards: viewerStandards,
 };
