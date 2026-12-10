@@ -91,7 +91,7 @@ fresh ones, or all -->
     <p v-if="series.length === 0" class="px-4 py-3 text-sm text-gray-700">
       {{ t('timeseries.charts.add.station.notFound') }}
     </p>
-    <fieldset v-else>
+    <fieldset v-else class="min-w-0">
       <legend class="sr-only">
         {{
           t('timeseries.charts.add.station.legend', { station: stationName })

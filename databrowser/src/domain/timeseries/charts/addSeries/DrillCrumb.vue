@@ -32,7 +32,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
           </button>
         </li>
         <li aria-hidden="true" class="text-gray-600">›</li>
-        <li aria-current="page" class="font-semibold break-words">
+        <li aria-current="page" class="min-w-0 font-semibold break-words">
           {{ current }}
         </li>
       </ol>

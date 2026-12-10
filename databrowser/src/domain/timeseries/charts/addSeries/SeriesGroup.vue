@@ -9,7 +9,7 @@ header that selects the group, and the rows, collapsible. The stale rows wait
 behind a button, and rows are mounted in steps. A new query mounts the group
 anew, so its steps start over -->
 <template>
-  <fieldset data-test="series-group">
+  <fieldset class="min-w-0" data-test="series-group">
     <legend class="sr-only">
       {{
         t('timeseries.charts.add.typeStations.legend', {
