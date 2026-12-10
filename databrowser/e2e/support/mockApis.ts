@@ -73,7 +73,11 @@ const requestedStations = (where: string): string[] => {
 
 const dataTypes = ['free', 'occupied'];
 
+type StationName = (scode: string) => string;
+const defaultStationName: StationName = (scode) => `Parking ${scode}`;
+
 const measurement = (
+  stationName: StationName,
   stype: string,
   scode: string,
   tname: string,
@@ -83,7 +87,7 @@ const measurement = (
   _timestamp: time.toISOString(),
   stype,
   scode,
-  sname: `Parking ${scode}`,
+  sname: stationName(scode),
   sorigin: 'skidata',
   sactive: true,
   scoordinate: { srid: 4326, x: 11.3 + index / 1000, y: 46.5 },
@@ -97,6 +101,7 @@ const measurement = (
 });
 
 const history = (
+  stationName: StationName,
   stype: string,
   tname: string,
   stations: string[],
@@ -109,6 +114,7 @@ const history = (
       { length: Math.floor((to.getTime() - from.getTime()) / step) },
       (_, point) =>
         measurement(
+          stationName,
           stype,
           scode,
           tname,
@@ -120,7 +126,7 @@ const history = (
 };
 
 // /v2/flat/<stype>[/<type>[/latest | /<from>/<to>]]
-const answerTimeseries = (route: Route) => {
+const answerTimeseries = (route: Route, stationName: StationName) => {
   const url = new URL(route.request().url());
   const [, , , stypeSegment, typeSegment, ...range] = url.pathname
     .split('/')
@@ -137,6 +143,7 @@ const answerTimeseries = (route: Route) => {
     range.length === 2
       ? types.flatMap((tname) =>
           history(
+            stationName,
             stype,
             tname,
             stations,
@@ -146,7 +153,7 @@ const answerTimeseries = (route: Route) => {
         )
       : stations.flatMap((scode, index) =>
           types.map((tname) =>
-            measurement(stype, scode, tname, new Date(), index)
+            measurement(stationName, stype, scode, tname, new Date(), index)
           )
         );
   return json(route, {
@@ -159,11 +166,16 @@ const answerTimeseries = (route: Route) => {
 export interface MockOptions {
   // Whether a person is signed in at Keycloak; not by default
   keycloak?: KeycloakSession;
+  // The name of a station by its code; `Parking <code>` by default
+  stationName?: StationName;
 }
 
 export const mockApis = async (
   page: Page,
-  { keycloak = 'signed-out' }: MockOptions = {}
+  {
+    keycloak = 'signed-out',
+    stationName = defaultStationName,
+  }: MockOptions = {}
 ) => {
   await page.route(
     (url) => !['localhost', '127.0.0.1'].includes(url.hostname),
@@ -180,7 +192,7 @@ export const mockApis = async (
         return answerFromFixtures(route, tourismResponses);
       }
       if (hostname.startsWith('mobility.')) {
-        return answerTimeseries(route);
+        return answerTimeseries(route, stationName);
       }
       return route.abort('blockedbyclient');
     }
