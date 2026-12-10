@@ -33,6 +33,11 @@ vi.mock('axios', async (importOriginal) => {
   return actual;
 });
 
+vi.mock('@/config/utils', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('@/config/utils')>()),
+  consoleUrl: 'https://console.opendatahub.com',
+}));
+
 vi.mock('swagger-client', () => ({
   default: async () => ({ spec: { openapi: '3.0.1', paths: {} } }),
 }));
@@ -61,6 +66,7 @@ vi.mock('../registry', async (importOriginal) => {
       search: true,
       filters: false,
       columns: false,
+      pin: true,
       charts: 'none',
       feed: true,
     },
@@ -96,9 +102,29 @@ const feedCatalogDataset: RecordedCatalogDataset = {
   accessURL: 'https://feed.example.org/events',
 };
 
+const transitCatalogDataset: RecordedCatalogDataset = {
+  ...catalog.datasets[0],
+  id: 'sta-public-transport.gtfs-static',
+  standard: { name: 'gtfs' },
+  accessURL: 'https://transit.example.org/gtfs.zip',
+};
+
+const vehiclesCatalogDataset: RecordedCatalogDataset = {
+  ...catalog.datasets[0],
+  id: 'sta-public-transport.gtfs-rt-vehicle-positions-json',
+  standard: { name: 'gtfs-rt', entity: 'VehiclePosition' },
+  nature: 'realtime',
+  accessURL: 'https://transit.example.org/vehicle-positions.json',
+};
+
 beforeEach(() => {
   http.reset();
-  http.catalogDatasets = [...catalog.datasets, feedCatalogDataset];
+  http.catalogDatasets = [
+    ...catalog.datasets,
+    feedCatalogDataset,
+    transitCatalogDataset,
+    vehiclesCatalogDataset,
+  ];
   vi.spyOn(console, 'warn').mockImplementation(() => undefined);
   vi.spyOn(console, 'debug').mockImplementation(() => undefined);
   localStorage.clear();
@@ -248,6 +274,38 @@ describe('the header of the timeseries-series viewer', () => {
         'https://mobility.api.opendatahub.com/v2/flat/ParkingStation/*/latest?where=sactive.eq.true&limit=-1',
       ],
     ]);
+  });
+});
+
+describe('the pin to dashboard button', () => {
+  const pin = (w: Awaited<ReturnType<typeof openPage>>) =>
+    w.find('main header [data-test="pin-to-dashboard"]');
+
+  it.each([
+    ['a transit', 'sta-public-transport.gtfs-static'],
+    ['a realtime', 'sta-public-transport.gtfs-rt-vehicle-positions-json'],
+    ['a feed', 'events.feed'],
+  ])('is on the list page of %s viewer', async (_, id) => {
+    const w = await openPage(`/catalog/datasets/${id}`);
+    await settle((w) => pin(w).exists());
+    expect(pin(w).exists()).toBe(true);
+  });
+
+  it('is not on a record page, which the console cannot pin', async () => {
+    const w = await openPage(
+      '/catalog/datasets/accommodation.accommodations/records/0D502BB9-5856-4D77-8C13-D2533602B2E7'
+    );
+    await settle(
+      (w) =>
+        w.text().includes('General data') && !w.find('.animate-pulse').exists()
+    );
+    expect(pin(w).exists()).toBe(false);
+  });
+
+  it('is on the list page of the same viewer', async () => {
+    const w = await openPage('/catalog/datasets/accommodation.accommodations');
+    await settle(tableReady);
+    expect(pin(w).exists()).toBe(true);
   });
 });
 

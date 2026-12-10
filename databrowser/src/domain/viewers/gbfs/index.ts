@@ -18,6 +18,7 @@ export const gbfsViewer = defineViewer({
     search: false,
     filters: true,
     columns: false,
+    pin: true,
     charts: 'none',
     feed: true,
   },

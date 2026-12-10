@@ -101,17 +101,22 @@ describe('useHeaderCapabilities', () => {
       const capabilities = await open(`/dataset/table/${domain}/v1/Anything`);
       expect(capabilities.value).toMatchObject({
         ...tableControls,
+        pin: true,
         languages,
         ...(domain === 'tourism' ? { edit: true } : {}),
       });
     }
   );
 
-  it('offers the table controls until the viewer is known', async () => {
+  it('offers the table controls, without the pin, until the viewer is known', async () => {
     api.fetchCatalogDataset.mockReturnValue(new Promise(() => undefined));
     const capabilities = await open(
       '/catalog/datasets/parking-stations.latest'
     );
-    expect(capabilities.value).toEqual({ ...tableControls, languages: false });
+    expect(capabilities.value).toEqual({
+      ...tableControls,
+      languages: false,
+      pin: false,
+    });
   });
 });

@@ -15,12 +15,14 @@ const capabilities: Capabilities = {
   search: false,
   filters: true,
   columns: false,
+  pin: true,
   charts: 'none',
   feed: true,
 };
 
-// A vehicle, a trip or an alert has its page: the list's filters filter nothing there
-const recordCapabilities = { filters: false };
+// A vehicle, a trip or an alert has its page: the list's filters filter nothing
+// there, and a record URL cannot be pinned
+const recordCapabilities = { filters: false, pin: false };
 
 /** The vehicles of a feed in one format; a vehicle is a record with its own sub-bar. */
 export const realtimeVehicles = (format: RealtimeFormatId) =>

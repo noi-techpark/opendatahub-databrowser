@@ -77,7 +77,7 @@ enforces these (`app/import-direction-*` in `eslint.config.js`, pinned by `src/i
 
 ```ts
 // src/domain/catalog/viewerContract.ts, beside the catalog that reads it; HeaderCapabilities
-// there holds export, edit, languages, search, filters and columns
+// there holds export, edit, languages, search, filters, columns and pin
 export interface Capabilities extends HeaderCapabilities {
   charts: 'series' | 'stations' | 'none'; // what /charts draws of a record
   feed: boolean;      // the body reads the access URL as one feed: a pasted copy opens it
@@ -90,7 +90,7 @@ export interface Viewer {
   props: object;                      // what both bodies receive; defineViewer checks it
   ownsRecordNavigation: boolean;      // every record body brings its own sub-bar
   capabilities: Capabilities;
-  recordCapabilities?: Partial<HeaderCapabilities>; // what differs on a record page
+  recordCapabilities?: Partial<HeaderCapabilities>; // what differs on a record page: pin is off
 }
 ```
 

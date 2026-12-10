@@ -113,6 +113,23 @@ describe('the viewer table', () => {
     ).toEqual([]);
   });
 
+  it('declares on every viewer whether its list page can be pinned', () => {
+    expect(
+      viewers
+        .filter(({ capabilities }) => typeof capabilities.pin !== 'boolean')
+        .map(({ id }) => id)
+    ).toEqual([]);
+  });
+
+  it('refuses the pin on the record page of every viewer that has one', () => {
+    expect(
+      viewers
+        .filter(({ body }) => body.record != null)
+        .filter(({ recordCapabilities }) => recordCapabilities?.pin !== false)
+        .map(({ id }) => id)
+    ).toEqual([]);
+  });
+
   it('declares live layers only on rows whose viewer reads the feed', () => {
     expect(
       viewerTable

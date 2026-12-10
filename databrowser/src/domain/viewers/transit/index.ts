@@ -25,7 +25,9 @@ export const transitViewer = defineViewer({
     search: true,
     filters: true,
     columns: false,
+    pin: true,
     charts: 'none',
     feed: false,
   },
+  recordCapabilities: { pin: false },
 });

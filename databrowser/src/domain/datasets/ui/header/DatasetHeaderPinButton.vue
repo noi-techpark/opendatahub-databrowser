@@ -6,7 +6,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 
 <template>
   <DatasetHeaderButton
-    v-if="consoleUrl && isTableView"
+    v-if="consoleUrl"
     :label="t('datasets.header.pin')"
     :icon="OdhPin"
     :href="link"
@@ -30,14 +30,12 @@ import { pickLocalized } from '@/domain/catalog/localized';
 import { tableViewPinLink, withoutTrailingSlash } from '@/domain/pin/pinLink';
 import { useUserSettings } from '@/domain/user/userSettings';
 import { useDatasetBaseInfoStore } from '../../config/store/datasetBaseInfoStore';
-import { useDatasetViewStore } from '../../view/store/datasetViewStore';
 import DatasetHeaderButton from './DatasetHeaderButton.vue';
 
 const { t } = useI18n();
 const router = useRouter();
 const route = useRoute();
 
-const { isTableView } = storeToRefs(useDatasetViewStore());
 const { collection, catalogDataset } = storeToRefs(useCatalogContextStore());
 const { description } = storeToRefs(useDatasetBaseInfoStore());
 const language = useUserSettings().getUserSettingRef(

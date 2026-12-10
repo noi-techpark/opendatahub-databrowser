@@ -155,7 +155,7 @@ builds leave it out, because the steps name test data.
 
 ### Pin to dashboard
 
-In the table view, the "Pin" button offers the current view to the dashboard of the Open Data Hub
+On the list page of every viewer, the "Pin" button offers the current view to the dashboard of the Open Data Hub
 console, following the console's pin link contract
 (`<console>/pin?v=1&tool=databrowser&kind=table-view&payload=...`). The pinned URL is the address
 of the table as it is in the address bar, without a trailing slash on the path, and carries:

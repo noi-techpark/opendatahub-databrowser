@@ -26,7 +26,9 @@ export const contentViewer = defineViewer({
     search: true,
     filters: true,
     columns: true,
+    pin: true,
     charts: 'none',
     feed: false,
   },
+  recordCapabilities: { pin: false },
 });

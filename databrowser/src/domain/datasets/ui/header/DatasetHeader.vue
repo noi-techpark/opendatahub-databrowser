@@ -77,7 +77,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
           :active="isToolBoxActive(ToolBoxSectionKey.ATTRIBUTES)"
         />
 
-        <DatasetHeaderPinButton />
+        <DatasetHeaderPinButton v-if="capabilities.pin" />
 
         <TagCustom
           v-if="isLegacyRoute"

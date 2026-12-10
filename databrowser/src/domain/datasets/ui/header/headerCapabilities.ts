@@ -16,6 +16,7 @@ const untilKnown: HeaderCapabilities = {
   search: true,
   filters: true,
   columns: true,
+  pin: false,
 };
 
 /** The header controls of the body the page renders, as the catalog context resolves it. */
