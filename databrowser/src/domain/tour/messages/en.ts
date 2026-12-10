@@ -227,7 +227,7 @@ const en: TourMessages = {
     },
     'charts-result': {
       title: 'Your two charts',
-      body: 'Chart 1 has the charger, chart 2 the forecast part. On a phone, close the panel to see them. The link in the address bar shares exactly this view.',
+      body: 'Chart 1 has the charger, chart 2 the forecast part. The link in the address bar shares exactly this view.',
     },
     end: {
       title: 'That is the tour',

@@ -228,7 +228,7 @@ const de: TourMessages = {
     },
     'charts-result': {
       title: 'Ihre zwei Diagramme',
-      body: 'Diagramm 1 zeigt die Ladestation, Diagramm 2 den Teil der Prognose. Auf dem Telefon schließen Sie das Panel, um sie zu sehen. Der Link in der Adressleiste teilt genau diese Ansicht.',
+      body: 'Diagramm 1 zeigt die Ladestation, Diagramm 2 den Teil der Prognose. Der Link in der Adressleiste teilt genau diese Ansicht.',
     },
     end: {
       title: 'Das war die Tour',

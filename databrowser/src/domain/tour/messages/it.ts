@@ -227,7 +227,7 @@ const it: TourMessages = {
     },
     'charts-result': {
       title: 'I tuoi due grafici',
-      body: 'Il grafico 1 ha la ricarica, il grafico 2 la parte della previsione. Sul telefono chiudi il pannello per vederli. Il link nella barra degli indirizzi condivide proprio questa vista.',
+      body: 'Il grafico 1 ha la ricarica, il grafico 2 la parte della previsione. Il link nella barra degli indirizzi condivide proprio questa vista.',
     },
     end: {
       title: 'Il tour è finito',
