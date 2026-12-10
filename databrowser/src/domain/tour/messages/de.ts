@@ -7,7 +7,6 @@ import type { TourMessages } from './types';
 const de: TourMessages = {
   chrome: {
     next: 'Weiter',
-    back: 'Zurück',
     done: 'Fertig',
     skipStep: 'Diesen Schritt überspringen',
     nextHint: 'Als Nächstes: {hint}',
