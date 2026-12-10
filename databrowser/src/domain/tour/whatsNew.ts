@@ -40,7 +40,7 @@ import {
   openerText,
   rowAt,
   rowKeys,
-  rowLink,
+  rowToOpen,
   stepText,
 } from './stepParts';
 
@@ -64,25 +64,18 @@ const withQuery = (path: string, query: Query, hash = ''): string => {
 const GTFS = '/catalog/datasets/sta-public-transport.gtfs-static';
 const ROUTE_FILTER = 'route_short_name.eq.110';
 const ROUTES_OF_110: Query = { tab: 'routes', f: ROUTE_FILTER };
+const STOPS: Query = { tab: 'stops' };
 const routeRecord = `${GTFS}/records/routes:`;
-const tripRecord = `${GTFS}/records/trips:`;
 const isRecordOf = (prefix: string) => (url: URL) =>
   url.pathname.startsWith(prefix);
-const routeIdOf = (url: URL) =>
-  isRecordOf(routeRecord)(url)
-    ? decodeURIComponent(url.pathname.slice(routeRecord.length))
-    : undefined;
 const recordHere =
-  (prefix: string, fallback: string, hash = ''): TourAddress =>
+  (prefix: string, fallback: string): TourAddress =>
   ({ url }) =>
-    isRecordOf(prefix)(url)
-      ? `${url.pathname}${hash}`
-      : (firstRowAddress() ?? fallback);
+    isRecordOf(prefix)(url) ? url.pathname : (firstRowAddress() ?? fallback);
 
 const PICKER = '/catalog/datasets';
 const VEHICLES =
   '/catalog/datasets/sta-public-transport.gtfs-rt-vehicle-positions-json';
-const vehicleRecord = underPath(`${VEHICLES}/records`);
 const VEHICLE_OPTION =
   'dataset-option-sta-public-transport.gtfs-rt-vehicle-positions-json';
 
@@ -249,97 +242,42 @@ const gtfs: TourStep[] = [
     route: onAddress(GTFS, { query: ROUTES_OF_110 }),
     ...stepText('gtfs-route-open'),
     // The filter leaves route 110 first; its id changes with the timetable
-    target: rowLink(firstRow),
+    target: rowToOpen(firstRow),
     opener: tourTarget('toolbox-close'),
     openerText: openerText('toolbox-close'),
     advanceOn: advanceOnUrl(isRecordOf(routeRecord)),
     skipIf: timetableUnavailable,
   },
   {
-    id: 'gtfs-route-referenced-by',
+    id: 'gtfs-route-back',
     part: 9,
     url: recordHere(routeRecord, withQuery(GTFS, ROUTES_OF_110)),
     route: isRecordOf(routeRecord),
-    ...stepText('gtfs-route-referenced-by'),
-    target: categoryTarget('referenced-by'),
-    advanceOn: hashIs('#referenced-by'),
+    ...stepText('gtfs-route-back'),
+    target: tourTarget('record-back'),
+    advanceOn: pathIs(GTFS),
     skipIf: timetableUnavailable,
   },
   {
-    id: 'gtfs-route-trips-link',
+    id: 'gtfs-stops-tab',
     part: 9,
-    url: recordHere(
-      routeRecord,
-      withQuery(GTFS, ROUTES_OF_110),
-      '#referenced-by'
-    ),
-    route: (url) =>
-      isRecordOf(routeRecord)(url) && url.hash === '#referenced-by',
-    ...stepText('gtfs-route-trips-link'),
-    target: tourTargetKey('transit-link', 'trips'),
-    advanceOn: advanceOnUrl(
-      (url) =>
-        onPath(GTFS)(url) &&
-        url.searchParams.get('tab') === 'trips' &&
-        url.searchParams.getAll('f').some((f) => f.startsWith('route_id.eq.'))
-    ),
+    url: withQuery(GTFS, { tab: 'routes' }),
+    route: onPath(GTFS),
+    ...stepText('gtfs-stops-tab'),
+    target: tourTarget('transit-tab-stops'),
+    opener: tourTarget('transit-type-jump'),
+    advanceOn: advanceOnUrl(onAddress(GTFS, { query: STOPS })),
     skipIf: timetableUnavailable,
   },
   {
-    id: 'gtfs-trip-open',
+    id: 'gtfs-stops-explore',
     part: 9,
-    url: ({ url }) => {
-      const route = routeIdOf(url);
-      return withQuery(
-        GTFS,
-        route ? { tab: 'trips', f: `route_id.eq.${route}` } : { tab: 'trips' }
-      );
-    },
-    route: onAddress(GTFS, { query: { tab: 'trips' } }),
-    ...stepText('gtfs-trip-open'),
-    target: rowLink(firstRow),
-    opener: tourTarget('toolbox-close'),
-    openerText: openerText('toolbox-close'),
-    advanceOn: advanceOnUrl(isRecordOf(tripRecord)),
-    skipIf: timetableUnavailable,
-  },
-  {
-    id: 'gtfs-trip-references',
-    part: 9,
-    url: recordHere(tripRecord, withQuery(GTFS, { tab: 'trips' })),
-    route: isRecordOf(tripRecord),
-    ...stepText('gtfs-trip-references'),
-    target: categoryTarget('references'),
-    advanceOn: hashIs('#references'),
-    skipIf: timetableUnavailable,
-  },
-  {
-    id: 'gtfs-trip-stops',
-    part: 9,
-    url: recordHere(
-      tripRecord,
-      withQuery(GTFS, { tab: 'trips' }),
-      '#references'
-    ),
-    route: isRecordOf(tripRecord),
-    ...stepText('gtfs-trip-stops'),
-    target: categoryTarget('stop-sequence'),
-    advanceOn: hashIs('#stop-sequence'),
-    skipIf: timetableUnavailable,
-  },
-  {
-    id: 'gtfs-trip-explore',
-    part: 9,
-    url: recordHere(
-      tripRecord,
-      withQuery(GTFS, { tab: 'trips' }),
-      '#stop-sequence'
-    ),
-    route: isRecordOf(tripRecord),
+    url: withQuery(GTFS, STOPS),
+    route: onAddress(GTFS, { query: STOPS }),
     explore: true,
-    // The trip's own tabs and the records it links to
+    // The list's other tabs and the stops it opens
     allow: underPath(GTFS),
-    ...stepText('gtfs-trip-explore'),
+    ...stepText('gtfs-stops-explore'),
     skipIf: timetableUnavailable,
   },
 ];
@@ -447,37 +385,19 @@ const liveVehicle: TourStep[] = [
     advanceOn: pathIs(VEHICLES),
   },
   {
-    id: 'vehicle-open',
+    id: 'vehicle-list',
     part: 11,
     url: VEHICLES,
-    ...stepText('vehicle-open'),
-    // Vehicle ids come and go: the first row of the moment
-    target: rowLink(firstRow),
-    opener: tourTarget('live-mode'),
-    openerText: openerText('live-mode'),
-    advanceOn: advanceOnUrl(vehicleRecord),
-    // An empty or unreachable feed has no row: the tour goes on without it
-    onMissing: 'skip',
-  },
-  {
-    id: 'vehicle-detail',
-    part: 11,
-    url: () => firstRowAddress() ?? VEHICLES,
-    route: vehicleRecord,
-    skipIf: ({ url }) =>
-      !vehicleRecord(url) &&
-      !rowLink(firstRow).some((selector) => inPage(selector)),
     explore: true,
-    allow: underPath(VEHICLES),
-    ...stepText('vehicle-detail'),
+    ...stepText('vehicle-list'),
   },
 ];
-// The selector is in the header of the vehicles, a vehicle or a leaf
+// Part 12 starts on the vehicles as the person left them
 const hereOr =
   (route: (url: URL) => boolean, fallback: string): TourAddress =>
   ({ url }) =>
     route(url) ? `${url.pathname}${url.search}${url.hash}` : fallback;
-const onVehicles = (url: URL) => onPath(VEHICLES)(url) || vehicleRecord(url);
+const onVehicles = onPath(VEHICLES);
 const nestedValues: TourStep[] = [
   {
     id: 'selector-open',
@@ -531,7 +451,7 @@ const nestedValues: TourStep[] = [
     ...stepText('sbb-station-open'),
     // Without a search the station is rarely on the first page
     ...altText('sbb-station-open'),
-    target: rowLink(rowWithKey(SBB_STATION.scode)),
+    target: rowToOpen(rowWithKey(SBB_STATION.scode)),
     advanceOn: pathIs(SBB_RECORD),
   },
   {
@@ -560,7 +480,7 @@ const nestedValues: TourStep[] = [
     url: withQuery(SBB_RECORD, { ex: FORECAST }, '#measurements'),
     route: onAddress(SBB_RECORD, { hash: '#measurements' }),
     ...stepText('sbb-leaf-open'),
-    target: rowLink(rowWithKey(seriesKey(LEAF_REF))),
+    target: rowToOpen(rowWithKey(seriesKey(LEAF_REF))),
     advanceOn: pathIs(LEAF_PAGE),
   },
   {

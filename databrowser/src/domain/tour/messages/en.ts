@@ -59,34 +59,19 @@ const en: TourMessages = {
       body: 'The filter leaves route 110 at the top.',
       action: 'Open the first row.',
     },
-    'gtfs-route-referenced-by': {
-      title: 'What points to this route',
-      body: '“Referenced by” lists the records that point to this route, such as its trips.',
-      action: 'Open “Referenced by”.',
+    'gtfs-route-back': {
+      title: 'Route 110',
+      body: 'The route shows its fields, what it uses and what points to it.',
+      action: 'Go back with “Routes” at the top.',
     },
-    'gtfs-route-trips-link': {
-      title: 'Jump to its trips',
-      body: "This entry opens the list of this route's trips.",
-      action: 'Click the entry for the trips.',
+    'gtfs-stops-tab': {
+      title: 'The stop list',
+      body: 'Every stop of the timetable, with its name and place.',
+      action: 'Open “Stops”.',
     },
-    'gtfs-trip-open': {
-      title: 'Open a trip',
-      body: 'A trip is one run of the route.',
-      action: 'Open the first row.',
-    },
-    'gtfs-trip-references': {
-      title: 'What the trip uses',
-      body: '“References” shows the route, the calendar and the shape of this trip.',
-      action: 'Open “References”.',
-    },
-    'gtfs-trip-stops': {
-      title: 'The stops in order',
-      body: '“Stop sequence” lists every stop of the trip with its times.',
-      action: 'Open “Stop sequence”.',
-    },
-    'gtfs-trip-explore': {
+    'gtfs-stops-explore': {
       title: 'Look at the stops',
-      body: 'Scroll through the stops and their times. Continue when you are done.',
+      body: 'Scroll through the stops, or open one to see its departures. Continue when you are done.',
     },
     'home-open': {
       title: 'Back to the home map',
@@ -127,14 +112,9 @@ const en: TourMessages = {
       body: 'The JSON feed shows the vehicles in a list and on a map.',
       action: 'Choose “STA vehicle positions (GTFS-RT JSON)”.',
     },
-    'vehicle-open': {
+    'vehicle-list': {
       title: 'Vehicles right now',
-      body: 'These are the vehicles in service now; list and map refresh on their own.',
-      action: 'Open the first row.',
-    },
-    'vehicle-detail': {
-      title: 'One vehicle',
-      body: 'You see its route, trip and position, and the map follows it live.',
+      body: 'These are the vehicles in service now; list and map refresh on their own. Continue when you are done.',
     },
     'selector-open': {
       title: 'Switch dataset',
@@ -257,8 +237,6 @@ const en: TourMessages = {
       'On a phone the series list and its add button are folded. Press this bar.',
     'toolbox-close':
       'On a phone the panel covers the list. Close it to see the list.',
-    'live-mode':
-      'On a phone you see the list or the map, one at a time. Use these buttons to switch.',
   },
 };
 

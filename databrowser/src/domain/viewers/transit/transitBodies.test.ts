@@ -296,6 +296,7 @@ describe('the list of an archive', () => {
       'gtfs-filter-fill',
       'gtfs-filter-result',
       'gtfs-route-open',
+      'gtfs-stops-tab',
     ];
     const folded = await whenTourStepsPresent(whatsNew, steps);
     expect(folded.find((s) => s.step === 'gtfs-filter-fill')?.target).toBe(
@@ -306,6 +307,10 @@ describe('the list of an archive', () => {
     expect(
       open.filter((s) => s.target === undefined).map((s) => s.step)
     ).toEqual([]);
+    // The step that opens a route highlights its whole row
+    expect(open.find((s) => s.step === 'gtfs-route-open')?.target).toBe(
+      rows(w)[0].element
+    );
     // The panel stays open across pages, as a person left it
     await headerButton(w, 'Filters')!.trigger('click');
   });
@@ -574,16 +579,12 @@ describe('an entity', () => {
 
   const trip = '1025.T0.1-110-26a-1.3.H';
 
-  it("renders the targets of the What's new tour on a trip", async () => {
-    answerEntity('trips', trip, recorded('trip'));
-    const w = await openPage(record('trips', trip));
-    await settle(() =>
-      w.find('[data-test="subcategory-item-trip-headsign"]').exists()
-    );
-    await whenTourStepsPresent(whatsNew, [
-      'gtfs-trip-references',
-      'gtfs-trip-stops',
-    ]);
+  it("renders the target of the What's new tour on a route: the way back to its list", async () => {
+    answerEntity('routes', '1-110-26a-1', recorded('route'));
+    const w = await openPage(record('routes', '1-110-26a-1'));
+    await settle(() => w.find('[data-test="table-view-link"]').exists());
+    const [back] = await whenTourStepsPresent(whatsNew, ['gtfs-route-back']);
+    expect(back.target).toBe(w.find('[data-test="table-view-link"]').element);
   });
 
   it('shows its typed values in Main, its references apart', async () => {
@@ -624,10 +625,6 @@ describe('an entity', () => {
     );
     const link = w.find('[data-test="subcategory-item-trips-by-route_id"] a');
     expect(link.text()).toBe('5 Trips');
-    const [tripsLink] = await whenTourStepsPresent(whatsNew, [
-      'gtfs-route-trips-link',
-    ]);
-    expect(tripsLink.target).toBe(link.element);
     expect(decodeURIComponent(link.attributes('href')!)).toBe(
       `${page}?tab=trips&f=route_id.eq.1-110-26a-1`
     );

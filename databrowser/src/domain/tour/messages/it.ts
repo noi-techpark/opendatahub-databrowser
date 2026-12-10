@@ -59,34 +59,19 @@ const it: TourMessages = {
       body: 'Il filtro lascia la linea 110 in cima.',
       action: 'Apri la prima riga.',
     },
-    'gtfs-route-referenced-by': {
-      title: 'Che cosa punta a questa linea',
-      body: '“Referenced by” elenca i record che puntano a questa linea, per esempio le sue corse.',
-      action: 'Apri “Referenced by”.',
+    'gtfs-route-back': {
+      title: 'La linea 110',
+      body: 'La linea mostra i suoi campi, che cosa usa e che cosa punta a essa.',
+      action: 'Torna indietro con “Routes” in alto.',
     },
-    'gtfs-route-trips-link': {
-      title: 'Vai alle sue corse',
-      body: "Questa voce apre l'elenco delle corse di questa linea.",
-      action: 'Clicca la voce delle corse.',
+    'gtfs-stops-tab': {
+      title: "L'elenco delle fermate",
+      body: "Tutte le fermate dell'orario, con nome e posizione.",
+      action: 'Apri “Stops”.',
     },
-    'gtfs-trip-open': {
-      title: 'Apri una corsa',
-      body: 'Una corsa è un singolo viaggio della linea.',
-      action: 'Apri la prima riga.',
-    },
-    'gtfs-trip-references': {
-      title: 'Che cosa usa la corsa',
-      body: '“References” mostra la linea, il calendario e il tracciato di questa corsa.',
-      action: 'Apri “References”.',
-    },
-    'gtfs-trip-stops': {
-      title: 'Le fermate in ordine',
-      body: '“Stop sequence” elenca tutte le fermate della corsa con i loro orari.',
-      action: 'Apri “Stop sequence”.',
-    },
-    'gtfs-trip-explore': {
+    'gtfs-stops-explore': {
       title: 'Guarda le fermate',
-      body: 'Scorri le fermate e i loro orari. Continua quando hai finito.',
+      body: 'Scorri le fermate, o aprine una per vederne le partenze. Continua quando hai finito.',
     },
     'home-open': {
       title: 'Torna alla mappa iniziale',
@@ -127,14 +112,9 @@ const it: TourMessages = {
       body: 'Il feed JSON mostra i veicoli in un elenco e su una mappa.',
       action: 'Scegli “STA vehicle positions (GTFS-RT JSON)”.',
     },
-    'vehicle-open': {
+    'vehicle-list': {
       title: 'I veicoli in questo momento',
-      body: 'Questi sono i veicoli in servizio adesso; elenco e mappa si aggiornano da soli.',
-      action: 'Apri la prima riga.',
-    },
-    'vehicle-detail': {
-      title: 'Un veicolo',
-      body: 'Vedi la sua linea, la corsa e la posizione, e la mappa lo segue dal vivo.',
+      body: 'Questi sono i veicoli in servizio adesso; elenco e mappa si aggiornano da soli. Continua quando hai finito.',
     },
     'selector-open': {
       title: 'Cambia dataset',
@@ -256,8 +236,6 @@ const it: TourMessages = {
       "Su un telefono l'elenco delle serie e il suo pulsante di aggiunta sono chiusi. Premi questa barra.",
     'toolbox-close':
       "Su un telefono il pannello copre l'elenco. Chiudilo per vedere l'elenco.",
-    'live-mode':
-      "Su un telefono vedi l'elenco o la mappa, uno alla volta. Usa questi pulsanti per cambiare.",
   },
 };
 

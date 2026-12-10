@@ -60,34 +60,19 @@ const de: TourMessages = {
       body: 'Der Filter lässt Linie 110 oben stehen.',
       action: 'Öffnen Sie die erste Zeile.',
     },
-    'gtfs-route-referenced-by': {
-      title: 'Was auf diese Linie verweist',
-      body: '„Referenced by“ listet die Einträge, die auf diese Linie verweisen, etwa ihre Fahrten.',
-      action: 'Öffnen Sie „Referenced by“.',
+    'gtfs-route-back': {
+      title: 'Linie 110',
+      body: 'Die Linie zeigt ihre Felder, was sie nutzt und was auf sie verweist.',
+      action: 'Gehen Sie mit „Routes“ oben zurück.',
     },
-    'gtfs-route-trips-link': {
-      title: 'Zu den Fahrten springen',
-      body: 'Dieser Eintrag öffnet die Liste der Fahrten dieser Linie.',
-      action: 'Klicken Sie auf den Eintrag der Fahrten.',
+    'gtfs-stops-tab': {
+      title: 'Die Liste der Halte',
+      body: 'Alle Halte des Fahrplans, mit Name und Lage.',
+      action: 'Öffnen Sie „Stops“.',
     },
-    'gtfs-trip-open': {
-      title: 'Fahrt öffnen',
-      body: 'Eine Fahrt ist ein einzelner Lauf der Linie.',
-      action: 'Öffnen Sie die erste Zeile.',
-    },
-    'gtfs-trip-references': {
-      title: 'Was die Fahrt nutzt',
-      body: '„References“ zeigt Linie, Kalender und Verlauf dieser Fahrt.',
-      action: 'Öffnen Sie „References“.',
-    },
-    'gtfs-trip-stops': {
-      title: 'Die Halte der Reihe nach',
-      body: '„Stop sequence“ listet alle Halte der Fahrt mit ihren Zeiten.',
-      action: 'Öffnen Sie „Stop sequence“.',
-    },
-    'gtfs-trip-explore': {
+    'gtfs-stops-explore': {
       title: 'Die Halte ansehen',
-      body: 'Scrollen Sie durch die Halte und ihre Zeiten. Fahren Sie fort, wenn Sie fertig sind.',
+      body: 'Scrollen Sie durch die Halte, oder öffnen Sie einen, um seine Abfahrten zu sehen. Fahren Sie fort, wenn Sie fertig sind.',
     },
     'home-open': {
       title: 'Zurück zur Startkarte',
@@ -128,14 +113,9 @@ const de: TourMessages = {
       body: 'Der JSON-Feed zeigt die Fahrzeuge in einer Liste und auf einer Karte.',
       action: 'Wählen Sie „STA vehicle positions (GTFS-RT JSON)“.',
     },
-    'vehicle-open': {
+    'vehicle-list': {
       title: 'Fahrzeuge in diesem Moment',
-      body: 'Dies sind die Fahrzeuge, die jetzt im Einsatz sind; Liste und Karte aktualisieren sich selbst.',
-      action: 'Öffnen Sie die erste Zeile.',
-    },
-    'vehicle-detail': {
-      title: 'Ein Fahrzeug',
-      body: 'Sie sehen Linie, Fahrt und Position, und die Karte folgt ihm live.',
+      body: 'Dies sind die Fahrzeuge, die jetzt im Einsatz sind; Liste und Karte aktualisieren sich selbst. Fahren Sie fort, wenn Sie fertig sind.',
     },
     'selector-open': {
       title: 'Datensatz wechseln',
@@ -258,8 +238,6 @@ const de: TourMessages = {
       'Auf dem Telefon sind die Reihenliste und ihre Hinzufügen-Schaltfläche eingeklappt. Tippen Sie auf diese Leiste.',
     'toolbox-close':
       'Auf dem Telefon verdeckt das Panel die Liste. Schließen Sie es, um die Liste zu sehen.',
-    'live-mode':
-      'Auf dem Telefon sehen Sie Liste oder Karte, jeweils eines. Mit diesen Schaltflächen wechseln Sie.',
   },
 };
 

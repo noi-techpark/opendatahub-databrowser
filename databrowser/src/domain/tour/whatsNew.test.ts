@@ -20,6 +20,39 @@ describe("the What's new tour of the Databrowser", () => {
     );
   });
 
+  const idsOf = (part: number) =>
+    whatsNew.steps.filter((step) => step.part === part).map((step) => step.id);
+
+  it('opens one route of the timetable, then ends on its stop list', () => {
+    expect(idsOf(9)).toEqual([
+      'gtfs-routes-tab',
+      'gtfs-filter-open',
+      'gtfs-filter-add',
+      'gtfs-filter-fill',
+      'gtfs-filter-result',
+      'gtfs-route-open',
+      'gtfs-route-back',
+      'gtfs-stops-tab',
+      'gtfs-stops-explore',
+    ]);
+  });
+
+  it('ends the live vehicles on their list, without opening one', () => {
+    expect(idsOf(11)).toEqual([
+      'table-open',
+      'picker-search-vehicle',
+      'picker-pick-vehicle',
+      'vehicle-list',
+    ]);
+  });
+
+  it('has a text for every step and no text without a step', () => {
+    const ids = whatsNew.steps.map((step) => step.id).sort();
+    for (const language of tourLanguages) {
+      expect(Object.keys(messagesFor(language).steps).sort()).toEqual(ids);
+    }
+  });
+
   it('goes back to the last step of discovery from its first step', () => {
     expect(whatsNew.steps[0].previous).toEqual({
       app: 'discovery',

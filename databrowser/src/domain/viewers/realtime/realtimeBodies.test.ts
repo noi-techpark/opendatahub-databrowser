@@ -4,7 +4,6 @@
 
 import { readFileSync } from 'node:fs';
 import { flushPromises } from '@vue/test-utils';
-import { whenTourStepsPresent } from 'opendatahub-vue-design/tour-testing';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type {
   MapFeatureInput,
@@ -13,7 +12,6 @@ import type {
   MapLiveSource,
 } from 'opendatahub-vue-design/map';
 import { router } from '@/routes';
-import { whatsNew } from '../../tour/whatsNew';
 import TableContent from '../../datasets/ui/tableView/TableContent.vue';
 import {
   closePage,
@@ -170,17 +168,6 @@ afterEach(() => {
 });
 
 describe('the GTFS-RT body', () => {
-  it("renders the targets of the What's new tour on the vehicles and on one vehicle", async () => {
-    const w = await open('vehicles');
-    await settle(() => rows(w).length > 0);
-    const [first] = await whenTourStepsPresent(whatsNew, ['vehicle-open']);
-    expect(first.target?.getAttribute('href')).toMatch(/\/records\/2110$/);
-    closePage();
-    const record = await open('vehicles', '/records/2110');
-    await settle(() => record.find('[data-test="vehicle-detail"]').exists());
-    await whenTourStepsPresent(whatsNew, ['vehicle-detail']);
-  });
-
   it('selects the pin of a vehicle row chosen in the table', async () => {
     const w = await open('vehicles');
     await settle(() => rows(w).length > 0);

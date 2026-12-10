@@ -13,10 +13,17 @@ export const inPage = (selector: string): boolean =>
   document.querySelector(selector) != null;
 
 /** The link that opens a table row: the eye on a desktop, the row itself on a phone. */
-export const rowLink = (row: string): string[] => [
+const rowLink = (row: string): string[] => [
   `${row} ${tourTarget('row-open')}`,
   `${row} ${tourTarget('row-anchor')}`,
 ];
+
+/**
+ * A row to open, highlighted whole. It matches once its link is there: the eye
+ * on a desktop, the row itself on a phone.
+ */
+export const rowToOpen = (row: string): string =>
+  `${row}:has(${tourTarget('row-open')}, ${tourTarget('row-anchor')})`;
 
 /** A row of a table by its place, for records whose ids come and go. */
 export const rowAt = (index: number): string =>
