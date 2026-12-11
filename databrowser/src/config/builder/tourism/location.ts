@@ -21,6 +21,7 @@ export const locationCategory = (): DetailElements => ({
             url: withOdhBaseUrl('/v1/Location?type=reg&showall=true'),
             labelSelector: 'name.{language}',
             keySelector: 'id',
+            showEmptyValue: 'true',
           },
         },
         {
@@ -43,6 +44,7 @@ export const locationCategory = (): DetailElements => ({
             url: withOdhBaseUrl('/v1/Location?type=tvs&showall=true'),
             labelSelector: 'name.{language}',
             keySelector: 'id',
+            showEmptyValue: 'true',
           },
         },
         {
@@ -65,6 +67,7 @@ export const locationCategory = (): DetailElements => ({
             url: withOdhBaseUrl('/v1/Location?type=mun&showall=true'),
             labelSelector: 'name.{language}',
             keySelector: 'id',
+            showEmptyValue: 'true',
           },
         },
         {
@@ -87,6 +90,7 @@ export const locationCategory = (): DetailElements => ({
             url: withOdhBaseUrl('/v1/Location?type=fra&showall=true'),
             labelSelector: 'name.{language}',
             keySelector: 'id',
+            showEmptyValue: 'true',
           },
         },
         {
@@ -116,6 +120,7 @@ export const locationCategoryDistrict = (): DetailElements => ({
             url: withOdhBaseUrl('/v1/Location?type=reg&showall=true'),
             labelSelector: 'name.{language}',
             keySelector: 'id',
+            showEmptyValue: 'true',
           },
         },
         {
@@ -138,6 +143,7 @@ export const locationCategoryDistrict = (): DetailElements => ({
             url: withOdhBaseUrl('/v1/Location?type=tvs&showall=true'),
             labelSelector: 'name.{language}',
             keySelector: 'id',
+            showEmptyValue: 'true',
           },
           required: true,
         },
@@ -161,6 +167,7 @@ export const locationCategoryDistrict = (): DetailElements => ({
             url: withOdhBaseUrl('/v1/Location?type=mun&showall=true'),
             labelSelector: 'name.{language}',
             keySelector: 'id',
+            showEmptyValue: 'true',
           },
         },
         {
